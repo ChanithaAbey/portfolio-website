@@ -1,0 +1,47 @@
+---
+summary: "OptiConvo is a real-time conversation simulator. You practise job interviews, investor pitches, medical consultations and sales calls against 14 personas on a live photorealistic avatar. It won the Beyond Presence Track at the Cursor Colombo 24-hour Buildathon among 500+ participants."
+description: "How a team of three built OptiConvo, a live avatar conversation simulator with personality sliders, in 24 hours at the Cursor Colombo Buildathon."
+---
+
+## The problem
+
+OptiConvo lets you rehearse a conversation before it matters: a job interview, an investor pitch, a medical consultation or a sales call, against a live avatar whose personality you set.
+
+## Constraints
+
+- **24 hours,** at the Cursor Colombo Buildathon, as a team of three.
+- **Real time.** A live avatar with voice, lip-sync and sentiment-driven expressions.
+- **Many languages.** Text and speech in 30+ languages, with the choice remembered between sessions.
+
+## What I built
+
+Working as one of three builders, we shipped:
+
+- 14 built-in personas on a live photorealistic avatar, with voice, lip-sync and sentiment-driven expressions.
+- Five real-time personality sliders: mood, formality, hostility, empathy and sassiness.
+- A persona builder. You describe a character in plain English; Gemini generates the name, role and system prompt, and a live Beyond Presence WebRTC avatar agent is created automatically.
+- Context injection from PDF, DOCX and plain-text uploads.
+
+<Photo id="cursor-pitch" n={2} />
+
+## How it works
+
+The Fastify backend builds a system prompt from the persona definition and the slider values. It streams Gemini 2.5 Flash over SSE and pipes sentence-level output to ElevenLabs TTS (`eleven_multilingual_v2`).
+
+<Flow n={3} caption="One turn of a conversation" steps={["Persona and five sliders", "Fastify builds the system prompt", "Gemini 2.5 Flash streams over SSE", "Each sentence goes to ElevenLabs TTS", "Beyond Presence avatar speaks"]} />
+
+It is a pnpm monorepo: Next.js 14 on Vercel, the Fastify API on Railway via Docker, and Supabase for auth, sessions and personas with row-level security.
+
+<Figure i={0} n={4} />
+
+**Stack:** Next.js, TypeScript, Fastify, Supabase, Gemini 2.5 Flash, ElevenLabs, LiveKit, Beyond Presence.
+
+## What happened
+
+OptiConvo won the Beyond Presence Track among 500+ participants. It was judged by 30+ representatives from Microsoft, NVIDIA, AWS, Oracle, BlackRock and others. It later earned the IIT Excellence Award 2026 (National Gold). The [code is on GitHub](https://github.com/Ilakiancs/OptiConvo).
+
+<Photo id="iit-excellence-2026-team" n={5} />
+
+## What I'd change
+
+<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>

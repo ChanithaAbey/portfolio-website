@@ -1,0 +1,45 @@
+---
+summary: "Medusa scans a GitHub repo or a zip, reproduces bugs in a sandbox and races AI fixes against the repo's own tests. A deterministic verifier picks the winning fix, not model confidence. Built by a team of three in 48 hours at the IBM Bob 2.0 Hackathon and deployed live on AWS."
+description: "How Medusa uses sandboxed reproduction and a parallel fix race so that tests, not model confidence, decide which AI fix wins."
+---
+
+## The problem
+
+When an AI model proposes a fix, its confidence is not evidence. Medusa asks for proof instead: that the bug reproduces, and that the fix passes the repo's own tests.
+
+## Constraints
+
+- **48 hours,** a team of three.
+- **Untrusted code.** Medusa runs other people's repositories and model-written tests, so everything executes in a sandbox.
+- **No single point of failure.** If one model fails, the other has to carry on.
+
+## What I built
+
+As one of three builders, I worked on a pipeline with four stages.
+
+- **Dual investigators.** IBM Bob (read-only) and IBM Granite on watsonx.ai diagnose each issue in parallel, without seeing each other's answers, and return a shared result schema.
+- **Proof-gated reproduction.** A bug counts as reproduced only when a model-written test of the correct behaviour fails on the original code. Reproducers that crash on their own are rejected.
+- **A parallel fix race.** Each candidate fix runs in its own sandbox against the reproducer and the repo's tests. Candidates are ranked by reproducer fixed, no regressions, tests passed and diff size. The winner exports as a git-applyable patch.
+- **A static architecture mapper.** AST parsing, an import graph, a custom PageRank and Mermaid diagrams, with no LLM and no code execution.
+
+<Flow n={2} caption="From issue to patch: evidence at every step" steps={["Scan repo or zip", "Bob and Granite investigate in parallel", "Reproducer must fail on original code", "Fixes race in separate sandboxes", "Verifier ranks by tests and exports a patch"]} />
+
+## How it works
+
+There are two sandboxes. The demo uses a locked-down Docker image with no network, a read-only root and all capabilities dropped. Untrusted repos run under gVisor (runsc), with a PyPI-only Squid proxy during install and no network during tests.
+
+<Figure i={0} n={3} />
+
+The FastAPI backend has 17 endpoints. It streams logs over SSE and runs chunked Granite scans with Pydantic validation and caching. It also has budget caps, zip-slip protection and per-IP rate limiting. It runs on EC2 with nginx and systemd, deployed by GitHub Actions with OIDC. About 480 pytest tests cover 30 modules.
+
+<Figure i={1} n={4} />
+
+**Stack:** Python, FastAPI, Pydantic, Docker, gVisor, Squid, IBM Bob, IBM Granite (watsonx.ai), Next.js 16, React 19, TypeScript, Tailwind CSS 4, AWS EC2, nginx, GitHub Actions.
+
+## What happened
+
+Medusa was built in the 48 hours and is deployed live on AWS. The [hackathon page](https://lablab.build/ai-hackathons/ibm-bob-2-hackathon/opti5-labs/medusa) has the demo, and the [code is on GitHub](https://github.com/Opti5-Labs/medusa).
+
+## What I'd change
+
+<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>

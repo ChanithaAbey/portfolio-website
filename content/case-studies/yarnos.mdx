@@ -1,0 +1,41 @@
+---
+summary: "YarnOS is AI quality assurance for textile and apparel factories. It closes the loop from defect to confirmed fix: see, decide, alert, confirm, learn. It is in development with a team of five, after discovery with MAS Holdings (Unichela), Velona Group and Threadworks. A single-machine pilot is targeted for April 2027."
+description: "How discovery visits to MAS Holdings, Velona Group and Threadworks shaped YarnOS, an offline, alert-first quality system for factory floors."
+---
+
+## The problem
+
+On a factory floor, finding a defect is only the start. Someone has to decide the cause, fix it, and check that the fix worked. YarnOS closes that loop, with camera-verified confirmation that each fix worked.
+
+## Constraints
+
+Factories set hard limits, and the design follows them:
+
+- **Alert-only at first.**
+- **Offline,** with data kept on site.
+- **No worker tracking.**
+- **Spoken alerts** in English, Sinhala and Tamil.
+
+## What I built
+
+I co-founded YarnOS and act as product owner for a team of five at Opti5 Labs. It is also an Agile team project at IIT and the University of Westminster.
+
+Discovery came first. Visits with the engineering team at MAS Holdings (Unichela), and with the leadership of Velona Group and Threadworks, shaped the first build around three jobs: fabric inspection, garment measurement and cause capture.
+
+<Photo id="yarnos-mas" n={2} />
+
+## How it works
+
+I specified a computer-vision pipeline that tags every frame with its position on the roll, so each defect traces back to its metre. The first prototype runs on public datasets, with a target of at most one false alert per 100 metres.
+
+<Flow n={3} caption="The defect-to-fix loop" steps={["See: camera frame tagged with roll position", "Decide: defect and likely cause", "Alert: spoken, in three languages", "Confirm: camera checks the fix", "Learn: cause captured for next time"]} />
+
+## What happened
+
+Discovery with MAS Holdings (Unichela), Velona Group and Threadworks set the scope of the first build. A single-machine pilot is targeted for April 2027. See [yarn-os.com](https://yarn-os.com).
+
+<Photo id="yarnos-velona" n={4} />
+
+## What I'd change
+
+<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>

@@ -36,3 +36,9 @@ references/*.psd
 *.pem
 .pnp.*
 .cache/
+
+# Ruigslay's licence forbids offering the font as a download: only the
+# converted webfont ships. The original files stay on disk, untracked.
+public/fonts/ruigslay/*.ttf
+public/fonts/ruigslay/*.otf
+public/fonts/ruigslay/4. Item Description.txt

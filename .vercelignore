@@ -1,0 +1,6 @@
+# Same rule as .gitignore: Ruigslay may only ship as the converted webfont.
+public/fonts/ruigslay/*.ttf
+public/fonts/ruigslay/*.otf
+references/
+assets-src/
+.cache/

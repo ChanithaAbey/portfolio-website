@@ -10,7 +10,8 @@
     "assets:fetch": "tsx scripts/fetch-assets.ts",
     "assets:process": "tsx scripts/process-images.ts",
     "assets:ascii": "tsx scripts/make-ascii.ts",
-    "assets": "pnpm assets:fetch && pnpm assets:process && pnpm assets:ascii"
+    "assets": "pnpm assets:fetch && pnpm assets:process && pnpm assets:ascii && pnpm assets:icons",
+    "assets:icons": "tsx scripts/make-icons.ts"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",

@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Build-time font tools for the OG image; the Emscripten WOFF2 decoder must not be bundled.
+  serverExternalPackages: ["wawoff2", "opentype.js"],
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85],

@@ -1,0 +1,40 @@
+---
+summary: "QuantLib's Ju quadratic American option engine returned NaN at a zero risk-free rate. I traced it to four simultaneous 0/0 divisions and rewrote them as their finite limit. All 1,452 test cases pass, and results for every other input stay bit-identical. The fix was merged as PR #2739."
+description: "How a NaN at a zero interest rate in QuantLib's Ju quadratic American option engine was traced to four 0/0 divisions and fixed by their finite limit."
+---
+
+## The problem
+
+Issue #2737: the Ju quadratic American option pricing engine in QuantLib returned NaN when the risk-free rate was zero.
+
+## Constraints
+
+- **Change nothing else.** Results for all other inputs had to stay bit-identical to the published reference values.
+- **No special cases.** Patching each division separately would hide the cause rather than fix it.
+- **Prove it builds everywhere.** CI runs across 26 build configurations.
+
+## What I built
+
+The root cause was four separate 0/0 divisions that occur when two model quantities vanish together. Instead of special-casing each division, I reformulated the code in terms of their finite limiting ratio. At a zero rate the formula now takes the limit, and everywhere else it computes exactly what it did before.
+
+I also found and fixed a second, unreported failure for put options, where the critical exercise price collapses to zero.
+
+I added a 20-case regression test that compares a zero rate with a negligible positive rate.
+
+<Flow n={2} caption="From NaN to a finite limit" steps={["Zero rate: two quantities vanish together", "Four divisions become 0/0", "Rewrite as their finite limiting ratio", "Same results elsewhere, bit for bit"]} />
+
+## How it works
+
+I built QuantLib and its full test suite from source: 1,452 test cases and 13,505 assertions pass.
+
+CI then failed. The obvious suspect was a stale test, but the real cause was a guard clause lost in a merge conflict. I confirmed it by reverting that single clause and reproducing the failure.
+
+**Stack:** C++.
+
+## What happened
+
+The PR was merged after review by the maintainer and by the original issue reporter. The reporter verified the fix on a binomial lattice and a finite-difference grid. See [PR #2739](https://github.com/lballabio/QuantLib/pull/2739).
+
+## What I'd change
+
+<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>

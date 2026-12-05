@@ -1,0 +1,49 @@
+---
+summary: "OptiLearn is an offline-first, multilingual learning platform for refugee and struggling classrooms. It runs on one teacher laptop with no internet, costs under $200 per student against a UNHCR baseline of $1,051, and was featured by Google DeepMind in the Awesome Gemma repository."
+description: "How OptiLearn runs an AI tutor, live class translation and offline speech on one $100 laptop for classrooms with no reliable internet."
+---
+
+## The problem
+
+Some classrooms have up to 130 students per teacher, no reliable internet, and a teacher who may not speak their students' home language.
+
+## Constraints
+
+- **Cost.** The UNHCR baseline is $1,051 per student. OptiLearn had to come in far below that, and does: under $200 per student.
+- **Offline.** All core AI features had to run offline on a $100 laptop, served from a single uvicorn process with no external runtime dependencies.
+- **The classroom itself.** A visit to Mahara Janadipathi Vidyalaya in Sri Lanka shaped a trauma-aware design: forbidden-word filtering, a calm mode, and private mastery levels instead of grades.
+
+## What I built
+
+I led a team of three at Opti5 Labs, with Ilakian Puvanendra and Sasiru Virajith. The platform has four main parts:
+
+- An agentic tutor with four tools: language detection, FAISS retrieval, quiz generation and EMA mastery scoring. Tool calls stream over SSE alongside the token output.
+- Live Class Translation on offline Whisper speech recognition. It transcribes the teacher, streams a translation to each student, and produces notes and a downloadable PDF at the end of class.
+- Offline speech with Piper and MMS-TTS across 60+ languages. I fixed a sentence-synthesis race condition so audio always plays in order.
+- LAN-first networking, so devices in the room reach the teacher laptop without the internet.
+
+<Figure i={0} n={2} />
+
+## How it works
+
+The backend is FastAPI with 17 route modules, SQLite in WAL mode across 11 tables, and a FAISS curriculum index on MiniLM-L12-v2 embeddings.
+
+Inference runs in two lanes. The tutor always runs locally on Gemma 4 through Ollama. Translation uses Gemma 4 26B through the Gemini API when latency is under 200 ms, behind a circuit breaker that falls back to local models.
+
+<Flow n={3} caption="Two-lane inference: the tutor never leaves the laptop" steps={["Student asks a question", "Tutor: Gemma 4 on Ollama, always local", "Translation: Gemma 4 26B via Gemini API, if under 200 ms", "Circuit breaker falls back to local models"]} />
+
+On the network side, mDNS (zeroconf) and captive-portal DNS (dnslib) let devices find the laptop. TLS certificates are generated at startup for every LAN IP, so browsers allow microphone access. Students enrol with a QR code.
+
+<Figure i={1} n={4} />
+
+We also fine-tuned Gemma 4 with Unsloth QLoRA on 11,500+ trauma-aware examples. We then kept the base model, because it scored higher on teaching quality.
+
+**Stack:** Python, FastAPI, SQLite (aiosqlite, WAL), FAISS, MiniLM-L12-v2, Gemma 4 (Ollama, Gemini API), Whisper (whisper.cpp), Piper TTS, MMS-TTS, PaddleOCR, zeroconf, dnslib, React 18, Vite, Workbox PWA, TanStack Query v5, Electron, Unsloth QLoRA.
+
+## What happened
+
+Google DeepMind featured OptiLearn in the Awesome Gemma repository after approval by Google AI researcher Maarten Grootendorst. It was one of 22 projects selected from 1,600+ submissions. The [architecture board](https://miro.com/app/board/uXjVHSbGyBQ=/) and the [Kaggle write-up](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776974818404) go into more detail.
+
+## What I'd change
+
+<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>
