@@ -1,0 +1,463 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Display face. Ruigslay is self-hosted; if the file is missing the
+   browser falls through to Kalnia (OFL) automatically.
+   ONE-LINE SWAP: change --font-display in :root below.
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Ruigslay";
+  src: url("/fonts/ruigslay/Ruigslay.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+/* Metric-matched fallback so the swap does not shift layout. */
+@font-face {
+  font-family: "Ruigslay Fallback";
+  src: local("Georgia"), local("Times New Roman");
+  ascent-override: 76%;
+  descent-override: 17%;
+  line-gap-override: 0%;
+  size-adjust: 104%;
+}
+
+/* ------------------------------------------------------------------
+   Brand tokens (BRIEF 3.1). Components use only the semantic tokens.
+   ------------------------------------------------------------------ */
+:root,
+[data-theme="day"] {
+  --marble: #f6f5f1;
+  --paper: #ffffff;
+  --vein: #e9e7e1;
+  --obsidian: #0b0c10;
+  --abyss: #0a1440;
+  --cobalt: #1e3fe6;
+  --cobalt-deep: #1530b8;
+  --aegean: #15a4e0;
+  --stone: #62656e;
+
+  --bg: var(--marble);
+  --surface: var(--paper);
+  --surface-2: var(--vein);
+  --text: var(--obsidian);
+  --accent: var(--cobalt);
+  --accent-2: var(--cobalt-deep);
+  --accent-ink: var(--marble); /* label colour on an --accent block */
+  --meta: var(--stone);
+  --hairline: #dad8d1;
+  --deco: var(--aegean); /* decorative only, never text in Day */
+  --footer-bg: var(--cobalt);
+  --footer-text: var(--marble);
+  --sky-top: color-mix(in srgb, var(--aegean) 16%, var(--marble));
+  --sky-mid: color-mix(in srgb, var(--cobalt) 10%, var(--marble));
+  --sky-bottom: var(--marble);
+  --ink-blend: multiply;
+  --grain-blend: multiply;
+  --grain-opacity: 0.05;
+  --paper-opacity: 0.03;
+  --nav-bg: color-mix(in srgb, var(--marble) 85%, transparent);
+
+  --font-display: "Ruigslay", "Ruigslay Fallback", "Kalnia Variable", Georgia, serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: 24px;
+  --margin: clamp(20px, 4vw, 64px);
+  --maxw: 1440px;
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --bg: #0b0c10;
+  --surface: #0a1440;
+  --surface-2: #0e1019;
+  --text: #f6f5f1;
+  --accent: #15a4e0;
+  --accent-2: #5b7bff;
+  --accent-ink: #0b0c10;
+  --meta: #9a9da6;
+  --hairline: rgba(246, 245, 241, 0.12);
+  --deco: #15a4e0;
+  --footer-bg: #0a1440;
+  --footer-text: #f6f5f1;
+  --sky-top: #0a1440;
+  --sky-mid: #0b1230;
+  --sky-bottom: #0b0c10;
+  --ink-blend: screen;
+  --grain-blend: screen;
+  --grain-opacity: 0.1;
+  --paper-opacity: 0;
+  --nav-bg: color-mix(in srgb, #0b0c10 85%, transparent);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-text: var(--text);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
+  --color-accent-ink: var(--accent-ink);
+  --color-meta: var(--meta);
+  --color-hairline: var(--hairline);
+  --font-display: var(--font-display);
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-sans: var(--font-switzer), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+  --ease-house: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-none: 0;
+}
+
+@layer components {
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  border-radius: 0;
+}
+html {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 80px;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  background-color: var(--bg);
+  color: var(--text);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 250ms var(--ease), color 250ms var(--ease);
+}
+/* Faint paper texture (Day only). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--paper-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.1'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E");
+}
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 500;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* ------------------------------------------------------------------
+   Type scale (BRIEF 3.2)
+   ------------------------------------------------------------------ */
+.t-wordmark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(5rem, 16vw, 15rem);
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+}
+.t-section {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3rem, 8vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+.t-numeral {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1;
+}
+.t-display-sm {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+.t-quote {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.005em;
+}
+.t-serif {
+  font-family: var(--font-serif);
+}
+.t-h3 {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.t-body {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+.t-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.t-label {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.measure {
+  max-width: 68ch;
+}
+.text-meta {
+  color: var(--meta);
+}
+
+/* ------------------------------------------------------------------
+   Layout (BRIEF 3.4)
+   ------------------------------------------------------------------ */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--maxw) + 2 * var(--margin));
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+}
+.section {
+  position: relative;
+  padding-block: 96px;
+}
+@media (min-width: 900px) {
+  .section {
+    padding-block: 160px;
+  }
+}
+.hairline {
+  border-color: var(--hairline);
+}
+.rule-t {
+  border-top: 1px solid var(--hairline);
+}
+.rule-b {
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* Section header: mono label, display title, one summary line. */
+.section-head .t-label {
+  color: var(--meta);
+}
+.section-head h2 {
+  margin-top: 16px;
+}
+.section-head p {
+  margin-top: 20px;
+}
+
+/* Ruled grid of cells, like a technical drawing. */
+.ruled {
+  display: grid;
+  border-top: 1px solid var(--hairline);
+  border-left: 1px solid var(--hairline);
+}
+.ruled > * {
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+/* ------------------------------------------------------------------
+   Buttons and links (BRIEF 3.5)
+   ------------------------------------------------------------------ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 20px;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-primary:hover {
+  background: var(--accent-2);
+}
+[data-theme="night"] .btn-primary:hover {
+  background: color-mix(in srgb, var(--accent) 85%, white);
+}
+.btn-ghost {
+  border-color: var(--text);
+  color: var(--text);
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+.btn .arrow {
+  transition: transform 200ms var(--ease);
+}
+.btn:hover .arrow {
+  transform: translateX(4px);
+}
+.arrow-down {
+  transition: transform 200ms var(--ease);
+}
+.btn:hover .arrow-down {
+  transform: translateY(3px);
+}
+
+/* Secondary link: hairline underline that draws left to right. */
+.link {
+  color: var(--accent-2);
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(var(--hairline), var(--hairline));
+  background-size: 0% 1px, 100% 1px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 250ms var(--ease);
+}
+.link:hover,
+.link:focus-visible {
+  background-size: 100% 1px, 100% 1px;
+}
+.link-plain {
+  color: inherit;
+  text-decoration: none;
+}
+.link-plain:hover {
+  color: var(--accent-2);
+}
+.tap {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tag {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px;
+  border: 1px solid var(--hairline);
+  color: var(--meta);
+}
+
+/* ------------------------------------------------------------------
+   Grain overlay (BRIEF 4.5). Static, never animated.
+   ------------------------------------------------------------------ */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Keep forms and the embed above the grain. */
+input,
+textarea,
+.isolate-from-grain {
+  position: relative;
+  z-index: 95;
+  isolation: isolate;
+}
+
+/* ------------------------------------------------------------------
+   Sparkle
+   ------------------------------------------------------------------ */
+.sparkle {
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  color: var(--accent);
+  flex: none;
+}
+
+/* ------------------------------------------------------------------
+   Preferences
+   ------------------------------------------------------------------ */
+@media (prefers-contrast: more) {
+  :root,
+  [data-theme="day"],
+  [data-theme="night"] {
+    --hairline: currentColor;
+    --grain-opacity: 0;
+    --paper-opacity: 0;
+  }
+  .ruled,
+  .ruled > *,
+  .rule-t,
+  .rule-b {
+    border-width: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}
+
+}

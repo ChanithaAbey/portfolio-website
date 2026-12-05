@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js / build
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# env
+.env*
+
+# OS / Windows
+desktop.ini
+Thumbs.db
+.DS_Store
+
+# test output
+test-results/
+playwright-report/
+blob-report/
+.lighthouse/
+
+# large source files (over 50 MB)
+references/*.psd
+*.psd
+
+# misc
+*.log
+.vercel
+
+# testing / misc
+/coverage
+*.pem
+.pnp.*

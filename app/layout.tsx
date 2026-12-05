@@ -1,0 +1,47 @@
+import type { Metadata, Viewport } from "next";
+import { Analytics } from "@vercel/analytics/next";
+import "@fontsource-variable/kalnia";
+import "./globals.css";
+import "./site.css";
+import { fontVars } from "@/lib/fonts";
+import { themeScript } from "@/lib/theme";
+import { baseMetadata, personJsonLd } from "@/lib/seo";
+import { SoundProvider } from "@/components/sound/SoundProvider";
+import { TransitionProvider } from "@/components/transitions/TransitionProvider";
+import { Nav } from "@/components/nav/Nav";
+import { Chrome } from "@/components/effects/Chrome";
+import { SkipLink } from "@/components/ui/SkipLink";
+
+export const metadata: Metadata = baseMetadata;
+
+export const viewport: Viewport = {
+  themeColor: [{ color: "#F6F5F1" }],
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html lang="en-GB" data-theme="day" className={fontVars} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <link rel="preload" href="/fonts/ruigslay/Ruigslay.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        />
+      </head>
+      <body>
+        <SoundProvider>
+          <TransitionProvider>
+            <SkipLink />
+            <Nav />
+            {children}
+            <Chrome />
+          </TransitionProvider>
+        </SoundProvider>
+        <Analytics />
+      </body>
+    </html>
+  );
+}
