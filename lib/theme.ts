@@ -7,7 +7,7 @@ export const SOUND_ASKED_KEY = "sound-asked"; // "1" once the prompt is answered
  * Runs in <head> before first paint. Day is the default regardless of OS setting;
  * only an explicit choice stored in localStorage switches to Night.
  */
-export const themeScript = `(function(){try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}})();`;
+export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}})();`;
 
 export function getTheme(): Theme {
   if (typeof document === "undefined") return "day";
