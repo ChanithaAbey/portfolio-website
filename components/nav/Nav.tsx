@@ -95,8 +95,9 @@ export function Nav() {
         data-testid="site-nav"
       >
         <div className="wrap flex items-center justify-between gap-4 h-16">
-          <Link href="/" className="nav-mark tap" aria-label="Chanitha, home">
+          <Link href="/" className="nav-mark tap">
             <Wordmark />
+            <span className="sr-only">, home</span>
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">

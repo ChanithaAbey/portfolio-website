@@ -9,7 +9,7 @@
  *   engraving  → ink line art: alpha = darkness (day: cobalt, multiplied; night: marble, screened)
  * Project covers (public/images/projects/<slug>.*)
  *   screenshot → Floyd-Steinberg dither, 2 px cells (day: cobalt on marble, night: aegean on obsidian)
- *   with face  → cobalt duotone instead (faces of real people are never dithered)
+ *   with face  → cobalt duotone JPG instead (faces of real people are never dithered)
  * Personal photos (content/photos.ts)
  *   → the LinkedIn-banner duotone: greyscale, shadows to cobalt, highlights to marble,
  *     lifted blacks, ~47% noise, ~29% paper texture; plus a tiny blurred placeholder
@@ -133,7 +133,7 @@ async function inkArt(g: Grey, ink: RGB, file: string) {
     px[i * 4 + 2] = ink[2];
     px[i * 4 + 3] = Math.round(a * 255);
   }
-  await sharp(px, { raw: { width: g.w, height: g.h, channels: 4 } }).png({ palette: true, colours: 24, compressionLevel: 9, dither: 0.6 }).toFile(file);
+  await sharp(px, { raw: { width: g.w, height: g.h, channels: 4 } }).png({ palette: true, colours: 12, compressionLevel: 9, effort: 10, dither: 0.3 }).toFile(file);
 }
 
 /**
@@ -234,10 +234,12 @@ async function processArt() {
       files.inkNight = rel(`${p.key}-ink-night.png`);
     }
     // Full image for the reveal (and the footer's inverted line art).
+    // Capped at 2000 px: it is a reveal layer or a footer band, never a hero.
     await base
       .clone()
-      .resize({ width: p.width * 2, withoutEnlargement: true })
-      .jpeg({ quality: 78, mozjpeg: true })
+      .resize({ width: Math.min(p.width * 2, 2000), withoutEnlargement: true })
+      .greyscale() // shown through grayscale() or inverted, so colour would be wasted bytes
+      .jpeg({ quality: 72, mozjpeg: true })
       .toFile(path.join(OUT_ART, `${p.key}-full.jpg`));
     files.mono = rel(`${p.key}-full.jpg`);
 
@@ -269,7 +271,7 @@ function rng(seed: number) {
 }
 
 /** The banner duotone. */
-async function duotone(file: string, out: string, mode: "day" | "night", maxW = 1600, grain = true) {
+async function duotone(file: string, out: string, mode: "day" | "night", maxW = 1600, grain = true, quality = 86) {
   const base = sharp(file).rotate();
   const g = await toGrey(base.clone().resize({ width: maxW, withoutEnlargement: true }));
   lift(g, 1);
@@ -305,7 +307,10 @@ async function duotone(file: string, out: string, mode: "day" | "night", maxW = 
       px[i * 3 + 1] = gg;
       px[i * 3 + 2] = b;
     }
-  await sharp(px, { raw: { width: g.w, height: g.h, channels: 3 } }).jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: "4:4:4" }).toFile(out);
+  // Photos keep full chroma (grain and fine duotone edges); project covers can use 4:2:0.
+  await sharp(px, { raw: { width: g.w, height: g.h, channels: 3 } })
+    .jpeg({ quality, mozjpeg: true, chromaSubsampling: quality >= 86 ? "4:4:4" : "4:2:0" })
+    .toFile(out);
 }
 
 async function processProjects() {
@@ -315,14 +320,12 @@ async function processProjects() {
     if (!fs.existsSync(src)) continue;
     const day = path.join(OUT_PROJ, `${p.slug}-day.png`);
     const night = path.join(OUT_PROJ, `${p.slug}-night.png`);
+    // Only one format per slug may exist; ProjectImage picks whichever is there.
+    for (const f of [day, night, day.replace(".png", ".jpg"), night.replace(".png", ".jpg")]) fs.rmSync(f, { force: true });
     if (p.cover.hasFace) {
-      // Never dither faces: cobalt duotone instead.
-      await duotone(src, day.replace(".png", ".jpg"), "day", 1280, false);
-      await duotone(src, night.replace(".png", ".jpg"), "night", 1280, false);
-      await sharp(day.replace(".png", ".jpg")).png({ compressionLevel: 9, palette: true, colours: 48 }).toFile(day);
-      await sharp(night.replace(".png", ".jpg")).png({ compressionLevel: 9, palette: true, colours: 48 }).toFile(night);
-      fs.rmSync(day.replace(".png", ".jpg"));
-      fs.rmSync(night.replace(".png", ".jpg"));
+      // Never dither faces: cobalt duotone instead, as JPG (continuous tone).
+      await duotone(src, day.replace(".png", ".jpg"), "day", 1280, false, 80);
+      await duotone(src, night.replace(".png", ".jpg"), "night", 1280, false, 80);
     } else {
       const img = sharp(src);
       const m = await img.metadata();

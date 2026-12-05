@@ -18,13 +18,13 @@ export function Hero() {
       <div className="sky" data-parallax="0.85" aria-hidden="true" />
       {/* 2. Engraved temple and clouds (0.9x) */}
       <div className="hero-engraving" data-parallax="0.9" aria-hidden="true">
-        <Art id="hero-temple" mode="ink" decorative className="hero-temple" />
+        <Art id="hero-temple" mode="ink" decorative eager className="hero-temple" />
       </div>
       {/* 5. Birds drifting (time-based, not scroll) */}
       <div className="birds" aria-hidden="true">
-        <Art id="bird" mode="dither" decorative className="bird bird-1" />
-        <Art id="bird" mode="dither" decorative className="bird bird-2" />
-        <Art id="bird" mode="dither" decorative className="bird bird-3" />
+        <Art id="bird" mode="dither" decorative eager className="bird bird-1" />
+        <Art id="bird" mode="dither" decorative eager className="bird bird-2" />
+        <Art id="bird" mode="dither" decorative eager className="bird bird-3" />
       </div>
 
       <div className="wrap hero-stage">
@@ -32,7 +32,7 @@ export function Hero() {
         <Lockup as="h1" className="hero-lockup t-wordmark" split />
         {/* 4. The statue in front of the lower half of the letters (1.1x) */}
         <div className="hero-statue" data-parallax="1.1">
-          <Art id="hero-daedalus" mode="dither" reveal className="statue-art" />
+          <Art id="hero-daedalus" mode="dither" reveal eager className="statue-art" />
           {caption ? <p className="t-label text-meta hero-fig">{caption}</p> : null}
         </div>
       </div>

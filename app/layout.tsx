@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { preload } from "react-dom";
 import { Analytics } from "@vercel/analytics/next";
 import "@fontsource-variable/kalnia";
 import "lenis/dist/lenis.css";
@@ -24,11 +25,12 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  // One preload for the display face (a literal <link> was emitted twice).
+  preload("/fonts/ruigslay/Ruigslay.woff2", { as: "font", type: "font/woff2", crossOrigin: "" });
   return (
     <html lang="en-GB" data-theme="day" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <link rel="preload" href="/fonts/ruigslay/Ruigslay.woff2" as="font" type="font/woff2" crossOrigin="" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
@@ -44,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <Chrome />
           </TransitionProvider>
         </SoundProvider>
-        <Analytics />
+        {process.env.VERCEL ? <Analytics /> : null}
       </body>
     </html>
   );

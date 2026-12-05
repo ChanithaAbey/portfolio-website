@@ -2,8 +2,19 @@
 
 import { useEffect, useState } from "react";
 
-const fmt = () =>
-  new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Colombo" }).format(new Date());
+/** Sri Lanka keeps UTC+05:30 all year (no daylight saving). */
+const OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * Colombo time as HH:MM. Plain arithmetic on a fixed offset: a time-zone
+ * Intl.DateTimeFormat would load ICU zone data on first use, a measurable
+ * stall on a slow phone just to print a clock.
+ */
+const fmt = () => {
+  const d = new Date(Date.now() + OFFSET_MS);
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+};
 
 /** Live Colombo local time. Renders a stable label until hydrated. */
 export function ColomboClock() {

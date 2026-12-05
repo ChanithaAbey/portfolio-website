@@ -321,7 +321,7 @@
 @media print {
   @page {
     size: A4;
-    margin: 12mm 14mm;
+    margin: 11mm 13mm;
   }
   html,
   body {
@@ -348,11 +348,11 @@
     max-width: none;
   }
   .cv .lockup {
-    font-size: 30pt !important;
+    font-size: 26pt !important;
     color: #1e3fe6 !important;
   }
   .cv h2 {
-    margin: 10pt 0 4pt;
+    margin: 8pt 0 3pt;
     padding-bottom: 2pt;
     font-size: 7.5pt;
     color: #333 !important;
@@ -361,12 +361,39 @@
   }
   .cv .t-body,
   .cv p,
-  .cv li {
-    font-size: 9pt;
-    line-height: 1.35;
+  .cv li,
+  .cv .t-small {
+    font-size: 8.3pt;
+    line-height: 1.27;
   }
   .cv-entry {
-    padding: 2pt 0;
+    font-size: 9pt;
+    line-height: 1.3;
+  }
+  .cv .t-serif {
+    font-size: 13pt;
+    margin-top: 4pt;
+  }
+  .cv .mt-6,
+  .cv .mt-8 {
+    margin-top: 6pt !important;
+  }
+  /* Short certificate lines sit in two columns. */
+  .cv-certs ul {
+    columns: 2;
+    column-gap: 18pt;
+  }
+  .cv-certs li {
+    break-inside: avoid;
+  }
+  .cv-entry {
+    padding: 1pt 0;
+  }
+  /* Paper is wider than a reading measure: use the full width. */
+  .cv .measure,
+  .cv p,
+  .cv-entry > * {
+    max-width: none !important;
   }
   .cv-entry + .cv-entry {
     border-top: 0;
@@ -376,14 +403,9 @@
     background: none !important;
     text-decoration: none;
   }
-  /* Show URLs after links, except mailto and in-page links. */
-  .cv a[href^="http"]::after {
-    content: " (" attr(href) ")";
-    font-family: var(--font-mono);
-    font-size: 7pt;
-    color: #444;
-    word-break: break-all;
-  }
+  /* Links stay clickable in a saved PDF, so long external URLs are not
+     spelled out (they cost a page). Short site addresses (case studies, the
+     proof letters) are printed, so a paper copy still points somewhere. */
   .cv a[data-print-url]::after {
     content: " (" attr(data-print-url) ")";
     font-family: var(--font-mono);
@@ -415,6 +437,9 @@
     gap: 20px;
     background: var(--bg);
     clip-path: inset(0 0 0 0);
+    /* Its counter changes text every few frames: keep that style, layout and
+       paint work inside the overlay instead of the whole document. */
+    contain: strict;
     animation: loader-out 250ms var(--ease) 950ms forwards;
   }
   .loader-meander {
@@ -451,6 +476,9 @@
      Letters start at opacity 0.001 so the wordmark still counts for LCP. */
   @media (prefers-reduced-motion: no-preference) {
     .hero-lockup [data-letter] {
+      /* Own layer per letter, so the blur and fade run on the compositor
+         rather than repainting the wordmark on the main thread every frame. */
+      will-change: filter, opacity;
       animation: wm-blur-in 1.1s var(--ease) both;
       animation-delay: calc(var(--n, 0) * 40ms + var(--intro, 0ms));
     }
@@ -689,6 +717,24 @@
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
       animation: loader-draw 1.2s var(--ease) 0.3s forwards;
+    }
+  }
+}
+
+/* The hero border draws in on load with CSS, after the wordmark starts. */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-meander path {
+      stroke-dasharray: 1;
+      animation: meander-draw 1.4s var(--ease) calc(300ms + var(--intro, 0ms)) both;
+    }
+  }
+  @keyframes meander-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
     }
   }
 }

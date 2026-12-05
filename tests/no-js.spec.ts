@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+
+test.use({ javaScriptEnabled: false });
+
+test("JS disabled: home shows all content @mobile", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
+  // Every section header, feat details, all leadership entries and every project are in the page and visible.
+  for (const t of ["About", "Achievements", "Projects", "Experience", "Skills", "Contact"]) {
+    await expect(page.getByRole("heading", { name: t, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("Team CipherX", { exact: false })).toBeVisible();
+  await expect(page.getByText("President of the 6S Committee", { exact: false })).toBeVisible();
+  for (const name of ["OptiLearn", "Medusa", "OptiConvo", "YarnOS"]) {
+    await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("I'm a second-year software engineering student", { exact: false })).toBeVisible();
+  await expect(page.getByTestId("cal-fallback")).toBeVisible();
+  // No loader without JS.
+  await expect(page.locator(".loader")).toBeHidden();
+});
+
+test("JS disabled: /cv shows all content", async ({ page }) => {
+  await page.goto("/cv");
+  for (const t of ["Highlights", "Experience", "Projects", "Leadership", "Education", "Skills", "Certifications and memberships"]) {
+    await expect(page.getByRole("heading", { name: t, exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("chanitha.abey22@gmail.com").first()).toBeVisible();
+});

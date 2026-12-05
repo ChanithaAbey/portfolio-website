@@ -110,11 +110,9 @@ function setupParallax() {
 function setupMeander() {
   gsap.utils.toArray<SVGPathElement>("[data-meander]").forEach((path) => {
     const svg = path.ownerSVGElement ?? path;
-    // The hero border sits on the first screen: draw it in on load rather than by scroll.
-    if (!below(svg) && svg.getBoundingClientRect().top < window.innerHeight * 0.6) {
-      gsap.fromTo(path, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: GSAP_EASE, delay: 0.3 });
-      return;
-    }
+    // The hero border draws in with CSS on load (site.css); anything already
+    // on screen when motion starts stays drawn.
+    if (svg.closest(".hero") || !below(svg)) return;
     gsap.fromTo(
       path,
       { strokeDasharray: 1, strokeDashoffset: 1 },
@@ -127,8 +125,28 @@ function setupMeander() {
   });
 }
 
+/**
+ * Fit each slab's sticky top to the viewport: a slab taller than the screen
+ * sticks only once its bottom is visible, so its links are always reachable.
+ */
+function fitSlabs() {
+  gsap.utils.toArray<HTMLElement>("[data-slab]").forEach((item) => {
+    item.style.top = "";
+    const base = parseFloat(getComputedStyle(item).top) || 0;
+    const room = window.innerHeight - item.offsetHeight - 16;
+    item.style.top = `${Math.min(base, room)}px`;
+  });
+}
+
+function unfitSlabs() {
+  ScrollTrigger.removeEventListener("refreshInit", fitSlabs);
+  gsap.utils.toArray<HTMLElement>("[data-slab]").forEach((item) => (item.style.top = ""));
+}
+
 function setupSlabs() {
   const items = gsap.utils.toArray<HTMLElement>("[data-slab]");
+  fitSlabs();
+  ScrollTrigger.addEventListener("refreshInit", fitSlabs);
   items.forEach((item, i) => {
     const next = items[i + 1];
     const slab = item.querySelector<HTMLElement>(".slab");
@@ -255,6 +273,7 @@ export function startMotion() {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   const onChange = () => {
     if (mq.matches) {
+      unfitSlabs();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -263,6 +282,7 @@ export function startMotion() {
   mq.addEventListener("change", onChange);
 
   return () => {
+    unfitSlabs();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

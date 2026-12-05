@@ -37,8 +37,10 @@ function Drafting() {
 export function ProjectImage({ project, priority = false }: { project: Project; priority?: boolean }) {
   const { cover, slug, name } = project;
   const base = `/images/generated/projects/${slug}`;
-  const day = `${base}-day.png`;
-  const night = `${base}-night.png`;
+  // Dithers are PNG; duotones (covers showing a face) are JPG.
+  const ext = exists(`${base}-day.jpg`) ? "jpg" : "png";
+  const day = `${base}-day.${ext}`;
+  const night = `${base}-night.${ext}`;
   const hasTreated = exists(day) && exists(night);
 
   if (!exists(cover.src)) {
@@ -56,7 +58,7 @@ export function ProjectImage({ project, priority = false }: { project: Project; 
 
   return (
     <div className="project-img">
-      <Reveal className="project-reveal" style={vars} a11y={{ role: "img", "aria-label": cover.alt }}>
+      <Reveal className="project-reveal" style={vars} a11y={{ role: "img", "aria-label": cover.alt }} lazy={!priority}>
         <span className="art-layer project-full">
           <Image src={cover.src} alt="" fill sizes="(min-width: 900px) 50vw, 100vw" className="object-cover object-left-top" priority={priority} />
         </span>

@@ -31,6 +31,11 @@ export const plexMono = IBM_Plex_Mono({
   variable: "--font-plex",
   display: "swap",
   preload: false,
+  // The generated fallback is Arial at 134.6%, far wider than a monospace face in
+  // uppercase labels, so labels rewrapped (and shifted the page) when Plex arrived.
+  // "Plex Mono Fallback" (globals.css) is a local monospace face of the same advance.
+  adjustFontFallback: false,
+  fallback: ["Plex Mono Fallback", "ui-monospace", "monospace"],
 });
 
 export const fontVars = `${switzer.variable} ${instrument.variable} ${plexMono.variable}`;

@@ -1,5 +1,18 @@
 @import "tailwindcss";
 
+/* Metric-matched stand-in for IBM Plex Mono (advance 600/1000 em, ascent 1025,
+   descent 275): every face listed has the same 600-unit advance except
+   Consolas (550), which only makes labels narrower, never rewrap. */
+@font-face {
+  font-family: "Plex Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Roboto Mono"), local("Droid Sans Mono"),
+    local("Liberation Mono"), local("Menlo"), local("DejaVu Sans Mono"), local("Consolas");
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+  size-adjust: 100%;
+}
+
 /* ------------------------------------------------------------------
    Display face. Ruigslay is self-hosted; if the file is missing the
    browser falls through to Kalnia (OFL) automatically.
@@ -143,7 +156,11 @@ body::before {
   z-index: -1;
   pointer-events: none;
   opacity: var(--paper-opacity);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.012' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.4 1.1'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23p)'/%3E%3C/svg%3E");
+  /* Pre-rendered from an feTurbulence SVG (pnpm assets:textures): a live
+     filter would be re-rasterised on every repaint, the costliest part of a
+     first frame on a slow phone. */
+  background-image: url("/images/paper.png");
+  background-size: 300px 300px;
 }
 ::selection {
   background: var(--accent);
@@ -415,7 +432,9 @@ svg {
   pointer-events: none;
   opacity: var(--grain-opacity);
   mix-blend-mode: var(--grain-blend);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Pre-rendered fractal noise (pnpm assets:textures); see body::before. */
+  background-image: url("/images/grain.png");
+  background-size: 220px 220px;
 }
 /* Keep forms and the embed above the grain. */
 input,

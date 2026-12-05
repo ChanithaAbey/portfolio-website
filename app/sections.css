@@ -53,6 +53,15 @@
     background-image: var(--art-full);
     filter: grayscale(1) contrast(1.05);
   }
+  /* The colour layer is fetched only once a reveal is first used. */
+  .reveal:not(.is-armed):not(.is-full) .art-full {
+    background-image: none;
+  }
+  /* Lazy artwork: no image until LazyArt marks it near the viewport.
+     Without JS, data-js is absent and everything loads normally. */
+  html[data-js] [data-lazy]:not(.is-near) .art-layer {
+    background-image: none !important;
+  }
   .art-dither .art-top {
     image-rendering: pixelated;
   }
@@ -169,6 +178,7 @@
     width: 56px;
     opacity: 0.7;
     animation: bird-drift 60s linear infinite;
+    will-change: transform;
   }
   .bird-1 {
     top: 16%;
@@ -213,16 +223,34 @@
     z-index: 3;
     width: min(62vw, 340px);
     margin: -14vw auto 0;
+  }
+  /* The fade belongs to the artwork, not the box: a mask on the box would
+     also hide the caption, which sits just outside it. */
+  .statue-art {
     -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
   }
   .hero-fig {
     position: absolute;
-    right: 0;
     bottom: 12%;
     writing-mode: vertical-rl;
     transform: rotate(180deg);
     font-size: 0.625rem;
+    /* Just outside the statue's right edge, on the plain sky, never over the
+       dither; on a phone it wraps into two short columns below the wordmark. */
+    right: -36px;
+    bottom: 6%;
+    max-height: 70%;
+  }
+  @media (min-width: 900px) {
+    .hero-fig {
+      bottom: 12%;
+      max-height: none;
+      white-space: nowrap;
+      /* On a wide screen it crosses the temple engraving: a plain strip keeps it legible. */
+      background: var(--bg);
+      padding: 6px 3px;
+    }
   }
   .hero-foot {
     position: relative;
@@ -261,15 +289,29 @@
     height: 8px;
     border-radius: 9999px;
     background: var(--deco);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--deco) 60%, transparent);
+    position: relative;
+  }
+  /* The pulse is a ring that scales and fades: transform and opacity only,
+     so it runs on the compositor instead of repainting every frame. */
+  .status-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--deco);
+    opacity: 0;
     animation: pulse 2.4s var(--ease) infinite;
+    will-change: transform, opacity;
   }
   @keyframes pulse {
-    70% {
-      box-shadow: 0 0 0 8px transparent;
+    0% {
+      transform: scale(1);
+      opacity: 0.6;
     }
+    70%,
     100% {
-      box-shadow: 0 0 0 0 transparent;
+      transform: scale(3);
+      opacity: 0;
     }
   }
   .hero-meander {
@@ -324,6 +366,7 @@
     display: flex;
     width: max-content;
     animation: marquee 80s linear infinite;
+    will-change: transform;
   }
   .marquee:hover .marquee-track,
   .marquee:focus-within .marquee-track {
@@ -370,7 +413,7 @@
       row-gap: 10px;
     }
     .bird,
-    .status-dot {
+    .status-dot::after {
       animation: none;
     }
   }
@@ -667,12 +710,21 @@
   .slabs {
     position: relative;
   }
+  /* A plain list by default (no JS, reduced motion). The motion layer sets
+     data-motion="full" and fits each slab's sticky top to the viewport, so a
+     slab taller than the screen pins only once its bottom (and links) is in view. */
   .slab-item {
-    position: sticky;
-    top: calc(88px + var(--i) * 14px);
+    position: relative;
     transform-origin: center top;
   }
   .slab-item + .slab-item {
+    margin-top: 24px;
+  }
+  html[data-motion="full"] .slab-item {
+    position: sticky;
+    top: calc(88px + var(--i) * 14px);
+  }
+  html[data-motion="full"] .slab-item + .slab-item {
     margin-top: 12vh;
   }
   .slab-item:last-child {
@@ -717,22 +769,12 @@
     padding-left: 14px;
     border-left: 2px solid var(--accent);
   }
-  @media (max-width: 899px), (prefers-reduced-motion: reduce) {
-    .slab-item {
-      position: relative;
-      top: auto;
-    }
-    .slab-item + .slab-item {
-      margin-top: 24px;
-    }
-  }
-  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
+  @media (max-width: 899px) {
     /* Shorter pin distances on small screens. */
-    .slab-item {
-      position: sticky;
+    html[data-motion="full"] .slab-item {
       top: calc(72px + var(--i) * 8px);
     }
-    .slab-item + .slab-item {
+    html[data-motion="full"] .slab-item + .slab-item {
       margin-top: 6vh;
     }
   }
@@ -873,6 +915,13 @@
   @media (max-width: 899px) {
     .voyage-ship {
       display: none;
+    }
+  }
+  /* Reduced motion: the ship rests at the top of the spine instead of travelling with the page. */
+  @media (prefers-reduced-motion: reduce) {
+    .voyage-ship {
+      position: relative;
+      top: 0;
     }
   }
   .voyage-groups > section + section {
@@ -1175,5 +1224,56 @@
   .credits-panel .colophon-link {
     min-height: 0;
     display: inline;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Hero art as masks (BRIEF 12: the LCP element is the wordmark text).
+   Each dither and ink file is one colour on transparent (the theme accent,
+   or cobalt / marble for ink), so filling the element with that colour
+   through the image as a mask draws the same pixels. A mask is not a
+   largest-contentful-paint candidate, so the wordmark is.
+   ------------------------------------------------------------------ */
+@layer components {
+  .hero .art-dither {
+    --art-ink: var(--accent);
+  }
+  .hero .art-ink {
+    --art-ink: var(--cobalt);
+  }
+  [data-theme="night"] .hero .art-ink {
+    --art-ink: var(--marble);
+  }
+  .hero .art-dither .art-top,
+  .hero .art-ink .art-top,
+  [data-theme="night"] .hero .art-dither .art-top,
+  [data-theme="night"] .hero .art-ink .art-top {
+    background-image: none;
+    background-color: var(--art-ink);
+    -webkit-mask-image: var(--art-day);
+    mask-image: var(--art-day);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center bottom;
+    mask-position: center bottom;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+  }
+  /* The statue keeps its cursor circle: both masks, intersected. */
+  .hero .reveal .reveal-top,
+  [data-theme="night"] .hero .reveal .reveal-top {
+    -webkit-mask-image: var(--art-day), radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--r) - 1px), #000 var(--r));
+    mask-image: var(--art-day), radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--r) - 1px), #000 var(--r));
+    -webkit-mask-position: center bottom, 0 0;
+    mask-position: center bottom, 0 0;
+    -webkit-mask-size: contain, 100% 100%;
+    mask-size: contain, 100% 100%;
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  @media (forced-colors: active) {
+    .hero .art-top {
+      forced-color-adjust: none;
+    }
   }
 }

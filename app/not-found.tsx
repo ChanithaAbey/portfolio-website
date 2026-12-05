@@ -15,7 +15,7 @@ export default function NotFound() {
     <main id="main" className="lost">
       <div className="wrap lost-grid">
         <div className="lost-art">
-          <Art id="minotaur" mode="dither" reveal />
+          <Art id="minotaur" mode="dither" reveal eager />
         </div>
         <div className="lost-copy">
           <p className="t-label text-meta">404 / Labyrinth</p>

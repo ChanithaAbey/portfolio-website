@@ -216,7 +216,7 @@ export default function CvPage() {
             </dl>
           </section>
 
-          <section aria-labelledby="cv-certs">
+          <section aria-labelledby="cv-certs" className="cv-certs">
             <h2 id="cv-certs">Certifications and memberships</h2>
             <ul className="cv-list t-small">
               {certifications.map((c) => (

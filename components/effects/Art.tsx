@@ -14,6 +14,8 @@ type Props = {
   dataParallax?: string;
   /** Fallback when the asset has not been fetched yet. */
   fallback?: React.ReactNode;
+  /** Load immediately (first screen). Everything else waits until it is near the viewport. */
+  eager?: boolean;
 };
 
 const url = (p?: string) => (p ? `url("${p}")` : undefined);
@@ -22,7 +24,7 @@ const url = (p?: string) => (p ? `url("${p}")` : undefined);
  * Public-domain museum art. Theme variants are CSS background images switched
  * by [data-theme], so only the active theme's file is downloaded.
  */
-export function Art({ id, className = "", mode = "dither", reveal = false, decorative = false, style, dataParallax, fallback = null }: Props) {
+export function Art({ id, className = "", mode = "dither", reveal = false, decorative = false, style, dataParallax, fallback = null, eager = false }: Props) {
   const art = getArt(id);
   if (!art) return <>{fallback}</>;
   const credit = getCredit(id);
@@ -41,14 +43,14 @@ export function Art({ id, className = "", mode = "dither", reveal = false, decor
 
   if (mode === "dither" && reveal && art.files.mono) {
     return (
-      <Reveal className={`art art-dither ${className}`} style={vars} a11y={a11y} dataParallax={dataParallax}>
+      <Reveal className={`art art-dither ${className}`} style={vars} a11y={a11y} dataParallax={dataParallax} lazy={!eager}>
         <span className="art-layer art-full" />
         <span className="art-layer art-top reveal-top" />
       </Reveal>
     );
   }
   return (
-    <span className={`art art-${mode} ${className}`} style={vars} data-parallax={dataParallax} {...a11y}>
+    <span className={`art art-${mode} ${className}`} style={vars} data-parallax={dataParallax} data-lazy={eager ? undefined : ""} {...a11y}>
       <span className="art-layer art-top" />
     </span>
   );

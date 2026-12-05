@@ -6,20 +6,24 @@ import { useSound } from "@/components/sound/SoundProvider";
 import { useTransition } from "@/components/transitions/TransitionProvider";
 import { getTheme, restoreRootAttributes, setTheme, type Theme } from "@/lib/theme";
 
-/** Square two-state switch with mono labels. A real button with aria-pressed. */
+/**
+ * Square two-state switch with mono labels. A real button with aria-pressed.
+ * Its name is the visible text plus a hidden hint, so voice users can say what
+ * they see (WCAG 2.5.3, label in name).
+ */
 function Switch({
   left,
   right,
   pressed,
   onClick,
-  label,
+  hint,
   testId,
 }: {
   left: string;
   right: string;
   pressed: boolean;
   onClick: () => void;
-  label: string;
+  hint: string;
   testId: string;
 }) {
   return (
@@ -27,13 +31,13 @@ function Switch({
       type="button"
       className="switch t-label"
       aria-pressed={pressed}
-      aria-label={label}
       onClick={onClick}
       data-testid={testId}
     >
       <span className={pressed ? "" : "is-on"}>{left}</span>
       <span aria-hidden="true" className="switch-sep">/</span>
       <span className={pressed ? "is-on" : ""}>{right}</span>
+      <span className="sr-only">, {hint}</span>
     </button>
   );
 }
@@ -61,7 +65,7 @@ export function Switches({ className = "" }: { className?: string }) {
         left="Story"
         right="Recruiter"
         pressed={isCv}
-        label="Recruiter view"
+        hint="recruiter view"
         testId="switch-recruiter"
         onClick={() => {
           play(isCv ? "toggleOff" : "toggleOn");
@@ -74,7 +78,7 @@ export function Switches({ className = "" }: { className?: string }) {
         left="Day"
         right="Night"
         pressed={theme === "night"}
-        label="Night mode"
+        hint="night mode"
         testId="switch-theme"
         onClick={() => {
           const next = theme === "night" ? "day" : "night";
@@ -87,7 +91,7 @@ export function Switches({ className = "" }: { className?: string }) {
         left="Sound off"
         right="On"
         pressed={enabled}
-        label="Sound"
+        hint="sound"
         testId="switch-sound"
         onClick={() => setEnabled(!enabled)}
       />

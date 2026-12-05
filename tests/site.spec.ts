@@ -1,0 +1,141 @@
+import { expect, test } from "@playwright/test";
+import { audioCount, countAudio, quiet, slugs } from "./helpers";
+
+test.beforeEach(async ({ context }) => quiet(context));
+
+test.describe("routes render", () => {
+  test("home @mobile", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
+    for (const id of ["about", "feats", "work", "experience", "skills", "contact"]) {
+      await expect(page.locator(`#${id}`)).toBeAttached();
+    }
+  });
+
+  test("/cv @mobile", async ({ page }) => {
+    await page.goto("/cv");
+    await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
+    for (const h of ["Highlights", "Experience", "Projects", "Leadership", "Education", "Skills"]) {
+      await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
+    }
+  });
+
+  for (const slug of slugs) {
+    test(`/work/${slug}`, async ({ page }) => {
+      const res = await page.goto(`/work/${slug}`);
+      expect(res?.status()).toBe(200);
+      await expect(page.locator("h1")).toBeVisible();
+      for (const h of ["The problem", "Constraints", "What I built", "How it works", "What happened", "What I'd change"]) {
+        await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
+      }
+      await expect(page.getByText("TODO(chanitha)")).toBeVisible();
+      await expect(page.getByRole("link", { name: /Next project/ })).toBeVisible();
+    });
+  }
+
+  test("404", async ({ page }) => {
+    const res = await page.goto("/no-such-page");
+    expect(res?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Lost" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Back to the start/ })).toHaveAttribute("href", "/");
+  });
+});
+
+test("nav anchors scroll to their sections", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  for (const [label, id] of [
+    ["Feats", "feats"],
+    ["Experience", "experience"],
+    ["Contact", "contact"],
+    ["Work", "work"],
+  ] as const) {
+    // The nav hides while scrolling down; a short scroll up brings it back, as for a visitor.
+    await page.mouse.wheel(0, -120);
+    await expect(page.getByTestId("site-nav")).toBeInViewport();
+    await page.getByTestId("site-nav").getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect
+      .poll(async () => page.evaluate((i) => Math.round(document.getElementById(i)!.getBoundingClientRect().top), id), { timeout: 4000 })
+      .toBeLessThan(120);
+  }
+});
+
+test("theme toggle persists across reloads", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+  await page.getByTestId("switch-theme").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+  await expect(page.getByTestId("switch-theme")).toHaveAttribute("aria-pressed", "true");
+  await page.goto("/cv");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "night");
+});
+
+test("sound is silent by default and the switch persists", async ({ page, context }) => {
+  await countAudio(context);
+  await page.goto("/");
+  // Interact the way a visitor would, with sound still off.
+  await page.getByTestId("site-nav").getByRole("link", { name: "Work", exact: true }).hover();
+  await page.getByTestId("hero-cv").hover();
+  await page.mouse.click(5, 400);
+  await page.waitForTimeout(500);
+  expect(await audioCount(page)).toBe(0);
+  await expect(page.getByTestId("switch-sound")).toHaveAttribute("aria-pressed", "false");
+
+  await page.getByTestId("switch-sound").click();
+  await expect(page.getByTestId("switch-sound")).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.getByTestId("switch-sound")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("sound prompt asks once", async ({ browser }) => {
+  const context = await browser.newContext();
+  await context.addInitScript(() => sessionStorage.setItem("loaded", "1"));
+  await countAudio(context);
+  const page = await context.newPage();
+  await page.goto("/");
+  const prompt = page.getByTestId("sound-prompt");
+  await expect(prompt).toBeVisible({ timeout: 4000 });
+  await prompt.getByRole("button", { name: /No thanks/ }).click();
+  await expect(prompt).toBeHidden();
+  expect(await audioCount(page)).toBe(0);
+  await page.reload();
+  await page.waitForTimeout(2200);
+  await expect(prompt).toBeHidden();
+  await context.close();
+});
+
+test("CV download links exist @mobile", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByTestId("hero-cv")).toHaveAttribute("href", "/chanitha-cv.pdf");
+  await page.goto("/cv");
+  await expect(page.getByTestId("cv-download")).toHaveAttribute("href", "/chanitha-cv.pdf");
+  const res = await page.request.get("/chanitha-cv.pdf");
+  expect(res.status()).toBe(200);
+  for (const doc of ["/docs/deans-list.pdf", "/docs/scholarship-letter.pdf"]) {
+    await expect(page.locator(`a[href="${doc}"]`).first()).toBeAttached();
+    expect((await page.request.get(doc)).status()).toBe(200);
+  }
+});
+
+test("contact shows the cal.com embed or the fallback link", async ({ page }) => {
+  await page.goto("/#contact");
+  await expect(page.getByTestId("cal-fallback")).toHaveAttribute("href", "https://cal.com/chanitha");
+  await page.getByRole("button", { name: /Book a 30-minute call/ }).click();
+  const embed = page.locator("iframe[src*='cal.com']");
+  // Either is acceptable: the live embed, or the plain link if cal.com cannot load.
+  await expect(embed.or(page.getByTestId("cal-fallback")).first()).toBeVisible({ timeout: 15000 });
+});
+
+test("page transition to a case study and back @mobile", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("a[href='/work/medusa']").first().click();
+  await expect(page).toHaveURL(/\/work\/medusa$/);
+  await expect(page.locator("h1")).toHaveText("Medusa");
+  await expect(page.locator(".transition-canvas")).toBeHidden();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+});

@@ -15,6 +15,7 @@ export function Reveal({
   a11y,
   dataParallax,
   radius = 140,
+  lazy = false,
 }: {
   children: ReactNode;
   className?: string;
@@ -22,9 +23,13 @@ export function Reveal({
   a11y?: Record<string, unknown>;
   dataParallax?: string;
   radius?: number;
+  /** Defer the artwork until it is near the viewport (see LazyArt). */
+  lazy?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [full, setFull] = useState(false);
+  // The colour layer's image is attached only once the reveal is first used.
+  const [armed, setArmed] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -32,12 +37,15 @@ export function Reveal({
     const fine = hasFinePointer();
     const reduced = prefersReducedMotion();
     if (!fine) return; // tap handled by onClick
+    const arm = () => setArmed(true);
+    el.addEventListener("pointerenter", arm, { once: true });
     if (reduced) {
       const on = () => setFull(true);
       const off = () => setFull(false);
       el.addEventListener("pointerenter", on);
       el.addEventListener("pointerleave", off);
       return () => {
+        el.removeEventListener("pointerenter", arm);
         el.removeEventListener("pointerenter", on);
         el.removeEventListener("pointerleave", off);
       };
@@ -80,6 +88,7 @@ export function Reveal({
     el.addEventListener("pointerleave", leave);
     return () => {
       cancelAnimationFrame(raf);
+      el.removeEventListener("pointerenter", arm);
       el.removeEventListener("pointerenter", enter);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerleave", leave);
@@ -89,11 +98,15 @@ export function Reveal({
   return (
     <span
       ref={ref}
-      className={`reveal ${full ? "is-full" : ""} ${className}`}
+      className={`reveal ${full ? "is-full" : ""} ${armed ? "is-armed" : ""} ${className}`}
       style={style}
       data-parallax={dataParallax}
+      data-lazy={lazy ? "" : undefined}
       onClick={() => {
-        if (!hasFinePointer()) setFull((f) => !f);
+        if (!hasFinePointer()) {
+          setArmed(true);
+          setFull((f) => !f);
+        }
       }}
       {...a11y}
     >
