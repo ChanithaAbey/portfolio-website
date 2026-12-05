@@ -5,23 +5,25 @@ import { Sparkle } from "./Sparkle";
  * SVG positioned over a dotless "ı", so it survives a font swap. Screen readers
  * get the plain name; the visual glyphs are aria-hidden.
  */
+const n = (i: number) => ({ "--n": i }) as React.CSSProperties;
+
 export function WordmarkWord({ split = false }: { split?: boolean }) {
-  const letters = (s: string) =>
+  const letters = (s: string, from: number) =>
     split
       ? s.split("").map((ch, i) => (
-          <span key={i} className="wm-letter" data-letter>
+          <span key={i} className="wm-letter" data-letter style={n(from + i)}>
             {ch}
           </span>
         ))
       : s;
   return (
     <span className="wm-word" aria-hidden="true">
-      {letters("Chan")}
-      <span className="wm-i" data-letter={split ? "" : undefined}>
+      {letters("Chan", 0)}
+      <span className="wm-i" data-letter={split ? "" : undefined} style={split ? n(4) : undefined}>
         ı
         <Sparkle className="wm-sparkle" />
       </span>
-      {letters("tha")}
+      {letters("tha", 5)}
     </span>
   );
 }
@@ -58,7 +60,7 @@ export function Lockup({
       <span className="lockup-line lockup-2" aria-hidden="true">
         {split
           ? "Abeygunawardena".split("").map((ch, i) => (
-              <span key={i} className="wm-letter" data-letter>
+              <span key={i} className="wm-letter" data-letter style={n(8 + i)}>
                 {ch}
               </span>
             ))

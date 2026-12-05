@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "@fontsource-variable/kalnia";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./site.css";
 import "./sections.css";
@@ -12,6 +13,7 @@ import { TransitionProvider } from "@/components/transitions/TransitionProvider"
 import { Nav } from "@/components/nav/Nav";
 import { Chrome } from "@/components/effects/Chrome";
 import { SkipLink } from "@/components/ui/SkipLink";
+import { Loader } from "@/components/effects/Loader";
 
 export const metadata: Metadata = baseMetadata;
 
@@ -35,6 +37,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SoundProvider>
           <TransitionProvider>
+            <Loader />
             <SkipLink />
             <Nav />
             {children}

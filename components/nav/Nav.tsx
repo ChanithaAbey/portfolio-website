@@ -57,6 +57,7 @@ export function Nav() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const btn = menuBtn.current;
     sheetRef.current?.querySelector<HTMLElement>("a,button")?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);
@@ -77,7 +78,7 @@ export function Nav() {
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
-      menuBtn.current?.focus();
+      btn?.focus();
     };
   }, [open]);
 

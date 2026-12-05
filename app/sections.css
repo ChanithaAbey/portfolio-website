@@ -683,8 +683,18 @@
     border: 1px solid var(--hairline);
   }
   .slab-inner {
+    position: relative;
     display: grid;
     grid-template-columns: 1fr;
+  }
+  /* Covered slabs dim slightly (--dim is scrubbed 0 to 1 by MotionRoot). */
+  .slab-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: calc(var(--dim, 0) * 0.08);
+    pointer-events: none;
   }
   @media (min-width: 900px) {
     .slab-inner {
@@ -756,12 +766,14 @@
   .project-img {
     position: relative;
     overflow: hidden;
-    min-height: 260px;
+    aspect-ratio: 16 / 10;
     border-bottom: 1px solid var(--hairline);
     background: var(--bg);
   }
   @media (min-width: 900px) {
     .project-img {
+      aspect-ratio: auto;
+      min-height: 260px;
       border-bottom: 0;
       border-right: 1px solid var(--hairline);
     }
@@ -1103,7 +1115,7 @@
   }
   .colophon-mark {
     color: var(--footer-text);
-    font-size: clamp(4rem, 19.2vw, 18rem);
+    font-size: min(calc((100vw - 2 * var(--margin)) / 5), 18rem);
     line-height: 0.86;
   }
   .coast {

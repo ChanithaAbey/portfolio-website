@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSound } from "@/components/sound/SoundProvider";
 import { useTransition } from "@/components/transitions/TransitionProvider";
-import { getTheme, setTheme, type Theme } from "@/lib/theme";
+import { getTheme, restoreRootAttributes, setTheme, type Theme } from "@/lib/theme";
 
 /** Square two-state switch with mono labels. A real button with aria-pressed. */
 function Switch({
@@ -45,6 +45,7 @@ export function Switches({ className = "" }: { className?: string }) {
   const [theme, setThemeState] = useState<Theme>("day");
 
   useEffect(() => {
+    restoreRootAttributes();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync with the attribute the head script set
     setThemeState(getTheme());
     const on = (e: Event) => setThemeState((e as CustomEvent<Theme>).detail);

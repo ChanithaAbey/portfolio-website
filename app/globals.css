@@ -131,6 +131,8 @@ body {
   color: var(--text);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  /* Decorative artefacts may hang past the edge; clip (not hidden) keeps sticky slabs working. */
+  overflow-x: clip;
   transition: background-color 250ms var(--ease), color 250ms var(--ease);
 }
 /* Faint paper texture (Day only). */
@@ -192,7 +194,8 @@ svg {
 .t-wordmark {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(5rem, 16vw, 15rem);
+  /* "Chanitha" sets about 4.8em wide in Ruigslay; dividing by 5 leaves room for a desktop scrollbar inside 100vw. */
+  font-size: min(calc((100vw - 2 * var(--margin)) / 5), 15rem);
   line-height: 0.85;
   letter-spacing: -0.01em;
 }

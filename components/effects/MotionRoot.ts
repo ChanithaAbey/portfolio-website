@@ -1,4 +1,271 @@
-// Placeholder until step 4: motion is wired here (GSAP + ScrollTrigger + Lenis).
+/**
+ * The motion layer (BRIEF 7). Loaded lazily after hydration by MotionLoader, so
+ * nothing here can delay content. Every effect starts from what the server
+ * rendered (fully visible, final values, meander drawn) and only animates
+ * things that are still below the fold, so a slow or failed load shows
+ * nothing broken.
+ *
+ * Under prefers-reduced-motion this does nothing at all: native scroll, no
+ * parallax, no pinning (CSS turns the slabs into a list), final numbers,
+ * meander fully drawn.
+ *
+ * Effects (and where they live):
+ *   Lenis smooth scroll ............ whole page (lerp 0.1, wheelMultiplier 1)
+ *   Parallax [data-parallax] ........ hero layers 0.85x to 1.1x; Nike, Athena
+ *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
+ *   Meander [data-meander] .......... dashoffset scrubbed by scroll
+ *   Stacking slabs [data-slab] ...... the covered slab scales to 0.94 and dims
+ *   Reveals [data-reveal] ........... 12 px fade-up on entry
+ *   Word reveal [data-words] ........ Origin last sentence, Contact summary
+ *   Scramble [data-scramble] ........ Skills mono labels, once
+ *   Count-up [data-count] ........... Feats figures, once
+ * The hero blur-in and the loader are CSS (site.css), so they run before this loads.
+ */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { GSAP_EASE, prefersReducedMotion, scrambleText } from "@/lib/motion";
+
+gsap.registerPlugin(ScrollTrigger);
+
+
+const below = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
+const fmt = new Intl.NumberFormat("en-GB");
+
+let lenis: Lenis | null = null;
+/** For other client code (transitions, Nav) that needs to scroll programmatically. */
+export const getLenis = () => lenis;
+
+function setupLenis() {
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+  lenis.on("scroll", ScrollTrigger.update);
+  const raf = (t: number) => lenis?.raf(t * 1000);
+  gsap.ticker.add(raf);
+  gsap.ticker.lagSmoothing(0);
+
+  // In-page anchors: smooth scroll, then move focus to the target like a native jump.
+  const onClick = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+    if (!a || a.target || a.classList.contains("skip-link")) return;
+    const url = new URL(a.href, location.href);
+    if (url.pathname !== location.pathname || !url.hash) return;
+    const target = url.hash === "#top" ? document.getElementById("top") : document.getElementById(decodeURIComponent(url.hash.slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    history.pushState(null, "", url.hash);
+    lenis?.scrollTo(target, {
+      // Lenis already honours scroll-padding-top (80 px, globals.css) for the fixed nav.
+      duration: 1.2,
+      onComplete: () => {
+        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      },
+    });
+  };
+  document.addEventListener("click", onClick);
+
+  return () => {
+    document.removeEventListener("click", onClick);
+    gsap.ticker.remove(raf);
+    lenis?.destroy();
+    lenis = null;
+  };
+}
+
+function setupParallax() {
+  const hero = document.querySelector<HTMLElement>(".hero");
+  gsap.utils.toArray<HTMLElement>("[data-parallax]").forEach((el) => {
+    const rate = parseFloat(el.dataset.parallax || "1");
+    if (!rate || rate === 1) return;
+    const inHero = hero?.contains(el);
+    if (inHero && hero) {
+      // Within the hero: a layer at rate r moves (r - 1) times the scroll distance.
+      gsap.to(el, {
+        y: () => (1 - rate) * hero.offsetHeight,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+      });
+    } else {
+      // Elsewhere: a gentle offset across the element's pass through the viewport.
+      const travel = (1 - rate) * window.innerHeight;
+      gsap.fromTo(
+        el,
+        { y: -travel / 2 },
+        { y: travel / 2, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+      );
+    }
+  });
+
+  gsap.utils.toArray<HTMLElement>("[data-drift]").forEach((el, i) => {
+    const d = 18 + (i % 3) * 6;
+    gsap.fromTo(
+      el,
+      { y: d, rotate: i % 2 ? -2 : 2 },
+      { y: -d, rotate: i % 2 ? 2 : -2, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } },
+    );
+  });
+}
+
+function setupMeander() {
+  gsap.utils.toArray<SVGPathElement>("[data-meander]").forEach((path) => {
+    const svg = path.ownerSVGElement ?? path;
+    // The hero border sits on the first screen: draw it in on load rather than by scroll.
+    if (!below(svg) && svg.getBoundingClientRect().top < window.innerHeight * 0.6) {
+      gsap.fromTo(path, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.4, ease: GSAP_EASE, delay: 0.3 });
+      return;
+    }
+    gsap.fromTo(
+      path,
+      { strokeDasharray: 1, strokeDashoffset: 1 },
+      {
+        strokeDashoffset: 0,
+        ease: "none",
+        scrollTrigger: { trigger: svg, start: "top 90%", end: "bottom 45%", scrub: 0.6 },
+      },
+    );
+  });
+}
+
+function setupSlabs() {
+  const items = gsap.utils.toArray<HTMLElement>("[data-slab]");
+  items.forEach((item, i) => {
+    const next = items[i + 1];
+    const slab = item.querySelector<HTMLElement>(".slab");
+    if (!next || !slab) return;
+    // Only when the CSS has made the slabs sticky (it does not under reduced motion).
+    if (getComputedStyle(item).position !== "sticky") return;
+    gsap.to(slab, {
+      scale: 0.94,
+      "--dim": 1,
+      ease: "none",
+      transformOrigin: "center top",
+      // Finishes as the next slab reaches its own sticky top.
+      scrollTrigger: { trigger: next, start: "top bottom", end: () => `top ${parseFloat(getComputedStyle(next).top) || 88}px`, scrub: true, invalidateOnRefresh: true },
+    });
+  });
+}
+
+function setupReveals() {
+  const els = gsap.utils.toArray<HTMLElement>("[data-reveal]").filter(below);
+  if (!els.length) return;
+  gsap.set(els, { opacity: 0.001, y: 12 });
+  ScrollTrigger.batch(els, {
+    start: "top 88%",
+    once: true,
+    onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.8, ease: GSAP_EASE, stagger: 0.06, overwrite: true }),
+  });
+}
+
+function setupWords() {
+  gsap.utils.toArray<HTMLElement>("[data-words]").forEach((el) => {
+    if (el.dataset.split) return;
+    const text = el.textContent?.trim() ?? "";
+    if (!text) return;
+    el.dataset.split = "1";
+    // Real string for assistive tech; animated words hidden from it.
+    const sr = document.createElement("span");
+    sr.className = "sr-only";
+    sr.textContent = text;
+    const vis = document.createElement("span");
+    vis.setAttribute("aria-hidden", "true");
+    text.split(/(\s+)/).forEach((part) => {
+      if (/^\s+$/.test(part)) vis.append(part);
+      else {
+        const w = document.createElement("span");
+        w.className = "word";
+        w.textContent = part;
+        vis.append(w);
+      }
+    });
+    el.replaceChildren(sr, vis);
+    const words = vis.querySelectorAll<HTMLElement>(".word");
+    if (!below(el)) return;
+    gsap.set(words, { opacity: 0.001, y: 6 });
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 85%",
+      once: true,
+      onEnter: () => gsap.to(words, { opacity: 1, y: 0, duration: 0.6, ease: GSAP_EASE, stagger: 0.045 }),
+    });
+  });
+}
+
+function setupScramble() {
+  gsap.utils.toArray<HTMLElement>("[data-scramble]").forEach((el) => {
+    const final = el.textContent ?? "";
+    if (!below(el)) return;
+    ScrollTrigger.create({ trigger: el, start: "top 90%", once: true, onEnter: () => void scrambleText(el, final, 700) });
+  });
+}
+
+function setupCounts() {
+  gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
+    const value = parseFloat(el.dataset.count || "");
+    if (!Number.isFinite(value)) return;
+    const final = el.textContent ?? "";
+    const prefix = el.dataset.prefix ?? "";
+    const suffix = el.dataset.suffix ?? "";
+    const state = { v: 0 };
+    const render = () => {
+      el.textContent = `${prefix}${fmt.format(Math.round(state.v))}${suffix}`;
+    };
+    if (!below(el)) return; // already on screen: leave the final figure alone
+    render();
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 88%",
+      once: true,
+      onEnter: () =>
+        gsap.to(state, {
+          v: value,
+          duration: value > 100 ? 1.2 : 0.8,
+          ease: "power3.out",
+          onUpdate: render,
+          onComplete: () => {
+            el.textContent = final; // always end on the authored string
+          },
+        }),
+    });
+  });
+}
+
 export function startMotion() {
-  return () => {};
+  if (prefersReducedMotion()) {
+    document.documentElement.dataset.motion = "reduced";
+    return () => {};
+  }
+  document.documentElement.dataset.motion = "full";
+  const stopLenis = setupLenis();
+  const ctx = gsap.context(() => {
+    setupParallax();
+    setupMeander();
+    setupSlabs();
+    setupReveals();
+    setupWords();
+    setupScramble();
+    setupCounts();
+  });
+  // Fonts and images change layout: re-measure once they settle.
+  const refresh = () => ScrollTrigger.refresh();
+  document.fonts?.ready.then(refresh);
+  window.addEventListener("load", refresh, { once: true });
+
+  // If the user turns on reduced motion mid-visit, put everything back.
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const onChange = () => {
+    if (mq.matches) {
+      ctx.revert();
+      stopLenis();
+      document.documentElement.dataset.motion = "reduced";
+    }
+  };
+  mq.addEventListener("change", onChange);
+
+  return () => {
+    mq.removeEventListener("change", onChange);
+    window.removeEventListener("load", refresh);
+    ctx.revert();
+    stopLenis();
+  };
 }

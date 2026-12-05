@@ -6,7 +6,7 @@
  * Museum art (assets-src/met/*.jpg, settings in scripts/asset-picks.json)
  *   statue     → Bayer 4×4 ordered dither, 2 px cells, ink on transparent (day: cobalt, night: aegean)
  *                + a full-colour crop for the cursor reveal
- *   engraving  → ink line art: alpha = darkness (day: cobalt, night: aegean)
+ *   engraving  → ink line art: alpha = darkness (day: cobalt, multiplied; night: marble, screened)
  * Project covers (public/images/projects/<slug>.*)
  *   screenshot → Floyd-Steinberg dither, 2 px cells (day: cobalt on marble, night: aegean on obsidian)
  *   with face  → cobalt duotone instead (faces of real people are never dithered)
@@ -229,7 +229,7 @@ async function processArt() {
     } else {
       const g = lift(await toGrey(base, p.width), 1.15);
       await inkArt(g, C.cobalt, path.join(OUT_ART, `${p.key}-ink-day.png`));
-      await inkArt(g, C.aegean, path.join(OUT_ART, `${p.key}-ink-night.png`));
+      await inkArt(g, C.marble, path.join(OUT_ART, `${p.key}-ink-night.png`));
       files.inkDay = rel(`${p.key}-ink-day.png`);
       files.inkNight = rel(`${p.key}-ink-night.png`);
     }

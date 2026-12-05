@@ -31,7 +31,6 @@ export function FlutedGlass({
   useEffect(() => {
     const el = ref.current;
     if (!el || prefersReducedMotion()) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- enhancement only after hydration
     setEnhanced(true);
     let raf = 0;
     const update = () => {

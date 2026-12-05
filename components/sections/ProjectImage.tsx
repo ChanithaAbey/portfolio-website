@@ -51,7 +51,8 @@ export function ProjectImage({ project, priority = false }: { project: Project; 
     );
   }
 
-  const vars = { "--art-day": `url("${day}")`, "--art-night": `url("${night}")`, aspectRatio: "16 / 10" } as CSSProperties;
+  // No aspect-ratio here: the reveal is absolutely positioned and must fill the frame.
+  const vars = { "--art-day": `url("${day}")`, "--art-night": `url("${night}")` } as CSSProperties;
 
   return (
     <div className="project-img">
