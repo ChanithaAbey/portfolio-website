@@ -22,9 +22,9 @@ export function Hero() {
       </div>
       {/* 5. Birds drifting (time-based, not scroll) */}
       <div className="birds" aria-hidden="true">
-        <Art id="bird" mode="ink" decorative className="bird bird-1" />
-        <Art id="bird" mode="ink" decorative className="bird bird-2" />
-        <Art id="bird" mode="ink" decorative className="bird bird-3" />
+        <Art id="bird" mode="dither" decorative className="bird bird-1" />
+        <Art id="bird" mode="dither" decorative className="bird bird-2" />
+        <Art id="bird" mode="dither" decorative className="bird bird-3" />
       </div>
 
       <div className="wrap hero-stage">

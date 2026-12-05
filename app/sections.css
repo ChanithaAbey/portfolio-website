@@ -76,6 +76,18 @@
   .reveal.is-full .reveal-top {
     opacity: 0;
   }
+  /* The full-colour layer shows only inside the circle, so it never leaks
+     through the transparent cells of a dithered statue. */
+  .reveal .art-full,
+  .reveal .project-full {
+    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) - 1px), transparent var(--r));
+    mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) - 1px), transparent var(--r));
+  }
+  .reveal.is-full .art-full,
+  .reveal.is-full .project-full {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
 
   /* ------------------------------------------------------------------
      Grainy sky (hero, contact)
@@ -136,8 +148,10 @@
     position: absolute;
     inset: 64px 0 auto 0;
     z-index: 1;
-    opacity: 0.55;
+    opacity: 0.3;
     display: flex;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
     justify-content: center;
   }
   .hero-temple {
@@ -385,10 +399,10 @@
   }
   .origin-athena {
     position: absolute;
-    width: 46%;
-    left: -10%;
-    top: -12%;
-    opacity: 0.5;
+    width: 40%;
+    left: -24%;
+    top: -14%;
+    opacity: 0.6;
     z-index: 0;
   }
   .origin-coin {
@@ -761,7 +775,7 @@
   }
   .project-reveal .art-top {
     background-size: cover;
-    background-position: center top;
+    background-position: left top;
     image-rendering: pixelated;
   }
   .project-reveal .art-top.is-duotone {
@@ -929,6 +943,7 @@
     justify-content: center;
     background: var(--surface);
     overflow: hidden;
+    container-type: inline-size;
     min-height: 360px;
   }
   @media (max-width: 1023px) {
@@ -939,7 +954,7 @@
   .ascii {
     font-family: var(--font-mono);
     font-weight: 500;
-    font-size: clamp(5px, 0.62vw, 9px);
+    font-size: clamp(5px, calc((100cqw - 48px) / 37), 14px);
     line-height: 1.05;
     letter-spacing: 0;
     color: var(--accent);

@@ -1,3 +1,186 @@
 {
-  "assets": {}
+  "assets": {
+    "hero-daedalus": {
+      "key": "hero-daedalus",
+      "kind": "statue",
+      "objectID": 255426,
+      "source": "met",
+      "alt": "Marble relief of Daedalus seated at work beside the standing figure of Icarus.",
+      "width": 460,
+      "height": 554,
+      "files": {
+        "ditherDay": "/images/generated/art/hero-daedalus-dither-day.png",
+        "ditherNight": "/images/generated/art/hero-daedalus-dither-night.png",
+        "mono": "/images/generated/art/hero-daedalus-full.jpg"
+      }
+    },
+    "hero-temple": {
+      "key": "hero-temple",
+      "kind": "engraving",
+      "objectID": 365362,
+      "source": "met",
+      "alt": "Piranesi etching of three ruined Corinthian columns under an open sky.",
+      "width": 1600,
+      "height": 694,
+      "files": {
+        "inkDay": "/images/generated/art/hero-temple-ink-day.png",
+        "inkNight": "/images/generated/art/hero-temple-ink-night.png",
+        "mono": "/images/generated/art/hero-temple-full.jpg"
+      }
+    },
+    "bird": {
+      "key": "bird",
+      "kind": "statue",
+      "objectID": 54733,
+      "source": "met",
+      "alt": "A swallow in flight.",
+      "width": 180,
+      "height": 121,
+      "files": {
+        "ditherDay": "/images/generated/art/bird-dither-day.png",
+        "ditherNight": "/images/generated/art/bird-dither-night.png",
+        "mono": "/images/generated/art/bird-full.jpg"
+      }
+    },
+    "athena": {
+      "key": "athena",
+      "kind": "statue",
+      "objectID": 251476,
+      "source": "met",
+      "alt": "Marble statue of Athena, head and draped upper body.",
+      "width": 380,
+      "height": 575,
+      "files": {
+        "ditherDay": "/images/generated/art/athena-dither-day.png",
+        "ditherNight": "/images/generated/art/athena-dither-night.png",
+        "mono": "/images/generated/art/athena-full.jpg"
+      }
+    },
+    "owl-coin": {
+      "key": "owl-coin",
+      "kind": "statue",
+      "objectID": 330160,
+      "source": "met",
+      "alt": "Silver tetradrachm of Athens showing the head of Athena.",
+      "width": 260,
+      "height": 243,
+      "files": {
+        "ditherDay": "/images/generated/art/owl-coin-dither-day.png",
+        "ditherNight": "/images/generated/art/owl-coin-dither-night.png",
+        "mono": "/images/generated/art/owl-coin-full.jpg"
+      }
+    },
+    "nike": {
+      "key": "nike",
+      "kind": "statue",
+      "objectID": 12019,
+      "source": "met",
+      "alt": "Statue of Victory with outstretched arm and raised wings.",
+      "width": 400,
+      "height": 479,
+      "files": {
+        "ditherDay": "/images/generated/art/nike-dither-day.png",
+        "ditherNight": "/images/generated/art/nike-dither-night.png",
+        "mono": "/images/generated/art/nike-full.jpg"
+      }
+    },
+    "forge": {
+      "key": "forge",
+      "kind": "engraving",
+      "objectID": 399871,
+      "source": "met",
+      "alt": "Engraving of Vulcan's forge, smiths hammering at an anvil.",
+      "width": 560,
+      "height": 424,
+      "files": {
+        "inkDay": "/images/generated/art/forge-ink-day.png",
+        "inkNight": "/images/generated/art/forge-ink-night.png",
+        "mono": "/images/generated/art/forge-full.jpg"
+      }
+    },
+    "ship": {
+      "key": "ship",
+      "kind": "engraving",
+      "objectID": 338707,
+      "source": "met",
+      "alt": "Engraved sailing ship on rough sea, with Daedalus and Icarus in the sky.",
+      "width": 280,
+      "height": 193,
+      "files": {
+        "inkDay": "/images/generated/art/ship-ink-day.png",
+        "inkNight": "/images/generated/art/ship-ink-night.png",
+        "mono": "/images/generated/art/ship-full.jpg"
+      }
+    },
+    "apollo": {
+      "key": "apollo",
+      "kind": "statue",
+      "objectID": 394436,
+      "source": "met",
+      "alt": "Engraving of the Apollo Belvedere, head and torso.",
+      "width": 400,
+      "height": 405,
+      "files": {
+        "ditherDay": "/images/generated/art/apollo-dither-day.png",
+        "ditherNight": "/images/generated/art/apollo-dither-night.png",
+        "mono": "/images/generated/art/apollo-full.jpg"
+      }
+    },
+    "hermes": {
+      "key": "hermes",
+      "kind": "statue",
+      "objectID": 205648,
+      "source": "met",
+      "alt": "Bronze statuette of Mercury in flight, one arm raised.",
+      "width": 220,
+      "height": 445,
+      "files": {
+        "ditherDay": "/images/generated/art/hermes-dither-day.png",
+        "ditherNight": "/images/generated/art/hermes-dither-night.png",
+        "mono": "/images/generated/art/hermes-full.jpg"
+      }
+    },
+    "icarus": {
+      "key": "icarus",
+      "kind": "engraving",
+      "objectID": 376761,
+      "source": "met",
+      "alt": "Etching of Icarus falling from the sky.",
+      "width": 160,
+      "height": 231,
+      "files": {
+        "inkDay": "/images/generated/art/icarus-ink-day.png",
+        "inkNight": "/images/generated/art/icarus-ink-night.png",
+        "mono": "/images/generated/art/icarus-full.jpg"
+      }
+    },
+    "coastline": {
+      "key": "coastline",
+      "kind": "engraving",
+      "objectID": 415267,
+      "source": "met",
+      "alt": "Engraved coastal landscape with a river mouth, ships and mountains.",
+      "width": 1800,
+      "height": 820,
+      "files": {
+        "inkDay": "/images/generated/art/coastline-ink-day.png",
+        "inkNight": "/images/generated/art/coastline-ink-night.png",
+        "mono": "/images/generated/art/coastline-full.jpg"
+      }
+    },
+    "minotaur": {
+      "key": "minotaur",
+      "kind": "statue",
+      "objectID": 192857,
+      "source": "met",
+      "alt": "Bronze of Theseus wrestling the Minotaur, detail of the Minotaur's head.",
+      "width": 420,
+      "height": 484,
+      "files": {
+        "ditherDay": "/images/generated/art/minotaur-dither-day.png",
+        "ditherNight": "/images/generated/art/minotaur-dither-night.png",
+        "mono": "/images/generated/art/minotaur-full.jpg"
+      }
+    }
+  }
 }

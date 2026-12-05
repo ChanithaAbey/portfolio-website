@@ -57,7 +57,7 @@ export function ProjectImage({ project, priority = false }: { project: Project; 
     <div className="project-img">
       <Reveal className="project-reveal" style={vars} a11y={{ role: "img", "aria-label": cover.alt }}>
         <span className="art-layer project-full">
-          <Image src={cover.src} alt="" fill sizes="(min-width: 900px) 50vw, 100vw" className="object-cover object-top" priority={priority} />
+          <Image src={cover.src} alt="" fill sizes="(min-width: 900px) 50vw, 100vw" className="object-cover object-left-top" priority={priority} />
         </span>
         {hasTreated ? <span className={`art-layer art-top reveal-top ${cover.hasFace ? "is-duotone" : ""}`} /> : null}
       </Reveal>

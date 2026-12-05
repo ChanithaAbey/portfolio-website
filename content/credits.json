@@ -1,3 +1,134 @@
 {
-  "credits": []
+  "credits": [
+    {
+      "key": "hero-daedalus",
+      "objectID": 255426,
+      "title": "Relief of Daedalus and Icarus",
+      "artistDisplayName": "",
+      "objectDate": "",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/255426",
+      "creditLine": "Bequest of Walter C. Baker, 1971",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "hero-temple",
+      "objectID": 365362,
+      "title": "Plate 10: Ruins of the Temple of Jupiter Stator (Jupiter the Supporter). 1. Temple of Antoninus and Faustina. 2. Temple of Peace. (Vestigi del Tempio di Giove Statore. 1. Tempio d'Antonino e Faustina. 2. Tempio della Pace.), from \"Antichità Romane de' Tempi della Repubblica, e de' primi Imperatori\"",
+      "artistDisplayName": "Giovanni Battista Piranesi",
+      "objectDate": "ca. 1748",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/365362",
+      "creditLine": "Harris Brisbane Dick Fund, 1937",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "bird",
+      "objectID": 54733,
+      "title": "A Swallow in the Rain",
+      "artistDisplayName": "Okada Baison",
+      "objectDate": "ca. 1891-92",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/54733",
+      "creditLine": "Charles Stewart Smith Collection, Gift of Mrs. Charles Stewart Smith, Charles Stewart Smith Jr., and Howard Caswell Smith, in memory of Charles Stewart Smith, 1914",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "athena",
+      "objectID": 251476,
+      "title": "Marble head and torso of Athena",
+      "artistDisplayName": "",
+      "objectDate": "1st-2nd century CE",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/251476",
+      "creditLine": "Fletcher Fund, 1924",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "owl-coin",
+      "objectID": 330160,
+      "title": "Silver tetradrachm",
+      "artistDisplayName": "",
+      "objectDate": "ca. 440-404 BC",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/330160",
+      "creditLine": "Bequest of Nanette B. Kelekian, 2020",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "nike",
+      "objectID": 12019,
+      "title": "Victory",
+      "artistDisplayName": "Augustus Saint-Gaudens",
+      "objectDate": "1892-1903; this cast, 1914 or after (by 1916)",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/12019",
+      "creditLine": "Rogers Fund, 1917",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "forge",
+      "objectID": 399871,
+      "title": "The Forge of Vulcan",
+      "artistDisplayName": "Cornelis Bos",
+      "objectDate": "1546",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/399871",
+      "creditLine": "Bequest of Phyllis Massar, 2011",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "ship",
+      "objectID": 338707,
+      "title": "Armed Three-master with Daedalus and Icarus in the Sky from The Sailing Vessels",
+      "artistDisplayName": "Pieter Bruegel the Elder",
+      "objectDate": "1561-65",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/338707",
+      "creditLine": "Harris Brisbane Dick Fund, 1928",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "apollo",
+      "objectID": 394436,
+      "title": "Apollo Belvedere",
+      "artistDisplayName": "Asher Brown Durand",
+      "objectDate": "1825",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/394436",
+      "creditLine": "Gift of Mrs. Frederic F. Durand, 1930",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "hermes",
+      "objectID": 205648,
+      "title": "Mercury",
+      "artistDisplayName": "Giambologna",
+      "objectDate": "17th-18th century?",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/205648",
+      "creditLine": "Bequest of Irwin Untermyer, 1973",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "icarus",
+      "objectID": 376761,
+      "title": "Daedalus and Icarus, from 'Game of Mythology' (Jeu de la Mythologie)",
+      "artistDisplayName": "Stefano della Bella",
+      "objectDate": "1644",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/376761",
+      "creditLine": "Gift of Robert Hartsdhorne, 1918",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "coastline",
+      "objectID": 415267,
+      "title": "River Landscape with Daedalus and Icarus",
+      "artistDisplayName": "Simon Novellanus",
+      "objectDate": "ca. 1595",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/415267",
+      "creditLine": "Harris Brisbane Dick Fund, 1926",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "minotaur",
+      "objectID": 192857,
+      "title": "Theseus Slaying the Minotaur (second version)",
+      "artistDisplayName": "Antoine-Louis Barye",
+      "objectDate": "first version modeled in 1843, second version modeled ca.1857, possibly cast between 1857 and 1875",
+      "objectURL": "https://www.metmuseum.org/art/collection/search/192857",
+      "creditLine": "Bequest of John L. Cadwalader, 1914",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    }
+  ]
 }

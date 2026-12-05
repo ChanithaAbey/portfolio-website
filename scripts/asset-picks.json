@@ -1,0 +1,15 @@
+[
+  { "key": "hero-daedalus", "objectID": 255426, "kind": "statue", "width": 460, "crop": [0.05, 0.0, 0.92, 0.93], "cutout": true, "gamma": 0.55, "alt": "Marble relief of Daedalus seated at work beside the standing figure of Icarus." },
+  { "key": "hero-temple", "objectID": 365362, "kind": "engraving", "width": 1600, "crop": [0.0, 0.0, 1.0, 0.86], "alt": "Piranesi etching of three ruined Corinthian columns under an open sky." },
+  { "key": "bird", "objectID": 54733, "kind": "statue", "width": 180, "cutout": true, "crop": [0.45, 0.24, 0.43, 0.22], "alt": "A swallow in flight." },
+  { "key": "athena", "objectID": 251476, "kind": "statue", "width": 380, "crop": [0.14, 0.04, 0.74, 0.84], "cutout": true, "alt": "Marble statue of Athena, head and draped upper body." },
+  { "key": "owl-coin", "objectID": 330160, "kind": "statue", "width": 260, "cutout": true, "gamma": 0.7, "crop": [0.04, 0.02, 0.93, 0.96], "alt": "Silver tetradrachm of Athens showing the head of Athena." },
+  { "key": "nike", "objectID": 12019, "kind": "statue", "width": 400, "crop": [0.02, 0.06, 0.96, 0.92], "cutout": true, "alt": "Statue of Victory with outstretched arm and raised wings." },
+  { "key": "forge", "objectID": 399871, "kind": "engraving", "width": 560, "crop": [0.0, 0.0, 1.0, 1.0], "alt": "Engraving of Vulcan's forge, smiths hammering at an anvil." },
+  { "key": "ship", "objectID": 338707, "kind": "engraving", "width": 280, "crop": [0.0, 0.04, 1.0, 0.9], "alt": "Engraved sailing ship on rough sea, with Daedalus and Icarus in the sky." },
+  { "key": "apollo", "objectID": 394436, "kind": "statue", "width": 400, "crop": [0.22, 0.02, 0.56, 0.42], "cutout": false, "alt": "Engraving of the Apollo Belvedere, head and torso." },
+  { "key": "hermes", "objectID": 205648, "kind": "statue", "width": 220, "crop": [0.22, 0.06, 0.6, 0.9], "cutout": true, "alt": "Bronze statuette of Mercury in flight, one arm raised." },
+  { "key": "icarus", "objectID": 376761, "kind": "engraving", "width": 160, "crop": [0.14, 0.04, 0.42, 0.72], "alt": "Etching of Icarus falling from the sky." },
+  { "key": "coastline", "objectID": 415267, "kind": "engraving", "width": 1800, "crop": [0.0, 0.16, 1.0, 0.58], "alt": "Engraved coastal landscape with a river mouth, ships and mountains." },
+  { "key": "minotaur", "objectID": 192857, "kind": "statue", "width": 420, "crop": [0.42, 0.12, 0.56, 0.44], "cutout": false, "gamma": 0.5, "alt": "Bronze of Theseus wrestling the Minotaur, detail of the Minotaur's head." }
+]

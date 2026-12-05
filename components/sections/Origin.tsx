@@ -21,7 +21,7 @@ export function Origin() {
               <Art id="athena" mode="dither" decorative />
             </div>
             <div className="origin-coin" data-drift aria-hidden="true">
-              <Art id="owl-coin" mode="ink" decorative />
+              <Art id="owl-coin" mode="dither" decorative />
             </div>
             {portrait ? (
               <figure className="plate origin-portrait">

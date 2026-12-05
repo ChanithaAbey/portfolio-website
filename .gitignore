@@ -35,3 +35,4 @@ references/*.psd
 /coverage
 *.pem
 .pnp.*
+.cache/
