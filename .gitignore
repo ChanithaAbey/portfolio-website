@@ -24,7 +24,8 @@ blob-report/
 .lighthouse/
 
 # large source files (over 50 MB)
-references/*.psd
+# The LinkedIn banner is a type and photo reference only: never in the repo or the site.
+references/
 *.psd
 
 # misc
