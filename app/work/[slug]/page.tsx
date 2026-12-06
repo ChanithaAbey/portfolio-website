@@ -62,7 +62,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
         <article className="wrap case-wrap" aria-labelledby="case-title">
           <header className="case-head">
             <p className="t-label text-meta">
-              <TransitionLink href="/#work" className="link">
+              <TransitionLink href="/#projects" className="link">
                 Projects
               </TransitionLink>{" "}
               / Case study
@@ -110,7 +110,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                 {next.name} <ArrowRight />
               </span>
             </TransitionLink>
-            <TransitionLink href="/#work" className="link tap">
+            <TransitionLink href="/#projects" className="link tap">
               Back to all projects
             </TransitionLink>
           </nav>

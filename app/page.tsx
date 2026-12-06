@@ -1,5 +1,4 @@
 import { Hero } from "@/components/sections/Hero";
-import { ProofStrip } from "@/components/sections/ProofStrip";
 import { Origin } from "@/components/sections/Origin";
 import { Feats } from "@/components/sections/Feats";
 import { Workshop } from "@/components/sections/Workshop";
@@ -14,7 +13,6 @@ export default function Home() {
     <>
       <main id="main" className="home">
         <Hero />
-        <ProofStrip />
         <Origin />
         <Feats />
         <Workshop />

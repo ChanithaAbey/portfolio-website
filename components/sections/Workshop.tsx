@@ -9,7 +9,7 @@ import { SlabLink } from "./SlabLink";
 import { ProjectImage } from "./ProjectImage";
 
 export function Workshop() {
-  const s = sections.work;
+  const s = sections.projects;
   return (
     <section id={s.id} className="section workshop" aria-labelledby={`${s.id}-title`}>
       <div className="workshop-forge" aria-hidden="true">
@@ -17,7 +17,7 @@ export function Workshop() {
       </div>
       <MeanderLabyrinth className="workshop-labyrinth" />
       <div className="wrap relative">
-        <SectionHeader {...s} />
+        <SectionHeader id={s.id} title={s.title} />
 
         <ol className="slabs mt-16" data-slabs>
           {projects.map((p, i) => (

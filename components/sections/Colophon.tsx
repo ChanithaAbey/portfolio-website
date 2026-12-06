@@ -38,8 +38,8 @@ export function Colophon({ home = true }: { home?: boolean }) {
               </a>
             </li>
             <li>
-              <a href={profile.links.cal} className="colophon-link" rel="noopener">
-                cal.com
+              <a href={anchor("book")} className="colophon-link">
+                Book a Call
               </a>
             </li>
           </ul>

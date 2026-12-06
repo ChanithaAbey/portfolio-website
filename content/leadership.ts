@@ -1,6 +1,6 @@
 import type { Entry } from "./experience";
 
-/** Shown collapsed to the first three, with "Show all". */
+/** Leadership roles for /cv. The home page combines them into the Experience steps. */
 export const leadership: Entry[] = [
   {
     id: "hacksphere",
@@ -8,7 +8,6 @@ export const leadership: Entry[] = [
     org: "HackSphere'26, IEEE Student Branch of IIT (title partner Sysco LABS)",
     dates: "Sep to Nov 2026",
     body: "Co-led a month-long series building up to IEEEXtreme 20.0 with an organising committee of 70+ across 8 avenues; fixed a registration issue that brought in 200+ participants in under 5 days and 120+ new IEEE memberships.",
-    photo: "hacksphere-team",
   },
   {
     id: "ras",
@@ -23,7 +22,6 @@ export const leadership: Entry[] = [
     org: "MicroMaze 3.0",
     dates: "May to Sep 2026",
     body: "Secured 14 partners for a 600+ participant robotics competition; built a Python outreach tool on the Gmail and Sheets APIs.",
-    photo: "micromaze-bots",
   },
   {
     id: "techtrek",
@@ -45,7 +43,6 @@ export const leadership: Entry[] = [
     org: "Vertex 25",
     dates: "Oct 2025 to Nov 2026",
     body: "Reached 150+ companies including Microsoft, Unilever and Cinnamon Hotels; onboarded 3 partners.",
-    photo: "ieee-speech",
   },
   {
     id: "lyceum-6s",

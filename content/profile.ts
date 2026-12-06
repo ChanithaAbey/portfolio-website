@@ -1,25 +1,32 @@
 // Single source of truth for identity and contact. Never add a phone number or referee details.
+// House rules: British English, no emojis, no em or en dashes, never address recruiters or
+// hiring, never show availability, location preferences or reply times.
 export const profile = {
   name: "Chanitha Abeygunawardena",
   shortName: "Chanitha",
   firstName: "Chanitha",
   lastName: "Abeygunawardena",
-  tagline: "SWE | FinTech | AI&ML | Data Sci",
   role: "Software Engineer",
   location: "Colombo, Sri Lanka",
-  coords: "6.9271° N, 79.8612° E",
   timezone: "Asia/Colombo",
-  status: "Open to work · Colombo · On-site, hybrid or remote",
   email: "chanitha.abey22@gmail.com",
   links: {
     linkedin: "https://www.linkedin.com/in/chanitha-abeygunawardena/",
     github: "https://github.com/ChanithaAbey",
-    cal: "https://cal.com/chanitha",
+    cal: "https://cal.com/chanitha/30min",
     opti5: "https://opti5labs.com",
   },
   cv: "/chanitha-cv.pdf",
   url: "https://chanitha.com",
 };
+
+/** The hero line types, deletes and types the next one. A static copy is given to screen readers. */
+export const heroLines = [
+  "International Olympiad Medallist and IIT Achiever's Scholar",
+  "Co-founder of Opti5 Labs",
+  "Software Engineering Undergraduate",
+  "Open Source and Competitive Programming",
+];
 
 export const intro =
   "Software engineering undergraduate at the University of Westminster (IIT), co-founder of Opti5 Labs, and open-source contributor to QuantLib, Kubernetes and Ollama.";
@@ -29,118 +36,67 @@ export const seo = {
   description: intro,
 };
 
-/** Origin bio. The last sentence of the last paragraph gets the word-by-word reveal. */
-export const bio = {
-  paragraphs: [
-    "I'm a second-year software engineering student at the University of Westminster, studying at IIT in Colombo. I got into computing through maths olympiads, representing Sri Lanka at SEAMO, and I still like problems that have a right answer you can prove.",
-    "Today I build AI products with Opti5 Labs, the consultancy I co-founded in 2024, and contribute fixes to open-source projects like QuantLib, Kubernetes and Ollama.",
-  ],
-  lastSentence:
-    "Most of my work sits where software meets real constraints: classrooms without internet, factory floors, pricing engines that must not return NaN.",
-  facts: [
-    { label: "Based in", value: "Colombo, Sri Lanka" },
+/** About (Athena). The lead sits on a cobalt panel; the columns sit around the statue. */
+export const about = {
+  lead: "International Olympiad Medallist, 1st in Sri Lanka at IEEEXtreme 18.0, and above all a builder: of AI systems, passionate communities and working robots.",
+  columns: [
     {
-      label: "Studying",
-      value: "BEng (Hons) Software Engineering, University of Westminster (IIT), Dean's List",
+      heading: "Studying",
+      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award Scholarship.",
     },
-    { label: "Building", value: "Opti5 Labs, YarnOS, OptiLearn" },
+    {
+      heading: "Building",
+      body: "Co-founder of Opti5 Labs (20+ international SME clients), building AI products: OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions; OptiConvo, Beyond Presence Track winner at the Cursor Colombo Buildathon and IIT National Gold 2026; and YarnOS, an AI quality-assurance platform for apparel factories, as product owner.",
+    },
+    {
+      heading: "Contributing",
+      body: "Open-source contributor to QuantLib, Kubernetes and Ollama.",
+    },
+    {
+      heading: "Leading",
+      body: "Youngest Vice Chairperson in the history of IEEE at IIT; has led cross-functional teams of 100+ and secured industry partners for national IEEE events.",
+    },
   ],
 };
 
 export const cvSummary =
-  "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award Scholarship. Mathematical Olympiad medallist and 1st in Sri Lanka at IEEEXtreme 18.0. Co-founder of Opti5 Labs (20+ SME clients) and product owner of YarnOS. Built OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions, and OptiConvo, a Cursor Colombo Buildathon track winner. Open-source contributor to QuantLib, Kubernetes and Ollama.";
+  "International Olympiad Medallist and 1st in Sri Lanka at IEEEXtreme 18.0. Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award Scholarship. Co-founder of Opti5 Labs (20+ international SME clients) and product owner of YarnOS. Built OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions, and OptiConvo, Beyond Presence Track winner at the Cursor Colombo Buildathon and IIT National Gold 2026. Open-source contributor to QuantLib, Kubernetes and Ollama.";
 
-/** Public proof documents, linked beside the Dean's List and scholarship lines. */
-export const proofDocs = {
-  deansList: { href: "/docs/deans-list.pdf", label: "Dean's List letter (PDF)" },
-  scholarship: { href: "/docs/scholarship-letter.pdf", label: "Scholarship letter (PDF)" },
+/** The two PDF letters, linked from the Dean's List and scholarship achievements, education and /cv. */
+export const letters = {
+  deansList: { href: "/docs/deans-list.pdf", label: "Letter (PDF)", name: "Dean's List letter (PDF)" },
+  scholarship: { href: "/docs/scholarship-letter.pdf", label: "Letter (PDF)", name: "Scholarship letter (PDF)" },
 };
 
-export const proofStrip: { label: string; items: string[] }[] = [
-  {
-    label: "Studied at",
-    items: ["University of Westminster", "Informatics Institute of Technology"],
-  },
-  { label: "Featured by", items: ["Google DeepMind (Awesome Gemma)"] },
-  {
-    label: "Fellow",
-    items: ["Stanford Venture Fellowship, Scarlet Fellows", "Handshake AI Fellow"],
-  },
-  { label: "Contributed to", items: ["QuantLib", "Kubernetes", "Ollama", "Apache Arrow"] },
-  {
-    label: "Competed at",
-    items: [
-      "IEEEXtreme",
-      "Southeast Asian Mathematical Olympiad",
-      "Cursor Colombo Buildathon",
-      "IBM Bob 2.0 Hackathon",
-    ],
-  },
-];
-
+/** Contact (Hermes): two columns of details, one form, and the inline calendar. */
 export const contact = {
-  hiring: {
-    title: "Hiring?",
-    body: "For internships, placements and graduate roles. Everything you need is one click away.",
-    // TODO(chanitha): confirm the reply time.
-    replyNote: "Usually replies within 24 hours",
+  personal: {
+    heading: "Personal",
+    email: "chanitha.abey22@gmail.com",
   },
-  project: {
-    title: "Working on something?",
-    body: "I build AI products, web platforms and data tools with Opti5 Labs. If you're scoping an idea or stuck on a build, book a call and we'll work out whether I can help.",
-    offers: [
-      "AI and LLM features",
-      "Web platforms",
-      "Data and ML prototypes",
-      "Technical advice for early teams",
-    ],
+  projects: {
+    heading: "Build something together",
+    email: "chanitha@opti5labs.com",
+    site: { label: "opti5labs.com", href: "https://opti5labs.com" },
   },
-  // TODO(chanitha): if one specific event type should open, set this to "chanitha/<event-slug>".
-  calLink: "chanitha",
+  /** cal.com event path: the 30-minute call opens directly, with no event-type picker. */
+  calLink: "chanitha/30min",
 };
 
+/** Section ids and titles. No eyebrows and no taglines (BRIEF-v2 2.3). */
 export const sections = {
-  about: { id: "about", numeral: "I", myth: "Origin", title: "About", summary: "Where the maths started." },
-  feats: {
-    id: "feats",
-    numeral: "II",
-    myth: "Feats",
-    title: "Achievements",
-    summary: "Results, with the numbers attached.",
-  },
-  work: {
-    id: "work",
-    numeral: "III",
-    myth: "Workshop",
-    title: "Projects",
-    summary: "Things I've built, and what they had to survive.",
-  },
-  experience: {
-    id: "experience",
-    numeral: "IV",
-    myth: "Voyage",
-    title: "Experience",
-    summary: "Where I've worked, led and studied.",
-  },
-  skills: {
-    id: "skills",
-    numeral: "V",
-    myth: "Instruments",
-    title: "Skills",
-    summary: "The tools on the bench.",
-  },
-  contact: {
-    id: "contact",
-    numeral: "VI",
-    myth: "Wings",
-    title: "Contact",
-    summary: "Two ways out of the labyrinth.",
-  },
+  about: { id: "about", title: "About" },
+  achievements: { id: "achievements", title: "Achievements" },
+  projects: { id: "projects", title: "Projects" },
+  experience: { id: "experience", title: "Experience" },
+  skills: { id: "skills", title: "Skills" },
+  contact: { id: "contact", title: "Contact" },
 } as const;
 
 export const navLinks = [
-  { id: "work", label: "Work" },
-  { id: "feats", label: "Feats" },
+  { id: "about", label: "About" },
+  { id: "achievements", label: "Achievements" },
+  { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ] as const;

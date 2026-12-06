@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
 import { useSound } from "@/components/sound/SoundProvider";
-import { useTransition } from "@/components/transitions/TransitionProvider";
 import { getTheme, restoreRootAttributes, setTheme, type Theme } from "@/lib/theme";
 
 /**
@@ -43,8 +41,6 @@ function Switch({
 }
 
 export function Switches({ className = "" }: { className?: string }) {
-  const pathname = usePathname();
-  const t = useTransition();
   const { enabled, setEnabled, play } = useSound();
   const [theme, setThemeState] = useState<Theme>("day");
 
@@ -57,23 +53,8 @@ export function Switches({ className = "" }: { className?: string }) {
     return () => window.removeEventListener("themechange", on);
   }, []);
 
-  const isCv = pathname === "/cv";
-
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <Switch
-        left="Story"
-        right="Recruiter"
-        pressed={isCv}
-        hint="recruiter view"
-        testId="switch-recruiter"
-        onClick={() => {
-          play(isCv ? "toggleOff" : "toggleOn");
-          const href = isCv ? "/" : "/cv";
-          if (t) t.navigate(href);
-          else window.location.href = href;
-        }}
-      />
       <Switch
         left="Day"
         right="Night"

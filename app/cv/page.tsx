@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { cvSummary, profile, proofDocs } from "@/content/profile";
-import { feats, featsAlso } from "@/content/feats";
+import { cvSummary, heroLines, profile } from "@/content/profile";
+import { feats } from "@/content/feats";
 import { projects, smallBuilds } from "@/content/projects";
 import { fellowships, work } from "@/content/experience";
 import { leadership } from "@/content/leadership";
@@ -15,14 +15,13 @@ import { pageMetadata } from "@/lib/seo";
 export const metadata: Metadata = pageMetadata({
   title: "CV",
   description:
-    "Recruiter view: Chanitha Abeygunawardena's experience, projects, leadership, education and skills on one printable page.",
+    "Chanitha Abeygunawardena's CV: experience, projects, leadership, education and skills on one printable page.",
   path: "/cv",
 });
 
 const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 export default function CvPage() {
-  const ownSkills = skills.filter((s) => s.label !== "Certified");
   return (
     <main id="main" className="cv">
       <div className="wrap">
@@ -39,7 +38,7 @@ export default function CvPage() {
             <h1>
               <Lockup className="text-[clamp(3rem,9vw,5.5rem)] leading-[0.9]" />
             </h1>
-            <p className="t-serif text-2xl mt-4">{profile.tagline}</p>
+            <p className="t-serif text-2xl mt-4">{heroLines.slice(0, 3).join(" · ")}</p>
             <p className="t-body measure mt-6">{cvSummary}</p>
             <ul className="cv-contact flex flex-wrap gap-x-6 gap-y-2 mt-6 t-small" aria-label="Contact">
               <li>
@@ -58,8 +57,8 @@ export default function CvPage() {
                 </a>
               </li>
               <li>
-                <a className="link" href={profile.links.cal}>
-                  {strip(profile.links.cal)}
+                <a className="link" href={profile.links.cal} data-print-url={strip(profile.links.cal)}>
+                  Book a Call
                 </a>
               </li>
               <li className="text-meta">{profile.location}</li>
@@ -70,21 +69,19 @@ export default function CvPage() {
             <h2 id="cv-highlights">Highlights</h2>
             <ul className="cv-list t-body">
               {feats.map((f) => (
-                <li key={f.id}>{f.cvLine}</li>
+                <li key={f.id}>
+                  {f.cvLine}
+                  {f.letter ? (
+                    <>
+                      {" "}
+                      <a className="link t-small" href={f.letter.href} data-print-url={`chanitha.com${f.letter.href}`}>
+                        {f.letter.label}
+                      </a>
+                    </>
+                  ) : null}
+                </li>
               ))}
-              <li>
-                Dean&apos;s List, School of Computing (2025/26){" "}
-                <a className="link t-small" href={proofDocs.deansList.href} data-print-url="chanitha.com/docs/deans-list.pdf">
-                  proof
-                </a>
-                ; IIT Achiever&apos;s Award Scholarship{" "}
-                <a className="link t-small" href={proofDocs.scholarship.href} data-print-url="chanitha.com/docs/scholarship-letter.pdf">
-                  proof
-                </a>
-                .
-              </li>
             </ul>
-            <p className="sr-only">{featsAlso.text}</p>
           </section>
 
           <section aria-labelledby="cv-experience">
@@ -191,9 +188,9 @@ export default function CvPage() {
                   <span className="cv-date">{e.dates}</span>
                 </div>
                 <p className="t-small mt-1 measure">{e.body}</p>
-                {e.proof ? (
+                {e.letters ? (
                   <p className="t-small mt-1 flex flex-wrap gap-x-4">
-                    {e.proof.map((d) => (
+                    {e.letters.map((d) => (
                       <a key={d.href} className="link" href={d.href} data-print-url={`chanitha.com${d.href}`}>
                         {d.label}
                       </a>
@@ -207,7 +204,7 @@ export default function CvPage() {
           <section aria-labelledby="cv-skills">
             <h2 id="cv-skills">Skills</h2>
             <dl className="grid gap-y-2 t-small">
-              {ownSkills.map((s) => (
+              {skills.map((s) => (
                 <div key={s.label} className="grid sm:grid-cols-[10rem_1fr] gap-x-4 break-inside-avoid">
                   <dt className="t-label text-meta pt-0.5">{s.label}</dt>
                   <dd>{s.items.join(", ")}</dd>

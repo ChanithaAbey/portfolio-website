@@ -1,9 +1,8 @@
 import { preload } from "react-dom";
-import { intro, profile } from "@/content/profile";
+import { heroLines, profile } from "@/content/profile";
 import { Lockup } from "@/components/ui/Wordmark";
 import { Art } from "@/components/effects/Art";
 import { figCaption, getArt } from "@/lib/assets";
-import { MeanderBorder } from "@/components/meander/Meander";
 import { ArrowDown, DownloadIcon } from "@/components/ui/icons";
 import { CtaLink } from "@/components/ui/CtaLink";
 
@@ -39,30 +38,19 @@ export function Hero() {
 
       <div className="wrap hero-foot">
         <div className="hero-text">
-          <p className="t-serif hero-tagline">{profile.tagline}</p>
-          <p className="t-body measure mt-4">{intro}</p>
-          <p className="t-label mt-5 flex items-center gap-2">
-            <span className="status-dot" aria-hidden="true" />
-            {profile.status}
-          </p>
+          <p className="hero-line t-small">{heroLines[0]}</p>
           <div className="hero-ctas mt-8">
             <CtaLink href={profile.cv} download variant="primary" testId="hero-cv">
               Download CV
               <DownloadIcon />
             </CtaLink>
-            <CtaLink href="#contact" variant="ghost" cursor="Book">
-              Book a call
+            <CtaLink href="#book" variant="ghost" cursor="Book">
+              Book a Call
               <ArrowDown />
             </CtaLink>
           </div>
         </div>
-        <div className="hero-meta t-label text-meta" aria-hidden="true">
-          <span>{profile.coords}</span>
-          <span>Scroll ↓</span>
-        </div>
       </div>
-
-      <MeanderBorder className="hero-meander" />
     </section>
   );
 }
