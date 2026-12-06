@@ -18,6 +18,7 @@
  *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
  *   Projects ........................ the labyrinth runs itself (LabyrinthStage, lib/labyrinth.ts)
+ *   Experience ...................... Apollo's arrival, the turning sun, the pinned roles (voyage-motion.ts)
  *   Reveals [data-reveal] ........... 12 px fade-up on entry
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
@@ -30,6 +31,7 @@ import Lenis from "lenis";
 import { GSAP_EASE, prefersReducedMotion, scrambleText } from "@/lib/motion";
 import { setupHero } from "./hero-motion";
 import { setupFeats } from "./feats-motion";
+import { setupVoyage } from "./voyage-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -272,10 +274,12 @@ export function startMotion() {
   let stopHero = () => {};
   let stopAbout = () => {};
   let stopFeats = () => {};
+  let stopVoyage = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
     stopAbout = setupAbout();
     stopFeats = setupFeats();
+    stopVoyage = setupVoyage();
     setupParallax();
     setupMeander();
     setupReveals();
@@ -295,6 +299,7 @@ export function startMotion() {
       stopHero();
       stopAbout();
       stopFeats();
+      stopVoyage();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -306,6 +311,7 @@ export function startMotion() {
     stopHero();
     stopAbout();
     stopFeats();
+    stopVoyage();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

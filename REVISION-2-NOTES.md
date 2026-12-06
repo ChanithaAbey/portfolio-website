@@ -11,6 +11,8 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **Labyrinth photos to come.** Each project has four print slots, and the other projects have four prints around their grid. Empty slots show a hatched blank print. To fill one, add an image to `cover`, `figures` or `EXTRA` in `content/projects.ts` (the first four go on the walls, banner first), or replace an `EmptyPrint` in `components/sections/Labyrinth.tsx` for the other projects.
 - **Other projects: please check the lines.** I wrote the seven new one-line descriptions from what you sent (EcoLoop, CryoSync, Breast Cancer Detection, Enterprise Food Delivery App, TopGun Infinite, Flight Data Analysis and Visualisation, War Game). EcoLoop, CryoSync, the Food Delivery app, Flight Data and War Game have no link yet: send a repo or demo URL and it goes next to the line.
 
+- **"passionate" in the About lead.** `about.lead` in `content/profile.ts` says "passionate communities", and "passionate" is on the banned-word list. About is signed off, so I left it. Say if you want it changed (for example "of AI systems, communities and working robots").
+
 ## Decisions
 
 ### Step 1: clean-up
@@ -190,4 +192,29 @@ This supersedes the step 7 notes above where they differ.
 - **2D version.** The same order: gate title, panels with four prints each, the other projects grid with its row of prints, then light at the end of a dark corridor, fading into Experience's blue.
 - **Tests.** The reduced-motion test now checks that the twelve other projects show in 2D. The labyrinth test also checks that all twelve are there, that focusing one of their links brings the grid on screen, and that the portfolio card carries your name.
 - **Frame rate.** Not re-measured yet: the scene lost the Minotaur's 110,000 triangles and gained one plane, one sprite and one light, so it should be lighter. I will recheck it in the step 9 performance pass.
+
+### Step 8: Experience, Skills, Contact and the footer
+
+Your change to the brief: Experience is now a neutral ground, not blue. The order after Projects is Experience (neutral), Skills (neutral), then Contact and the footer (blue, one final scene).
+
+**How frame rates were measured** (every table below): production build, 1440 x 900 at DPR 2, the CPU slowed 2x through Chrome DevTools, on this laptop's AMD integrated GPU (D3D11), scrolled about 12 px a frame through the section and its way in. A cold pass is the first sight in a fresh browser; a warm pass is the second. Screenshots of every section and transition, Day and Night, are in `review/step-8/` (git-ignored).
+
+#### Experience: Apollo
+
+- **Out of the labyrinth.** The labyrinth's way out is now Experience's own neutral ground (paper by day, obsidian by night) with the contour field. Both use the same fixed contour layer, so when the last frame of the labyrinth scrolls away and Experience comes up there is no seam at all, only the same paper. By day the white glare settles into paper, which is almost no change. At night the glare now dims through grey into obsidian over a longer stretch of the scroll; before, it cut from white to black.
+- **Apollo arrives in the light.** As the section comes up he rises a little out of the glare and his sun grows behind his head. A soft white glare (pale blue at night) sits behind him and fades as he arrives.
+- **The sun** is drawn in code (`components/poster/SunRays.tsx`): a cobalt medallion disc behind his head, fine rings and 32 engraved rays, straight and flame-like in turn. The line work takes the engraving ink (black by day, pale blue at night). It turns a third of a turn with the scroll across the section.
+- **The scene.** As Achievements: pinned, the current role large on the left, a mask wipe between roles, a nine-notch progress line, Apollo on the right cut off by the frame. No photos. About three quarters of a screen of scroll per role (the brief's nine steps at a full screen each felt long). The roles are the nine steps in `content/experience.ts`, in the brief's order, with no "Show all".
+- **Each role:** the logos in a row, the title in the display face, the organisation, the dates on a black label tab (cobalt at night), then the lines in the justified book face, with PR links in mono.
+- **Logos** (`components/poster/Logo.tsx`): one colour by default (the ground's text colour, so obsidian by day and white by night) and full colour on hover. Wide marks (QuantLib) print at about 24 px tall, square and tall ones (Opti5, Lyceum) at 48 px, so they carry the same weight. Every organisation has a logo file, so no monogram shows.
+- **Phones, reduced motion, no JS:** Apollo with his sun at the head of the section, then the roles as a plain list.
+- **Frame rate:**
+
+  | Pass | Day | Night |
+  | --- | --- | --- |
+  | Cold (first theme in a fresh browser) | 57.6 fps | 57.6 fps |
+  | Cold (second theme) | 60 fps | 60 fps |
+  | Warm | 60 fps | 60 fps |
+
+  No long tasks. The cold pass has three slow frames (about 190, 140 and 67 ms) in whichever theme runs first in a new browser, and none in the second, so they are the browser's one-time GPU warm-up seen in steps 5 to 7, not this scene. I will look at warming them up front in step 9.
 

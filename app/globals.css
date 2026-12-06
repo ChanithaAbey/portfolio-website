@@ -208,6 +208,12 @@
 [data-ground="neutral"] {
   background-color: transparent;
 }
+/* Except where a neutral ground has to cover something: the labyrinth's way
+   out, which hands over to Experience on the same ground. */
+.lab-exit[data-ground="neutral"],
+.lab-daylight-sky[data-ground="neutral"] {
+  background-color: var(--bg);
+}
 
 @theme inline {
   --color-bg: var(--bg);
