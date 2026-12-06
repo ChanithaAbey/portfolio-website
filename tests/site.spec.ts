@@ -137,13 +137,28 @@ test("CV download links exist @mobile", async ({ page }) => {
   }
 });
 
-test("contact shows the cal.com embed or the fallback link", async ({ page }) => {
-  await page.goto("/#contact");
+test("contact: the calendar is always open, with the cal.com link beside it", async ({ page }) => {
+  await page.goto("/#book");
   await expect(page.getByTestId("cal-fallback")).toHaveAttribute("href", "https://cal.com/chanitha/30min");
-  await page.getByRole("button", { name: /Book a 30-minute call/ }).click();
+  // No button to press: the calendar's place is on the page from the start.
+  await expect(page.getByRole("button", { name: /Book a 30-minute call/ })).toHaveCount(0);
+  await expect(page.locator(".cal-frame")).toBeVisible();
+  // Either is acceptable: the live embed, or the failure line if cal.com cannot load.
   const embed = page.locator("iframe[src*='cal.com']");
-  // Either is acceptable: the live embed, or the plain link if cal.com cannot load.
-  await expect(embed.or(page.getByTestId("cal-fallback")).first()).toBeVisible({ timeout: 15000 });
+  await expect(embed.or(page.locator(".cal-failed")).first()).toBeVisible({ timeout: 20000 });
+});
+
+test("contact form: one form, errors tied to their fields", async ({ page }) => {
+  await page.goto("/#contact");
+  await expect(page.locator("form.cf")).toHaveCount(1);
+  await page.getByRole("button", { name: "Send message" }).click();
+  const name = page.getByLabel("Name");
+  await expect(name).toHaveAttribute("aria-invalid", "true");
+  await expect(name).toBeFocused();
+  await expect(page.locator("#cf-name-error")).toHaveText("Please add your name.");
+  await expect(page.locator("#cf-message-error")).toBeVisible();
+  // The honeypot is out of reach.
+  await expect(page.locator("#cf-website")).toHaveAttribute("tabindex", "-1");
 });
 
 test("page transition to a case study and back @mobile", async ({ page }) => {

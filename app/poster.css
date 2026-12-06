@@ -435,4 +435,19 @@
     font-family: var(--font-display);
     font-size: calc(var(--logo-h) * 0.42);
   }
+  /* A loose feather (components/poster/Feather.tsx): the vane takes the
+     colour, the shaft and barbs a second tone. */
+  .feather {
+    display: block;
+    overflow: visible;
+  }
+  .feather-vane {
+    fill: currentColor;
+  }
+  .feather-line {
+    fill: none;
+    stroke: var(--feather-line, rgb(0 0 0 / 0.35));
+    stroke-width: 0.8;
+    stroke-linecap: round;
+  }
 }

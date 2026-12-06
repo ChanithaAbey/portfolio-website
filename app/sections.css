@@ -2139,52 +2139,304 @@
   }
 
   /* ------------------------------------------------------------------
-     VI. Wings
+     VI. Contact: Hermes (BRIEF-v2 section 10.4), on the blue ground that
+     runs on into the footer. A fringe of feathers tops it; the forge's
+     sparks rise across the boundary and become feathers (section 4.1).
      ------------------------------------------------------------------ */
   .wings {
+    --spark: #e2662a;
+    --feather: var(--cobalt-light);
+    position: relative;
+    z-index: 3;
+    padding-block: clamp(72px, 11svh, 128px) clamp(120px, 18svh, 200px);
+    overflow-x: clip;
+  }
+  [data-theme="night"] .wings {
+    --spark: #a9b9f2;
+  }
+
+  /* The fringe: a strip wider than the screen in the ground's colour, cut
+     by public/images/feather-edge.svg (written by scripts/make-feather-edge.mjs).
+     The motion layer slides it sideways as the boundary passes. It carries no
+     contour lines: a contour field inside a mask had to be redrawn on every
+     frame of the scroll. */
+  .wings-edge {
+    --fe-h: clamp(120px, 15vw, 250px);
+    position: absolute;
+    left: 0;
+    width: max(140%, 1500px);
+    height: var(--fe-h);
+    top: calc(1px - var(--fe-h));
+    background-color: var(--bg);
+    -webkit-mask: url("/images/feather-edge.svg") 0 100% / 100% 100% no-repeat;
+    mask: url("/images/feather-edge.svg") 0 100% / 100% 100% no-repeat;
+    pointer-events: none;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  /* Sparks to feathers, straddling the boundary: each spark rises, its ember
+     goes out and a feather opens. CSS animations with fixed keyframes, so the
+     compositor runs them. Without the motion layer (reduced motion, no JS)
+     the feathers rest where they end. */
+  .wings-handover {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -34svh;
+    height: 56svh;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .wings-spark {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: calc(var(--size) * 64 / 24);
+    margin: calc(var(--size) * -32 / 24) 0 0 calc(var(--size) * -0.5);
+  }
+  .wings-spark-rise,
+  .wings-spark-feather {
+    position: absolute;
+    inset: 0;
+  }
+  .wings-spark-rise {
+    transform: translate3d(0, -160px, 0);
+  }
+  .wings-spark-ember {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    width: 6px;
+    height: 6px;
+    margin: -3px;
+    border-radius: 50%;
+    background: var(--spark);
+    opacity: 0;
+  }
+  .wings-spark-feather {
+    color: var(--feather);
+    --feather-line: var(--cobalt-deep);
+    transform: rotate(8deg);
+  }
+  .wings-spark:nth-child(even) .wings-spark-feather {
+    transform: rotate(-10deg);
+  }
+  .wings-spark-feather .feather {
+    width: 100%;
+    height: 100%;
+  }
+  /* Waiting: embers glowing at the start, no feathers yet. */
+  .wings.is-waiting .wings-spark-rise {
+    transform: none;
+  }
+  .wings.is-waiting .wings-spark-ember {
+    opacity: 1;
+  }
+  .wings.is-waiting .wings-spark-feather {
+    opacity: 0;
+  }
+  .wings.is-handover .wings-spark-rise,
+  .wings.is-handover .wings-spark-ember,
+  .wings.is-handover .wings-spark-feather {
+    will-change: transform, opacity;
+    animation: var(--dur) cubic-bezier(0.3, 0.6, 0.4, 1) var(--delay) both;
+  }
+  .wings.is-handover .wings-spark-rise {
+    animation-name: spark-rise;
+  }
+  .wings.is-handover .wings-spark-ember {
+    animation-name: spark-out;
+  }
+  .wings.is-handover .wings-spark-feather {
+    animation-name: spark-feather-a;
+  }
+  .wings.is-handover .wings-spark:nth-child(even) .wings-spark-feather {
+    animation-name: spark-feather-b;
+  }
+  @keyframes spark-rise {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -160px, 0);
+    }
+  }
+  @keyframes spark-out {
+    0%,
+    25% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes spark-feather-a {
+    0%,
+    28% {
+      opacity: 0;
+      transform: scale(0.2) rotate(70deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(8deg);
+    }
+  }
+  @keyframes spark-feather-b {
+    0%,
+    28% {
+      opacity: 0;
+      transform: scale(0.2) rotate(-80deg);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(-10deg);
+    }
+  }
+
+  /* Hermes and the drifting feathers, behind the text. */
+  .wings-sky {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: min(100%, 170svh);
     overflow: hidden;
-    isolation: isolate;
+    pointer-events: none;
+    z-index: 0;
   }
   .wings-hermes {
     position: absolute;
-    right: 4%;
-    top: -40px;
-    width: clamp(90px, 12vw, 180px);
-    z-index: 0;
+    right: max(2vw, calc(50vw - 700px));
+    top: 6svh;
+    width: clamp(260px, 42vw, 640px);
+    /* At rest (reduced motion, no JS) he hangs tilted mid-flight; the motion
+       layer takes over the transform. */
+    transform: rotate(-18deg);
+    transform-origin: 50% 60%;
+    will-change: transform; /* moved every frame: its own layer, never repainted */
   }
-  .wings-wing {
+  .wings-hermes-art {
+    display: block;
+    width: 100%;
+    /* The bust is cut at the hips: fade it out before the cut. */
+    -webkit-mask-image: linear-gradient(#000 58%, transparent 92%);
+    mask-image: linear-gradient(#000 58%, transparent 92%);
+  }
+  .wings-drift {
     position: absolute;
-    right: 0;
-    top: 30px;
-    width: clamp(220px, 34vw, 520px);
-    height: auto;
-    opacity: 0.6;
+    inset: 0;
   }
-  .doors {
+  /* Fixed keyframes (no custom properties inside them, so the compositor can
+     run them); each feather varies by its duration, delay, size and start. */
+  .wings-drift-feather {
+    position: absolute;
+    left: var(--x);
+    top: -90px;
+    width: var(--size);
+    height: calc(var(--size) * 64 / 24);
+    color: var(--pale);
+    --feather-line: var(--cobalt);
+    opacity: 0.5;
+    will-change: transform;
+    animation: feather-fall-a var(--dur) linear var(--delay) infinite;
+  }
+  .wings-drift-feather:nth-child(even) {
+    animation-name: feather-fall-b;
+  }
+  .wings-drift-feather .feather {
+    width: 100%;
+    height: 100%;
+  }
+  @keyframes feather-fall-a {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate3d(48px, 42svh, 0) rotate(60deg);
+    }
+    50% {
+      transform: translate3d(0, 84svh, 0) rotate(120deg);
+    }
+    75% {
+      transform: translate3d(-48px, 126svh, 0) rotate(180deg);
+    }
+    100% {
+      transform: translate3d(0, 170svh, 0) rotate(240deg);
+    }
+  }
+  @keyframes feather-fall-b {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg);
+    }
+    25% {
+      transform: translate3d(-36px, 42svh, 0) rotate(-45deg);
+    }
+    50% {
+      transform: translate3d(0, 84svh, 0) rotate(-95deg);
+    }
+    75% {
+      transform: translate3d(36px, 126svh, 0) rotate(-140deg);
+    }
+    100% {
+      transform: translate3d(0, 170svh, 0) rotate(-190deg);
+    }
+  }
+  /* Off screen, and under reduced motion, the feathers rest mid-fall (a
+     paused animation with a negative delay holds that frame). */
+  html[data-js] .wings:not(.is-live) .wings-drift-feather {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wings-drift-feather {
+      animation-play-state: paused;
+    }
+  }
+
+  .wings-body {
     position: relative;
+    z-index: 3; /* above the hand-over's feathers */
+    max-width: var(--maxw);
+    margin-inline: auto;
+    padding-inline: var(--margin);
+  }
+  .wings-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+  }
+  .wings-doors {
     display: grid;
-    gap: 24px;
-    grid-template-columns: 1fr;
+    gap: 40px;
+    margin-top: clamp(40px, 7svh, 72px);
+    max-width: 920px;
   }
-  @media (min-width: 900px) {
-    .doors {
+  @media (min-width: 700px) {
+    .wings-doors {
       grid-template-columns: 1fr 1fr;
+      gap: 48px;
     }
   }
-  .door {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    padding: 32px;
+  .wings-door-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(1.5rem, 2.6vw, 2.125rem);
+    line-height: 1.05;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--hairline);
   }
-  @media (min-width: 900px) {
-    .door {
-      padding: 48px;
-    }
-  }
-  .door-links {
+  .wings-door-links {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
+    margin-top: 14px;
+  }
+  .wings-cv {
+    font-size: 0.8125rem;
   }
   .copy-btn {
     gap: 8px;
@@ -2197,21 +2449,266 @@
   .copy-btn:hover {
     border-color: var(--text);
   }
-  .cal-panel {
+
+  /* The form on the left, with Hermes's flight to its right; the calendar
+     below at full width, where cal.com lays out its month and times side by
+     side instead of one tall column. */
+  .wings-desk {
+    display: grid;
+    gap: clamp(72px, 12svh, 128px);
+    margin-top: clamp(80px, 13svh, 140px);
+  }
+  .wings-write {
+    max-width: 640px;
+  }
+  .wings-part-title {
+    display: inline-block;
+    margin-bottom: 22px;
+    padding: 8px 14px;
+    background: var(--tab-bg);
+    color: var(--tab-text);
+    font-family: var(--font-sans);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .wings-book:focus {
+    outline: none;
+  }
+
+  /* The form. Fields are outlined in white on the blue, with a visible focus. */
+  .cf {
     position: relative;
+    display: grid;
+    gap: 22px;
+  }
+  .cf-row {
+    display: grid;
+    gap: 22px;
+  }
+  @media (min-width: 600px) {
+    .cf-row {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .cf-field {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+  .cf-label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+  .cf-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 11px 14px;
+    border: 1px solid rgb(255 255 255 / 0.5);
+    border-radius: 0;
+    background: rgb(255 255 255 / 0.07);
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    transition:
+      border-color 200ms var(--ease),
+      background-color 200ms var(--ease);
+  }
+  .cf-input:hover {
+    border-color: #ffffff;
+  }
+  .cf-input:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+    border-color: #ffffff;
+    background: rgb(255 255 255 / 0.13);
+  }
+  .cf-input[aria-invalid="true"] {
+    border-color: #ffffff;
+    border-width: 2px;
+    padding: 10px 13px;
+  }
+  .cf-textarea {
+    min-height: 168px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .cf-error {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: #ffffff;
+  }
+  .cf-error::before {
+    content: "";
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ffc2a8;
+    translate: 0 -1px;
+  }
+  .cf-to {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .cf-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid rgb(255 255 255 / 0.5);
+  }
+  .cf-option {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  .cf-option + .cf-option {
+    border-left: 1px solid rgb(255 255 255 / 0.5);
+  }
+  .cf-radio {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .cf-option-face {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 64px;
+    padding: 11px 14px;
+    font-weight: 500;
+    transition:
+      background-color 200ms var(--ease),
+      color 200ms var(--ease);
+  }
+  .cf-option:hover .cf-option-face {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .cf-radio:checked + .cf-option-face {
+    background: #ffffff;
+    color: var(--cobalt);
+  }
+  .cf-radio:focus-visible + .cf-option-face {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+  }
+  .cf-option-address {
+    font-size: 0.6875rem;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    opacity: 0.85;
+  }
+  .cf-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .cf-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 24px;
+  }
+  .cf-send[disabled] {
+    opacity: 0.7;
+    cursor: progress;
+  }
+  .cf-status {
+    max-width: 46ch;
+    font-size: 0.9375rem;
+  }
+  .cf-status:focus {
+    outline: none;
+  }
+  .cf-status:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+  }
+  .cf-status[data-state="sent"] {
+    padding: 10px 14px;
+    background: #ffffff;
+    color: var(--cobalt);
+    font-weight: 500;
+  }
+
+  /* The calendar, always open: a white sheet by day, black by night. */
+  .cal-frame {
+    --text: var(--obsidian);
+    --accent: var(--cobalt);
+    --accent-2: var(--cobalt-deep);
+    --hairline: #dad8d1;
+    position: relative;
+    min-height: 560px;
+    background: var(--print-mat);
+    color: var(--text);
+    /* A hard offset shadow, like a print laid on the page: a large blurred
+       one cost a 67 ms frame the first time it was drawn. */
+    box-shadow: 10px 10px 0 rgb(13 19 48 / 0.32);
+  }
+  [data-theme="night"] .cal-frame {
+    --text: #ffffff;
+    --accent: var(--cobalt-light);
+    --accent-2: var(--pale);
+    --hairline: rgb(255 255 255 / 0.2);
+    background: var(--obsidian);
   }
   .cal-embed {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-    min-height: 200px;
+    min-height: 560px;
   }
   .cal-skeleton {
+    display: grid;
     grid-template-columns: repeat(7, 1fr);
-    min-height: 320px;
+    gap: 6px;
+    max-width: 640px;
+    min-height: 560px;
+    margin-inline: auto;
+    padding: clamp(16px, 3vw, 48px) clamp(16px, 3vw, 32px);
+    align-content: start;
   }
   .cal-skeleton > span {
-    min-height: 64px;
-    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--hairline) 60%, transparent), transparent);
+    aspect-ratio: 1;
+    max-height: 72px;
+    background: color-mix(in srgb, var(--hairline) 55%, transparent);
+  }
+  .cal-failed {
+    padding: 32px;
+  }
+  .cal-alt {
+    margin-top: 14px;
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 699px) {
+    .wings-hermes {
+      width: 74vw;
+      right: -6vw;
+      top: 2svh;
+      opacity: 0.4;
+    }
+  }
+  @media (max-width: 459px) {
+    .cf-toggle {
+      grid-template-columns: 1fr;
+    }
+    .cf-option + .cf-option {
+      border-left: 0;
+      border-top: 1px solid rgb(255 255 255 / 0.5);
+    }
   }
 
   /* ------------------------------------------------------------------

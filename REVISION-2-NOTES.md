@@ -11,6 +11,8 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **Labyrinth photos to come.** Each project has four print slots, and the other projects have four prints around their grid. Empty slots show a hatched blank print. To fill one, add an image to `cover`, `figures` or `EXTRA` in `content/projects.ts` (the first four go on the walls, banner first), or replace an `EmptyPrint` in `components/sections/Labyrinth.tsx` for the other projects.
 - **Other projects: please check the lines.** I wrote the seven new one-line descriptions from what you sent (EcoLoop, CryoSync, Breast Cancer Detection, Enterprise Food Delivery App, TopGun Infinite, Flight Data Analysis and Visualisation, War Game). EcoLoop, CryoSync, the Food Delivery app, Flight Data and War Game have no link yet: send a repo or demo URL and it goes next to the line.
 
+- **Contact form email.** The form opens the visitor's mail app until Resend is set up. To have it send directly: verify a sending domain in Resend, then set `RESEND_API_KEY` and `CONTACT_FROM` (steps in `README.md`, *Contact form email*).
+
 - **"passionate" in the About lead.** `about.lead` in `content/profile.ts` says "passionate communities", and "passionate" is on the banned-word list. About is signed off, so I left it. Say if you want it changed (for example "of AI systems, communities and working robots").
 
 ## Decisions
@@ -239,4 +241,29 @@ Your change to the brief: Experience is now a neutral ground, not blue. The orde
   | Warm | 59.7 fps | 60 fps |
 
   No long tasks. The one slow frame left (50 ms, at the very end) comes from the old Contact section's calendar starting to load. I deal with it in Contact.
+
+#### Contact: Hermes
+
+- **The one big change of colour.** The blue ground of Contact (and the footer after it) is topped by a fringe of feathers, slanted like the overlapping plumes of a wing, with a few loose ones lifting off above it (`node scripts/make-feather-edge.mjs` writes `public/images/feather-edge.svg`, 30 KB). As the boundary comes up the fringe slides sideways, and ten sparks from the forge, sitting across the boundary, rise, go out and open into feathers as they climb. So the paper (or obsidian) gives way to blue through a band of feathers, not a straight line.
+- **Hermes** (Giambologna's Mercury, pale blue-white on the blue) is large and tilted, and crosses the scene on a diagonal as you scroll, from low on the right to high on the left. The cutout ends at the hips, so he fades out before the cut. Eight loose feathers drift down across the section; they rest when Contact is off screen.
+- **Layout.** The title, then the two columns: **Personal** (the Gmail address with a copy button, LinkedIn, GitHub, and "Download CV (PDF)" as a small link) and **Build something together** (chanitha@opti5labs.com and opti5labs.com; the heading does not name Opti5). Then the form on the left with Hermes's flight to its right, and the calendar below it at full width. At full width cal.com lays out its month and times side by side; in a half-width column it stacked them into one very tall strip.
+- **The form** (`app/actions/contact.ts`, `components/sections/ContactForm.tsx`): name, email, a Personal / Projects toggle that shows the address each goes to, and the message. It is a server action, so it also works without JS. Errors sit under their fields and are tied to them; the first wrong field takes focus, otherwise the status line does. There is a hidden honeypot field, and a limit of three messages per visitor per ten minutes. With Resend set up it sends to the chosen address with the visitor's address as reply-to. Without the key it opens the visitor's own mail app with everything filled in, addressed to the right inbox. The steps for you are in `README.md` under *Contact form email*.
+- **The calendar** is always open: the 30-minute event in month view, on a white sheet by day and a black one at night, with "Or book on cal.com/chanitha/30min" under it. cal.com's embed is heavy (a script and an iframe that takes seconds to boot), so the sheet holds ruled cells until the calendar is on screen and the scroll has paused; then it loads.
+- **Decided:** the two parts of the desk carry black label tabs, "Send a message" and "Book a call", like the band's tab. They name parts of the section, they are not eyebrows over the title.
+- **Reduced motion, no JS:** the fringe, the feathers and Hermes rest in place (Hermes tilted mid-flight); nothing moves.
+- **Simplified for smoothness.** The first version ran at about 48 fps. Measuring the hand-over and the rest separately found three costs:
+  - The sparks were scrubbed by GSAP, which restyled about 30 elements on every frame. They are now a CSS animation the compositor runs, started once as the boundary comes into view.
+  - The drifting feathers' keyframes used CSS variables, which kept them on the main thread. They now use fixed keyframes, in two variants.
+  - The fringe carried the contour field inside its mask, which had to be redrawn on every frame. It now has none (the lines stop at the feathers, which you cannot see at that size), and it slides with a transform instead of a moving mask.
+
+  The calendar's large blurred shadow also cost a 67 ms frame the first time it was drawn. It is now a hard offset shadow, like a print laid on the page.
+- **Frame rate** (from the end of Skills through Contact):
+
+  | Pass | Day | Night |
+  | --- | --- | --- |
+  | Cold (first theme in a fresh browser) | 56.9 fps | 57.1 fps |
+  | Cold (second theme) | 58.5 fps | 58.5 fps |
+  | Warm | 59.7 fps | 60 fps |
+
+  No long tasks in the scroll. The cold first-theme pass has one 50 ms frame where the form and the calendar first come into view. The second theme has none, so it is the same first-sight warm-up as in Experience. The calendar's own start-up is heavy, so it waits until you stop scrolling at it.
 

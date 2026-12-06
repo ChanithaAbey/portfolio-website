@@ -3,16 +3,16 @@
 import Cal, { getCalApi } from "@calcom/embed-react";
 import { useEffect, useState } from "react";
 import { getTheme, type Theme } from "@/lib/theme";
-import { CalSkeleton } from "./BookCall";
+import { CalSkeleton } from "./CalSkeleton";
 
 const NS = "chanitha";
 
 /**
- * cal.com inline embed (month view), themed to the brand: #3752BE in Day and
- * #15A4E0 in Night via cssVarsPerTheme. Shows ruled skeleton cells while it
- * loads and a plain link if it fails.
+ * cal.com inline embed (month view), themed to the brand: cobalt (#3752BE) in
+ * Day and the light cobalt (#8C9EE6) in Night via cssVarsPerTheme. Shows
+ * ruled skeleton cells while it loads and a plain link if it fails.
  */
-export function CalEmbed({ calLink, fallbackHref, visible }: { calLink: string; fallbackHref: string; visible: boolean }) {
+export function CalEmbed({ calLink, fallbackHref }: { calLink: string; fallbackHref: string }) {
   const [theme, setTheme] = useState<Theme>(() => getTheme());
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
 
@@ -34,7 +34,7 @@ export function CalEmbed({ calLink, fallbackHref, visible }: { calLink: string; 
           layout: "month_view",
           cssVarsPerTheme: {
             light: { "cal-brand": "#3752BE", "cal-brand-text": "#F6F5F1" },
-            dark: { "cal-brand": "#15A4E0", "cal-brand-text": "#0B0C10" },
+            dark: { "cal-brand": "#8C9EE6", "cal-brand-text": "#0B0C10" },
           },
         });
         cal("on", { action: "linkReady", callback: () => alive && setState("ready") });
@@ -49,7 +49,7 @@ export function CalEmbed({ calLink, fallbackHref, visible }: { calLink: string; 
 
   if (state === "failed") {
     return (
-      <p className="t-body mt-8">
+      <p className="cal-failed t-body">
         The booking calendar did not load.{" "}
         <a className="link" href={fallbackHref} rel="noopener" target="_blank">
           Book on cal.com/chanitha
@@ -60,8 +60,8 @@ export function CalEmbed({ calLink, fallbackHref, visible }: { calLink: string; 
   }
 
   return (
-    <div className="cal-embed mt-8" aria-busy={state === "loading"}>
-      {state === "loading" && visible ? <CalSkeleton /> : null}
+    <div className="cal-embed" aria-busy={state === "loading"}>
+      {state === "loading" ? <CalSkeleton /> : null}
       <Cal
         namespace={NS}
         calLink={calLink}

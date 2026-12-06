@@ -21,10 +21,31 @@ Before running `pnpm test:e2e` for the first time, install the browser with `pnp
 - the theme persists across a reload
 - sound is off by default and persists once switched on
 - the CV download links work
-- the Cal.com embed or its fallback appears
+- the booking calendar is always open, with the cal.com link beside it
+- the contact form is the only form, and its errors are tied to their fields
 - axe finds no serious or critical issues in either theme
 - with reduced motion there is no pinning, and the project slabs render as a list
 - with JavaScript disabled, all content still shows
+
+## Contact form email
+
+The contact form (`app/actions/contact.ts`) sends mail through [Resend](https://resend.com). Until it is set up, the form still works: it opens the visitor's own mail app with the message filled in, addressed to the right inbox.
+
+1. Create a Resend account and add the domain you will send from (for example `chanitha.com`). Add the DNS records Resend lists, and wait until the domain shows as verified.
+2. Create an API key with **Sending access** only.
+3. Set two environment variables, in `.env.local` for local runs and in the host's settings (for example Vercel, Project Settings, Environment Variables) for production:
+
+   ```sh
+   RESEND_API_KEY=re_...
+   CONTACT_FROM="chanitha.com <hello@chanitha.com>"   # an address on the verified domain
+   ```
+
+4. Redeploy, send yourself a test message with each of the two options (Personal goes to the Gmail address, Projects to the Opti5 address), and reply to one: the reply goes to the visitor's address.
+
+Notes:
+
+- `.env*` files are ignored by git. Never commit the key.
+- The form has a hidden honeypot field and a rate limit of three messages per visitor per ten minutes. The limit is kept in memory, so on a serverless host it applies per running instance only. That is enough to stop a careless loop, not a determined attacker; if spam becomes a problem, move the limit to a shared store such as Upstash Redis.
 
 ## Edit content
 
@@ -107,7 +128,7 @@ Each item below is either visible on the site as a placeholder or marked in the 
 - [ ] **What I'd change** in each case study (`content/case-studies/*.mdx`, the `<Todo>` blocks): two or three honest reflections, in your own words.
 - [ ] **Two photo events** (`content/photos.ts`) were identified only from file names. Confirm them.
 - [ ] **Reply time** (`content/profile.ts`). Confirm "Usually replies within 24 hours".
-- [ ] **Cal.com link** (`content/profile.ts`). It opens the profile page so every event type shows. To open one event directly, set it to `chanitha/<event-slug>`.
+- [ ] **Contact form email** (see *Contact form email* above). Set `RESEND_API_KEY` and `CONTACT_FROM` once the sending domain is verified.
 - [ ] **Apache Arrow PR** (`content/experience.ts`, `content/projects.ts`). Confirm the status and add the link.
 - [ ] **YarnOS cover** (`content/projects.ts`). A clean product screenshot would beat the exhibition-stand photo.
 - [ ] **Press clippings** (`content/press.ts`). Add scans to `public/images/press/`, list them, then run `pnpm assets:process press`.
