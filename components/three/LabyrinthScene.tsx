@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useGLTF, useTexture } from "@react-three/drei";
+import { useTexture } from "@react-three/drei";
 import {
   AdditiveBlending,
   BoxGeometry,
@@ -20,17 +20,15 @@ import {
   Object3D,
   RepeatWrapping,
   SRGBColorSpace,
-  type Group,
   type Mesh,
   type PointLight,
   type Sprite,
   type Texture,
-  Vector3,
   type Camera,
   type Scene,
   type WebGLRenderer,
 } from "three";
-import { CELL, CORNERS, EYE, FACADE_Z, MINOTAUR_AT, NICHES, TORCHES, WALL_H, bounds, frameAt, walls, world, type Wall } from "@/lib/labyrinth";
+import { CELL, CORNERS, EXIT, EYE, FACADE_Z, NICHES, TORCHES, WALL_H, bounds, frameAt, walls, world, type Wall } from "@/lib/labyrinth";
 
 export type LabLook = "day" | "night";
 
@@ -48,7 +46,6 @@ const LOOK: Record<LabLook, { wall: string; floor: string; inside: string; torch
 };
 
 const NICHE_ART = ["amphora", "hermes", "horse", "vulcan", "mask"];
-const MINOTAUR_H = 4.6;
 
 /** A box whose texture repeats once every cell (3 m) across and once per wall height. */
 function tiledBox(w: number, h: number, d: number, vFrom = 0) {
@@ -284,7 +281,7 @@ function Niches({ look, material }: { look: LabLook; material: MeshLambertMateri
 /**
  * Torches: a glow at each corner. Lights are expensive, so only the two
  * torches nearest the camera carry a real light, plus a dim lantern that
- * walks with the camera and a lamp under the Minotaur.
+ * walks with the camera and the daylight at the way out.
  */
 function Torches({ look }: { look: LabLook }) {
   const tex = useMemo(() => glowTexture(), []);
@@ -309,37 +306,27 @@ function Torches({ look }: { look: LabLook }) {
   );
 }
 
-function Minotaur({ look, onReady }: { look: LabLook; onReady?: () => void }) {
-  const { scene } = useGLTF("/models/minotaur.glb");
-  const material = useMemo(() => new MeshStandardMaterial({ color: new Color(LOOK[look].marble), roughness: 0.8, metalness: 0, transparent: true }), [look]);
-  const invalidate = useThree((s) => s.invalidate);
-  useLayoutEffect(() => {
-    scene.traverse((o) => {
-      if ((o as Mesh).isMesh) (o as Mesh).material = material;
-    });
-    invalidate();
-    return () => material.dispose();
-  }, [scene, material, invalidate]);
-  const gl = useThree((s) => s.gl);
-  const root = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
-  useEffect(() => {
-    warm(gl, root, camera);
-    invalidate();
-    onReady?.();
-  }, [gl, root, camera, invalidate, onReady]);
+/**
+ * The way out at the end of the final corridor: an opening full of light. It
+ * ignores the fog, so from far off it is a bright slot at the vanishing
+ * point; a glow blooms around it and real light spills onto the walls as the
+ * camera nears. Its colour is set each frame by the Rig.
+ */
+function Daylight() {
+  const tex = useMemo(() => glowTexture(), []);
+  useEffect(() => () => tex.dispose(), [tex]);
+  const [x, z] = EXIT;
   return (
     <>
-      <group name="minotaur" position={[MINOTAUR_AT[0], 0, MINOTAUR_AT[1]]} visible={false}>
-        <primitive object={scene} />
-        <object3D name="minotaur-lamp" position={[-1.4, 0.35, 0]} />
-      </group>
-      {/*
-        Lit from below, like a statue over a lamp. The light lives outside the
-        hidden group so the scene's light count never changes: a change would
-        recompile every material the moment he appears.
-      */}
-      <pointLight name="minotaur-light" color={LOOK[look].torch} intensity={0} distance={9} decay={1.8} />
+      <mesh name="daylight" position={[x + 0.25, WALL_H / 2, z]} rotation-y={-Math.PI / 2}>
+        <planeGeometry args={[CELL + 0.8, WALL_H + 0.4]} />
+        <meshBasicMaterial color="#ffffff" fog={false} toneMapped={false} />
+      </mesh>
+      {/* Bloom: drawn over the walls, as a bright light glares past what stands in front of it. */}
+      <sprite name="daylight-glow" position={[x - 0.2, WALL_H * 0.45, z]} scale={[7, 7, 1]} renderOrder={10}>
+        <spriteMaterial map={tex} color="#fffaf0" opacity={0.4} blending={AdditiveBlending} depthWrite={false} depthTest={false} transparent fog={false} toneMapped={false} />
+      </sprite>
+      <pointLight name="daylight-light" position={[x - 1.2, 2.8, z]} color="#fff6e8" intensity={0} distance={24} decay={1.3} />
     </>
   );
 }
@@ -372,14 +359,16 @@ function warm(gl: WebGLRenderer, scene: Scene, camera: Camera) {
 const OUT = new Color();
 const INN = new Color();
 const MIX = new Color();
-const LAMP = new Vector3();
+const DAY = new Color();
+
+const ramp = (t: number, a: number, b: number) => MathUtils.smoothstep(t, a, b);
 
 /**
  * Moves the camera along the script and sets everything that depends on it:
  * the fog and background (the page's ground outside, dark inside), the
- * torch lights, the lantern and the Minotaur.
+ * torch lights, the lantern and the daylight at the way out.
  */
-function Rig({ drive, look, outside }: { drive: RefObject<LabDrive>; look: LabLook; outside: string }) {
+function Rig({ drive, look, outside, exit }: { drive: RefObject<LabDrive>; look: LabLook; outside: string; exit: string }) {
   useFrame((state) => {
     const { camera, scene } = state;
     const f = frameAt(drive.current?.p ?? 0);
@@ -431,30 +420,20 @@ function Rig({ drive, look, outside }: { drive: RefObject<LabDrive>; look: LabLo
       }
     });
 
-    const g = scene.getObjectByName("minotaur") as Group | undefined;
-    if (g) {
-      const s = MINOTAUR_H * f.minotaur.scale;
-      g.scale.setScalar(s);
-      // The scan's plinth (its lowest quarter) stays below the floor.
-      g.position.y = -0.24 * s;
-      // He faces down the corridor (-x), then turns his head towards the camera.
-      g.rotation.y = -Math.PI / 2 + MathUtils.degToRad(MathUtils.lerp(-12, 45, f.minotaur.turn));
-      g.visible = f.minotaur.o > 0.01;
-      const lamp = scene.getObjectByName("minotaur-lamp");
-      const light = scene.getObjectByName("minotaur-light") as PointLight | undefined;
-      if (lamp && light) {
-        g.updateMatrixWorld();
-        light.position.copy(lamp.getWorldPosition(LAMP));
-        light.intensity = g.visible ? 26 : 0;
-      }
-      g.traverse((o) => {
-        const m = (o as Mesh).material as MeshStandardMaterial | undefined;
-        if (m && (o as Mesh).isMesh) {
-          m.opacity = f.minotaur.o;
-          m.depthWrite = f.minotaur.o > 0.98;
-        }
-      });
+    // The way out: white-hot from afar, settling into the next section's
+    // ground as it fills the frame.
+    const day = scene.getObjectByName("daylight") as Mesh | undefined;
+    if (day) {
+      DAY.set("#ffffff").lerp(OUT.set(exit), ramp(f.light, 0.5, 0.94));
+      (day.material as MeshBasicMaterial).color.copy(DAY);
     }
+    const bloom = scene.getObjectByName("daylight-glow") as Sprite | undefined;
+    if (bloom) {
+      bloom.material.opacity = (0.4 + 0.6 * ramp(f.light, 0, 0.45)) * (1 - ramp(f.light, 0.7, 0.92));
+      bloom.scale.setScalar(7 + 7 * f.light);
+    }
+    const spill = scene.getObjectByName("daylight-light") as PointLight | undefined;
+    if (spill) spill.intensity = 6 + 44 * ramp(f.light, 0, 0.7);
   });
 
   return (
@@ -497,18 +476,19 @@ export default function LabyrinthScene({
   className,
   kickRef,
   onReady,
-  onMinotaur,
+  exit,
 }: {
   drive: RefObject<LabDrive>;
   look: LabLook;
   /** The page's neutral ground colour, seen around the facade. */
   outside: string;
+  /** The next section's ground colour: the daylight settles into it. */
+  exit: string;
   /** Phones: the lighter scene. */
   light?: boolean;
   className?: string;
   kickRef?: RefObject<(() => void) | null>;
   onReady?: () => void;
-  onMinotaur?: () => void;
 }) {
   const m = LOOK[look];
   return (
@@ -525,15 +505,13 @@ export default function LabyrinthScene({
       aria-hidden="true"
     >
       <hemisphereLight name="sky" args={m.hemi} />
-      <Rig drive={drive} look={look} outside={outside} />
+      <Rig drive={drive} look={look} outside={outside} exit={exit} />
+      <Daylight />
       <Suspense fallback={null}>
         <Walls look={look} />
         <Torches look={look} />
         {light ? null : <NicheSet look={look} />}
         <Ready onReady={onReady} />
-      </Suspense>
-      <Suspense fallback={null}>
-        <Minotaur look={look} onReady={onMinotaur} />
       </Suspense>
     </Canvas>
   );

@@ -6,7 +6,7 @@
  *
  * The plan is a small hand-authored grid, not a random maze: a corridor from
  * the doorway, five right-angle turns (right, left, right, left, right), and a
- * long final corridor that ends at the Minotaur. Short dead ends branch off
+ * long final corridor that opens into daylight. Short dead ends branch off
  * along the way, and straight ahead of every corner a niche holds an artefact.
  */
 
@@ -108,6 +108,7 @@ export function walls(): Wall[] {
     for (const [[dx, dz], alongX] of sides) {
       if (cells.has(key([cx + dx, cz + dz]))) continue;
       if (cx === DOOR[0] && cz === DOOR[1] && dz === 1) continue; // the doorway
+      if (cx === END[0] && cz === END[1] && dx === FINAL_HEADING[0] && dz === FINAL_HEADING[1]) continue; // the way out
       n++;
       out.push({ x: (cx + dx * 0.5) * CELL, z: (cz + dz * 0.5) * CELL, alongX, inscribed: n % 7 === 3 });
     }
@@ -130,6 +131,9 @@ export function bounds() {
 
 export const world = (c: V2): V2 => [c[0] * CELL, c[1] * CELL];
 
+/** The way out: the open end of the final corridor, in world metres. */
+export const EXIT: V2 = [(END[0] + FINAL_HEADING[0] * 0.5) * CELL, (END[1] + FINAL_HEADING[1] * 0.5) * CELL];
+
 /** Torches: on the back wall of each corner's niche, so the glow sits right behind the project. */
 export const TORCHES: V2[] = CORNERS.map((c, k) => {
   const [x, z] = world(c);
@@ -147,21 +151,24 @@ type Stage =
   | { kind: "turn"; corner: number; len: number }
   | { kind: "hold"; corner: number; len: number }
   | { kind: "walk"; corner: number; len: number }
-  | { kind: "inscriptions"; len: number }
-  | { kind: "minotaur"; len: number }
-  | { kind: "flash"; len: number };
+  | { kind: "others"; len: number }
+  | { kind: "light"; len: number };
 
-/** Stage lengths in vh of scroll. Each project holds for 60vh (the brief asks for 60 to 80). */
+/**
+ * Stage lengths in vh of scroll. One wheel step (about 100 px) moves the
+ * scene a little, not a whole beat: the doors take most of a screen to open
+ * and each project holds for 80vh (the brief asks for 60 to 80).
+ */
 const STAGES: Stage[] = (() => {
   const s: Stage[] = [
-    { kind: "doors", len: 30 },
-    { kind: "enter", len: 50 },
+    { kind: "doors", len: 75 },
+    { kind: "enter", len: 70 },
   ];
   for (let k = 0; k < CORNERS.length; k++) {
-    s.push({ kind: "turn", corner: k, len: 25 }, { kind: "hold", corner: k, len: 60 });
-    if (k < CORNERS.length - 1) s.push({ kind: "walk", corner: k, len: 30 });
+    s.push({ kind: "turn", corner: k, len: 35 }, { kind: "hold", corner: k, len: 80 });
+    if (k < CORNERS.length - 1) s.push({ kind: "walk", corner: k, len: 40 });
   }
-  s.push({ kind: "inscriptions", len: 80 }, { kind: "minotaur", len: 90 }, { kind: "flash", len: 25 });
+  s.push({ kind: "others", len: 230 }, { kind: "light", len: 140 });
   return s;
 })();
 
@@ -170,11 +177,16 @@ export const SCRIPT_VH = STAGES.reduce((a, s) => a + s.len, 0);
 
 const STARTS = STAGES.reduce<number[]>((a, s, i) => (a.push(i ? a[i - 1] + STAGES[i - 1].len : 0), a), []);
 
-/** Progress (0 to 1) at which project k is fully in view: the middle of its hold. */
-export function holdProgress(k: number) {
-  const i = STAGES.findIndex((s) => s.kind === "hold" && s.corner === k);
-  return (STARTS[i] + STAGES[i].len * 0.4) / SCRIPT_VH;
+/** Progress (0 to 1) at a fraction of the first stage of a kind (and corner). */
+function stageAt(kind: Stage["kind"], frac: number, corner?: number) {
+  const i = STAGES.findIndex((s) => s.kind === kind && (corner === undefined || ("corner" in s && s.corner === corner)));
+  return (STARTS[i] + STAGES[i].len * frac) / SCRIPT_VH;
 }
+
+/** Progress at which project k is fully in view. */
+export const holdProgress = (k: number) => stageAt("hold", 0.4, k);
+/** Progress at which the other projects are all in view. */
+export const othersProgress = () => stageAt("others", 0.5);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -193,19 +205,17 @@ export type Frame = {
   /** 0 outside the facade, 1 inside the labyrinth. */
   inside: number;
   doors: number;
-  title: number;
   /** Per project: opacity, sideways offset (fraction of the viewport, signed) and scale. */
   panels: { o: number; x: number; s: number }[];
-  /** Per inscription: opacity, drift (0 to 1 as it passes) and side. */
-  inscriptions: { o: number; t: number }[];
-  minotaur: { o: number; scale: number; turn: number };
-  flash: number;
+  /** The other projects: how far they have arrived (0 to 1, staggered in CSS), opacity, and drift. */
+  others: { in: number; o: number; t: number };
+  /** The light at the end: 0 a distant glow, 1 daylight filling the frame. */
+  light: number;
+  /** The next section's ground over everything, for the hand-over. */
   exit: number;
   /** Index of the project currently held, or -1. */
   current: number;
 };
-
-export const INSCRIPTION_COUNT = 4;
 
 /** Everything on screen at scroll progress p (0 to 1). */
 export function frameAt(p: number, projects = CORNERS.length): Frame {
@@ -224,28 +234,28 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
     cam: { x: 0, z: START_Z, yaw: 0, pitch: 0 },
     inside: 0,
     doors: 0,
-    title: 0,
     panels: Array.from({ length: projects }, () => ({ o: 0, x: 0, s: 1 })),
-    inscriptions: Array.from({ length: INSCRIPTION_COUNT }, () => ({ o: 0, t: 0 })),
-    minotaur: { o: 0, scale: 0.75, turn: 0 },
-    flash: 0,
+    others: { in: 0, o: 0, t: 0 },
+    light: 0,
     exit: 0,
     current: -1,
   };
 
   const cornerW = (k: number) => world(CORNERS[k]);
   const [ax, az] = cornerW(0);
-  const [ex, ez] = world(END);
+  const last = CORNERS.length - 1;
+  const [lx, lz] = cornerW(last);
+  // The final corridor: from the last corner to the way out.
+  const runFrom = lx + FINAL_HEADING[0] * (STEP_IN + 0.5);
+  const runMid = EXIT[0] - 17;
 
   switch (st.kind) {
     case "doors":
       f.doors = ease(t);
-      f.title = 1;
       f.cam.z = START_Z - 1.2 * t;
       break;
     case "enter": {
       f.doors = 1;
-      f.title = 1 - ramp(t, 0.1, 0.45);
       const e = ease(t);
       f.cam.x = ax;
       f.cam.z = lerp(START_Z - 1.2, az, e);
@@ -290,46 +300,31 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       }
       break;
     }
-    case "inscriptions": {
+    case "others": {
+      // The last panel is left behind, the other projects gather in the
+      // middle of the corridor and stay a long beat, then clear the way.
       f.doors = 1;
-      const last = CORNERS.length - 1;
-      const [cx, cz] = cornerW(last);
       f.cam.yaw = headingAngle(FINAL_HEADING);
-      const startX = cx + STEP_IN + 0.5;
-      const endX = ex - 12;
-      f.cam.x = lerp(startX, endX, t);
-      f.cam.z = cz;
-      const out = ramp(t, 0, 0.22);
+      f.cam.z = lz;
+      f.cam.x = lerp(runFrom, runMid, ease(t));
+      const out = ramp(t, 0, 0.12);
       f.panels[last] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
-      // Inscriptions pass one after another, alternating walls.
-      f.inscriptions = f.inscriptions.map((_, j) => {
-        const c = 0.18 + (j / (INSCRIPTION_COUNT - 1)) * 0.68;
-        const local = (t - (c - 0.2)) / 0.4; // 0 to 1 across its window
-        const o = ramp(local, 0, 0.25) * (1 - ramp(local, 0.75, 1));
-        return { o, t: clamp(local) };
-      });
-      f.minotaur = { o: ramp(t, 0.7, 1) * 0.35, scale: 0.75, turn: 0 };
+      f.others = { in: ramp(t, 0.04, 0.26), o: 1 - ramp(t, 0.86, 0.98), t };
+      f.light = 0;
       break;
     }
-    case "minotaur": {
+    case "light": {
+      // The light at the end of the corridor: the camera speeds towards it,
+      // it grows until it fills the frame, and its colour settles from white
+      // into the next section's ground, like eyes adjusting to daylight.
       f.doors = 1;
       f.cam.yaw = headingAngle(FINAL_HEADING);
-      f.cam.z = ez;
-      f.cam.x = lerp(ex - 12, ex - 4.6, ease(t));
-      f.cam.pitch = 0.1 * ease(t);
-      f.minotaur = { o: lerp(0.35, 1, ramp(t, 0, 0.35)), scale: lerp(0.75, 1.15, ease(t)), turn: ramp(t, 0.15, 0.85) };
-      f.flash = ramp(t, 0.8, 1) * 0.6;
-      break;
-    }
-    case "flash": {
-      f.doors = 1;
-      f.cam.yaw = headingAngle(FINAL_HEADING);
-      f.cam.z = ez;
-      f.cam.x = lerp(ex - 4.6, ex - 4.0, t);
-      f.cam.pitch = 0.1;
-      f.minotaur = { o: 1, scale: 1.15 + 0.08 * t, turn: 1 };
-      f.flash = lerp(0.6, 1, ramp(t, 0, 0.35));
-      f.exit = ramp(t, 0.4, 1);
+      f.cam.z = lz;
+      const reach = EXIT[0] - 1.1;
+      const u = clamp(t / 0.86);
+      f.cam.x = t < 0.86 ? lerp(runMid, reach, u ** 2.2) : lerp(reach, EXIT[0] - 0.3, ease((t - 0.86) / 0.14));
+      f.light = t;
+      f.exit = ramp(t, 0.86, 0.99);
       break;
     }
   }
@@ -337,6 +332,3 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
   f.inside = ramp(-f.cam.z, -(FACADE_Z + 1), -(FACADE_Z - 3));
   return f;
 }
-
-/** The Minotaur's place: the end of the final corridor. */
-export const MINOTAUR_AT: V2 = [world(END)[0] - 0.6, world(END)[1]];

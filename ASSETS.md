@@ -132,9 +132,8 @@ Full credits, with links, are in `content/credits.json` and the footer.
 | Key | Source | Model | Flat fallback |
 | --- | --- | --- | --- |
 | athena | SMK Royal Cast Collection, KAS255, Athena (Pallas Giustiniani), via Scan the World. Public domain (SMK), licence confirmed by Chanitha | `public/models/athena.glb`: 109,756 triangles, meshopt, 0.66 MB | `athena-scan`, a render of the model at its starting pose |
-| minotaur | National Archaeological Museum, Athens, NAM 3867, Minotaur torso, via Scan the World. Licence confirmed by Chanitha | `public/models/minotaur.glb`: 110,000 triangles (from 699,996), meshopt, 0.63 MB. The scan's cylindrical plinth (its lowest quarter) is sunk below the labyrinth floor | the `minotaur` photo cutout, shown in the 2D labyrinth |
 
-Not used: the Palazzo Massimo Minotaur scan (inv. 2475). Seen from the front it shows genitals, so it fails section 7 below. The flat `minotaur` cutout of the same statue passes, because its photograph breaks off above the hips.
+Not used: the Athens Minotaur torso (NAM 3867, Scan the World). It stood at the end of the labyrinth until Chanitha's feedback after step 7, which ends the walk in daylight instead; `public/models/minotaur.glb` is deleted. Also not used: the Palazzo Massimo Minotaur scan (inv. 2475). Seen from the front it shows genitals, so it fails section 7 below. The flat `minotaur` cutout of the same statue passes, because its photograph breaks off above the hips; it now appears only on the 404 page.
 
 The labyrinth's marble is not a photograph. `node scripts/make-labyrinth-textures.mjs` draws it from periodic value noise and writes three small tiles to `public/textures/`: `lab-wall.webp` (10 KB, with a meander frieze, plinth and joints), `lab-wall-inscribed.webp` (12 KB, the same wall carved "ΔΑΙΔΑΛΟΣ ΕΠΟΙΗΣΕΝ", "Daedalus made it") and `lab-floor.webp` (16 KB, flagstones). The frieze uses `scripts/meander-path.mjs`, the same Greek key as `meanderBorder()` in `lib/meander.ts`.
 
@@ -179,6 +178,14 @@ New picks, including the 3D scans for v2.1 section 6, are checked the same way b
 
 To improve a cutout, tighten its `poly` or add a `cutPoly`, then run `pnpm assets:process art <key>`.
 
+### Labyrinth doors and project prints
+
+- **Door grain.** `node scripts/make-door-grain.mjs` draws `public/images/textures/door-grain.webp` (115 KB): three planks of flat-sawn grain as contour lines, with cathedral arches and knots, in the same line language as the contour field. It is a white alpha mask, so CSS fills it with the theme's colour. It loads only once the labyrinth is within a screen.
+- **Door medallion.** The classical seven-circuit labyrinth of the Knossos coins, drawn in code (`lib/cretan.ts`) as an inline SVG. No file.
+- **Banners.** `public/images/projects/optilearn-800.webp`, `opticonvo-800.webp` and `medusa-800.webp` (800 × 450, 23 to 39 KB) are each project's first print in the labyrinth. Chanitha confirmed permission for the OptiLearn banner, which shows photographs from the project's own material.
+- **Cursor pitch.** `public/images/cursor-pitch.jpg` (Chanitha pitching OptiConvo at the Cursor Colombo Buildathon) is one of OptiConvo's four prints.
+- **Placeholders.** Each project has four print slots (`wallOf()` in `content/projects.ts`). Slots without a photo show an empty hatched print: YarnOS and the QuantLib fix have some, and the four prints around the other projects are all empty for now.
+
 ## Swapping an asset
 
 1. Find a candidate on one of the four sources and check its licence.
@@ -189,7 +196,7 @@ To improve a cutout, tighten its `poly` or add a `cutPoly`, then run `pnpm asset
 
 - `references/`: reference images for the design. They are never copied into `public/`, and the folder is git-ignored.
 - `assets-src/`: working copies of the museum art and the logo originals. They are committed so the pipeline re-runs offline, but they are not served.
-- `public/images/projects/OptiLearn1.jpg` is kept but never used or processed. It shows photographs of refugees.
+- `public/images/projects/OptiLearn1.jpg` is kept but never used or processed. It shows photographs of refugees. (The smaller `optilearn-800.webp` banner is used, with Chanitha's permission.)
 
 ## Fonts
 

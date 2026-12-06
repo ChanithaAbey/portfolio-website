@@ -46,6 +46,7 @@ public/fonts/ruigslay/4. Item Description.txt
 
 # Throwaway dev scripts
 scripts/.*.tmp.mjs
+scripts/.*.tmp.mts
 review/
 
 # 3D scan originals (35-59 MB). Only the converted GLBs ship.

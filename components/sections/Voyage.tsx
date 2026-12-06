@@ -1,11 +1,14 @@
 import { experienceSteps } from "@/content/experience";
 import { sections } from "@/content/profile";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { GroundContours } from "@/components/poster/GroundContours";
 
 export function Voyage() {
   const s = sections.experience;
   return (
-    <section id={s.id} className="section voyage" aria-labelledby={`${s.id}-title`}>
+    // Always a full blue section (BRIEF-v2.1 section 3); the labyrinth's daylight settles into this ground.
+    <section id={s.id} className="section voyage" data-ground="blue" aria-labelledby={`${s.id}-title`}>
+      <GroundContours />
       <div className="wrap">
         <SectionHeader id={s.id} title={s.title} />
         <ol className="mt-16 space-y-10">

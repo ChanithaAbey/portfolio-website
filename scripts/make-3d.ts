@@ -34,9 +34,8 @@ type Model = {
 const MODELS: Model[] = [
   // SMK Royal Cast Collection, KAS255: Athena (Pallas Giustiniani). Released by SMK into the public domain.
   { key: "athena", file: "smk52-kas255-athena-pallas-giustiniani.stl", tris: 110_000, up: "z", yaw: 0 },
-  // Scan the World 43450: Minotaur, National Archaeological Museum, Athens (inv. 3867). Licence confirmed by Chanitha.
-  { key: "minotaur", file: "3867-athens-archaeological-museum-minotaur-5-repaired.stl", tris: 110_000, up: "z", yaw: 0 },
-  // Not used: the Palazzo Massimo Minotaur (inv. 2475, museo-nazionale-romano-palazzo-massimo-2475-ff-10.stl) shows genitals from the front (BRIEF-v2.1 section 7).
+  // Not used: the Athens Minotaur torso (Scan the World 43450, NAM 3867), cut from the labyrinth after step 7, and
+  // the Palazzo Massimo Minotaur (inv. 2475), which shows genitals from the front (BRIEF-v2.1 section 7).
 ];
 
 const ROOT = path.resolve(__dirname, "..");

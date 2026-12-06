@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { cvSummary, heroLines, profile } from "@/content/profile";
 import { feats } from "@/content/feats";
-import { projects, smallBuilds } from "@/content/projects";
+import { otherProjects, projects } from "@/content/projects";
 import { fellowships, work } from "@/content/experience";
 import { leadership } from "@/content/leadership";
 import { education } from "@/content/education";
@@ -147,7 +147,7 @@ export default function CvPage() {
                 </p>
               </div>
             ))}
-            {smallBuilds.map((b) => (
+            {otherProjects.filter((b) => !b.self).map((b) => (
               <div key={b.name} className="cv-entry">
                 <h3 className="font-medium">{b.name}</h3>
                 <p className="t-small mt-1 measure">

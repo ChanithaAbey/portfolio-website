@@ -764,25 +764,49 @@
   /* ------------------------------------------------------------------
      III. Projects: the labyrinth (BRIEF-v2 section 8), its own dark scene.
      The default is the 2D version (reduced motion, no WebGL, slow phones,
-     no JS): a corridor in CSS perspective, then the projects stacked, the
-     wall inscriptions and the Minotaur. The pinned 3D scene is further down.
+     no JS): a corridor in CSS perspective, the projects stacked, the other
+     projects as a grid, then daylight. The pinned 3D scene is further down.
      ------------------------------------------------------------------ */
   .lab {
-    --neutral-bg: var(--marble);
     --lab-tint: #e9e2d4;
     --lab-glow: #ffb45e;
+    --lab-black: #0b0c10;
     position: relative;
     z-index: 2;
-    padding: 0 0 clamp(96px, 12vw, 160px);
+    padding: 0;
     overflow: clip;
   }
   [data-theme="night"] .lab {
-    --neutral-bg: var(--obsidian);
     --lab-tint: #8d9ee0;
     --lab-glow: #a8c2ff;
   }
-  [data-ground="stone"] .art-statue .art-top {
-    background-image: var(--art-night);
+
+  /* The lintel over the gate: black stone with a pale Greek key. It is the
+     clean edge between Achievements and the labyrinth. */
+  .lab-lintel {
+    position: relative;
+    z-index: 7;
+    display: grid;
+    align-items: center;
+    height: clamp(52px, 7svh, 76px);
+    background: var(--lab-black);
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    box-shadow: 0 18px 30px -12px rgb(0 0 0 / 0.7);
+  }
+  .lab-lintel-key,
+  .door-rail-key {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 1.5;
+    stroke-linecap: square;
+    vector-effect: non-scaling-stroke;
+  }
+  .lab-lintel-key {
+    height: 24px;
+    stroke: var(--pale);
+    opacity: 0.75;
   }
 
   .lab-stage {
@@ -857,6 +881,9 @@
     left: 0;
     right: 0;
     z-index: 4;
+    display: grid;
+    justify-items: center;
+    gap: 22px;
     text-align: center;
     pointer-events: none;
   }
@@ -869,9 +896,16 @@
     color: #ffffff;
     text-shadow: 0 2px 30px rgb(0 0 0 / 0.55);
   }
+  .lab-kicker {
+    padding: 9px 16px;
+    background: var(--tab-bg);
+    color: var(--tab-text);
+    font-size: 0.75rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+  }
 
   .lab-doors,
-  .lab-flash,
   .lab-exit,
   .lab-canvas-wrap {
     display: none;
@@ -954,11 +988,11 @@
     margin-top: 20px;
   }
   .lab-shots {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
-    align-items: flex-start;
-    justify-content: center;
+    align-items: start;
+    justify-items: center;
   }
   .lab-shot:nth-child(odd) {
     transform: rotate(-2deg);
@@ -967,103 +1001,145 @@
     transform: rotate(2.5deg);
     margin-top: 28px;
   }
+  /* An empty print: a blank, faintly hatched sheet until a photo is chosen. */
+  .lab-shot-blank {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background:
+      repeating-linear-gradient(135deg, rgb(13 19 48 / 0.07) 0 1px, transparent 1px 7px),
+      #ecebe6;
+  }
+  .lab-shot-empty .print-cap {
+    display: block;
+  }
 
-  /* The smaller builds, carved on stone slabs. */
-  .lab-inscriptions {
+  /* The other projects: black blocks like the reference's text panels; the
+     site itself on cobalt. */
+  .lab-others {
     max-width: var(--maxw);
-    margin: clamp(80px, 10vw, 140px) auto 0;
+    margin: clamp(96px, 12vw, 160px) auto 0;
     padding-inline: var(--margin);
   }
-  .lab-ins-title {
-    font-size: 0.75rem;
-    letter-spacing: 0.14em;
+  .lab-others-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    color: var(--display);
+    text-align: center;
+  }
+  .lab-others-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+    gap: 12px;
+    max-width: 1100px;
+    margin: 32px auto 0;
+  }
+  @media (min-width: 1000px) {
+    .lab-others-list {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .lab-other {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 15px 16px 12px;
+    background: var(--lab-black);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.85);
+  }
+  .lab-other[data-self] {
+    background: var(--bg);
+    border-color: rgb(255 255 255 / 0.4);
+  }
+  .lab-other-meta {
+    font-size: 0.625rem;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--meta);
   }
-  .lab-ins-list {
-    display: grid;
-    gap: 16px;
-    margin-top: 18px;
-  }
-  @media (min-width: 900px) {
-    .lab-ins-list {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .lab-ins {
-    padding: 22px 24px 14px;
-    color: #f4f0e8;
-    background-color: var(--lab-tint);
-    background-image: linear-gradient(rgb(13 14 17 / 0.78), rgb(13 14 17 / 0.72)), url("/textures/lab-wall.webp");
-    background-size: 100% 100%, 420px auto;
-    background-position: 0 0, 30% 45%;
-    background-blend-mode: normal, multiply;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 8px rgb(0 0 0 / 0.5);
-  }
-  /* Engraved: a dark cut with a pale lower lip. */
-  .lab-ins-name {
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-shadow: 0 1px 0 rgb(255 255 255 / 0.18), 0 -1px 0 rgb(0 0 0 / 0.7);
-  }
-  .lab .lab-ins-line {
-    margin-top: 8px;
-    max-width: none;
-    color: #dcd7cc;
-    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
-  }
-  .lab-ins-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 18px;
-    margin-top: 4px;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-  }
-  .lab-ins-links .link {
+  .lab-other-name {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.2;
     color: #ffffff;
   }
-  .lab-ins-pending {
+  .lab-other-line {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: #d9dbe2;
+  }
+  .lab-other[data-self] .lab-other-line {
+    color: #ffffff;
+  }
+  .lab-other-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-top: auto;
+    padding-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+  }
+  .lab-other-links .link {
+    color: #ffffff;
+  }
+  .lab-other-pending {
     color: #a9acb6;
   }
-
-  /* The Minotaur at the end, lit from below. */
-  .lab-minotaur {
-    position: relative;
-    width: min(72vw, 440px);
-    margin: clamp(80px, 10vw, 140px) auto 0;
-    filter: drop-shadow(0 -10px 40px color-mix(in srgb, var(--lab-glow) 35%, transparent));
+  /* Four prints for the other projects: a row under the grid here; in the
+     pinned scene they sit around it, or stay out on narrow screens. */
+  .lab-others-prints {
+    display: none;
   }
-  .lab-minotaur::before {
+  @media (min-width: 700px) {
+    .lab-others-prints {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(16px, 2.4vw, 32px);
+      max-width: 1100px;
+      justify-items: center;
+      margin: clamp(28px, 4vw, 48px) auto 0;
+    }
+    .lab-others-prints .lab-shot:nth-child(odd) {
+      transform: rotate(-1.5deg);
+    }
+    .lab-others-prints .lab-shot:nth-child(even) {
+      transform: rotate(1.5deg);
+    }
+  }
+
+  /* The way out (2D): light at the end of the corridor, settling into
+     Experience's blue, so the two grounds meet without a seam. */
+  .lab-daylight {
+    position: relative;
+    height: clamp(280px, 50svh, 520px);
+    margin-top: clamp(80px, 10vw, 140px);
+  }
+  .lab-daylight-sky {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 80%);
+    mask-image: linear-gradient(to bottom, transparent, #000 80%);
+  }
+  .lab-daylight::after {
     content: "";
     position: absolute;
     left: 50%;
-    bottom: -10%;
-    width: 120%;
-    height: 50%;
+    top: 0;
+    width: min(100vw, 1100px);
+    height: 100%;
     translate: -50% 0;
-    background: radial-gradient(closest-side, color-mix(in srgb, var(--lab-glow) 30%, transparent), transparent);
-    z-index: -1;
-  }
-  .lab-minotaur .art {
-    display: block;
-    width: 100%;
+    background: radial-gradient(ellipse 46% 62% at 50% 58%, rgb(255 251 240 / 0.5), rgb(255 251 240 / 0.12) 55%, transparent 75%);
+    mix-blend-mode: screen;
+    pointer-events: none;
   }
 
   /* ---- The pinned 3D scene (JS, motion allowed, a capable device). ---- */
   @media (prefers-reduced-motion: no-preference) {
-    html[data-js]:not([data-lab="2d"]) .lab {
-      padding: 0;
-    }
-    /* The neutral exit frame after the flash. */
-    html[data-js]:not([data-lab="2d"]) .lab::after {
-      content: "";
-      display: block;
-      height: 24svh;
-      background: var(--neutral-bg);
-    }
     html[data-js]:not([data-lab="2d"]) .lab-pin {
       height: calc((var(--lab-vh) + 100) * 1svh);
     }
@@ -1091,8 +1167,22 @@
     html[data-js]:not([data-lab="2d"]) .lab[data-3d] .lab-canvas {
       opacity: 1;
     }
+    html[data-js]:not([data-lab="2d"]) .lab-daylight {
+      display: none;
+    }
+    /* The doors carry the title; the heading stays for screen readers. */
+    html[data-js]:not([data-lab="2d"]) .lab-head {
+      position: absolute;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
-    /* Stone doors in the blue of Achievements slide apart on the entrance. */
+    /* The doors: two leaves of engraved wood, each framed with two panels,
+       sliding apart as the camera walks in. */
     html[data-js]:not([data-lab="2d"]) .lab-doors {
       display: block;
       position: absolute;
@@ -1101,27 +1191,189 @@
       pointer-events: none;
     }
     html[data-js]:not([data-lab="2d"]) .lab-door {
+      --stile: clamp(16px, 2.8vw, 44px);
       position: absolute;
       top: 0;
       bottom: 0;
-      width: 50.5%;
+      width: calc(50% + 1px);
       overflow: hidden;
       will-change: transform;
     }
     html[data-js]:not([data-lab="2d"]) .lab-door-l {
       left: 0;
       transform: translate3d(calc(var(--doors, 0) * -101%), 0, 0);
-      box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.25);
     }
     html[data-js]:not([data-lab="2d"]) .lab-door-r {
       right: 0;
       transform: translate3d(calc(var(--doors, 0) * 101%), 0, 0);
-      box-shadow: inset 1px 0 0 rgb(13 19 48 / 0.4);
     }
-
-    html[data-js]:not([data-lab="2d"]) .lab-head {
-      top: clamp(96px, 13svh, 150px);
-      opacity: var(--title, 1);
+    html[data-js]:not([data-lab="2d"]) .lab-door::before,
+    html[data-js]:not([data-lab="2d"]) .lab-door::after {
+      content: "";
+      position: absolute;
+      left: var(--stile);
+      right: var(--stile);
+      z-index: 1;
+      border: 1.5px solid rgb(255 255 255 / 0.55);
+      outline: 1px solid rgb(255 255 255 / 0.22);
+      outline-offset: 6px;
+      box-shadow: inset 0 0 0 1px rgb(13 19 48 / 0.25), inset 0 40px 70px -40px rgb(13 19 48 / 0.45);
+      pointer-events: none;
+    }
+    /* The upper panel starts clear of the nav. */
+    html[data-js]:not([data-lab="2d"]) .lab-door::before {
+      top: max(7%, 86px);
+      bottom: 59%;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-door::after {
+      top: 59%;
+      bottom: 5%;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-face {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: calc(200% - 2px);
+      background: var(--bg);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-door-l .door-face {
+      left: 0;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-door-r .door-face {
+      right: 0;
+    }
+    /* Planks: a shadow at each joint, a little shading across each board. */
+    html[data-js]:not([data-lab="2d"]) .door-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, rgb(13 19 48 / 0.42) 0 1.5px, transparent 1.5px 180px),
+        repeating-linear-gradient(90deg, rgb(13 19 48 / 0.12), transparent 40px, transparent 140px, rgb(13 19 48 / 0.14) 180px);
+    }
+    /* Where the leaves meet. */
+    html[data-js]:not([data-lab="2d"]) .door-face::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(50% - 1px);
+      z-index: 4;
+      width: 2px;
+      background: rgb(13 19 48 / 0.6);
+    }
+    /* The grain loads once the scene is near. */
+    html[data-js]:not([data-lab="2d"]) .door-grain {
+      position: absolute;
+      inset: 0;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab[data-near] .door-grain {
+      background-color: rgb(255 255 255 / 0.3);
+      -webkit-mask: url("/images/textures/door-grain.webp") 0 0 / 540px 1080px repeat;
+      mask: url("/images/textures/door-grain.webp") 0 0 / 540px 1080px repeat;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-rail {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 45%;
+      z-index: 2;
+      display: grid;
+      align-items: center;
+      height: 10%;
+      background: rgb(13 19 48 / 0.3);
+      border-block: 1.5px solid rgb(255 255 255 / 0.55);
+    }
+    html[data-js]:not([data-lab="2d"]) .door-rail-key {
+      height: clamp(16px, 3svh, 26px);
+      opacity: 0.85;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-title {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: max(14%, 104px);
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 10.5vw, 10rem);
+      line-height: 1;
+      letter-spacing: -0.02em;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 4px 34px rgb(13 19 48 / 0.5);
+    }
+    html[data-js]:not([data-lab="2d"]) .door-medallion {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 3;
+      width: clamp(170px, min(36svh, 34vw), 340px);
+      aspect-ratio: 1;
+      translate: -50% -50%;
+      filter: drop-shadow(0 12px 30px rgb(13 19 48 / 0.55));
+    }
+    html[data-js]:not([data-lab="2d"]) .door-medallion svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-medallion-disc {
+      fill: var(--lab-black);
+    }
+    html[data-js]:not([data-lab="2d"]) .door-medallion-ring,
+    html[data-js]:not([data-lab="2d"]) .door-medallion-path {
+      fill: none;
+      stroke: #ffffff;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-medallion-ring {
+      stroke-width: 1.2;
+      opacity: 0.7;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-tab {
+      position: absolute;
+      left: 50%;
+      top: 76%;
+      z-index: 2;
+      translate: -50% 0;
+      padding: 11px 20px;
+      background: var(--lab-black);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: clamp(0.6875rem, 1vw, 0.8125rem);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    html[data-js]:not([data-lab="2d"]) .door-hint {
+      position: absolute;
+      left: 50%;
+      bottom: 9%;
+      z-index: 2;
+      translate: -50% 0;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgb(255 255 255 / 0.85);
+      opacity: clamp(0, calc(1 - var(--doors, 0) * 6), 1);
+    }
+    html[data-js]:not([data-lab="2d"]) .door-hint svg {
+      width: 14px;
+      height: 9px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.4;
+      animation: lab-hint 1.8s var(--ease) infinite;
+    }
+    @keyframes lab-hint {
+      50% {
+        translate: 0 4px;
+      }
     }
 
     html[data-js]:not([data-lab="2d"]) .lab-projects {
@@ -1162,119 +1414,130 @@
       display: none;
     }
     @media (min-width: 1000px) {
-      /* Screenshots pinned to the walls either side of the panel. */
+      /* Four prints pinned to the walls, two either side of the panel. */
       html[data-js]:not([data-lab="2d"]) .lab-shots {
         display: block;
         position: absolute;
         inset: 0;
       }
-      html[data-js]:not([data-lab="2d"]) .lab-shot {
+      html[data-js]:not([data-lab="2d"]) .lab-shots .lab-shot {
         position: absolute;
-        max-width: calc(50vw - 330px);
+        max-width: calc(50vw - 300px - 2vw);
         margin: 0;
       }
-      html[data-js]:not([data-lab="2d"]) .lab-shot[data-slot="0"] {
-        right: calc(50% + 300px);
-        top: 20%;
+      html[data-js]:not([data-lab="2d"]) .lab-shots .lab-shot[data-tall] {
+        max-width: min(calc(50vw - 300px - 2vw), 21svh);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-shots .lab-shot[data-slot="0"] {
+        right: calc(50% + 292px);
+        top: 12%;
         transform: rotate(-3deg);
       }
-      html[data-js]:not([data-lab="2d"]) .lab-shot[data-slot="1"] {
-        left: calc(50% + 300px);
-        top: 30%;
-        transform: rotate(3deg);
+      html[data-js]:not([data-lab="2d"]) .lab-shots .lab-shot[data-slot="1"] {
+        left: calc(50% + 292px);
+        top: 11%;
+        transform: rotate(2.5deg);
       }
-      html[data-js]:not([data-lab="2d"]) .lab-shot[data-slot="2"] {
-        left: calc(50% + 330px);
-        top: auto;
+      html[data-js]:not([data-lab="2d"]) .lab-shots .lab-shot[data-slot="2"] {
+        right: calc(50% + 318px);
+        bottom: 7%;
+        transform: rotate(1.5deg);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-shots .lab-shot[data-slot="3"] {
+        left: calc(50% + 314px);
         bottom: 8%;
-        transform: rotate(-1.5deg);
+        transform: rotate(-2deg);
       }
     }
 
-    /* The smaller builds pass on the walls of the last corridor. */
-    html[data-js]:not([data-lab="2d"]) .lab-inscriptions {
+    /* The other projects gather in the middle of the last corridor, one
+       after another, and hold. */
+    html[data-js]:not([data-lab="2d"]) .lab-others {
       position: absolute;
       inset: 0;
       z-index: 4;
-      margin: 0;
-      padding: 0;
       max-width: none;
+      margin: 0;
+      padding: clamp(80px, 11svh, 112px) var(--margin) 0;
+      opacity: var(--others-o, 0);
       pointer-events: none;
     }
-    html[data-js]:not([data-lab="2d"]) .lab-ins-title {
+    html[data-js]:not([data-lab="2d"]) .lab-others::before {
+      content: "";
       position: absolute;
-      top: clamp(90px, 13svh, 140px);
-      left: 0;
-      right: 0;
-      text-align: center;
-      opacity: var(--ins, 0);
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(ellipse 60% 55% at 50% 55%, rgb(0 0 0 / 0.55), transparent 80%);
+      opacity: var(--others-in, 0);
     }
-    html[data-js]:not([data-lab="2d"]) .lab-ins-list {
-      display: block;
-      margin: 0;
+    html[data-js]:not([data-lab="2d"]) .lab-others-title {
+      font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+      opacity: clamp(0, calc(var(--others-in, 0) * 3), 1);
+      transform: translate3d(0, calc((1 - var(--others-in, 0)) * 20px), 0);
     }
-    html[data-js]:not([data-lab="2d"]) .lab-ins {
-      position: absolute;
-      top: 30svh;
-      width: min(400px, 40vw);
-      opacity: var(--o, 0);
-      will-change: transform, opacity;
+    /* A dark backing, so the light at the end of the corridor stays hidden
+       behind the grid until the cards clear. */
+    html[data-js]:not([data-lab="2d"]) .lab-others-list {
+      margin-top: clamp(14px, 2.6svh, 26px);
+      background: rgb(11 12 16 / 0.92);
+      box-shadow: 0 0 0 12px rgb(11 12 16 / 0.92), 0 30px 80px rgb(0 0 0 / 0.6);
+      transform: translate3d(0, calc(var(--others-roll, 0) * -1 * var(--others-shift, 0px)), 0);
     }
-    html[data-js]:not([data-lab="2d"]) .lab-ins a {
+    html[data-js]:not([data-lab="2d"]) .lab-other {
+      --in: clamp(0, calc(var(--others-in, 0) * 1.8 - var(--k, 0) * 0.8), 1);
+      opacity: var(--in);
+      transform: translate3d(0, calc((1 - var(--in)) * 26px), 0);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab[data-others] .lab-other a {
       pointer-events: auto;
     }
-    html[data-js]:not([data-lab="2d"]) .lab-ins[data-side="l"] {
-      left: max(var(--margin), 5vw);
-      transform-origin: left center;
-      transform: perspective(900px) rotateY(24deg) translate3d(calc(var(--t, 0) * -10vw), 0, 0) scale(calc(0.88 + var(--t, 0) * 0.24));
+    html[data-js]:not([data-lab="2d"]) .lab-others-prints {
+      display: none;
     }
-    html[data-js]:not([data-lab="2d"]) .lab-ins[data-side="r"] {
-      right: max(var(--margin), 5vw);
-      transform-origin: right center;
-      transform: perspective(900px) rotateY(-24deg) translate3d(calc(var(--t, 0) * 10vw), 0, 0) scale(calc(0.88 + var(--t, 0) * 0.24));
-    }
-    @media (max-width: 899px) {
-      html[data-js]:not([data-lab="2d"]) .lab-ins[data-side] {
-        left: var(--margin);
-        right: var(--margin);
-        width: auto;
-        transform: translate3d(0, calc(var(--t, 0) * -6svh), 0);
+    @media (min-width: 1240px) {
+      /* Four prints around the grid, tucked behind its edges. */
+      html[data-js]:not([data-lab="2d"]) .lab-others-prints {
+        display: block;
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        opacity: var(--others-in, 0);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot {
+        position: absolute;
+        max-width: calc((100vw - 1100px) / 2 + 60px);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="0"] {
+        left: 2.5vw;
+        top: 12%;
+        transform: rotate(-4deg);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="1"] {
+        right: 2.5vw;
+        top: 10%;
+        transform: rotate(3deg);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="2"] {
+        left: 1.5vw;
+        bottom: 9%;
+        transform: rotate(3deg);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="3"] {
+        right: 1.5vw;
+        bottom: 12%;
+        transform: rotate(-3deg);
       }
     }
 
-    /* The flat Minotaur stands in until the scan has loaded. */
-    html[data-js]:not([data-lab="2d"]) .lab-minotaur {
-      position: absolute;
-      left: 50%;
-      bottom: -6svh;
-      z-index: 3;
-      width: min(62svh, 520px);
-      margin: 0;
-      translate: -50% 0;
-      transform-origin: 50% 100%;
-      transform: scale(var(--mino-s, 0.75));
-      opacity: var(--mino-o, 0);
-    }
-    html[data-js]:not([data-lab="2d"]) .lab[data-3d][data-mino] .lab-minotaur {
-      display: none;
-    }
-
-    html[data-js]:not([data-lab="2d"]) .lab-flash,
+    /* The hand-over: Experience's own ground and contours, over everything
+       once the daylight fills the frame. */
     html[data-js]:not([data-lab="2d"]) .lab-exit {
       display: block;
       position: absolute;
       inset: 0;
-      pointer-events: none;
-    }
-    html[data-js]:not([data-lab="2d"]) .lab-flash {
-      z-index: 7;
-      background: radial-gradient(circle at 50% 46%, #ffffff, color-mix(in srgb, var(--lab-glow) 40%, #ffffff) 70%);
-      opacity: var(--flash, 0);
-    }
-    html[data-js]:not([data-lab="2d"]) .lab-exit {
       z-index: 8;
-      background: var(--neutral-bg);
       opacity: var(--exit, 0);
+      pointer-events: none;
     }
   }
 

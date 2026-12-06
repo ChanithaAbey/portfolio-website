@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
-import { frameAt, holdProgress, type Frame } from "@/lib/labyrinth";
+import { frameAt, holdProgress, othersProgress, type Frame } from "@/lib/labyrinth";
 import { getTheme } from "@/lib/theme";
 
 const LabyrinthScene = dynamic(() => import("@/components/three/LabyrinthScene"), { ssr: false });
@@ -27,6 +27,13 @@ function neutral(look: LabLook) {
 }
 
 const fmt = (n: number) => n.toFixed(3);
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * How quickly the scene catches up with the scroll position (seconds). A
+ * little weight makes a wheel step glide instead of jump.
+ */
+const LAG = 0.11;
 
 /** Writes a frame of the script to the HTML layers, touching only what changed. */
 function paint(root: HTMLElement, f: Frame, last: { current: number }) {
@@ -35,11 +42,12 @@ function paint(root: HTMLElement, f: Frame, last: { current: number }) {
     if (el && el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value);
   };
   set(root, "--doors", fmt(f.doors));
-  set(root, "--title", fmt(f.title));
-  set(root, "--flash", fmt(f.flash));
+  set(root, "--light", fmt(f.light));
   set(root, "--exit", fmt(f.exit));
-  set(root, "--mino-o", fmt(f.minotaur.o));
-  set(root, "--mino-s", fmt(f.minotaur.scale));
+  set(root, "--others-in", fmt(f.others.in));
+  set(root, "--others-o", fmt(f.others.o));
+  // Where the grid is taller than the screen, it rolls up while it holds.
+  set(root, "--others-roll", fmt(clamp((f.others.t - 0.22) / 0.6)));
   q(".lab-project").forEach((el, i) => {
     const s = f.panels[i];
     if (!s) return;
@@ -47,29 +55,22 @@ function paint(root: HTMLElement, f: Frame, last: { current: number }) {
     set(el, "--x", fmt(s.x));
     set(el, "--s", fmt(s.s));
   });
-  let ins = 0;
-  q(".lab-ins").forEach((el, j) => {
-    const s = f.inscriptions[j];
-    if (!s) return;
-    ins = Math.max(ins, s.o);
-    set(el, "--o", fmt(s.o));
-    set(el, "--t", fmt(s.t));
-  });
-  set(root, "--ins", fmt(ins));
-  if (f.current !== last.current) {
-    last.current = f.current;
-    q(".lab-project").forEach((el, i) => el.toggleAttribute("data-on", i === f.current));
+  const on = f.current;
+  if (on !== last.current) {
+    last.current = on;
+    q(".lab-project").forEach((el, i) => el.toggleAttribute("data-on", i === on));
   }
+  root.toggleAttribute("data-others", f.others.o > 0.5 && f.others.in > 0.5);
 }
 
 /**
  * Runs the labyrinth scene (BRIEF-v2 section 8). When the CSS has pinned the
  * stage (JS, motion allowed, and a capable device: see the head script in
  * lib/theme.ts), scroll progress through the pin drives the HTML layers
- * (doors, title, project panels, inscriptions, flash) and the 3D scene from
- * one script, lib/labyrinth.ts. The canvas mounts when the scene is within a
- * screen of the viewport and is removed when it is far away (the one-canvas
- * rule). Without WebGL the section falls back to the 2D list.
+ * (doors, project panels, other projects, the daylight hand-over) and the 3D
+ * scene from one script, lib/labyrinth.ts. The canvas mounts when the scene
+ * is within a screen of the viewport and is removed when it is far away (the
+ * one-canvas rule). Without WebGL the section falls back to the 2D list.
  */
 export function LabyrinthStage() {
   const anchor = useRef<HTMLDivElement>(null);
@@ -79,6 +80,7 @@ export function LabyrinthStage() {
   const [near, setNear] = useState(false);
   const [look, setLook] = useState<LabLook>("day");
   const [outside, setOutside] = useState("#efece4");
+  const [exit, setExit] = useState("#3752be");
   const [light, setLight] = useState(false);
 
   useEffect(() => {
@@ -86,11 +88,14 @@ export function LabyrinthStage() {
     const section = stage?.closest<HTMLElement>(".lab");
     const pin = section?.querySelector<HTMLElement>(".lab-pin");
     if (!stage || !section || !pin) return;
+    const exitEl = section.querySelector<HTMLElement>(".lab-exit");
+    const others = section.querySelector<HTMLElement>(".lab-others");
 
     const theme = () => {
       const l: LabLook = getTheme() === "night" ? "night" : "day";
       setLook(l);
       setOutside(neutral(l));
+      if (exitEl) setExit(getComputedStyle(exitEl).backgroundColor || "#3752be");
     };
     theme();
     window.addEventListener("themechange", theme);
@@ -99,22 +104,43 @@ export function LabyrinthStage() {
     onPhone();
     phone.addEventListener("change", onPhone);
 
+    // How far the other projects must roll on screens too short for the whole grid.
+    const measure = () => {
+      if (!others) return;
+      const grid = others.querySelector<HTMLElement>(".lab-others-list");
+      if (!grid) return;
+      // The grid's offsetParent is the pinned others layer, which fills the screen.
+      const room = others.clientHeight - grid.offsetTop - 24;
+      section.style.setProperty("--others-shift", `${Math.max(0, Math.ceil(grid.offsetHeight - room))}px`);
+    };
+
     let raf = 0;
     let running = false;
+    let shown = -1;
+    let then = 0;
     const last = { current: -2 };
     const check = () => {
       const isPinned = getComputedStyle(stage).position === "sticky";
       setPinned(isPinned);
       return isPinned;
     };
-
-    const tick = () => {
-      raf = 0;
-      if (!running) return;
+    const target = () => {
       const r = pin.getBoundingClientRect();
       const span = r.height - window.innerHeight;
-      const p = span > 0 ? Math.min(1, Math.max(0, -r.top / span)) : 0;
-      if (p !== drive.current.p || last.current === -2) {
+      return span > 0 ? clamp(-r.top / span) : 0;
+    };
+
+    const tick = (now: number) => {
+      raf = 0;
+      if (!running) return;
+      const goal = target();
+      const dt = then ? Math.min(0.1, (now - then) / 1000) : 1;
+      then = now;
+      let p = drive.current.p;
+      p += (goal - p) * (1 - Math.exp(-dt / LAG));
+      if (Math.abs(goal - p) < 0.00005) p = goal;
+      if (p !== shown || last.current === -2) {
+        shown = p;
         drive.current.p = p;
         paint(section, frameAt(p), last);
         kick.current?.();
@@ -124,6 +150,10 @@ export function LabyrinthStage() {
     const start = () => {
       if (running || !check()) return;
       running = true;
+      // Arriving from far away (a jump, a reload mid-scene): no glide.
+      drive.current.p = target();
+      then = 0;
+      measure();
       raf = requestAnimationFrame(tick);
     };
     const stop = () => {
@@ -135,10 +165,12 @@ export function LabyrinthStage() {
     // Run the frame loop only while the section is on screen.
     const onScreen = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: "20% 0px" });
     onScreen.observe(section);
-    // Near: within one screen (mount the canvas). Far: beyond two and a half (drop it).
+    // Near: within one screen (mount the canvas, load the door grain). Far: beyond two and a half (drop the canvas).
     const nearIo = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting || !check()) return;
+        if (!e.isIntersecting) return;
+        section.setAttribute("data-near", "");
+        if (!check()) return;
         if (glOk === null) glOk = webgl();
         if (glOk) setNear(true);
         else {
@@ -155,6 +187,7 @@ export function LabyrinthStage() {
 
     // Re-check the mode if the viewport or the motion preference changes.
     const onResize = () => {
+      measure();
       if (!check()) {
         stop();
         section.removeAttribute("data-3d");
@@ -162,30 +195,26 @@ export function LabyrinthStage() {
     };
     window.addEventListener("resize", onResize);
 
-    // Keyboard: tabbing into a panel that is not on screen scrolls to it.
+    // Keyboard: tabbing into something that is not on screen scrolls the scene to it.
     const onFocus = (e: FocusEvent) => {
       if (!running) return;
-      const project = (e.target as Element).closest?.<HTMLElement>(".lab-project");
-      const ins = (e.target as Element).closest?.<HTMLElement>(".lab-ins");
+      const el = e.target as Element;
+      const project = el.closest?.<HTMLElement>(".lab-project");
       let p = -1;
       if (project) {
         const k = Number(project.dataset.project);
         if (k !== last.current) p = holdProgress(k);
-      } else if (ins) {
-        const j = Number(ins.dataset.ins);
-        // The inscriptions window spans the stage before the Minotaur; see frameAt.
-        const f = (q: number) => frameAt(q).inscriptions[j]?.o ?? 0;
-        if (f(drive.current.p) < 0.9) {
-          for (let q = 0; q <= 1; q += 0.002) if (f(q) > 0.95) {
-            p = q;
-            break;
-          }
-        }
+      } else if (el.closest?.(".lab-others") && !section.hasAttribute("data-others")) {
+        p = othersProgress();
       }
       if (p < 0) return;
       const r = pin.getBoundingClientRect();
       const top = window.scrollY + r.top + (r.height - window.innerHeight) * p;
       window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+      // Show it at once rather than gliding there.
+      drive.current.p = p;
+      paint(section, frameAt(p), last);
+      kick.current?.();
     };
     section.addEventListener("focusin", onFocus);
 
@@ -203,29 +232,16 @@ export function LabyrinthStage() {
 
   const section = () => anchor.current?.closest<HTMLElement>(".lab");
   const onReady = useCallback(() => section()?.setAttribute("data-3d", ""), []);
-  const onMinotaur = useCallback(() => section()?.setAttribute("data-mino", ""), []);
   useEffect(() => {
-    if (near) return;
-    section()?.removeAttribute("data-3d");
-    section()?.removeAttribute("data-mino");
+    if (!near) section()?.removeAttribute("data-3d");
   }, [near]);
 
   const live = pinned && near;
   return (
     <div ref={anchor} className="lab-canvas-wrap" aria-hidden="true">
       {live ? (
-        <LabyrinthScene
-          drive={drive}
-          look={look}
-          outside={outside}
-          light={light}
-          kickRef={kick}
-          onReady={onReady}
-          onMinotaur={onMinotaur}
-          className="lab-canvas"
-        />
+        <LabyrinthScene drive={drive} look={look} outside={outside} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
       ) : null}
     </div>
   );
 }
-

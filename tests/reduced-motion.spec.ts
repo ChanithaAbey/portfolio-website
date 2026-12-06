@@ -19,10 +19,12 @@ test("reduced motion: no pinning, the labyrinth is a list, everything visible @m
     expect(s.o).toBe("1");
   }
   await expect(page.locator(".lab-stage")).not.toHaveCSS("position", "sticky");
-  await page.locator(".lab-minotaur").scrollIntoViewIfNeeded();
+  await page.locator(".lab-daylight").scrollIntoViewIfNeeded();
   await expect(page.locator(".lab canvas")).toHaveCount(0);
-  const ins = await page.locator(".lab-ins").evaluateAll((els) => els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 1).length);
-  expect(ins).toBe(0);
+  // The other projects are a plain grid, every card showing.
+  const others = await page.locator(".lab-other").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
+  expect(others).toHaveLength(12);
+  expect(others.filter((o) => o !== "1")).toEqual([]);
   // Nothing anywhere is pinned.
   const pinned = await page.evaluate(() =>
     // The contour fields are fixed backgrounds, not pins.

@@ -183,4 +183,10 @@ test("projects labyrinth: pinned, one panel at a time, keyboard reaches every pa
   await page.evaluate((y) => window.scrollTo(0, y), pin.top);
   await page.locator(".lab-project[data-project='3'] a").first().focus();
   await expect(page.locator(".lab-project[data-project='3']")).toHaveAttribute("data-on", "");
+  // The other projects: all twelve gather in the last corridor, and focus reaches them too.
+  await expect(page.locator(".lab-other")).toHaveCount(12);
+  await page.evaluate((y) => window.scrollTo(0, y), pin.top);
+  await page.locator(".lab-other a").first().focus();
+  await expect(page.locator(".lab")).toHaveAttribute("data-others", "");
+  await expect(page.locator(".lab-other[data-self]")).toContainText("Chanitha Abeygunawardena");
 });
