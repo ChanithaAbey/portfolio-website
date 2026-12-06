@@ -359,6 +359,21 @@
       },
       "width": 1400,
       "height": 874
+    },
+    "athena-scan": {
+      "key": "athena-scan",
+      "kind": "statue",
+      "alt": "Marble statue of Athena in a crested helmet, holding a spear, a serpent at her feet.",
+      "day": {
+        "2x": "images/art/athena-scan-day-2x",
+        "1x": "images/art/athena-scan-day-1x"
+      },
+      "night": {
+        "2x": "images/art/athena-scan-night-2x",
+        "1x": "images/art/athena-scan-night-1x"
+      },
+      "width": 420,
+      "height": 764
     }
   }
 }

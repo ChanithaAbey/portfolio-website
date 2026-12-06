@@ -94,3 +94,36 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **Section 7 audit.** Apollo, Hermes, Icarus, the Forge of Vulcan and the unused Daedalus failed. Apollo is now the draped Apollo Citharoedus (Vatican). Hermes is cropped above the hips. The forge print is cropped to its top band. Icarus is now Stefano della Bella's falling Icarus (The Met 376761), draped and seen from behind. Daedalus and the Piranesi Temple of the Sibyl were dropped from the hero in section 1; their files, picks and credits are now deleted. Everything else passed. The table is in `ASSETS.md`.
 - **Icarus cut by hand.** The della Bella is an etching with a hatched sky. BiRefNet treats every hatch line as foreground, so Icarus uses a hand-traced outline. At 36 px in the footer the outline is clean.
 - **Hermes at night.** The dark bronze graded to a saturated mid-blue that would vanish on a blue ground. Hermes now has `gamma` 0.7, so he reads pale like the marble statues.
+
+### Step 5: About, with the 3D Athena (v2.1 sections 3 and 6)
+
+- **Ground.** About is `data-ground="neutral"`: paper by day, black by night. A neutral ground is now transparent, so the fixed contour field shows through it. Before, the section's solid background hid the field. Blue grounds will carry their own contour layer from step 6.
+- **Composition.** Built like the reference poster:
+  - The huge "About" sits behind Athena, with her helmet in front of the bowl of the "o".
+  - She stands on the Ionic pedestal (capital and shaft).
+  - The lead is set on a cobalt panel that overlaps her.
+  - The four columns (Studying, Building, Contributing, Leading) sit around her, with chevrons pointing in.
+  - The portrait is in a 250 px medallion, and the owl tetradrachm in a 132 px one.
+  - Three vase silhouettes stand at the foot of the column.
+  - Phones and tablets get one or two columns, with the statue under the title. The chevrons are hidden there, because the statue is no longer beside the text.
+- **Hand-over from the hero.** The dive used to end on one blank screen of paper. About now starts 40svh earlier and rides over the closing veil, so the dive lands on the title and Athena. This applies only while the dive runs; with reduced motion or no JS the hero is one plain screen.
+- **3D Athena.**
+  - **Model.** The SMK cast of the Athena Giustiniani (see "Needs Chanitha"). `pnpm assets:3d` welds the 59 MB STL, decimates it with meshoptimizer, and writes `public/models/athena.glb` with quantised attributes and meshopt compression: 1,182,522 to 109,756 triangles, 0.66 MB.
+  - **Look.** Plain marble with no texture: greyscale by day, pale blue-white by night. A key light from the upper left, a faint rim light, and a contact shadow baked once.
+  - **Motion.** `frameloop="demand"`, so a frame is drawn only when the scroll or the pointer moves her. She turns 30 degrees over the section (from -16 to +14) and follows the pointer by 4 degrees.
+  - **Loading.** The canvas mounts one screen before About and unmounts when About is more than 2.5 screens away (the one-canvas rule; the hero has no canvas now). The model is lazy-loaded with three.js in a separate chunk.
+  - **Fallback.** The flat Athena from step 2 is a different statue (the Louvre Athena), so it could not hand over to this scan without a jump. The fallback is now a render of the scan itself, `athena-scan`, made by `scripts/render-3d-posters.mjs` from `/dev/statue` at the starting pose. The two cross-fade, and the canvas starts on the same pose and then eases into place.
+  - **When the fallback stays.** On phones and tablets (no fine pointer, or narrower than 900 px), under reduced motion, without WebGL, or if the model takes longer than 9 s. There the flat Athena tilts a few degrees after the pointer, and her shadow shifts the other way.
+  - The Louvre Athena (`athena`) is no longer on the page, only on `/dev/kit`.
+- **Night pedestal and medallions.** The Night grade turns grey stone and dark metal into a saturated mid-blue, which clashed with the pale statue and sank into the cobalt medallions. At night the pedestal and the medallion art are lifted by a CSS filter (less saturation, more brightness). I also re-ran the artefacts through the current Night grade, because they still had the pre-2.1 cobalt. The clouds were already current.
+- **Frame rate** (production build, 1440 × 900 at DPR 2, scripted scroll through About with the pointer moving; laptop iGPU, AMD Radeon, D3D11):
+
+  | Pass | Day | Night | Notes |
+  | --- | --- | --- | --- |
+  | First pass | 57.4 fps | 59.5 fps | The 95th percentile frame was 16.8 ms. |
+  | Second pass | 60 fps | 60 fps | No slow frames. |
+  | Model blocked (flat only) | 60 fps | 60 fps | No slow frames. |
+
+  There were no long tasks over 50 ms. The first pass has one or two dropped frames (up to about 120 ms by day). They come when new content scrolls in for the first time while the WebGL canvas is on screen: image uploads compete with the canvas. Giving the reveal elements their compositor layers in advance removed one of them. Turning off the contact shadow, lowering the DPR, switching the GPU preference and using a desynchronized canvas made no difference. Recheck this on a phone-class device in step 9.
+- **Removed.** The fluted-glass portrait (`FlutedGlass.tsx`), the old two-column bio and the Origin CSS, as BRIEF-v2 section 6 asks.
+- **Tests.** The Book a Call test now reloads the page between the hero and nav buttons, because the open popup covered the second button. The home test checks the current section ids, and the no-JS test checks the new About copy. The reduced-motion test still expects the v1 Achievements figures; it will be updated with step 6.

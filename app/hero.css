@@ -32,6 +32,13 @@
       position: sticky;
       top: 0;
     }
+    /* The dive lands in About: its title and Athena rise over the closing
+       veil instead of a blank screen of paper between the two scenes. */
+    html[data-js] .hero + .about {
+      position: relative;
+      z-index: 1;
+      margin-top: -40svh;
+    }
   }
 
   .hero-layer {

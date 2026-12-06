@@ -161,6 +161,11 @@
     width: calc(var(--size) * var(--spill));
     filter: drop-shadow(0 6px 10px rgb(10 20 64 / 0.35));
   }
+  /* Dark metal and stone grade to deep blue at night and sink into a cobalt
+     medallion: lift them to the pale tone the statues have. */
+  [data-theme="night"] [data-ground="neutral"] .medallion-art .art {
+    filter: saturate(0.55) brightness(1.55);
+  }
   .medallion-art .art-layer {
     background-position: center;
   }
@@ -224,11 +229,40 @@
     -webkit-mask-image: linear-gradient(#000 65%, transparent);
     mask-image: linear-gradient(#000 65%, transparent);
   }
+  /* The capital and shaft are grey stone, which the Night grade turns mid-blue.
+     Lift them to the pale blue-white of the marble statue standing on them. */
+  [data-theme="night"] .pedestal-capital,
+  [data-theme="night"] .pedestal-shaft {
+    filter: saturate(0.5) brightness(1.45) contrast(0.95);
+  }
   /* The column photo is 300 x 1594: hide its own Corinthian capital behind ours. */
   .pedestal-shaft .art {
     position: absolute;
     left: 0;
     top: calc(var(--w) * -0.74);
+  }
+
+  /* A 3D statue over its flat render (BRIEF-v2.1 section 6): the flat image
+     shows until the model has drawn its first frame, then they cross-fade. */
+  .statue-stage {
+    position: relative;
+  }
+  .statue-stage-flat {
+    --shadow-x: 0;
+    transition: opacity 0.7s var(--ease-out, ease);
+    filter: drop-shadow(calc(var(--shadow-x) * 1px) 14px 18px rgb(11 12 16 / 0.16));
+  }
+  .statue-stage-canvas {
+    position: absolute !important;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s var(--ease-out, ease);
+  }
+  .statue-stage[data-3d="on"] .statue-stage-canvas {
+    opacity: 1;
+  }
+  .statue-stage[data-3d="on"] .statue-stage-flat {
+    opacity: 0;
   }
 
   /* Black-figure silhouettes */

@@ -92,7 +92,7 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 
 | Key | Kind | Work | Source |
 | --- | --- | --- | --- |
-| athena | statue | Athena, Roman copy after Kresilas (Louvre) | Commons, CC0 |
+| athena | statue | Athena, Roman copy after Kresilas (Louvre). Only on /dev/kit now; About uses the 3D scan | Commons, CC0 |
 | nike | statue | Winged Victory of Samothrace (Louvre) | Commons, CC0 |
 | minotaur | statue | Minotaur, fragment of a group with Theseus (Palazzo Massimo) | Commons, CC0 |
 | apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
@@ -126,6 +126,19 @@ Silhouettes (`content/silhouettes.json`):
 | `kitharode` | Berlin Painter amphora, red-figure (The Met 254896) |
 
 Full credits, with links, are in `content/credits.json` and the footer.
+
+### 3D statue scans (BRIEF-v2.1 section 6)
+
+| Key | Source | Model | Flat fallback |
+| --- | --- | --- | --- |
+| athena | SMK Royal Cast Collection, KAS255, Athena (Pallas Giustiniani), via Scan the World. Public domain (SMK), to be confirmed (see `REVISION-2-NOTES.md`) | `public/models/athena.glb`: 109,756 triangles, meshopt, 0.66 MB | `athena-scan`, a render of the model at its starting pose |
+
+```
+pnpm assets:3d                          # STL in assets-src/3d/ (git-ignored) to GLB
+node scripts/render-3d-posters.mjs      # with pnpm dev running: the flat fallbacks
+```
+
+`scripts/make-3d.ts` lists each model with its file, target triangles and up axis. Every scan needs a CC0 or CC BY licence and must pass section 7 below before it is added. Add its credit by hand to `content/credits.json` with a `source` that is not a museum source (`scan`); `fetch-assets` keeps such entries.
 
 ### No visible genitals (BRIEF-v2.1 section 7)
 

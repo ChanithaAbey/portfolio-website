@@ -274,6 +274,17 @@
       "url": "https://www.metmuseum.org/art/collection/search/254896",
       "credit": "Fletcher Fund, 1956",
       "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "athena-scan",
+      "source": "scan",
+      "id": "SMK KAS255",
+      "title": "Athena (Pallas Giustiniani), plaster cast, 3D scan",
+      "artist": "Royal Cast Collection, SMK (National Gallery of Denmark); scan via Scan the World",
+      "date": "Cast of a Roman marble, 2nd century AD",
+      "url": "https://www.myminifactory.com/object/3d-print-52556",
+      "credit": "SMK Open",
+      "licence": "Public domain (SMK, CC0)"
     }
   ]
 }

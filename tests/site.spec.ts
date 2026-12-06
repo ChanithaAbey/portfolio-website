@@ -8,7 +8,7 @@ test.describe("routes render", () => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
-    for (const id of ["about", "feats", "work", "experience", "skills", "contact"]) {
+    for (const id of ["about", "achievements", "projects", "experience", "skills", "contact"]) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
   });
@@ -110,8 +110,9 @@ test("sound prompt asks once", async ({ browser }) => {
 });
 
 test("Book a Call opens the cal.com popup in place, from the hero and the nav", async ({ page }) => {
-  await page.goto("/", { waitUntil: "networkidle" });
   for (const id of ["hero-book", "nav-book"]) {
+    // A fresh page each time: the open popup would cover the next button.
+    await page.goto("/", { waitUntil: "networkidle" });
     const btn = page.getByTestId(id);
     // Without JS it still goes straight to the booking page, never to #contact.
     await expect(btn).toHaveAttribute("href", "https://cal.com/chanitha/30min");
@@ -120,7 +121,6 @@ test("Book a Call opens the cal.com popup in place, from the hero and the nav", 
     await expect(page.locator("iframe[name='cal-embed=popup']")).toBeAttached({ timeout: 20000 });
     expect(page.url()).not.toContain("#");
     expect(await page.evaluate(() => scrollY)).toBe(y);
-    await page.keyboard.press("Escape");
   }
 });
 

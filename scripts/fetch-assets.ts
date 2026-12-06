@@ -219,6 +219,8 @@ async function main() {
     credits.push({ key: p.key, source: p.source, id: p.id, ...found.credit, ...over });
     await sleep(250);
   }
+  // Credits added by hand for things that are not museum picks (the 3D scans, scripts/make-3d.ts) are kept.
+  for (const c of previous) if (!(c.source in lookup)) credits.push(c);
   // Silhouettes are traced shapes; they share a source object with other picks, so list each object once.
   const seen = new Set<string>();
   const unique = credits.filter((c) => {

@@ -12,7 +12,8 @@
  * Effects (and where they live):
  *   Lenis smooth scroll ............ whole page (lerp 0.1, wheelMultiplier 1)
  *   Hero dive and pointer depth ..... hero-motion.ts
- *   Parallax [data-parallax] ........ Nike, Athena
+ *   Parallax [data-parallax] ........ Nike
+ *   About ........................... columns, medallions, flat Athena tilt (setupAbout)
  *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
  *   Stacking slabs [data-slab] ...... the covered slab scales to 0.94 and dims
@@ -171,6 +172,49 @@ function setupSlabs() {
   });
 }
 
+/**
+ * About (BRIEF-v2 section 6): the text columns rise in one after another
+ * (0.08 s stagger), the medallions drift on slow parallax, and the flat Athena
+ * tilts a few degrees after the pointer with her shadow shifting to match.
+ * The 3D Athena (AthenaStage) turns by itself, so this tilt only shows while
+ * the flat render is on screen.
+ */
+function setupAbout() {
+  const scene = document.querySelector<HTMLElement>(".about");
+  if (!scene) return () => {};
+  const cols = gsap.utils.toArray<HTMLElement>("[data-about-col]", scene).filter(below);
+  if (cols.length) {
+    gsap.set(cols, { opacity: 0.001, y: 18 });
+    ScrollTrigger.batch(cols, {
+      start: "top 86%",
+      once: true,
+      onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: GSAP_EASE, stagger: 0.08, overwrite: true }),
+    });
+  }
+  gsap.utils.toArray<HTMLElement>("[data-medallion]", scene).forEach((el) => {
+    const rate = parseFloat(el.dataset.medallion || "1");
+    const travel = (rate - 1) * 420;
+    gsap.fromTo(el, { y: -travel / 2 }, { y: travel / 2, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "bottom top", scrub: true } });
+  });
+
+  const flat = scene.querySelector<HTMLElement>(".statue-stage-flat");
+  if (!flat || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => {};
+  gsap.set(flat, { transformPerspective: 900, transformOrigin: "50% 100%" });
+  const turn = gsap.quickTo(flat, "rotationY", { duration: 0.9, ease: "power3.out" });
+  const lean = gsap.quickTo(flat, "rotationX", { duration: 0.9, ease: "power3.out" });
+  const shadow = gsap.quickTo(flat, "--shadow-x", { duration: 0.9, ease: "power3.out" });
+  const onMove = (e: PointerEvent) => {
+    const x = (e.clientX / window.innerWidth) * 2 - 1;
+    const y = (e.clientY / window.innerHeight) * 2 - 1;
+    turn(x * 4);
+    lean(-y * 1.5);
+    // The light is fixed at the upper left, so the shadow slides the other way.
+    shadow(-x * 10);
+  };
+  window.addEventListener("pointermove", onMove, { passive: true });
+  return () => window.removeEventListener("pointermove", onMove);
+}
+
 function setupReveals() {
   const els = gsap.utils.toArray<HTMLElement>("[data-reveal]").filter(below);
   if (!els.length) return;
@@ -263,8 +307,10 @@ export function startMotion() {
   document.documentElement.dataset.motion = "full";
   const stopLenis = setupLenis();
   let stopHero = () => {};
+  let stopAbout = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
+    stopAbout = setupAbout();
     setupParallax();
     setupMeander();
     setupSlabs();
@@ -284,6 +330,7 @@ export function startMotion() {
     if (mq.matches) {
       unfitSlabs();
       stopHero();
+      stopAbout();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -294,6 +341,7 @@ export function startMotion() {
   return () => {
     unfitSlabs();
     stopHero();
+    stopAbout();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

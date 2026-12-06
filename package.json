@@ -12,7 +12,8 @@
     "assets": "pnpm assets:fetch && pnpm assets:process && pnpm assets:icons && pnpm assets:textures",
     "assets:icons": "tsx scripts/make-icons.ts",
     "test:e2e": "playwright test",
-    "assets:textures": "tsx scripts/make-textures.ts"
+    "assets:textures": "tsx scripts/make-textures.ts",
+    "assets:3d": "tsx scripts/make-3d.ts"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
@@ -34,6 +35,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -43,6 +47,7 @@
     "@types/three": "^0.187.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
+    "meshoptimizer": "^1.3.0",
     "opentype.js": "^2.0.0",
     "sharp": "^0.35.6",
     "tailwindcss": "4.3.3",

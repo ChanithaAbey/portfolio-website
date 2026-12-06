@@ -169,6 +169,11 @@
   background-color: var(--bg);
   color: var(--text);
 }
+/* A neutral ground is the page itself, so the fixed contour field behind the
+   page shows through. Blue grounds carry their own contour layer. */
+[data-ground="neutral"] {
+  background-color: transparent;
+}
 
 @theme inline {
   --color-bg: var(--bg);

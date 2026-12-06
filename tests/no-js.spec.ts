@@ -14,7 +14,7 @@ test("JS disabled: home shows all content @mobile", async ({ page }) => {
   for (const name of ["OptiLearn", "Medusa", "OptiConvo", "YarnOS"]) {
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }
-  await expect(page.getByText("I'm a second-year software engineering student", { exact: false })).toBeVisible();
+  await expect(page.getByText("Second-year BEng (Hons) Software Engineering undergraduate", { exact: false })).toBeVisible();
   await expect(page.getByTestId("cal-fallback")).toBeVisible();
   // No loader without JS.
   await expect(page.locator(".loader")).toBeHidden();

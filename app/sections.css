@@ -150,99 +150,219 @@
   }
 
   /* ------------------------------------------------------------------
-     I. Origin
+     I. About: Athena (BRIEF-v2 section 6). Built like the reference
+     poster: the title behind the statue, text columns around her, chevrons
+     pointing in. Phones: one column, the statue under the title.
      ------------------------------------------------------------------ */
-  .origin-grid {
-    row-gap: 48px;
+  .about {
+    overflow: clip;
+    padding-top: 72px;
   }
-  .origin-left {
-    grid-column: 1 / -1;
-    position: relative;
+  .about-stage {
+    --title: clamp(5.5rem, 19vw, 17rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "title title"
+      "figure figure"
+      "lead lead"
+      "portrait coin"
+      "studying studying"
+      "building building"
+      "contributing contributing"
+      "leading leading";
+    column-gap: var(--gutter);
+    row-gap: 40px;
+    align-items: start;
   }
-  .origin-right {
-    grid-column: 1 / -1;
-  }
-  @media (min-width: 900px) {
-    .origin-left {
-      grid-column: 1 / span 5;
-    }
-    .origin-right {
-      grid-column: 7 / span 6;
-      padding-top: 24px;
-    }
-  }
-  .origin-athena {
-    position: absolute;
-    width: 40%;
-    left: -24%;
-    top: -14%;
-    opacity: 0.6;
-    z-index: 0;
-  }
-  .origin-coin {
-    position: absolute;
-    width: 22%;
-    right: -6%;
-    bottom: 8%;
-    z-index: 0;
-    opacity: 0.7;
-  }
-  .origin-portrait {
+  .about-title {
+    grid-area: title;
     position: relative;
     z-index: 1;
-    max-width: 460px;
-    margin-left: auto;
-    margin-right: 8%;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: var(--title);
+    line-height: 0.82;
+    letter-spacing: -0.02em;
+    text-align: center;
   }
-  .portrait-placeholder {
-    aspect-ratio: 4 / 5;
-    border: 1px solid var(--hairline);
-    background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 16 - 1px), var(--hairline) calc(100% / 16 - 1px) calc(100% / 16)),
-      var(--surface);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
+  .about-figure {
+    grid-area: figure;
+    position: relative;
+    z-index: 2;
+    justify-self: center;
+    /* The statue's head rises in front of the title. */
+    margin-top: calc(var(--title) * -0.95);
   }
-  .facts-row {
-    grid-template-columns: 1fr;
+  .about-pedestal {
+    --w: min(300px, 70vw) !important;
   }
-  @media (min-width: 640px) {
-    .facts-row {
-      grid-template-columns: repeat(3, 1fr);
+  .about-lead {
+    grid-area: lead;
+  }
+  /* With motion, the columns and medallions move; give them their layers up
+     front so starting a reveal never re-layers the page around the 3D canvas. */
+  html[data-motion="full"] .about [data-about-col],
+  html[data-motion="full"] .about [data-medallion] {
+    will-change: transform, opacity;
+  }
+  .about-panel {
+    padding: 22px 26px 26px;
+  }
+  .about-lead-text {
+    font-style: italic;
+    font-size: clamp(1.5rem, 2.1vw, 1.875rem);
+    line-height: 1.15;
+    letter-spacing: -0.005em;
+    max-width: 24ch;
+  }
+  .about-portrait {
+    grid-area: portrait;
+    justify-self: center;
+  }
+  .about-portrait .medallion {
+    --size: min(200px, 42vw) !important;
+  }
+  .about-coin {
+    grid-area: coin;
+    align-self: center;
+    justify-self: center;
+  }
+  .about-coin .medallion {
+    --size: min(116px, 26vw) !important;
+  }
+  .about-col-studying {
+    grid-area: studying;
+  }
+  .about-col-building {
+    grid-area: building;
+  }
+  .about-col-contributing {
+    grid-area: contributing;
+  }
+  .about-col-leading {
+    grid-area: leading;
+  }
+  /* On one column the statue is above, so the chevrons point up at her. */
+  .about-col .callout-chevron {
+    display: none;
+  }
+  .photo-medallion {
+    margin: 0;
+  }
+  .photo-medallion-img {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: saturate(0.82) contrast(1.02);
+    max-width: calc(var(--size) * 0.8);
+    max-height: calc(var(--size) * 0.8);
+  }
+
+  /* Silhouettes at the foot of the column */
+  .about-sils {
+    position: absolute;
+    inset: auto 0 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .about-sil {
+    position: absolute;
+    bottom: 0;
+    height: auto;
+  }
+  .about-sil-a {
+    right: calc(50% + 70px);
+    width: auto;
+    height: 104px;
+  }
+  .about-sil-b {
+    left: calc(50% + 62px);
+    height: 80px;
+  }
+  .about-sil-c {
+    left: calc(50% + 124px);
+    height: 84px;
+  }
+
+  @media (min-width: 700px) {
+    .about-stage {
+      grid-template-areas:
+        "title title"
+        "figure figure"
+        "lead portrait"
+        "studying building"
+        "contributing building"
+        "coin leading";
+      row-gap: 48px;
+    }
+    .about-portrait .medallion {
+      --size: 220px !important;
+    }
+    .about-pedestal {
+      --w: 320px !important;
     }
   }
 
-  /* Fluted glass */
-  .fluted {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid var(--hairline);
-    --clear: 0;
-  }
-  .fluted-strips {
-    position: absolute;
-    inset: 0;
-    opacity: calc(1 - var(--clear));
-    pointer-events: none;
-  }
-  .fluted-strip {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    background-image: var(--fl-day);
-    background-repeat: no-repeat;
-    transform: translateX(calc(var(--offset) * (1 - var(--clear)))) scaleX(1.06);
-  }
-  [data-theme="night"] .fluted-strip {
-    background-image: var(--fl-night);
-  }
-  .fluted-strip::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 35%, rgba(0, 0, 0, 0.08) 85%, rgba(255, 255, 255, 0.12));
+  @media (min-width: 1100px) {
+    .about {
+      padding-top: 56px;
+    }
+    .about-stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 380px) minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-areas:
+        "title title title"
+        "lead figure portrait"
+        "studying figure portrait"
+        "studying figure building"
+        "coin figure building"
+        "contributing figure leading";
+      column-gap: clamp(28px, 3.4vw, 56px);
+      row-gap: 36px;
+    }
+    .about-figure {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      align-self: start;
+      margin-top: calc(var(--title) * 0.42);
+    }
+    .about-pedestal {
+      --w: 360px !important;
+    }
+    /* Left columns sit against the statue; right columns start beside her. */
+    .about-lead,
+    .about-col-studying,
+    .about-col-contributing {
+      justify-self: end;
+    }
+    .about-lead {
+      margin-top: 8px;
+      margin-right: -40px;
+      position: relative;
+      z-index: 3;
+    }
+    .about-portrait {
+      justify-self: start;
+      margin-left: -8px;
+      margin-top: -24px;
+    }
+    .about-portrait .medallion {
+      --size: 250px !important;
+    }
+    .about-coin {
+      justify-self: center;
+    }
+    .about-coin .medallion {
+      --size: 132px !important;
+    }
+    .about-col .callout-chevron {
+      display: inline-grid;
+    }
+    .about-col-studying,
+    .about-col-contributing {
+      padding-right: 8px;
+    }
   }
 
   /* ------------------------------------------------------------------
