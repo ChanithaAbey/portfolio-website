@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSound } from "@/components/sound/SoundProvider";
-import { getTheme, restoreRootAttributes, setTheme, type Theme } from "@/lib/theme";
+import { getTheme, restoreRootAttributes, setTheme, syncThemeColour, type Theme } from "@/lib/theme";
 
 /**
  * Square two-state switch with mono labels. A real button with aria-pressed.
@@ -48,6 +48,7 @@ export function Switches({ className = "" }: { className?: string }) {
     restoreRootAttributes();
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sync with the attribute the head script set
     setThemeState(getTheme());
+    syncThemeColour(getTheme());
     const on = (e: Event) => setThemeState((e as CustomEvent<Theme>).detail);
     window.addEventListener("themechange", on);
     return () => window.removeEventListener("themechange", on);

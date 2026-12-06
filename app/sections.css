@@ -31,10 +31,7 @@
     position: relative;
     display: block;
     width: 100%;
-    --engraving-ink: var(--obsidian, #14161b);
-  }
-  [data-theme="night"] .art {
-    --engraving-ink: #c9d8ff;
+    --engraving-ink: var(--engraving, #0b0c10);
   }
   .art-layer {
     position: absolute;

@@ -38,98 +38,136 @@
 /* ------------------------------------------------------------------
    Brand tokens (BRIEF 3.1). Components use only the semantic tokens.
    ------------------------------------------------------------------ */
+/* Colour (BRIEF-v2.1 2): a tamer cobalt. ONE-TOKEN SWAP: change --cobalt (and
+   --cobalt-deep with it); /dev/kit shows the two alternatives side by side. */
 :root,
 [data-theme="day"] {
   --marble: #f6f5f1;
   --paper: #ffffff;
   --vein: #e9e7e1;
   --obsidian: #0b0c10;
-  --abyss: #0a1440;
-  --cobalt: #1e3fe6;
-  --cobalt-deep: #1530b8;
+  --abyss: #0d1330; /* black-blue: the top of the Night sky */
+  --cobalt: #3752be;
+  --cobalt-deep: #2b42a0; /* hover and pressed */
+  --cobalt-light: #8c9ee6; /* links and meta on black: 7.6:1 on obsidian */
+  --cobalt-wash: #eceff8; /* tinted paper */
   --aegean: #15a4e0;
   --stone: #62656e;
-
-  --bg: var(--marble);
-  --surface: var(--paper);
-  --surface-2: var(--vein);
-  --text: var(--obsidian);
-  --accent: var(--cobalt);
-  --accent-2: var(--cobalt-deep);
-  --accent-ink: var(--marble); /* label colour on an --accent block */
-  --meta: var(--stone);
-  --hairline: #dad8d1;
-  --deco: var(--aegean); /* decorative only, never text in Day */
-  --footer-bg: var(--cobalt);
-  --footer-text: var(--marble);
-  --sky-top: color-mix(in srgb, var(--aegean) 16%, var(--marble));
-  --sky-mid: color-mix(in srgb, var(--cobalt) 10%, var(--marble));
-  --sky-bottom: var(--marble);
-  --ink-blend: multiply;
-  --grain-blend: multiply;
-  --grain-opacity: 0.05;
-  --paper-opacity: 0.03;
-  --nav-bg: color-mix(in srgb, var(--marble) 85%, transparent);
-
-  /* Revision 2 pieces (BRIEF-v2 2.1, 2.5). */
-  --pale: #c9d8ff; /* pale blue-white: Night statues, engravings, meta */
-  --panel-bg: var(--cobalt); /* body text on a solid panel */
-  --panel-text: #ffffff;
-  --tab-bg: var(--obsidian); /* black label tabs */
-  --tab-text: #ffffff;
-  --medallion: var(--cobalt);
-  --display: var(--cobalt); /* display type */
-  --contour: var(--obsidian);
-  --contour-opacity: 0.11;
-  --dot: var(--cobalt);
-  --dot-text: #ffffff;
-  --print-mat: #ffffff;
-  --print-shadow: 0 1px 2px rgb(11 12 16 / 0.08), 0 8px 24px -12px rgb(11 12 16 / 0.25);
+  --pale: #c9d8ff; /* pale blue-white: statues and engravings on blue or black */
+  --on-blue-meta: #dfe6ff; /* 5.4:1 on cobalt */
 
   --font-display: "Ruigslay", "Ruigslay Fallback", "Kalnia Variable", Georgia, serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: 24px;
   --margin: clamp(20px, 4vw, 64px);
   --maxw: 1440px;
+}
+
+/* Section grounds (BRIEF-v2.1 3). Sections alternate between a neutral ground
+   (paper by day, obsidian by night) and a full blue one. The theme sets the
+   neutral tokens on <html>; a section with data-ground="blue" or "neutral"
+   re-declares them, so every semantic token switches inside it. */
+:root,
+[data-theme="day"],
+[data-theme="day"] [data-ground="neutral"] {
+  --bg: var(--marble);
+  --surface: var(--paper);
+  --surface-2: var(--vein);
+  --text: var(--obsidian);
+  --accent: var(--cobalt);
+  --accent-2: var(--cobalt-deep);
+  --accent-ink: #ffffff; /* label colour on an --accent block */
+  --meta: var(--stone);
+  --hairline: #dad8d1;
+  --deco: var(--aegean); /* decorative only, never text in Day */
+  --ink-blend: multiply;
+  --nav-bg: color-mix(in srgb, var(--marble) 85%, transparent);
+  --panel-bg: var(--cobalt); /* body text on a solid panel */
+  --panel-text: #ffffff;
+  --tab-bg: var(--obsidian); /* black label tabs */
+  --tab-text: #ffffff;
+  --medallion: var(--cobalt);
+  --display: var(--cobalt); /* display type */
+  --engraving: var(--obsidian);
+  --contour: var(--obsidian);
+  --contour-opacity: 0.11;
+  --dot: var(--cobalt);
+  --dot-text: #ffffff;
+  --print-mat: #ffffff;
+  --print-shadow: 0 1px 2px rgb(11 12 16 / 0.08), 0 8px 24px -12px rgb(11 12 16 / 0.25);
+  --footer-bg: var(--cobalt);
+  --footer-text: #ffffff;
   color-scheme: light;
 }
 
-[data-theme="night"] {
-  /* A cobalt ground (BRIEF-v2 2.5): white display type, pale blue-white statues,
-     obsidian panels and tabs, abyss shadows. */
+[data-theme="night"],
+[data-theme="night"] [data-ground="neutral"] {
+  --bg: var(--obsidian);
+  --surface: #14161c;
+  --surface-2: #1d2029;
+  --text: #ffffff;
+  --accent: var(--cobalt-light);
+  --accent-2: var(--pale);
+  --accent-ink: var(--obsidian);
+  --meta: #b4b8c4;
+  --hairline: rgb(255 255 255 / 0.2);
+  --deco: var(--pale);
+  --ink-blend: screen;
+  --nav-bg: color-mix(in srgb, var(--obsidian) 85%, transparent);
+  --panel-bg: var(--cobalt);
+  --panel-text: #ffffff;
+  --tab-bg: var(--cobalt);
+  --tab-text: #ffffff;
+  --medallion: var(--cobalt);
+  --display: #ffffff;
+  --engraving: var(--pale);
+  --contour: var(--cobalt-light);
+  --contour-opacity: 0.16;
+  --dot: var(--cobalt);
+  --dot-text: #ffffff;
+  --print-mat: #ffffff;
+  --print-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -12px rgb(0 0 0 / 0.7);
+  --footer-bg: var(--cobalt);
+  --footer-text: #ffffff;
+  color-scheme: dark;
+}
+
+/* A full blue ground, the same in both modes apart from the medallions: white
+   by day, black by night, so they never vanish into the blue. */
+[data-ground="blue"] {
   --bg: var(--cobalt);
   --surface: var(--cobalt-deep);
-  --surface-2: #2a4bf0;
+  --surface-2: #4560c8;
   --text: #ffffff;
   --accent: #ffffff;
   --accent-2: var(--pale);
   --accent-ink: var(--cobalt);
-  --meta: var(--pale);
-  --hairline: rgb(255 255 255 / 0.3);
+  --meta: var(--on-blue-meta);
+  --hairline: rgb(255 255 255 / 0.32);
   --deco: var(--pale);
-  --footer-bg: var(--abyss);
-  --footer-text: #ffffff;
-  --sky-top: var(--cobalt);
-  --sky-mid: var(--cobalt-deep);
-  --sky-bottom: var(--cobalt);
   --ink-blend: screen;
-  --grain-blend: overlay;
-  --grain-opacity: 0.14;
-  --paper-opacity: 0;
   --nav-bg: color-mix(in srgb, var(--cobalt) 85%, transparent);
   --panel-bg: var(--obsidian);
   --panel-text: #ffffff;
   --tab-bg: var(--obsidian);
   --tab-text: #ffffff;
-  --medallion: var(--obsidian);
+  --medallion: #ffffff;
   --display: #ffffff;
-  --contour: #8fa6ff;
-  --contour-opacity: 0.35;
+  --engraving: var(--pale);
+  --contour: #ffffff;
+  --contour-opacity: 0.14;
   --dot: #ffffff;
   --dot-text: var(--cobalt);
   --print-mat: #ffffff;
-  --print-shadow: 0 1px 2px rgb(10 20 64 / 0.3), 0 10px 28px -12px rgb(10 20 64 / 0.6);
+  --print-shadow: 0 1px 2px rgb(13 19 48 / 0.3), 0 10px 28px -12px rgb(13 19 48 / 0.6);
   color-scheme: dark;
+}
+[data-theme="night"] [data-ground="blue"] {
+  --medallion: var(--obsidian);
+}
+[data-ground] {
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 @theme inline {
@@ -178,20 +216,6 @@ body {
   /* Decorative artefacts may hang past the edge; clip (not hidden) keeps sticky slabs working. */
   overflow-x: clip;
   transition: color 250ms var(--ease);
-}
-/* Faint paper texture (Day only). */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  opacity: var(--paper-opacity);
-  /* Pre-rendered from an feTurbulence SVG (pnpm assets:textures): a live
-     filter would be re-rasterised on every repaint, the costliest part of a
-     first frame on a slow phone. */
-  background-image: url("/images/paper.png");
-  background-size: 300px 300px;
 }
 /* Contour-line field (BRIEF-v2 2.1): fine wavy lines like a fingerprint or a
    topographic map, drifting behind everything. One 1200 px seamless tile used as
@@ -488,18 +512,51 @@ svg {
 }
 
 /* ------------------------------------------------------------------
-   Grain overlay (BRIEF 4.5). Static, never animated.
+   Moving grain (BRIEF-v2.1 1A): the one grain layer on the site. A sprite of
+   six 256 px tiles of one-pixel monochrome specks (pnpm assets:textures grain)
+   on a fixed layer a tile larger than the viewport each way. steps() jumps it
+   to a new whole-pixel offset about 16 times a second, so the pattern changes
+   everywhere at once and never slides. Only transform animates: the layer is
+   rasterised once. The image loads after the page has (Chrome sets
+   data-grain), so it never competes with the first paint.
    ------------------------------------------------------------------ */
 .grain {
   position: fixed;
-  inset: 0;
+  inset: -256px;
   z-index: 90;
   pointer-events: none;
   opacity: var(--grain-opacity);
-  mix-blend-mode: var(--grain-blend);
-  /* Pre-rendered fractal noise (pnpm assets:textures); see body::before. */
-  background-image: url("/images/grain.png");
-  background-size: 220px 220px;
+  image-rendering: pixelated; /* one CSS pixel per speck, crisp at any DPR */
+  will-change: transform;
+}
+html[data-grain] .grain {
+  background: url("/images/textures/grain.png") 0 0 / 768px 512px repeat;
+}
+:root,
+[data-theme="day"] {
+  --grain-opacity: 0.055;
+}
+[data-theme="night"] {
+  --grain-opacity: 0.05;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html[data-grain] .grain {
+    animation: grain 0.75s steps(1, end) infinite;
+  }
+}
+@keyframes grain {
+  0% { transform: translate3d(0, 0, 0); }
+  8.333% { transform: translate3d(-173px, 61px, 0); }
+  16.667% { transform: translate3d(97px, -211px, 0); }
+  25% { transform: translate3d(-29px, 143px, 0); }
+  33.333% { transform: translate3d(211px, 37px, 0); }
+  41.667% { transform: translate3d(-131px, -97px, 0); }
+  50% { transform: translate3d(53px, 197px, 0); }
+  58.333% { transform: translate3d(-227px, -19px, 0); }
+  66.667% { transform: translate3d(151px, 113px, 0); }
+  75% { transform: translate3d(-67px, -179px, 0); }
+  83.333% { transform: translate3d(181px, -61px, 0); }
+  91.667% { transform: translate3d(-109px, 229px, 0); }
 }
 /* Keep forms and the embed above the grain. */
 input,
@@ -530,7 +587,6 @@ textarea,
   [data-theme="night"] {
     --hairline: currentColor;
     --grain-opacity: 0;
-    --paper-opacity: 0;
   }
   .ruled,
   .ruled > *,

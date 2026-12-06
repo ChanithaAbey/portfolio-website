@@ -21,7 +21,7 @@ import { Loader } from "@/components/effects/Loader";
 export const metadata: Metadata = baseMetadata;
 
 export const viewport: Viewport = {
-  themeColor: [{ color: "#F6F5F1" }],
+  themeColor: "#5068C6", // the Day sky top; Switches syncs it to Night
   width: "device-width",
   initialScale: 1,
 };

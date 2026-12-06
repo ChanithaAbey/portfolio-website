@@ -12,6 +12,15 @@ import { Pedestal } from "@/components/poster/Pedestal";
 import { Print } from "@/components/poster/Print";
 import { Silhouette } from "@/components/poster/Silhouette";
 import { getPhoto } from "@/lib/photos";
+import { CtaLink } from "@/components/ui/CtaLink";
+import type { CSSProperties } from "react";
+
+/** The new cobalt (BRIEF-v2.1 2) and the two alternatives, each on a full blue ground. */
+const COBALTS = [
+  { hex: "#3752BE", deep: "#2B42A0", note: "Chosen: same hue, about 55% saturation. 6.8:1 with white." },
+  { hex: "#3B52B0", deep: "#2E4190", note: "Alternative: a little greyer. 7.0:1 with white." },
+  { hex: "#3F54A6", deep: "#314288", note: "Alternative: the most faded. 6.9:1 with white." },
+];
 
 /**
  * Hidden design-system page (BRIEF-v2 step 3): each piece next to a crop of the
@@ -45,12 +54,35 @@ export default function Kit() {
       <h1 className="t-section t-display">Kit</h1>
       <p className="t-book mt-4">Switch Day and Night with the toggle in the nav. Reference crops: Day on the right poster, Night on the left.</p>
 
+      <section className="kit-row">
+        <LabelTab>Cobalt: chosen and alternatives</LabelTab>
+        <p className="t-book mt-3">To switch, change --cobalt and --cobalt-deep in app/globals.css.</p>
+      </section>
+      {COBALTS.map((c) => (
+        <section
+          key={c.hex}
+          data-ground="blue"
+          className="kit-cobalt"
+          style={{ "--cobalt": c.hex, "--cobalt-deep": c.deep } as CSSProperties}
+        >
+          <div className="kit-cobalt-text">
+            <p className="t-section t-display">{c.hex}</p>
+            <p className="t-book">{c.note} White body text sits on it at 15 to 16 px, as on the Achievements and Experience grounds.</p>
+            <div className="mt-4 flex gap-3">
+              <CtaLink href="#" variant="primary">Book a Call</CtaLink>
+              <CtaLink href="#" variant="ghost">Download CV</CtaLink>
+            </div>
+          </div>
+          <Medallion art="amphora" size={200} />
+        </section>
+      ))}
+
       <Row title="Display type" refs={["type"]}>
         <p className="t-wordmark t-display">Chanitha</p>
       </Row>
 
       <Row title="Ground: paper and contour field" refs={["contour"]}>
-        <p className="t-book">The page ground is the field itself: marble paper with grain by day, cobalt at night, contour lines drifting behind everything.</p>
+        <p className="t-book">The page ground is the field itself: marble paper by day, obsidian at night, alternating with full blue grounds; the moving grain over all of it and contour lines drifting behind everything.</p>
       </Row>
 
       <Row title="Callout columns" refs={["callout"]}>

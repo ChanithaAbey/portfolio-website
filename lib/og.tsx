@@ -10,7 +10,7 @@ import { SPARKLE_PATH } from "@/components/ui/Sparkle";
  * shipped webfonts are decompressed here; the original Ruigslay files are
  * never needed (and never shipped).
  */
-const COBALT = "#1E3FE6";
+const COBALT = "#3752BE";
 const MARBLE = "#F6F5F1";
 
 async function sfnt(rel: string) {

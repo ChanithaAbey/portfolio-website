@@ -8,7 +8,7 @@ import { CalSkeleton } from "./BookCall";
 const NS = "chanitha";
 
 /**
- * cal.com inline embed (month view), themed to the brand: #1E3FE6 in Day and
+ * cal.com inline embed (month view), themed to the brand: #3752BE in Day and
  * #15A4E0 in Night via cssVarsPerTheme. Shows ruled skeleton cells while it
  * loads and a plain link if it fails.
  */
@@ -33,7 +33,7 @@ export function CalEmbed({ calLink, fallbackHref, visible }: { calLink: string; 
           hideEventTypeDetails: false,
           layout: "month_view",
           cssVarsPerTheme: {
-            light: { "cal-brand": "#1E3FE6", "cal-brand-text": "#F6F5F1" },
+            light: { "cal-brand": "#3752BE", "cal-brand-text": "#F6F5F1" },
             dark: { "cal-brand": "#15A4E0", "cal-brand-text": "#0B0C10" },
           },
         });

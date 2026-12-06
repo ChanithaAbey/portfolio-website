@@ -1,12 +1,9 @@
 import type { CSSProperties } from "react";
-import { preload } from "react-dom";
 import { heroLines, profile } from "@/content/profile";
 import { Lockup } from "@/components/ui/Wordmark";
 import { Art } from "@/components/effects/Art";
-import { getArt } from "@/lib/assets";
 import { ArrowDown, DownloadIcon } from "@/components/ui/icons";
 import { CtaLink } from "@/components/ui/CtaLink";
-import { HeroSky } from "@/components/hero/HeroSky";
 import { Bird } from "@/components/hero/Bird";
 
 /**
@@ -16,14 +13,15 @@ import { Bird } from "@/components/hero/Bird";
  * (hero-motion.ts), its `.hero-depth` by the pointer (data-depth, in px), and
  * the art inside drifts on its own with CSS.
  *
- *   sky        CSS gradient, then the ShaderGradient canvas on first intent
- *   far        two cloud studies high up, 4 px
- *   temple     Piranesi's temple on its cliff, far off, 3 px
+ *   sky        a fixed CSS gradient (BRIEF-v2.1 1.6): no shader, no moving colour
+ *   far        two painted cloud studies high up, 4 px
  *   birds      three gulls crossing, 8 px
  *   mid        two cloud studies at the sides, 10 px
- *   statue     Daedalus behind the name, 6 px
- *   near       two large cloud studies in the lower corners, 24 px
- *   ground     the engraved coast, below the frame until the dive
+ *   bank 1     the back of the low cloud bank, 12 px
+ *   ground     the engraved Daedalus and Icarus scene: its top quarter peeks
+ *              up at rest, and the dive raises the rest, 14 px
+ *   bank 2, 3  the middle and front of the bank (18, 28 px), softening the
+ *              engraving's foot. All three banks are procedural.
  *   veil       the cloud bank the dive ends in, matching About's ground
  *
  * Everything that matters (name, line, buttons) is plain server-rendered HTML,
@@ -40,33 +38,24 @@ const Layer = ({ name, depth, children }: { name: string; depth: number; childre
   </div>
 );
 
-export function Hero() {
-  const statue = getArt("daedalus");
-  // The statue is a CSS background, found late: hint it with the same 1x/2x
-  // choice image-set() makes. Day is the default theme.
-  if (statue)
-    preload(`/${statue.day["1x"]}.avif`, {
-      as: "image",
-      fetchPriority: "high",
-      type: "image/avif",
-      imageSrcSet: `/${statue.day["1x"]}.avif 1x, /${statue.day["2x"]}.avif 2x`,
-    });
+/** One procedural cloud bank (scripts/make-textures.ts), Day and Night art set in hero.css. */
+const Bank = ({ n, depth }: { n: 1 | 2 | 3; depth: number }) => (
+  <Layer name={`bank hero-bank-${n}`} depth={depth}>
+    <div className="bank-art" />
+  </Layer>
+);
 
+export function Hero() {
   return (
     <section id="top" className="hero" aria-label="Introduction" data-hero>
       <div className="hero-stage">
         <div className="hero-layer hero-sky-layer" data-layer="sky" aria-hidden="true">
           <div className="hero-sky" />
-          <HeroSky />
         </div>
 
         <Layer name="far" depth={4}>
           <Art id="cloud-b" decorative eager className="hero-cloud cloud-far-l" />
           <Art id="cloud-a" decorative eager className="hero-cloud cloud-far-r" />
-        </Layer>
-
-        <Layer name="temple" depth={3}>
-          <Art id="temple-cliff" decorative eager className="hero-temple-art" />
         </Layer>
 
         <Layer name="birds" depth={8}>
@@ -81,14 +70,7 @@ export function Hero() {
         </Layer>
 
         <div className="hero-center">
-          <div className="hero-name-wrap">
-            <div className="hero-layer hero-statue-layer" data-layer="statue">
-              <div className="hero-depth" data-depth={6}>
-                <Art id="daedalus" eager className="hero-statue" />
-              </div>
-            </div>
-            <Lockup as="h1" className="hero-name t-display" split />
-          </div>
+          <Lockup as="h1" className="hero-name t-display" split />
 
           <p className="sr-only">{heroLines.join(". ")}.</p>
           <p className="hero-line" aria-hidden="true" style={{ "--lines": heroLines.length } as Depth}>
@@ -111,18 +93,19 @@ export function Hero() {
           </div>
         </div>
 
-        <Layer name="near" depth={24}>
-          <Art id="cloud-a" decorative eager className="hero-cloud cloud-near-l" />
-          <Art id="cloud-b" decorative eager className="hero-cloud cloud-near-r" />
-        </Layer>
+        <Bank n={1} depth={12} />
 
         <div className="hero-layer hero-ground" data-layer="ground" aria-hidden="true">
-          <Art id="coastline" decorative className="hero-coast" />
+          <div className="hero-depth" data-depth={14}>
+            <Art id="coastline" decorative eager className="hero-coast" />
+          </div>
         </div>
 
+        <Bank n={2} depth={18} />
+        <Bank n={3} depth={28} />
+
         <div className="hero-layer hero-veil" data-layer="veil" aria-hidden="true">
-          <Art id="cloud-b" decorative eager className="hero-cloud veil-cloud-l" />
-          <Art id="cloud-a" decorative eager className="hero-cloud veil-cloud-r" />
+          <div className="bank-art" />
         </div>
 
         <div className="hero-cue" aria-hidden="true">

@@ -23,8 +23,16 @@ export function getTheme(): Theme {
   return document.documentElement.getAttribute("data-theme") === "night" ? "night" : "day";
 }
 
+/** Browser chrome colour: the top of the hero sky in each mode (BRIEF-v2.1 2). */
+export const THEME_COLOUR: Record<Theme, string> = { day: "#5068C6", night: "#0D1330" };
+
+export function syncThemeColour(theme: Theme) {
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOUR[theme]);
+}
+
 export function setTheme(theme: Theme) {
   document.documentElement.setAttribute("data-theme", theme);
+  syncThemeColour(theme);
   try {
     localStorage.setItem(THEME_KEY, theme);
   } catch {}

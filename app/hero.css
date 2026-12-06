@@ -44,64 +44,50 @@
     inset: 0;
   }
 
-  /* Sky: a CSS gradient first, the ShaderGradient canvas over it once loaded. */
+  /* Sky (BRIEF-v2.1 1.6): fixed colours, marble at the horizon through pale
+     blue to the faded cobalt at the top. Its life comes from the clouds, the
+     birds, the parallax and the site-wide grain. */
   .hero-sky-layer {
     z-index: 0;
   }
-  .hero-sky,
-  .hero-shader {
+  .hero-sky {
     position: absolute;
     inset: 0;
-  }
-  .hero-sky {
     background:
-      radial-gradient(ellipse 70% 45% at 50% 52%, color-mix(in srgb, var(--marble) 85%, transparent), transparent 75%),
-      linear-gradient(to bottom, #7fa3ec 0%, #a9c4f0 28%, #dfe7f4 58%, var(--marble) 100%);
+      radial-gradient(ellipse 70% 40% at 50% 50%, color-mix(in srgb, var(--marble) 55%, transparent), transparent 75%),
+      linear-gradient(to bottom, #5068c6 0%, #7f93d8 20%, #a9b9e8 46%, #c9d4f0 72%, var(--marble) 97%);
   }
-  .hero-shader {
-    opacity: 0;
-    transition: opacity 1.6s var(--ease);
-  }
-  .hero-shader.is-ready {
-    opacity: 1;
-  }
-  /* Grain on the CSS sky, and a fade to the page ground at the foot, over either sky. */
-  .hero-sky::after,
   .hero-sky-layer::after {
     content: "";
     position: absolute;
     inset: 0;
     pointer-events: none;
+    background: linear-gradient(to bottom, transparent 70%, var(--bg) 100%);
   }
-  .hero-sky::after {
-    opacity: 0.3;
-    mix-blend-mode: var(--grain-blend);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  /* Night: the hero is a blue scene, so its buttons go white like a blue ground's. */
+  [data-theme="night"] .hero {
+    --accent: #ffffff;
+    --accent-2: var(--pale);
+    --accent-ink: var(--cobalt);
   }
-  .hero-sky-layer::after {
-    background:
-      radial-gradient(ellipse 48% 30% at 50% 50%, color-mix(in srgb, var(--bg) 55%, transparent), transparent 80%),
-      linear-gradient(to bottom, transparent 62%, var(--bg) 100%);
-  }
+  /* Night: black-blue at the top down to the faded cobalt. */
   [data-theme="night"] .hero-sky {
     background:
-      radial-gradient(ellipse 70% 45% at 50% 52%, color-mix(in srgb, #2a4cf0 80%, transparent), transparent 75%),
-      linear-gradient(to bottom, var(--abyss) 0%, #14249a 40%, var(--cobalt) 100%);
-  }
-  [data-theme="night"] .hero-sky-layer::after {
-    background: linear-gradient(to bottom, transparent 62%, var(--bg) 100%);
+      radial-gradient(ellipse 70% 40% at 50% 50%, color-mix(in srgb, #3752be 30%, transparent), transparent 75%),
+      linear-gradient(to bottom, var(--abyss) 0%, #172259 34%, #2a3f9f 68%, var(--cobalt) 90%);
   }
 
-  /* Cloud studies: soft edges so no image border ever shows, and a slow drift. */
+  /* Painted cloud studies, high in the sky: soft edges so no image border ever
+     shows, and a slow drift. */
   .hero .hero-cloud {
     position: absolute;
     -webkit-mask-image:
-      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+      linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
     -webkit-mask-composite: source-in;
     mask-image:
-      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
-      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+      linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
     mask-composite: intersect;
   }
   .hero-far {
@@ -120,24 +106,6 @@
     scale: -1 1;
     opacity: 0.75;
   }
-  .hero-temple {
-    z-index: 2;
-  }
-  .hero .hero-temple-art {
-    position: absolute;
-    right: 9%;
-    bottom: 17%;
-    width: clamp(170px, 20vw, 320px);
-    opacity: 0.34;
-    -webkit-mask-image:
-      radial-gradient(60% 70% at 45% 45%, #000 40%, transparent 100%),
-      linear-gradient(to bottom, #000 55%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      radial-gradient(60% 70% at 45% 45%, #000 40%, transparent 100%),
-      linear-gradient(to bottom, #000 55%, transparent);
-    mask-composite: intersect;
-  }
   .hero-birds {
     z-index: 3;
   }
@@ -146,60 +114,128 @@
   }
   .cloud-mid-l {
     left: -18%;
-    top: 40%;
-    width: max(44vw, 380px);
+    top: 30%;
+    width: max(40vw, 360px);
+    opacity: 0.85;
   }
   .cloud-mid-r {
     right: -16%;
-    top: 30%;
-    width: max(42vw, 360px);
+    top: 22%;
+    width: max(38vw, 340px);
     scale: -1 1;
-  }
-  .hero-near {
-    z-index: 6;
-  }
-  .cloud-near-l {
-    left: -22%;
-    bottom: -24%;
-    width: max(66vw, 520px);
-  }
-  .cloud-near-r {
-    right: -24%;
-    bottom: -26%;
-    width: max(70vw, 560px);
-    scale: -1 1;
+    opacity: 0.85;
   }
 
-  /* The ground and the cloud bank wait below the frame until the dive. */
-  .hero-ground {
+  /* The low cloud bank (BRIEF-v2.1 1.3): three procedural layers, back to
+     front, each wider than the frame so the parallax and drift never show an
+     edge. The engraved Daedalus and Icarus scene sits between the back and
+     middle banks, its top quarter peeking up at rest. */
+  .hero {
+    --bank-w: max(132vw, 1100px);
+    --bank-h: calc(var(--bank-w) * 0.2667); /* 2400 x 640 art */
+    --coast-w: max(112vw, 900px);
+    --coast-h: calc(var(--coast-w) * 0.6807); /* 1400 x 953 art */
+    --coast-peek: 0.25;
+  }
+  .hero-bank .hero-depth {
+    inset: auto 0 0 0;
+    height: var(--bank-h);
+  }
+  .hero .bank-art {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: var(--bank-w);
+    height: var(--bank-h);
+    translate: -50% 0;
+    background: image-set(url("/images/clouds/bank-1-day.avif") type("image/avif"), url("/images/clouds/bank-1-day.webp") type("image/webp")) center bottom / 100% 100% no-repeat;
+  }
+  .hero-bank-1 {
+    z-index: 5;
+  }
+  .hero-bank-1 .hero-depth {
+    bottom: calc(var(--bank-h) * -0.12);
+  }
+  /* The back bank can sit above the frame's foot (phones), so its own foot fades. */
+  .hero-bank-1 .bank-art {
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
+  }
+  .hero-bank-2 {
     z-index: 7;
-    inset: 100% 0 auto 0;
+  }
+  .hero-bank-2 .hero-depth {
+    bottom: calc(var(--bank-h) * -0.43);
+  }
+  .hero-bank-2 .bank-art {
+    background-image: image-set(url("/images/clouds/bank-2-day.avif") type("image/avif"), url("/images/clouds/bank-2-day.webp") type("image/webp"));
+    scale: -1 1;
+  }
+  .hero-bank-3 {
+    z-index: 8;
+  }
+  .hero-bank-3 .hero-depth {
+    bottom: calc(var(--bank-h) * -0.68);
+  }
+  .hero-bank-3 .bank-art {
+    width: calc(var(--bank-w) * 1.2);
+    height: calc(var(--bank-h) * 1.2);
+    background-image: image-set(url("/images/clouds/bank-3-day.avif") type("image/avif"), url("/images/clouds/bank-3-day.webp") type("image/webp"));
+  }
+  [data-theme="night"] .hero .bank-art {
+    background-image: image-set(url("/images/clouds/bank-1-night.avif") type("image/avif"), url("/images/clouds/bank-1-night.webp") type("image/webp"));
+  }
+  [data-theme="night"] .hero-bank-2 .bank-art {
+    background-image: image-set(url("/images/clouds/bank-2-night.avif") type("image/avif"), url("/images/clouds/bank-2-night.webp") type("image/webp"));
+  }
+  /* At night the back bank sits lower in tone, so the pale engraving reads over it. */
+  [data-theme="night"] .hero-bank-1 .bank-art {
+    opacity: 0.5;
+  }
+  [data-theme="night"] .hero-bank-3 .bank-art {
+    background-image: image-set(url("/images/clouds/bank-3-night.avif") type("image/avif"), url("/images/clouds/bank-3-night.webp") type("image/webp"));
+  }
+
+  /* The engraving: top fifth in view at rest, the rest below the frame. */
+  .hero-ground {
+    z-index: 6;
+    inset: auto 0 auto 0;
+    top: calc(100% - var(--coast-h) * var(--coast-peek));
+    height: var(--coast-h);
   }
   .hero .hero-coast {
-    width: max(112vw, 900px);
+    width: var(--coast-w);
     margin-left: 50%;
     translate: -50% 0;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
-    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+    opacity: 0.9;
+    -webkit-mask-image:
+      linear-gradient(to bottom, transparent, #000 13%),
+      linear-gradient(to right, transparent 4%, #000 24%, #000 76%, transparent 96%);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to bottom, transparent, #000 13%),
+      linear-gradient(to right, transparent 4%, #000 24%, #000 76%, transparent 96%);
+    mask-composite: intersect;
   }
-  .hero-veil {
-    z-index: 8;
-    inset: 100% 0 auto 0;
-    height: 160%;
-    background: linear-gradient(to bottom, transparent 0, var(--bg) 24%);
-  }
-  .veil-cloud-l {
-    left: -14%;
-    top: -16%;
-    width: max(80vw, 640px);
-  }
-  .veil-cloud-r {
-    right: -16%;
-    top: -22%;
-    width: max(86vw, 680px);
-    scale: -1 1;
+  .hero-ground .hero-depth {
+    inset: 0 0 auto 0;
   }
 
+  /* The veil: a cloud bank in the About ground's colour, below the frame until
+     the end of the dive. */
+  .hero-veil {
+    z-index: 10;
+    inset: 100% 0 auto 0;
+    height: 170%;
+    background: linear-gradient(to bottom, transparent calc(var(--bank-h) * 0.3), var(--bg) calc(var(--bank-h) * 0.58));
+  }
+  /* The bank's own solid foot melts into the ground colour below it. */
+  .hero-veil .bank-art {
+    top: calc(var(--bank-h) * -0.15);
+    bottom: auto;
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
+  }
   /* Birds: black-figure by day, pale by night. */
   .hero .bird {
     position: absolute;
@@ -240,43 +276,23 @@
     }
   }
 
-  /* Centre: the name with Daedalus behind it, the line and the buttons. */
+  /* Centre: the name, the line and the buttons, above the clouds. */
   .hero-center {
     position: relative;
-    z-index: 5;
+    z-index: 9;
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 64px var(--margin) 0;
-  }
-  .hero-name-wrap {
-    position: relative;
-    isolation: isolate;
-    font-size: var(--name-size);
+    padding: 0 var(--margin) 6svh;
   }
   .hero .hero-name {
     position: relative;
     align-items: center;
+    font-size: var(--name-size);
     line-height: 0.85;
     letter-spacing: -0.01em;
     color: var(--display);
-  }
-  .hero-statue-layer {
-    inset: auto;
-    left: 50%;
-    top: -0.62em;
-    width: 1.5em;
-    translate: -50% 0;
-    z-index: -1;
-  }
-  .hero-statue-layer .hero-depth {
-    position: relative;
-    inset: auto;
-  }
-  .hero .hero-statue {
-    -webkit-mask-image: linear-gradient(to bottom, #000 48%, transparent 86%);
-    mask-image: linear-gradient(to bottom, #000 48%, transparent 86%);
   }
 
   /* The line: four phrases that slide up in turn (CSS only, transform and
@@ -339,7 +355,7 @@
     position: absolute;
     left: 50%;
     bottom: 22px;
-    z-index: 9;
+    z-index: 11;
     translate: -50% 0;
     display: flex;
     flex-direction: column;
@@ -370,26 +386,29 @@
     .hero {
       --name-size: calc((100vw - 2 * var(--margin)) / 4.9);
     }
-    .hero-statue-layer {
-      top: -0.9em;
-      width: 1.9em;
-    }
     .hero-ctas {
       flex-direction: column;
       align-items: stretch;
       width: min(100%, 320px);
     }
-    .cloud-near-l {
-      left: -60%;
-      bottom: -12%;
+    /* A tall, narrow frame: the bank and the engraving sit higher. */
+    .hero {
+      --bank-w: 300vw;
+      --coast-w: 190vw;
+      --coast-peek: 0.42;
     }
-    .cloud-near-r {
-      right: -64%;
-      bottom: -14%;
+    .hero-bank-1 .hero-depth {
+      bottom: calc(var(--bank-h) * 0.4);
     }
-    .hero .hero-temple-art {
-      right: 4%;
-      bottom: 12%;
+    .hero-bank-2 .hero-depth {
+      bottom: calc(var(--bank-h) * -0.3);
+    }
+    .hero-bank-3 .hero-depth {
+      bottom: calc(var(--bank-h) * -0.62);
+    }
+    /* Shift the engraving so Daedalus and Icarus, left of its centre, sit mid-frame. */
+    .hero .hero-coast {
+      translate: -32% 0;
     }
   }
 
@@ -401,9 +420,6 @@
     }
     html[data-intro] {
       --intro: 900ms;
-    }
-    .hero .hero-statue {
-      animation: hero-rise 1.6s var(--ease) calc(200ms + var(--intro, 0ms)) backwards;
     }
     .hero-line,
     .hero-ctas {
@@ -427,12 +443,23 @@
     .cloud-mid-r {
       --drift: 75s;
     }
-    .cloud-near-l {
-      --drift: 48s;
+    .hero .bank-art {
+      animation: bank-drift var(--drift, 80s) ease-in-out infinite alternate;
+      will-change: transform;
     }
-    .cloud-near-r {
-      --drift: 56s;
+    .hero-bank-1 .bank-art {
+      --drift: 120s;
       animation-delay: -30s;
+    }
+    .hero-bank-2 .bank-art {
+      --drift: 95s;
+    }
+    .hero-bank-3 .bank-art {
+      --drift: 70s;
+      animation-delay: -45s;
+    }
+    .hero-veil .bank-art {
+      animation: none;
     }
     .hero .bird {
       animation: bird-fly var(--fly, 60s) linear infinite;
@@ -463,8 +490,7 @@
       animation: hero-cue 2.4s var(--ease) infinite;
     }
     /* Off screen, everything ambient stops. */
-    .hero.is-away *,
-    .hero.is-away *::after {
+    .hero.is-away * {
       animation-play-state: paused !important;
     }
   }
@@ -486,6 +512,14 @@
     }
     to {
       transform: translate3d(2.5%, -1%, 0);
+    }
+  }
+  @keyframes bank-drift {
+    from {
+      transform: translate3d(-3%, 0, 0);
+    }
+    to {
+      transform: translate3d(3%, 0, 0);
     }
   }
   @keyframes bird-fly {

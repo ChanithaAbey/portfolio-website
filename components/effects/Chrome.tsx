@@ -42,11 +42,27 @@ function useLazyArt(pathname: string) {
   }, [pathname]);
 }
 
+/** Turns the moving grain on once the page has loaded and the main thread is idle. */
+function useGrain() {
+  useEffect(() => {
+    const on = () => {
+      const idle = window.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+      idle(() => document.documentElement.setAttribute("data-grain", ""));
+    };
+    if (document.readyState === "complete") on();
+    else {
+      window.addEventListener("load", on, { once: true });
+      return () => window.removeEventListener("load", on);
+    }
+  }, []);
+}
+
 /** Route-aware global chrome. /cv gets no grain, no cursor and no sound prompt. */
 export function Chrome() {
   const pathname = usePathname();
   const isCv = pathname === "/cv";
   useLazyArt(pathname);
+  useGrain();
 
   useEffect(() => {
     if (greeted) return;

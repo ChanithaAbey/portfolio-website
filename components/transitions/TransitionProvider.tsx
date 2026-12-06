@@ -39,7 +39,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     const rows = Math.ceil(h / cell);
     const maxD = cols + rows;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#1E3FE6";
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3752BE";
     for (let y = 0; y < rows; y++) {
       for (let x = 0; x < cols; x++) {
         // Diagonal threshold with a little deterministic jitter per cell.

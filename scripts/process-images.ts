@@ -41,9 +41,9 @@ type RGB = [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const C = {
   marble: hex("#F6F5F1"),
-  cobalt: hex("#1E3FE6"),
+  cobalt: hex("#3752BE"),
   obsidian: hex("#0B0C10"),
-  abyss: hex("#0A1440"),
+  abyss: hex("#0D1330"),
   paleBlue: hex("#C9D8FF"),
 };
 /** Night grade for statues: shadows sink into cobalt, highlights go blue-white (the reference's left poster). */

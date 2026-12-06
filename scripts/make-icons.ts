@@ -16,7 +16,7 @@ import { decompress } from "wawoff2";
 import { SPARKLE_PATH } from "../components/ui/Sparkle";
 
 const ROOT = process.cwd();
-const COBALT = "#1E3FE6";
+const COBALT = "#3752BE";
 const MARBLE = "#F6F5F1";
 
 async function main() {

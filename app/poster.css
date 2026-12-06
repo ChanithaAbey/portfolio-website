@@ -291,6 +291,21 @@
     width: auto;
     border: 1px solid var(--hairline);
   }
+  .kit-cobalt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    margin: 24px calc(50% - 50vw) 0;
+    padding: 56px max(var(--margin), calc(50vw - 50%));
+  }
+  .kit-cobalt-text {
+    max-width: 34rem;
+  }
+  .kit-cobalt .t-display {
+    color: var(--display);
+  }
   .kit-stage {
     display: flex;
     align-items: flex-end;

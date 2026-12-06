@@ -3,14 +3,15 @@
  * every tween and ScrollTrigger here is reverted with it.
  *
  *   Pointer depth .... each [data-depth] layer follows the pointer by up to its
- *                      value in px (far 3 to 4, near 24). On phones, device
+ *                      value in px (far 4, front cloud bank 28). On phones, device
  *                      orientation when the browser sends it without asking;
  *                      otherwise the CSS drift carries on alone.
  *   The dive ......... scrubbed across the 175svh the sticky stage holds. The
  *                      letters part and rise, the camera pushes forward and
- *                      down: clouds scale past the edges, the engraved coast
- *                      rises, and a cloud bank closes over the frame in the
- *                      colour of the About ground, which is where it lands.
+ *                      down through the low cloud bank: the banks swell past
+ *                      the edges, the engraved Daedalus and Icarus scene that
+ *                      peeks up at rest rises whole, and a last bank closes
+ *                      over the frame in the colour of the About ground.
  *   Away ............. ambient CSS animation pauses when the hero is off screen.
  */
 import gsap from "gsap";
@@ -25,10 +26,6 @@ export function setupHero(): () => void {
   const stage = hero?.querySelector<HTMLElement>(".hero-stage");
   if (!hero || !stage) return () => {};
   const off: Array<() => void> = [];
-
-  // The ground and veil art sit below the frame (clipped), so the lazy
-  // observer never sees them: load them now, before the dive needs them.
-  hero.querySelectorAll("[data-lazy]").forEach((el) => el.classList.add("is-near"));
 
   // Pause ambient animation while the hero is off screen.
   const io = new IntersectionObserver(([e]) => hero.classList.toggle("is-away", !e.isIntersecting));
@@ -128,22 +125,27 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
     );
   }
 
-  // Daedalus lifts away as the camera drops past him.
-  tl.to(q(".hero-statue-layer"), { yPercent: -45, scale: 1.18, opacity: 0, duration: 0.5 }, 0.04);
-
   // Camera forward and down: everything above rises and grows; the nearer, the more.
+  const coastH = () => (q(".hero-ground")[0] as HTMLElement | undefined)?.offsetHeight ?? 0;
+  const peek = () => coastH() * (parseFloat(getComputedStyle(hero).getPropertyValue("--coast-peek")) || 0.25);
   tl.to(q(".hero-sky-layer"), { y: () => -h() * 0.1, scale: 1.12, duration: 1 }, 0);
   tl.to(q(".hero-far"), { y: () => -h() * 0.16, scale: 1.35, duration: 1 }, 0);
   tl.to(q(".hero-birds"), { y: () => -h() * 0.3, scale: 1.6, opacity: 0, duration: 0.45 }, 0);
-  tl.to(q(".hero-temple"), { y: () => -h() * 0.34, scale: 1.9, transformOrigin: "80% 80%", duration: 0.8 }, 0);
   tl.to(q(".hero-mid"), { y: () => -h() * 0.22, scale: 2.4, duration: 0.85 }, 0);
   tl.to(q(".hero-mid"), { opacity: 0, duration: 0.25 }, 0.6);
-  tl.to(q(".hero-near"), { y: () => -h() * 0.12, scale: 3.4, duration: 0.65 }, 0);
-  tl.to(q(".hero-near"), { opacity: 0, duration: 0.2 }, 0.45);
 
-  // The engraved coast rises into view, then the cloud bank closes over it.
-  tl.to(q(".hero-ground"), { y: () => -h() * 0.62, duration: 0.6 }, 0.12);
-  tl.to(q(".hero-ground"), { y: () => -h() * 0.8, scale: 1.25, duration: 0.3 }, 0.72);
+  // Through the low cloud bank: the front one swells past the edges first.
+  tl.to(q(".hero-bank-3"), { y: () => -h() * 0.18, scale: 2.6, transformOrigin: "50% 100%", duration: 0.5 }, 0);
+  tl.to(q(".hero-bank-3"), { opacity: 0, duration: 0.16 }, 0.2);
+  tl.to(q(".hero-bank-2"), { y: () => -h() * 0.3, scale: 1.9, transformOrigin: "50% 100%", duration: 0.65 }, 0);
+  tl.to(q(".hero-bank-2"), { opacity: 0, duration: 0.18 }, 0.3);
+  tl.to(q(".hero-bank-1"), { y: () => -h() * 0.5, scale: 1.4, transformOrigin: "50% 100%", duration: 0.8 }, 0);
+  tl.to(q(".hero-bank-1"), { opacity: 0, duration: 0.2 }, 0.62);
+
+  // The engraved scene that peeks up at rest rises whole, then the last bank
+  // closes over it.
+  tl.to(q(".hero-ground"), { y: () => -(h() * 0.62 - peek()), duration: 0.6 }, 0.08);
+  tl.to(q(".hero-ground"), { y: () => -(h() * 0.8 - peek()), scale: 1.25, duration: 0.3 }, 0.72);
   // It stops with its cloud edge across the top of the frame, so when the stage
   // releases, About follows straight on beneath it.
   tl.to(q(".hero-veil"), { y: () => -h() * 1.15, duration: 0.45, ease: "power1.in" }, 0.55);
