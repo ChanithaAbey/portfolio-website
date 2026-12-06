@@ -52,7 +52,7 @@ export function BookCall({ calLink, fallbackHref }: { calLink: string; fallbackH
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
         <button
           type="button"
-          className="btn btn-primary magnetic"
+          className="btn btn-primary"
           data-cursor="Book"
           aria-expanded={open}
           aria-controls="cal-panel"

@@ -109,6 +109,21 @@ test("sound prompt asks once", async ({ browser }) => {
   await context.close();
 });
 
+test("Book a Call opens the cal.com popup in place, from the hero and the nav", async ({ page }) => {
+  await page.goto("/", { waitUntil: "networkidle" });
+  for (const id of ["hero-book", "nav-book"]) {
+    const btn = page.getByTestId(id);
+    // Without JS it still goes straight to the booking page, never to #contact.
+    await expect(btn).toHaveAttribute("href", "https://cal.com/chanitha/30min");
+    const y = await page.evaluate(() => scrollY);
+    await btn.click();
+    await expect(page.locator("iframe[name='cal-embed=popup']")).toBeAttached({ timeout: 20000 });
+    expect(page.url()).not.toContain("#");
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("CV download links exist @mobile", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("hero-cv")).toHaveAttribute("href", "/chanitha-cv.pdf");

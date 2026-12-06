@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BookCallButton } from "@/components/ui/BookCallButton";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { navLinks, profile } from "@/content/profile";
@@ -124,13 +125,15 @@ export function Nav() {
             <a
               href={profile.cv}
               download
-              className="btn btn-primary !min-h-[44px] !px-4"
+              className="btn btn-ghost !min-h-[44px] !px-4 hidden sm:inline-flex"
+              onMouseEnter={() => play("hover", 6)}
               onClick={() => play("click")}
               data-testid="nav-cv"
             >
               CV
               <DownloadIcon />
             </a>
+            <BookCallButton className="!min-h-[44px] !px-4" testId="nav-book" />
             <button
               ref={menuBtn}
               type="button"

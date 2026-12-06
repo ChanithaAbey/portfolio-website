@@ -458,18 +458,7 @@ svg {
   background: var(--text);
   color: var(--bg);
 }
-.btn .arrow {
-  transition: transform 200ms var(--ease);
-}
-.btn:hover .arrow {
-  transform: translateX(4px);
-}
-.arrow-down {
-  transition: transform 200ms var(--ease);
-}
-.btn:hover .arrow-down {
-  transform: translateY(3px);
-}
+/* Hover changes colour only: buttons and their icons never move. */
 
 /* Secondary link: hairline underline that draws left to right. */
 .link {
