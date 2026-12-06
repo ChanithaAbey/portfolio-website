@@ -165,6 +165,40 @@
 [data-theme="night"] [data-ground="blue"] {
   --medallion: var(--obsidian);
 }
+/* The labyrinth's own dark scene (BRIEF-v2.1 section 3: "its own lit
+   scene"): torch-lit stone, near black by day, deep cobalt-black by night. */
+[data-ground="stone"] {
+  --bg: #0d0e11;
+  --surface: #16181d;
+  --surface-2: #1d2027;
+  --text: #ffffff;
+  --accent: #ffffff;
+  --accent-2: var(--pale);
+  --accent-ink: var(--obsidian);
+  --meta: #b4b8c4;
+  --hairline: rgb(255 255 255 / 0.2);
+  --deco: var(--pale);
+  --ink-blend: screen;
+  --nav-bg: color-mix(in srgb, #0d0e11 85%, transparent);
+  --panel-bg: var(--cobalt);
+  --panel-text: #ffffff;
+  --tab-bg: var(--cobalt);
+  --tab-text: #ffffff;
+  --medallion: var(--cobalt);
+  --display: #ffffff;
+  --engraving: var(--pale);
+  --contour: var(--pale);
+  --contour-opacity: 0.06;
+  --dot: #ffffff;
+  --dot-text: var(--obsidian);
+  --print-mat: #ffffff;
+  --print-shadow: 0 1px 2px rgb(0 0 0 / 0.5), 0 14px 34px -12px rgb(0 0 0 / 0.8);
+  color-scheme: dark;
+}
+[data-theme="night"] [data-ground="stone"] {
+  --bg: #060a18;
+  --nav-bg: color-mix(in srgb, #060a18 85%, transparent);
+}
 [data-ground] {
   background-color: var(--bg);
   color: var(--text);

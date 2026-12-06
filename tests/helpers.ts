@@ -29,4 +29,4 @@ export async function countAudio(context: BrowserContext) {
 
 export const audioCount = (page: Page) => page.evaluate(() => (window as unknown as { __audio: number }).__audio);
 
-export const slugs = ["optilearn", "medusa", "opticonvo", "yarnos", "quantlib"];
+export const slugs = ["optilearn", "opticonvo", "yarnos", "medusa", "quantlib"];

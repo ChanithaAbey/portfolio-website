@@ -3,7 +3,7 @@ import { quiet } from "./helpers";
 
 test.use({ reducedMotion: "reduce" });
 
-test("reduced motion: no pinning, slabs are a list, everything visible @mobile", async ({ page, context }) => {
+test("reduced motion: no pinning, the labyrinth is a list, everything visible @mobile", async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem("sound-asked", "1"));
   await page.goto("/");
   // No loader, no Lenis, motion layer off.
@@ -11,12 +11,18 @@ test("reduced motion: no pinning, slabs are a list, everything visible @mobile",
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   await expect(page.locator("html")).not.toHaveClass(/lenis/);
 
-  const slabs = page.locator("[data-slab]");
-  await expect(slabs).toHaveCount(5);
-  for (const pos of await slabs.evaluateAll((els) => els.map((e) => getComputedStyle(e).position))) {
-    expect(pos).not.toBe("sticky");
-    expect(pos).not.toBe("fixed");
+  // Projects: the 2D labyrinth. Five panels in the flow, all showing, no canvas.
+  const projects = page.locator(".lab-project");
+  await expect(projects).toHaveCount(5);
+  for (const s of await projects.evaluateAll((els) => els.map((e) => ({ pos: getComputedStyle(e).position, o: getComputedStyle(e).opacity })))) {
+    expect(s.pos).toBe("static");
+    expect(s.o).toBe("1");
   }
+  await expect(page.locator(".lab-stage")).not.toHaveCSS("position", "sticky");
+  await page.locator(".lab-minotaur").scrollIntoViewIfNeeded();
+  await expect(page.locator(".lab canvas")).toHaveCount(0);
+  const ins = await page.locator(".lab-ins").evaluateAll((els) => els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 1).length);
+  expect(ins).toBe(0);
   // Nothing anywhere is pinned.
   const pinned = await page.evaluate(() =>
     // The contour fields are fixed backgrounds, not pins.

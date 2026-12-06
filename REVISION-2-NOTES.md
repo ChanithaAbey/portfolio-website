@@ -135,7 +135,7 @@ You confirmed the licences of all three STL files in `assets-src/3d/`, so the SM
 - **Justified text.** You asked for justified text where it applies. All body copy set in `.t-book` (About columns, achievement bullets, and from now on every story and case-study paragraph) is justified with British hyphenation (`lang="en-GB"`, `hyphens: auto`). A justified column needs room: under about 30 em it opens wide word gaps, so the achievement bullets are 30 rem wide. Titles, meta lines, captions and buttons stay ragged.
 - **Keyboard.** Every achievement stays in the tab order. Tabbing to a link in a step that is not on screen (the "Letter (PDF)" links) scrolls the scene to that step.
 - **When it is a list.** On phones, under 900 px wide or 600 px tall, under reduced motion and without JS, the same markup is a plain list, with Nike at the head of the section and each achievement's prints below its text.
-- **Frame rate** (production build, 1440 � 900 at DPR 2, scripted scroll through the whole pinned scene):
+- **Frame rate** (production build, 1440 × 900 at DPR 2, scripted scroll through the whole pinned scene):
 
   | Pass | Day | Night |
   | --- | --- | --- |
@@ -148,3 +148,25 @@ You confirmed the licences of all three STL files in `assets-src/3d/`, so the SM
   - **Title spacing.** The "Achievements" title sits lower, clear of the nav, and the steps start lower with it.
   - **No rank numerals.** "121st", "#1" and "1st" are gone. Those steps lead with the award name as on the CV, with the description below. A long award name sets smaller and wider, so it stays within three or four lines, and a hyphenated word such as "24-Hour" never breaks. The figures that explain themselves stay: "22 / 1,600+" (OptiLearn), "7 A*" and "10".
   - **Photo order.** The prints no longer follow the achievement on screen. They run from the strongest photos to the quietest (`featPhotos` in `content/feats.ts`): the Cursor prize cheque, the IEEEXtreme Rank 1 trophy and the SEAMO stage come first, and the hall and portrait last. This also fixes three steps that had shown three photos of the same event. Tall photos go in the right-hand or front slot and print narrower, so no print hides another print's caption.
+
+### Step 7: Projects, the labyrinth (v2.1 sections 3, 6 and 7)
+
+- **The walk.** A pinned scene about eight screens long (820 svh of scroll) on a new dark `stone` ground. Two blue stone doors, carrying the Achievements ground and its contours, slide apart on a temple facade. The camera walks in, then turns five corners. Each corner opens onto a niche with a statue (the amphora, Hermes, the horse, Vulcan, the mask) and a torch. While it holds there, that project's cobalt panel stands in the middle, its screenshots pinned to the walls on either side. Then come the smaller builds carved on the walls, and at the end of the last corridor the Minotaur, who turns his head towards the camera as it closes in. A white flash hands over to the neutral ground before Experience.
+- **One script.** `lib/labyrinth.ts` holds the plan (route, walls, niches, torches) and `frameAt(p)`, which turns scroll progress into everything on screen: camera, doors, title, panels, inscriptions, Minotaur and flash. The 3D scene (`components/three/LabyrinthScene.tsx`) and the HTML layers (`LabyrinthStage.tsx`) both read it, so they cannot drift apart. Each corner splits into a turn (25), a hold (60) and a walk (30); the camera already steps into the new corridor while it turns, so a wall corner never fills the view.
+- **HTML over the canvas.** The panels, inscriptions and links are ordinary HTML over the canvas, so they stay sharp, selectable and readable by screen readers. Tabbing to a link in a panel that is not on screen scrolls the scene to its corner.
+- **3D.** Instanced walls (97 panels in two draw calls, every seventh one carved "ΔΑΙΔΑΛΟΣ ΕΠΟΙΗΣΕΝ"), procedural marble textures (38 KB in all), the niche statues as cutout billboards, the two nearest torches carrying real lights, and fog that closes in once inside. Day is warm marble and night is cobalt. Outside the facade, the background is the page's own neutral ground.
+- **The Minotaur** is the Athens torso (NAM 3867, Scan the World): 110,000 triangles, 0.63 MB, lit from below. The Palazzo Massimo scan was rejected under v2.1 section 7 (see `ASSETS.md`).
+- **One canvas.** The canvas mounts when the scene is within a screen and is removed beyond two and a half, and it only draws when the scroll position changes.
+- **Phones.** On a phone that can run it, a lighter scene: no niche statues, no antialiasing, at most 1.5x pixels and a wider lens. Phones with four cores or fewer get the 2D version, as does anything without WebGL (decided before first paint by the head script, or on the spot if WebGL fails).
+- **2D version** (reduced motion, no WebGL, slow phones, no JS): the same markup, laid out as a corridor drawn in CSS perspective under the title. Below it the panels alternate sides with their prints, then the inscriptions as stone slabs and the Minotaur cutout over a glow. Every image loads; the old placeholder bug is gone with `ProjectImage.tsx`.
+- **Order.** OptiLearn, OptiConvo, YarnOS, Medusa, QuantLib fix: strongest first (`content/projects.ts`).
+- **Removed.** The workshop slabs (`Workshop.tsx`, `ProjectImage.tsx`, `effects/Spotlight.tsx`), the 2D meander labyrinth and the slab-fitting code in `MotionRoot.ts`. `SlabLink` is now `CaseLink`.
+- **Frame rate** (production build, 1440 × 900 at DPR 2, scripted scroll through the whole pinned scene):
+
+  | Pass | Day | Night |
+  | --- | --- | --- |
+  | First pass | 58.4 fps | 58.0 fps |
+  | Second pass | 60 fps | 60 fps |
+
+  The first measurement found a 330 ms stall as the Minotaur appeared. His light sat inside his hidden group, so the scene's light count changed and every material recompiled. The light now lives outside the group, and the scene compiles, uploads and draws everything once while still off screen. Three slow frames remain on a cold first pass (about 170, 70 and 300 ms, as the first panel, the inscriptions and the flash first paint). A trace puts them in Chrome's GPU process, compiling raster shaders for the HTML layers the first time it sees them. A fresh browser context that shares the GPU cache has none, so real visitors should meet them at most once. I will recheck them with the Achievements ones in step 9.
+- **Tests.** The reduced-motion test checks that the five project panels are a static, visible list with no canvas. A new desktop test walks to each corner and checks that only that project's panel is on, and that focusing a link in an off-screen panel brings it on. The case-study transition test now focuses the link and presses Enter, because a click has to wait for the panel's corner to come round.

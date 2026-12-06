@@ -15,40 +15,6 @@ export function meanderBorder(periods: number, unit = 4, x0 = 0, y0 = 0) {
   return { d, width: s(periods * 10), height: s(8) };
 }
 
-/**
- * Labyrinth floor plan: a square unicursal spiral with an entrance gap, the
- * kind drawn on Cretan coins. `rings` concentric walls, spaced by `gap`.
- */
-export function labyrinthPlan(rings = 7, gap = 22) {
-  const size = rings * 2 * gap;
-  const c = size / 2;
-  // Walk inward: right, down, left, up, shrinking by `gap` every two turns.
-  let x = 0;
-  let y = 0;
-  let len = size;
-  const pts: [number, number][] = [[x, y]];
-  const dirs: [number, number][] = [
-    [1, 0],
-    [0, 1],
-    [-1, 0],
-    [0, -1],
-  ];
-  let k = 0;
-  let turns = 0;
-  while (len > gap / 2 && turns < 200) {
-    const [dx, dy] = dirs[k % 4];
-    x += dx * len;
-    y += dy * len;
-    pts.push([x, y]);
-    k++;
-    turns++;
-    if (k % 2 === 1 && k > 1) len -= gap;
-    if (k === 1) len -= 0;
-  }
-  const d = pts.map(([px, py], i) => `${i ? "L" : "M"}${px.toFixed(1)} ${py.toFixed(1)}`).join(" ");
-  return { d, size, centre: c };
-}
-
 /** Wing outline: leading edge as a curve, trailing edge stepped like the key. */
 export function wingOutline() {
   return {

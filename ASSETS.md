@@ -131,7 +131,12 @@ Full credits, with links, are in `content/credits.json` and the footer.
 
 | Key | Source | Model | Flat fallback |
 | --- | --- | --- | --- |
-| athena | SMK Royal Cast Collection, KAS255, Athena (Pallas Giustiniani), via Scan the World. Public domain (SMK), to be confirmed (see `REVISION-2-NOTES.md`) | `public/models/athena.glb`: 109,756 triangles, meshopt, 0.66 MB | `athena-scan`, a render of the model at its starting pose |
+| athena | SMK Royal Cast Collection, KAS255, Athena (Pallas Giustiniani), via Scan the World. Public domain (SMK), licence confirmed by Chanitha | `public/models/athena.glb`: 109,756 triangles, meshopt, 0.66 MB | `athena-scan`, a render of the model at its starting pose |
+| minotaur | National Archaeological Museum, Athens, NAM 3867, Minotaur torso, via Scan the World. Licence confirmed by Chanitha | `public/models/minotaur.glb`: 110,000 triangles (from 699,996), meshopt, 0.63 MB. The scan's cylindrical plinth (its lowest quarter) is sunk below the labyrinth floor | the `minotaur` photo cutout, shown in the 2D labyrinth |
+
+Not used: the Palazzo Massimo Minotaur scan (inv. 2475). Seen from the front it shows genitals, so it fails section 7 below. The flat `minotaur` cutout of the same statue passes, because its photograph breaks off above the hips.
+
+The labyrinth's marble is not a photograph. `node scripts/make-labyrinth-textures.mjs` draws it from periodic value noise and writes three small tiles to `public/textures/`: `lab-wall.webp` (10 KB, with a meander frieze, plinth and joints), `lab-wall-inscribed.webp` (12 KB, the same wall carved "ΔΑΙΔΑΛΟΣ ΕΠΟΙΗΣΕΝ", "Daedalus made it") and `lab-floor.webp` (16 KB, flagstones). The frieze uses `scripts/meander-path.mjs`, the same Greek key as `meanderBorder()` in `lib/meander.ts`.
 
 ```
 pnpm assets:3d                          # STL in assets-src/3d/ (git-ignored) to GLB

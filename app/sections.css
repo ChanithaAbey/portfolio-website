@@ -762,167 +762,519 @@
   }
 
   /* ------------------------------------------------------------------
-     III. Workshop
+     III. Projects: the labyrinth (BRIEF-v2 section 8), its own dark scene.
+     The default is the 2D version (reduced motion, no WebGL, slow phones,
+     no JS): a corridor in CSS perspective, then the projects stacked, the
+     wall inscriptions and the Minotaur. The pinned 3D scene is further down.
      ------------------------------------------------------------------ */
-  .workshop {
-    background: var(--surface-2);
+  .lab {
+    --neutral-bg: var(--marble);
+    --lab-tint: #e9e2d4;
+    --lab-glow: #ffb45e;
+    position: relative;
+    z-index: 2;
+    padding: 0 0 clamp(96px, 12vw, 160px);
     overflow: clip;
   }
-  .workshop-forge {
-    position: absolute;
-    top: 48px;
-    right: var(--margin);
-    width: clamp(200px, 30vw, 460px);
-    opacity: 0.6;
+  [data-theme="night"] .lab {
+    --neutral-bg: var(--obsidian);
+    --lab-tint: #8d9ee0;
+    --lab-glow: #a8c2ff;
   }
-  .workshop-labyrinth {
-    position: absolute;
-    top: 40px;
-    left: calc(var(--margin) - 40px);
-    width: clamp(260px, 34vw, 520px);
-    height: auto;
-    opacity: 0.35;
-  }
-  .slabs {
-    position: relative;
-  }
-  /* A plain list by default (no JS, reduced motion). The motion layer sets
-     data-motion="full" and fits each slab's sticky top to the viewport, so a
-     slab taller than the screen pins only once its bottom (and links) is in view. */
-  .slab-item {
-    position: relative;
-    transform-origin: center top;
-  }
-  .slab-item + .slab-item {
-    margin-top: 24px;
-  }
-  html[data-motion="full"] .slab-item {
-    position: sticky;
-    top: calc(88px + var(--i) * 14px);
-  }
-  html[data-motion="full"] .slab-item + .slab-item {
-    margin-top: 12vh;
-  }
-  .slab-item:last-child {
-    margin-bottom: 0;
-  }
-  .slab {
-    background: var(--surface);
-    border: 1px solid var(--hairline);
-  }
-  .slab-inner {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr;
-  }
-  /* Covered slabs dim slightly (--dim is scrubbed 0 to 1 by MotionRoot). */
-  .slab-inner::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: #000;
-    opacity: calc(var(--dim, 0) * 0.08);
-    pointer-events: none;
-  }
-  @media (min-width: 900px) {
-    .slab-inner {
-      grid-template-columns: 1.1fr 1fr;
-      min-height: min(72vh, 640px);
-    }
-  }
-  .slab-body {
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  @media (min-width: 900px) {
-    .slab-body {
-      padding: 48px;
-    }
-  }
-  .slab-result {
-    padding-left: 14px;
-    border-left: 2px solid var(--accent);
-  }
-  @media (max-width: 899px) {
-    /* Shorter pin distances on small screens. */
-    html[data-motion="full"] .slab-item {
-      top: calc(72px + var(--i) * 8px);
-    }
-    html[data-motion="full"] .slab-item + .slab-item {
-      margin-top: 6vh;
-    }
+  [data-ground="stone"] .art-statue .art-top {
+    background-image: var(--art-night);
   }
 
-  .spotlight {
+  .lab-stage {
     position: relative;
   }
-  .spotlight::before,
-  .spotlight::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 250ms var(--ease);
-    z-index: 2;
-  }
-  .spotlight::before {
-    background: radial-gradient(420px circle at var(--sx) var(--sy), color-mix(in srgb, var(--deco) 10%, transparent), transparent 60%);
-  }
-  .spotlight::after {
-    border: 1px solid var(--accent);
-    -webkit-mask-image: radial-gradient(260px circle at var(--sx) var(--sy), #000, transparent 70%);
-    mask-image: radial-gradient(260px circle at var(--sx) var(--sy), #000, transparent 70%);
-  }
-  .spotlight[data-spot]::before,
-  .spotlight[data-spot]::after {
-    opacity: 1;
-  }
-
-  .project-img {
+  .lab-backdrop {
     position: relative;
+    height: clamp(420px, 70svh, 720px);
     overflow: hidden;
-    aspect-ratio: 16 / 10;
-    border-bottom: 1px solid var(--hairline);
     background: var(--bg);
   }
-  @media (min-width: 900px) {
-    .project-img {
-      aspect-ratio: auto;
-      min-height: 260px;
-      border-bottom: 0;
-      border-right: 1px solid var(--hairline);
-    }
-  }
-  .project-fig {
+  .lab-corridor {
     position: absolute;
-    left: 12px;
-    bottom: 10px;
-    z-index: 1;
-    background: var(--surface);
-    padding: 2px 6px;
-    font-size: 0.625rem;
+    inset: 0;
+    perspective: 520px;
+    perspective-origin: 50% 52%;
+    transform-style: preserve-3d;
   }
-  .project-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--accent);
-    background: repeating-linear-gradient(45deg, transparent 0 7px, color-mix(in srgb, var(--accent) 12%, transparent) 7px 8px), var(--bg);
+  .lab-plane {
+    position: absolute;
+    background-color: var(--lab-tint);
+    background-blend-mode: normal, multiply;
+    backface-visibility: hidden;
+  }
+  /* Walls: the wall texture (one 3 m panel is 512 x 768), fading into the dark. */
+  .lab-plane-l,
+  .lab-plane-r {
+    top: 0;
+    width: 1500px;
+    height: 100%;
+    background-image: linear-gradient(to right, rgb(0 0 0 / 0.15), var(--bg) 82%), url("/textures/lab-wall.webp");
+    background-size: 100% 100%, auto 100%;
+    background-repeat: no-repeat, repeat-x;
+  }
+  .lab-plane-l {
+    left: 0;
+    transform-origin: left center;
+    transform: rotateY(90deg);
+  }
+  .lab-plane-r {
+    right: 0;
+    transform-origin: right center;
+    transform: rotateY(-90deg);
+    background-image: linear-gradient(to left, rgb(0 0 0 / 0.15), var(--bg) 82%), url("/textures/lab-wall.webp");
+  }
+  .lab-plane-f {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1500px;
+    transform-origin: bottom center;
+    transform: rotateX(90deg);
+    background-image: linear-gradient(to top, rgb(0 0 0 / 0.25), var(--bg) 80%), url("/textures/lab-floor.webp");
+    background-size: 100% 100%, 220px 220px;
+    background-repeat: no-repeat, repeat;
+  }
+  /* A torch glow far down the corridor. */
+  .lab-doorway {
+    position: absolute;
+    left: 50%;
+    top: 52%;
+    width: 46vmin;
+    height: 46vmin;
+    translate: -50% -50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--lab-glow) 42%, transparent), transparent);
+    mix-blend-mode: screen;
   }
 
-  .small-row {
+  .lab-head {
+    position: absolute;
+    top: clamp(96px, 16svh, 170px);
+    left: 0;
+    right: 0;
+    z-index: 4;
+    text-align: center;
+    pointer-events: none;
+  }
+  .lab-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.5rem, 9vw, 8.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.55);
+  }
+
+  .lab-doors,
+  .lab-flash,
+  .lab-exit,
+  .lab-canvas-wrap {
+    display: none;
+  }
+
+  /* The projects, stacked. */
+  .lab-projects {
     display: grid;
-    gap: 6px 24px;
-    padding: 18px 0;
-    grid-template-columns: 1fr;
+    gap: clamp(72px, 10vw, 140px);
+    max-width: var(--maxw);
+    margin: clamp(48px, 8vw, 96px) auto 0;
+    padding-inline: var(--margin);
+  }
+  .lab-project {
+    display: grid;
+    gap: 32px;
+    align-items: center;
   }
   @media (min-width: 900px) {
-    .small-row {
-      grid-template-columns: 18rem 1fr auto;
-      align-items: baseline;
+    .lab-project {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(32px, 5vw, 72px);
+    }
+    .lab-project:nth-child(even) .lab-panel {
+      order: 2;
+    }
+  }
+  .lab-panel {
+    padding: clamp(24px, 3vw, 36px);
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.7);
+  }
+  .lab-step {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--meta);
+  }
+  .lab-name {
+    margin-top: 10px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    font-size: clamp(2.5rem, 4.6vw, 4rem);
+    line-height: 0.95;
+    color: var(--display);
+  }
+  .lab-meta {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--meta);
+  }
+  .lab .lab-desc {
+    margin-top: 16px;
+    max-width: none;
+  }
+  .lab-result {
+    margin-top: 12px;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .lab-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .lab-tag {
+    padding: 3px 8px;
+    border: 1px solid var(--hairline);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+  }
+  .lab-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 20px;
+  }
+  .lab-shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .lab-shot:nth-child(odd) {
+    transform: rotate(-2deg);
+  }
+  .lab-shot:nth-child(even) {
+    transform: rotate(2.5deg);
+    margin-top: 28px;
+  }
+
+  /* The smaller builds, carved on stone slabs. */
+  .lab-inscriptions {
+    max-width: var(--maxw);
+    margin: clamp(80px, 10vw, 140px) auto 0;
+    padding-inline: var(--margin);
+  }
+  .lab-ins-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+  .lab-ins-list {
+    display: grid;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  @media (min-width: 900px) {
+    .lab-ins-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .lab-ins {
+    padding: 22px 24px 14px;
+    color: #f4f0e8;
+    background-color: var(--lab-tint);
+    background-image: linear-gradient(rgb(13 14 17 / 0.78), rgb(13 14 17 / 0.72)), url("/textures/lab-wall.webp");
+    background-size: 100% 100%, 420px auto;
+    background-position: 0 0, 30% 45%;
+    background-blend-mode: normal, multiply;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 -2px 8px rgb(0 0 0 / 0.5);
+  }
+  /* Engraved: a dark cut with a pale lower lip. */
+  .lab-ins-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 0 rgb(255 255 255 / 0.18), 0 -1px 0 rgb(0 0 0 / 0.7);
+  }
+  .lab .lab-ins-line {
+    margin-top: 8px;
+    max-width: none;
+    color: #dcd7cc;
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.6);
+  }
+  .lab-ins-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+  .lab-ins-links .link {
+    color: #ffffff;
+  }
+  .lab-ins-pending {
+    color: #a9acb6;
+  }
+
+  /* The Minotaur at the end, lit from below. */
+  .lab-minotaur {
+    position: relative;
+    width: min(72vw, 440px);
+    margin: clamp(80px, 10vw, 140px) auto 0;
+    filter: drop-shadow(0 -10px 40px color-mix(in srgb, var(--lab-glow) 35%, transparent));
+  }
+  .lab-minotaur::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -10%;
+    width: 120%;
+    height: 50%;
+    translate: -50% 0;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--lab-glow) 30%, transparent), transparent);
+    z-index: -1;
+  }
+  .lab-minotaur .art {
+    display: block;
+    width: 100%;
+  }
+
+  /* ---- The pinned 3D scene (JS, motion allowed, a capable device). ---- */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-js]:not([data-lab="2d"]) .lab {
+      padding: 0;
+    }
+    /* The neutral exit frame after the flash. */
+    html[data-js]:not([data-lab="2d"]) .lab::after {
+      content: "";
+      display: block;
+      height: 24svh;
+      background: var(--neutral-bg);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-pin {
+      height: calc((var(--lab-vh) + 100) * 1svh);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-backdrop {
+      position: absolute;
+      inset: 0;
+      height: auto;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-canvas-wrap {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-canvas {
+      opacity: 0;
+      transition: opacity 600ms var(--ease);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab[data-3d] .lab-canvas {
+      opacity: 1;
+    }
+
+    /* Stone doors in the blue of Achievements slide apart on the entrance. */
+    html[data-js]:not([data-lab="2d"]) .lab-doors {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-door {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50.5%;
+      overflow: hidden;
+      will-change: transform;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-door-l {
+      left: 0;
+      transform: translate3d(calc(var(--doors, 0) * -101%), 0, 0);
+      box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.25);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-door-r {
+      right: 0;
+      transform: translate3d(calc(var(--doors, 0) * 101%), 0, 0);
+      box-shadow: inset 1px 0 0 rgb(13 19 48 / 0.4);
+    }
+
+    html[data-js]:not([data-lab="2d"]) .lab-head {
+      top: clamp(96px, 13svh, 150px);
+      opacity: var(--title, 1);
+    }
+
+    html[data-js]:not([data-lab="2d"]) .lab-projects {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      margin: 0;
+      padding: 0;
+      max-width: none;
+      display: block;
+      pointer-events: none;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-project {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      place-items: center;
+      padding: 72px var(--margin) 24px;
+      opacity: var(--o, 0);
+      transform: translate3d(calc(var(--x, 0) * 100vw), 0, 0) scale(var(--s, 1));
+      will-change: transform, opacity;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-project[data-on] .lab-panel,
+    html[data-js]:not([data-lab="2d"]) .lab-project[data-on] .lab-shot {
+      pointer-events: auto;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-panel {
+      order: 0;
+      position: relative;
+      z-index: 1;
+      width: min(540px, 100%);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-name {
+      font-size: clamp(2.25rem, 4vw, 3.5rem);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-shots {
+      display: none;
+    }
+    @media (min-width: 1000px) {
+      /* Screenshots pinned to the walls either side of the panel. */
+      html[data-js]:not([data-lab="2d"]) .lab-shots {
+        display: block;
+        position: absolute;
+        inset: 0;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-shot {
+        position: absolute;
+        max-width: calc(50vw - 330px);
+        margin: 0;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-shot[data-slot="0"] {
+        right: calc(50% + 300px);
+        top: 20%;
+        transform: rotate(-3deg);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-shot[data-slot="1"] {
+        left: calc(50% + 300px);
+        top: 30%;
+        transform: rotate(3deg);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-shot[data-slot="2"] {
+        left: calc(50% + 330px);
+        top: auto;
+        bottom: 8%;
+        transform: rotate(-1.5deg);
+      }
+    }
+
+    /* The smaller builds pass on the walls of the last corridor. */
+    html[data-js]:not([data-lab="2d"]) .lab-inscriptions {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      margin: 0;
+      padding: 0;
+      max-width: none;
+      pointer-events: none;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-ins-title {
+      position: absolute;
+      top: clamp(90px, 13svh, 140px);
+      left: 0;
+      right: 0;
+      text-align: center;
+      opacity: var(--ins, 0);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-ins-list {
+      display: block;
+      margin: 0;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-ins {
+      position: absolute;
+      top: 30svh;
+      width: min(400px, 40vw);
+      opacity: var(--o, 0);
+      will-change: transform, opacity;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-ins a {
+      pointer-events: auto;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-ins[data-side="l"] {
+      left: max(var(--margin), 5vw);
+      transform-origin: left center;
+      transform: perspective(900px) rotateY(24deg) translate3d(calc(var(--t, 0) * -10vw), 0, 0) scale(calc(0.88 + var(--t, 0) * 0.24));
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-ins[data-side="r"] {
+      right: max(var(--margin), 5vw);
+      transform-origin: right center;
+      transform: perspective(900px) rotateY(-24deg) translate3d(calc(var(--t, 0) * 10vw), 0, 0) scale(calc(0.88 + var(--t, 0) * 0.24));
+    }
+    @media (max-width: 899px) {
+      html[data-js]:not([data-lab="2d"]) .lab-ins[data-side] {
+        left: var(--margin);
+        right: var(--margin);
+        width: auto;
+        transform: translate3d(0, calc(var(--t, 0) * -6svh), 0);
+      }
+    }
+
+    /* The flat Minotaur stands in until the scan has loaded. */
+    html[data-js]:not([data-lab="2d"]) .lab-minotaur {
+      position: absolute;
+      left: 50%;
+      bottom: -6svh;
+      z-index: 3;
+      width: min(62svh, 520px);
+      margin: 0;
+      translate: -50% 0;
+      transform-origin: 50% 100%;
+      transform: scale(var(--mino-s, 0.75));
+      opacity: var(--mino-o, 0);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab[data-3d][data-mino] .lab-minotaur {
+      display: none;
+    }
+
+    html[data-js]:not([data-lab="2d"]) .lab-flash,
+    html[data-js]:not([data-lab="2d"]) .lab-exit {
+      display: block;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-flash {
+      z-index: 7;
+      background: radial-gradient(circle at 50% 46%, #ffffff, color-mix(in srgb, var(--lab-glow) 40%, #ffffff) 70%);
+      opacity: var(--flash, 0);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-exit {
+      z-index: 8;
+      background: var(--neutral-bg);
+      opacity: var(--exit, 0);
     }
   }
 

@@ -111,4 +111,3 @@ Each item below is either visible on the site as a placeholder or marked in the 
 - [ ] **Apache Arrow PR** (`content/experience.ts`, `content/projects.ts`). Confirm the status and add the link.
 - [ ] **YarnOS cover** (`content/projects.ts`). A clean product screenshot would beat the exhibition-stand photo.
 - [ ] **Press clippings** (`content/press.ts`). Add scans to `public/images/press/`, list them, then run `pnpm assets:process press`.
-- [ ] **Placeholder covers.** Any project without an image in `public/images/projects/` shows a typographic placeholder (`components/sections/ProjectImage.tsx`).

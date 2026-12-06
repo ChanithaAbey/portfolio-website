@@ -28,6 +28,7 @@ export type Project = {
   cvLine: string;
 };
 
+/** In the order the labyrinth reveals them (BRIEF-v2 section 8), also used by /cv. */
 export const projects: Project[] = [
   {
     slug: "optilearn",
@@ -74,49 +75,6 @@ export const projects: Project[] = [
     ],
     cvLine:
       "Offline-first multilingual learning platform for refugee classrooms; featured by Google DeepMind; under $200 per student against a UNHCR baseline of $1,051.",
-  },
-  {
-    slug: "medusa",
-    name: "Medusa",
-    meta: "Co-builder · 2026 · Team of 3 · IBM Bob 2.0 Hackathon",
-    role: "Co-builder",
-    year: "2026",
-    dates: "Sep 2026 · 48 hours",
-    team: "Team of 3 · IBM Bob 2.0 Hackathon",
-    description:
-      "Multi-agent debugging platform that reproduces bugs in a sandbox and races AI fixes against the repo's own tests.",
-    result:
-      "A deterministic verifier picks the winning fix, not model confidence; about 480 pytest tests.",
-    stack: ["Python", "FastAPI", "Docker", "gVisor", "IBM Granite", "Next.js", "TypeScript", "AWS EC2"],
-    links: [
-      { label: "Code", href: "https://github.com/Opti5-Labs/medusa" },
-      { label: "Demo", href: "https://lablab.build/ai-hackathons/ibm-bob-2-hackathon/opti5-labs/medusa" },
-    ],
-    cover: {
-      src: "/images/projects/medusa.jpg",
-      width: 1280,
-      height: 641,
-      alt: "Medusa landing page reading Clarity for your code, confidence in every fix, beside light and dark mock-ups of the app.",
-      caption: "Medusa, landing page",
-    },
-    figures: [
-      {
-        src: "/images/projects/medusa-2.jpg",
-        width: 501,
-        height: 800,
-        alt: "Medusa investigation view showing four candidate fixes side by side, each with tests passed, regressions and its diff.",
-        caption: "The fix race: four candidates, ranked by tests",
-      },
-      {
-        src: "/images/projects/medusa-3.jpg",
-        width: 507,
-        height: 800,
-        alt: "Medusa architecture view with a generated component diagram, the detected technology stack and a list of components.",
-        caption: "Static architecture mapper output",
-      },
-    ],
-    cvLine:
-      "Multi-agent debugging platform built in 48 hours: reproduces bugs in a sandbox and races AI fixes against the repo's tests; about 480 pytest tests.",
   },
   {
     slug: "opticonvo",
@@ -178,6 +136,49 @@ export const projects: Project[] = [
     figures: [],
     cvLine:
       "AI quality assurance for apparel factories; discovery with MAS Holdings (Unichela), Velona Group and Threadworks; pilot targeted for April 2027.",
+  },
+  {
+    slug: "medusa",
+    name: "Medusa",
+    meta: "Co-builder · 2026 · Team of 3 · IBM Bob 2.0 Hackathon",
+    role: "Co-builder",
+    year: "2026",
+    dates: "Sep 2026 · 48 hours",
+    team: "Team of 3 · IBM Bob 2.0 Hackathon",
+    description:
+      "Multi-agent debugging platform that reproduces bugs in a sandbox and races AI fixes against the repo's own tests.",
+    result:
+      "A deterministic verifier picks the winning fix, not model confidence; about 480 pytest tests.",
+    stack: ["Python", "FastAPI", "Docker", "gVisor", "IBM Granite", "Next.js", "TypeScript", "AWS EC2"],
+    links: [
+      { label: "Code", href: "https://github.com/Opti5-Labs/medusa" },
+      { label: "Demo", href: "https://lablab.build/ai-hackathons/ibm-bob-2-hackathon/opti5-labs/medusa" },
+    ],
+    cover: {
+      src: "/images/projects/medusa.jpg",
+      width: 1280,
+      height: 641,
+      alt: "Medusa landing page reading Clarity for your code, confidence in every fix, beside light and dark mock-ups of the app.",
+      caption: "Medusa, landing page",
+    },
+    figures: [
+      {
+        src: "/images/projects/medusa-2.jpg",
+        width: 501,
+        height: 800,
+        alt: "Medusa investigation view showing four candidate fixes side by side, each with tests passed, regressions and its diff.",
+        caption: "The fix race: four candidates, ranked by tests",
+      },
+      {
+        src: "/images/projects/medusa-3.jpg",
+        width: 507,
+        height: 800,
+        alt: "Medusa architecture view with a generated component diagram, the detected technology stack and a list of components.",
+        caption: "Static architecture mapper output",
+      },
+    ],
+    cvLine:
+      "Multi-agent debugging platform built in 48 hours: reproduces bugs in a sandbox and races AI fixes against the repo's tests; about 480 pytest tests.",
   },
   {
     slug: "quantlib",

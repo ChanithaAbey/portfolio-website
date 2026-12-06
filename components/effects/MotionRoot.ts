@@ -6,7 +6,7 @@
  * nothing broken.
  *
  * Under prefers-reduced-motion this does nothing at all: native scroll, no
- * parallax, no pinning (CSS turns the slabs into a list), final numbers,
+ * parallax, no pinning (CSS turns the pinned scenes into lists), final numbers,
  * meander fully drawn.
  *
  * Effects (and where they live):
@@ -17,7 +17,7 @@
  *   Achievements .................... pinned Nike scene and the wing edge (feats-motion.ts)
  *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
- *   Stacking slabs [data-slab] ...... the covered slab scales to 0.94 and dims
+ *   Projects ........................ the labyrinth runs itself (LabyrinthStage, lib/labyrinth.ts)
  *   Reveals [data-reveal] ........... 12 px fade-up on entry
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
@@ -132,45 +132,6 @@ function setupMeander() {
         scrollTrigger: { trigger: svg, start: "top 90%", end: "bottom 45%", scrub: 0.6 },
       },
     );
-  });
-}
-
-/**
- * Fit each slab's sticky top to the viewport: a slab taller than the screen
- * sticks only once its bottom is visible, so its links are always reachable.
- */
-function fitSlabs() {
-  gsap.utils.toArray<HTMLElement>("[data-slab]").forEach((item) => {
-    item.style.top = "";
-    const base = parseFloat(getComputedStyle(item).top) || 0;
-    const room = window.innerHeight - item.offsetHeight - 16;
-    item.style.top = `${Math.min(base, room)}px`;
-  });
-}
-
-function unfitSlabs() {
-  ScrollTrigger.removeEventListener("refreshInit", fitSlabs);
-  gsap.utils.toArray<HTMLElement>("[data-slab]").forEach((item) => (item.style.top = ""));
-}
-
-function setupSlabs() {
-  const items = gsap.utils.toArray<HTMLElement>("[data-slab]");
-  fitSlabs();
-  ScrollTrigger.addEventListener("refreshInit", fitSlabs);
-  items.forEach((item, i) => {
-    const next = items[i + 1];
-    const slab = item.querySelector<HTMLElement>(".slab");
-    if (!next || !slab) return;
-    // Only when the CSS has made the slabs sticky (it does not under reduced motion).
-    if (getComputedStyle(item).position !== "sticky") return;
-    gsap.to(slab, {
-      scale: 0.94,
-      "--dim": 1,
-      ease: "none",
-      transformOrigin: "center top",
-      // Finishes as the next slab reaches its own sticky top.
-      scrollTrigger: { trigger: next, start: "top bottom", end: () => `top ${parseFloat(getComputedStyle(next).top) || 88}px`, scrub: true, invalidateOnRefresh: true },
-    });
   });
 }
 
@@ -317,7 +278,6 @@ export function startMotion() {
     stopFeats = setupFeats();
     setupParallax();
     setupMeander();
-    setupSlabs();
     setupReveals();
     setupWords();
     setupScramble();
@@ -332,7 +292,6 @@ export function startMotion() {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
   const onChange = () => {
     if (mq.matches) {
-      unfitSlabs();
       stopHero();
       stopAbout();
       stopFeats();
@@ -344,7 +303,6 @@ export function startMotion() {
   mq.addEventListener("change", onChange);
 
   return () => {
-    unfitSlabs();
     stopHero();
     stopAbout();
     stopFeats();

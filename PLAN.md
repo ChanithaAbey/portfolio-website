@@ -23,7 +23,7 @@
 ## Architecture
 
 - **Content first.** Every fact lives in `content/*.ts`. Components only render.
-- **Server-rendered markup, motion as enhancement.** Sections are Server Components that write `data-*` hooks (`data-parallax`, `data-reveal`, `data-count`, `data-words`, `data-scramble`, `data-meander`, `data-slab`). One client `MotionRoot` is dynamically imported after hydration. It checks `prefers-reduced-motion`, then wires GSAP, ScrollTrigger and Lenis to those hooks. With JS off, or under reduced motion, everything is already visible.
+- **Server-rendered markup, motion as enhancement.** Sections are Server Components that write `data-*` hooks (`data-parallax`, `data-reveal`, `data-count`, `data-words`, `data-scramble`, `data-meander`). The projects labyrinth runs itself (`LabyrinthStage`, `lib/labyrinth.ts`). One client `MotionRoot` is dynamically imported after hydration. It checks `prefers-reduced-motion`, then wires GSAP, ScrollTrigger and Lenis to those hooks. With JS off, or under reduced motion, everything is already visible.
 - **Small client islands** for the interactive parts: nav (hide/show, mobile sheet), switches, sound provider and prompt, cursor, loader, transition overlay, feat details toggles, dither reveal, ASCII scramble, copy email, cal.com embed, lightbox, Colombo clock.
 - **Theme:** `data-theme="day|night"` on `<html>`, set by an inline head script from `localStorage` before first paint (defaults to day). Semantic tokens (`--bg`, `--surface`, `--text`, `--accent`, `--accent-2`, `--meta`, `--hairline`) are mapped into Tailwind `@theme`.
 - **Stacking slabs** use `position: sticky` (robust, no pin spacers). GSAP scrubs the previous slab's scale to 0.94 and dims it. Reduced motion gives a plain list.

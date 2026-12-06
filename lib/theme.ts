@@ -16,7 +16,14 @@ export const LOADED_KEY = "loaded"; // sessionStorage: the loader has shown this
  */
 const loaderScript = `try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("${LOADED_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("${LOADED_KEY}","1");d.setAttribute("data-loading","");d.setAttribute("data-intro","");var C="0123456789/#",t0=performance.now();var last=-99;var f=function(n){var el=document.querySelector(".loader-count");if(el&&(n-last>=50||n-t0>=900)){last=n;var p=Math.min(1,(n-t0)/900),v=Math.round(p*100),s=("00"+v).slice(-3),o="";for(var i=0;i<3;i++)o+=p<1&&Math.random()<0.35?C[(Math.random()*C.length)|0]:s[i];el.textContent=o}if(n-t0<950)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(function(){d.removeAttribute("data-loading")},1200)}else{sessionStorage.setItem("${LOADED_KEY}","1")}}catch(e){}`;
 
-export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
+/**
+ * Labyrinth (BRIEF-v2 section 8): devices that should get the 2D version are
+ * marked before first paint, so the CSS never lays out the pinned 3D scene for
+ * them: no WebGL at all, or a phone with four cores or fewer.
+ */
+const labScript = `try{var c=(navigator.hardwareConcurrency||8)<=4&&matchMedia("(pointer: coarse)").matches;if(!window.WebGLRenderingContext||c)document.documentElement.setAttribute("data-lab","2d")}catch(e){}`;
+
+export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");${labScript}try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
 
 export function getTheme(): Theme {
   if (typeof document === "undefined") return "day";
@@ -49,5 +56,9 @@ export function restoreRootAttributes() {
   d.setAttribute("data-js", "");
   try {
     d.setAttribute("data-theme", localStorage.getItem(THEME_KEY) === "night" ? "night" : "day");
+  } catch {}
+  try {
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 && matchMedia("(pointer: coarse)").matches;
+    if (!window.WebGLRenderingContext || weak) d.setAttribute("data-lab", "2d");
   } catch {}
 }

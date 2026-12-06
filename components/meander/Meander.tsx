@@ -1,4 +1,4 @@
-import { labyrinthPlan, meanderBorder, wingOutline } from "@/lib/meander";
+import { meanderBorder, wingOutline } from "@/lib/meander";
 
 /**
  * The thread. Each segment is one SVG path drawn with stroke-dashoffset bound to
@@ -15,15 +15,6 @@ export function MeanderBorder({ periods = 48, className = "" }: { periods?: numb
       aria-hidden="true"
       focusable="false"
     >
-      <path d={d} data-meander pathLength={1} />
-    </svg>
-  );
-}
-
-export function MeanderLabyrinth({ className = "" }: { className?: string }) {
-  const { d, size } = labyrinthPlan(8, 20);
-  return (
-    <svg className={`meander meander-labyrinth ${className}`} viewBox={`-2 -2 ${size + 4} ${size + 4}`} aria-hidden="true" focusable="false">
       <path d={d} data-meander pathLength={1} />
     </svg>
   );

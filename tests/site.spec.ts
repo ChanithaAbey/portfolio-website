@@ -148,10 +148,39 @@ test("contact shows the cal.com embed or the fallback link", async ({ page }) =>
 
 test("page transition to a case study and back @mobile", async ({ page }) => {
   await page.goto("/");
-  await page.locator("a[href='/work/medusa']").first().click();
+  // The case link sits in the labyrinth, where a panel is only on screen at
+  // its corner. Focus brings it there (as for a keyboard user), then Enter.
+  const link = page.locator("a[href='/work/medusa']").first();
+  await link.focus();
+  await link.press("Enter");
   await expect(page).toHaveURL(/\/work\/medusa$/);
   await expect(page.locator("h1")).toHaveText("Medusa");
   await expect(page.locator(".transition-canvas")).toBeHidden();
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("projects labyrinth: pinned, one panel at a time, keyboard reaches every panel", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.goto("/");
+  const stage = page.locator(".lab-stage");
+  await expect(stage).toHaveCSS("position", "sticky");
+  const pin = await page.locator(".lab-pin").evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { top: r.top + scrollY, span: r.height - innerHeight };
+  });
+  // Walk to each corner's hold and check that its panel, and only it, is on.
+  const { holdProgress } = await import("../lib/labyrinth");
+  for (let k = 0; k < 5; k++) {
+    const y = pin.top + pin.span * holdProgress(k);
+    await expect(async () => {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      await expect(page.locator(`.lab-project[data-project="${k}"]`)).toHaveAttribute("data-on", "", { timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
+    await expect(page.locator(".lab-project[data-on]")).toHaveCount(1);
+  }
+  // Keyboard: focusing a link in a panel that is off screen scrolls to it.
+  await page.evaluate((y) => window.scrollTo(0, y), pin.top);
+  await page.locator(".lab-project[data-project='3'] a").first().focus();
+  await expect(page.locator(".lab-project[data-project='3']")).toHaveAttribute("data-on", "");
 });
