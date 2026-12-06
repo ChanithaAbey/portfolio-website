@@ -236,6 +236,69 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
     mask-image: linear-gradient(to bottom, #000 58%, transparent 90%);
   }
+  /* Portico columns (BRIEF-v2.1 8): the nearest layer, one at each edge, the
+     capital near the top and the base below the frame. --col-vis is how much
+     of the shaft shows: up to 10vw, but never closer to the name than 16 px
+     (the lockup is about 4.8 name-sizes wide), and a slim sliver on phones.
+     The element is at least 1.12 stage-heights tall, so the base never shows. */
+  .hero-cols {
+    z-index: 12;
+    --col-vis: clamp(10px, calc(50vw - 2.45 * var(--name-size) - 16px), 10vw);
+    /* The shaft is 47% of the art's width: 2.75 x --col-vis makes it about
+       13vw wide on desktop, a quarter of it off-screen. */
+    --col-el: max(calc(var(--col-vis) * 2.75), calc(var(--stage-h) * 1.12 * var(--col-ratio)));
+    --col-inset: 0.265; /* the capital overhangs the shaft by this much of its width, each side */
+  }
+  .hero-col {
+    position: absolute;
+    top: max(6px, 1.2svh);
+    width: var(--col-el);
+  }
+  .hero-col-l {
+    left: calc(var(--col-vis) - var(--col-el) * (1 - var(--col-inset)));
+  }
+  .hero-col-r {
+    right: calc(var(--col-vis) - var(--col-el) * (1 - var(--col-inset)));
+  }
+  .hero-col .hero-depth {
+    position: relative;
+    inset: auto;
+  }
+  .hero-col-r .hero-col-art {
+    scale: -1 1;
+  }
+  /* The inner face, turned to the sky, in shade with a soft bluish haze. The
+     shading is masked by the column's own image, so it never spills. */
+  .hero .hero-col-art::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgb(80 104 198 / 0.08) 20%, rgb(43 66 160 / 0.42) 100%);
+    -webkit-mask: var(--art-day) center bottom / contain no-repeat;
+    mask: var(--art-day) center bottom / contain no-repeat;
+  }
+  [data-theme="night"] .hero .hero-col-art::after {
+    background: linear-gradient(to right, rgb(13 19 48 / 0.1) 20%, rgb(13 19 48 / 0.55) 100%);
+    -webkit-mask-image: var(--art-night);
+    mask-image: var(--art-night);
+  }
+  /* A faint contact shadow on the cloud bank beside each column. */
+  .hero-col::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: calc(var(--stage-h) * 0.66);
+    left: 10%;
+    width: 170%;
+    height: 22svh;
+    background: radial-gradient(ellipse 50% 45% at 45% 50%, rgb(13 19 48 / 0.16), transparent 70%);
+  }
+  .hero-col-r::before {
+    left: auto;
+    right: 10%;
+    background: radial-gradient(ellipse 50% 45% at 55% 50%, rgb(13 19 48 / 0.16), transparent 70%);
+  }
+
   /* Birds: black-figure by day, pale by night. */
   .hero .bird {
     position: absolute;

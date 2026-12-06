@@ -47,18 +47,22 @@ const C = {
   paleBlue: hex("#C9D8FF"),
 };
 /** Night grade for statues: shadows sink into cobalt, highlights go blue-white (the reference's left poster). */
+// On the tamer cobalt (BRIEF-v2.1 2): deep blue shadows, pale blue-white marble.
 const NIGHT_STOPS: [number, RGB][] = [
-  [0, hex("#0E1C86")],
-  [0.32, hex("#3550E8")],
-  [0.68, hex("#A9B9FF")],
-  [1, hex("#F6F8FF")],
+  [0, hex("#141C4A")],
+  [0.3, hex("#2E4296")],
+  [0.62, hex("#9AA9E2")],
+  [1, hex("#F4F6FF")],
 ];
 
 type Box = [number, number, number, number];
 type Pt = [number, number];
 type Seg = {
-  /** model: colour model from border (bg) and fg boxes. luma: brighter or darker than the border. density: engravings. */
-  method: "model" | "luma" | "density" | "poly";
+  /**
+   * model: colour model from border (bg) and fg boxes. luma: brighter or darker than the border. density: engravings.
+   * matte: the BiRefNet alpha matte from scripts/matte.py (assets-src/mattes/{key}.png), BRIEF-v2.1 section 5.
+   */
+  method: "model" | "luma" | "density" | "poly" | "matte";
   /** Hand-traced outline in percent of the crop: nothing outside it is kept (and it trains the background model). */
   poly?: Pt[];
   /** Pixels scoring below this are background even where the flood cannot reach them (enclosed gaps). */
@@ -485,9 +489,10 @@ function guided(I: Float32Array, p: Float32Array, w: number, h: number, r: numbe
 }
 
 /** Full-resolution alpha for a cropped image. */
-async function cutout(img: Sharp, seg: Seg): Promise<{ alpha: Float32Array<ArrayBufferLike>; w: number; h: number; full: Raw }> {
+async function cutout(img: Sharp, seg: Seg, key = ""): Promise<{ alpha: Float32Array<ArrayBufferLike>; w: number; h: number; full: Raw }> {
   const meta = await img.metadata();
   const W = meta.width!, H = meta.height!;
+  if (seg.method === "matte") return matteCutout(img, W, H, key);
   const scale = Math.min(1, 900 / Math.max(W, H));
   const aw = Math.max(8, Math.round(W * scale)), ah = Math.max(8, Math.round(H * scale));
   const small = await raw(img.clone().blur(0.8), aw, ah);
@@ -520,6 +525,20 @@ async function cutout(img: Sharp, seg: Seg): Promise<{ alpha: Float32Array<Array
   alpha = alpha.map((v) => smooth(0.38, 0.72, v));
   alpha = boxBlur(alpha, W, H, 1);
   return { alpha, w: W, h: H, full };
+}
+
+/**
+ * A BiRefNet matte, already soft and clean: tightened a touch at the edge so no
+ * background tone survives in the half-transparent rim, then a hairline feather.
+ */
+async function matteCutout(img: Sharp, W: number, H: number, key: string) {
+  const file = path.join(ROOT, "assets-src", "mattes", `${key}.png`);
+  if (!fs.existsSync(file)) throw new Error(`${key}: no matte at ${file}; run scripts/matte.py ${key}`);
+  const m = await sharp(file).resize(W, H, { fit: "fill", kernel: "lanczos3" }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
+  let alpha: Float32Array<ArrayBufferLike> = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) alpha[i] = smooth(0.18, 0.82, m.data[i * m.info.channels] / 255);
+  alpha = boxBlur(alpha, W, H, 1);
+  return { alpha, w: W, h: H, full: await raw(img, W, H) };
 }
 
 // ---------------------------------------------------------------- tone and output
@@ -584,7 +603,7 @@ async function writeVariants(base: string, rgba: Buffer, w: number, h: number, c
 async function processStatue(p: Pick, manifest: Manifest) {
   const img = await loadCropped(p.key, p.crop);
   const seg: Seg = p.seg ?? { method: "luma" };
-  const { alpha, w, h, full } = await cutout(img, seg);
+  const { alpha, w, h, full } = await cutout(img, seg, p.key);
   const grey = tone(full, alpha, p.gamma ?? 1, p.kind === "statue" ? 0.022 : 0.015, p.key.length);
   const bb = bbox(alpha, w, h);
   const pad = Math.round(Math.max(w, h) * 0.01);

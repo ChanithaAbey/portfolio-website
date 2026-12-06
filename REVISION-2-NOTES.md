@@ -75,3 +75,19 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **Cobalt.** `--cobalt` is #3752BE (6.8:1 with white, 6.2:1 on marble). Derived: `--cobalt-deep` #2B42A0 (hover and pressed), `--cobalt-light` #8C9EE6 (links and meta on obsidian, 7.6:1), `--cobalt-wash` #ECEFF8 (tinted paper). `/dev/kit` shows it beside #3B52B0 and #3F54A6 on full blue grounds with white text, a medallion and buttons. Updated with it: the favicon and apple icon (`pnpm assets:icons`), the OG image, `/cv` print colour, the cal.com embed brand colour, the page-transition fallback and the photo duotone colour in `process-images.ts`. The `theme-color` meta follows the top of the hero sky: #5068C6 by day, #0D1330 at night (the toggle updates it).
 - **Screenshots** for review are in `review/v2.1/`, which is gitignored: the hero at rest in Day and Night at 1440 and 390 px, dive frames, grain crops at 1x and 2x, GIFs of the grain moving, and a short screen recording.
 
+### Revision 2.1, section 8: hero columns
+
+- **Asset.** The Met's marble column (250646) is already a whole column, from base to Corinthian capital. It was fetched again at the museum's full 4000 px (`srcMax: 4800`) and re-cut with the BiRefNet matte (`scripts/matte.py`, seg method `"matte"`). At 200% the new cut has cleaner capital edges and no halo. The same file feeds the Pedestal shaft, which gets the cleaner cut too. The right column is the left one mirrored: there is no matching photographed pair.
+- **Placement.** `--col-vis` is how much of each shaft shows: 10vw on desktop, never closer than 16 px to the name (the lockup is about 4.8 name-sizes wide, so the limit is computed from `--name-size`), and a 10 px sliver on phones. Each column is at least 1.12 stage-heights tall, so its base is always below the frame. The shaft is about 13vw wide on desktop, a quarter of it off-screen. The capitals sit just under the top edge, partly behind the nav.
+- **Depth.** The nearest layer (z 12), moving 3 px with the pointer. The inner face is shaded by a gradient masked with the column's own image, so the shade never spills onto the sky: a bluish haze by day, deep blue at night. A faint contact shadow sits on the cloud bank beside each column.
+- **Entablature** was left out: across the top edge it boxed the sky in, which the brief allows dropping.
+- **Scroll.** In the first 26% of the dive the columns slide out and slightly up into the corners and grow by 12%, as if the camera walks past them. The letters now start parting at 26%, once the columns have gone. Scrolling back brings them back. With reduced motion or no JS they stand still.
+- **Night grade.** The statue Night grade moved onto the tamer cobalt (shadows #141C4A to #2E4296, light #9AA9E2 to #F4F6FF), so the columns read as pale blue-white marble with deep blue shadows. The other statues pick it up when they are re-cut.
+- **Review files** in `review/v2.1/`: `hero-1440-day.png`, `hero-1440-night.png`, `hero-390-day.png`, `hero-390-night.png`, `hero-1440-day-reduced.png`, and the recordings `columns-dive-day.webm` and `columns-dive-night.webm`.
+
+### Buttons (Chanitha's feedback after section 8)
+
+- **No movement on hover.** The magnetic pull on the CTAs and the arrow nudges inside buttons are gone. Hover changes colour only, and the hover and click sounds stay.
+- **Book a Call is the main CTA** in the hero and the nav (solid). Download CV is the secondary (outline) in the hero, and the nav keeps a smaller outline CV button from the `sm` breakpoint up.
+- **Book a Call opens the cal.com popup in place** (`components/ui/BookCallButton.tsx`): the 30-minute event in month view, themed to the brand, never a scroll to Contact. The embed script starts loading on hover or focus, so the popup is usually ready by the click. Without JS, or with a modifier click, the link opens cal.com/chanitha/30min in a new tab.
+

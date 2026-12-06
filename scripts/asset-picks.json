@@ -14,7 +14,7 @@
   {"key": "owl-cup", "source": "met", "id": 257599, "kind": "artefact", "width": 220, "alt": "Red-figure cup painted with an owl between olive sprigs.", "seg": {"method": "model", "fg": [[0.25, 0.3, 0.5, 0.4]]}},
   {"key": "wreath", "source": "met", "id": 254968, "kind": "artefact", "width": 320, "alt": "Gold funerary wreath of leaves.", "seg": {"method": "model", "fg": [[0.1, 0.3, 0.15, 0.3], [0.75, 0.3, 0.15, 0.3], [0.35, 0.15, 0.3, 0.12]], "hole": 0.25}},
   {"key": "capital", "source": "met", "id": 242347, "kind": "artefact", "width": 420, "alt": "Ionic column capital with two volutes.", "seg": {"method": "model", "fg": [[0.2, 0.25, 0.6, 0.35]]}},
-  {"key": "column", "source": "met", "id": 250646, "kind": "artefact", "width": 300, "alt": "Fluted marble column.", "seg": {"method": "model", "fg": [[0.4, 0.1, 0.2, 0.8]]}},
+  {"key": "column", "source": "met", "id": 250646, "kind": "artefact", "width": 300, "srcMax": 4800, "alt": "Fluted marble column.", "seg": {"method": "matte"}},
   {"key": "horse", "source": "met", "id": 251268, "kind": "artefact", "width": 240, "alt": "Bronze statuette of a horse.", "seg": {"method": "luma", "dark": true, "t": 0.15}, "shadow": true, "crop": [0.12, 0.15, 0.78, 0.68]},
   {"key": "amphora", "source": "met", "id": 248902, "kind": "artefact", "width": 240, "alt": "Panathenaic prize amphora painted with runners.", "seg": {"method": "luma", "dark": true, "t": 0.12, "chroma": 0.25, "hole": 0.3}, "shadow": true, "crop": [0.12, 0.06, 0.86, 0.88]},
   {"key": "inscription", "source": "met", "id": 252472, "kind": "artefact", "width": 300, "alt": "Marble fragment with a Greek inscription.", "seg": {"method": "model", "fg": [[0.3, 0.3, 0.4, 0.4]]}},

@@ -3,11 +3,13 @@
  * every tween and ScrollTrigger here is reverted with it.
  *
  *   Pointer depth .... each [data-depth] layer follows the pointer by up to its
- *                      value in px (far 4, front cloud bank 28). On phones, device
+ *                      value in px (portico columns 3, far clouds 4, front
+ *                      cloud bank 28). On phones, device
  *                      orientation when the browser sends it without asking;
  *                      otherwise the CSS drift carries on alone.
  *   The dive ......... scrubbed across the 175svh the sticky stage holds. The
- *                      letters part and rise, the camera pushes forward and
+ *                      camera walks past the portico columns, the letters
+ *                      part and rise, the camera pushes forward and
  *                      down through the low cloud bank: the banks swell past
  *                      the edges, the engraved Daedalus and Icarus scene that
  *                      peeks up at rest rises whole, and a last bank closes
@@ -105,7 +107,12 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   tl.to(q(".hero-cue"), { opacity: 0, duration: 0.04 }, 0);
   tl.to(q(".hero-line, .hero-ctas"), { opacity: 0, y: -28, duration: 0.12, stagger: 0.02 }, 0);
 
-  // The letters part from the middle, rise and fade into the sky.
+  // First, the camera walks forward past the portico: the columns slide out and
+  // up into the corners, growing a little, gone before the letters part.
+  tl.to(q(".hero-col-l"), { xPercent: -115, yPercent: -5, scale: 1.12, transformOrigin: "0% 0%", duration: 0.26, ease: "power1.in" }, 0);
+  tl.to(q(".hero-col-r"), { xPercent: 115, yPercent: -5, scale: 1.12, transformOrigin: "100% 0%", duration: 0.26, ease: "power1.in" }, 0);
+
+  // Then the letters part from the middle, rise and fade into the sky.
   if (name && letters.length) {
     tl.to(
       letters,
@@ -121,7 +128,7 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
         duration: 0.3,
         stagger: { each: 0.006, from: "center" },
       },
-      0,
+      0.26,
     );
   }
 

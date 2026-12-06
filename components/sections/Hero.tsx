@@ -2,7 +2,9 @@ import type { CSSProperties } from "react";
 import { heroLines, profile } from "@/content/profile";
 import { Lockup } from "@/components/ui/Wordmark";
 import { Art } from "@/components/effects/Art";
-import { ArrowDown, DownloadIcon } from "@/components/ui/icons";
+import { DownloadIcon } from "@/components/ui/icons";
+import { BookCallButton } from "@/components/ui/BookCallButton";
+import { getArt } from "@/lib/assets";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { Bird } from "@/components/hero/Bird";
 
@@ -23,12 +25,14 @@ import { Bird } from "@/components/hero/Bird";
  *   bank 2, 3  the middle and front of the bank (18, 28 px), softening the
  *              engraving's foot. All three banks are procedural.
  *   veil       the cloud bank the dive ends in, matching About's ground
+ *   columns    two marble columns at the edges, the nearest layer (3 px): the
+ *              visitor looks out from a temple portico. The dive walks past them.
  *
  * Everything that matters (name, line, buttons) is plain server-rendered HTML,
  * visible and usable before any script. With JS and motion, the section is
  * 275svh tall and its stage sticks for the dive; otherwise it is one screen.
  */
-type Depth = CSSProperties & { "--d"?: string };
+type Depth = CSSProperties & Record<`--${string}`, string | number>;
 
 const Layer = ({ name, depth, children }: { name: string; depth: number; children: React.ReactNode }) => (
   <div className={`hero-layer hero-${name}`} data-layer={name} aria-hidden="true">
@@ -45,7 +49,17 @@ const Bank = ({ n, depth }: { n: 1 | 2 | 3; depth: number }) => (
   </Layer>
 );
 
+/** One portico column: the Met's fluted marble column, mirrored on the right. */
+const Column = ({ side }: { side: "l" | "r" }) => (
+  <div className={`hero-col hero-col-${side}`}>
+    <div className="hero-depth" data-depth={3}>
+      <Art id="column" decorative eager className="hero-col-art" />
+    </div>
+  </div>
+);
+
 export function Hero() {
+  const col = getArt("column");
   return (
     <section id="top" className="hero" aria-label="Introduction" data-hero>
       <div className="hero-stage">
@@ -82,13 +96,10 @@ export function Hero() {
           </p>
 
           <div className="hero-ctas">
-            <CtaLink href={profile.cv} download variant="primary" testId="hero-cv">
+            <BookCallButton testId="hero-book" />
+            <CtaLink href={profile.cv} download variant="ghost" testId="hero-cv">
               Download CV
               <DownloadIcon />
-            </CtaLink>
-            <CtaLink href="#book" variant="ghost" cursor="Book">
-              Book a Call
-              <ArrowDown />
             </CtaLink>
           </div>
         </div>
@@ -107,6 +118,13 @@ export function Hero() {
         <div className="hero-layer hero-veil" data-layer="veil" aria-hidden="true">
           <div className="bank-art" />
         </div>
+
+        {col ? (
+          <div className="hero-layer hero-cols" data-layer="columns" aria-hidden="true" style={{ "--col-ratio": col.width / col.height } as Depth}>
+            <Column side="l" />
+            <Column side="r" />
+          </div>
+        ) : null}
 
         <div className="hero-cue" aria-hidden="true">
           <span>Scroll</span>
