@@ -994,7 +994,7 @@ async function processArt(keys: string[]) {
  * mono mask whose alpha follows the ink, so inner details (the IIT shield, the BCS block)
  * survive as cut-outs. The site tints the mask obsidian in Day and white in Night.
  */
-type LogoSrc = { key: string; name: string; file: string; fill?: string; ink?: "dark" | "alpha"; darkenGrey?: boolean };
+type LogoSrc = { key: string; name: string; file: string; fill?: string; ink?: "dark" | "alpha" | "ground"; darkenGrey?: boolean };
 const LOGOS: LogoSrc[] = [
   { key: "opti5", name: "Opti5 Labs", file: "opti5.png", ink: "alpha", darkenGrey: true },
   { key: "quantlib", name: "QuantLib", file: "quantlib.jpg", ink: "dark" },
@@ -1008,7 +1008,36 @@ const LOGOS: LogoSrc[] = [
   { key: "westminster", name: "University of Westminster", file: "westminster.svg" },
   { key: "handshake", name: "Handshake", file: "handshake.svg", fill: "#000000" },
   { key: "bcs", name: "BCS, The Chartered Institute for IT", file: "bcs.png", ink: "dark" },
+  // Supplied by Chanitha, both on a flat light ground that is keyed out.
+  { key: "anphaema", name: "Anphaema International", file: "anphaema.jpg", ink: "ground" },
+  { key: "scarlet", name: "Scarlet Fellows", file: "scarlet.png", ink: "ground" },
 ];
+
+/**
+ * Keys out a flat ground: the median colour of the border becomes transparent,
+ * with a soft ramp by colour distance, and edge pixels are un-mixed from it so
+ * no pale fringe remains.
+ */
+async function keyGround(src: string) {
+  const { data, info } = await sharp(src).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { width: w, height: h } = info;
+  const border: number[][] = [[], [], []];
+  for (let x = 0; x < w; x++)
+    for (const y of [0, 1, h - 2, h - 1]) for (let c = 0; c < 3; c++) border[c].push(data[(y * w + x) * 3 + c]);
+  for (let y = 0; y < h; y++)
+    for (const x of [0, 1, w - 2, w - 1]) for (let c = 0; c < 3; c++) border[c].push(data[(y * w + x) * 3 + c]);
+  const bg = border.map((v) => v.sort((a, b) => a - b)[v.length >> 1]);
+  const out = Buffer.alloc(w * h * 4);
+  for (let i = 0; i < w * h; i++) {
+    const r = data[i * 3], g = data[i * 3 + 1], b = data[i * 3 + 2];
+    const d = Math.hypot(r - bg[0], g - bg[1], b - bg[2]);
+    const a = clamp01((d - 16) / 60);
+    if (a <= 0) continue;
+    for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(Math.min(255, Math.max(0, (data[i * 3 + c] - bg[c] * (1 - a)) / a)));
+    out[i * 4 + 3] = Math.round(a * 255);
+  }
+  return sharp(out, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
+}
 const LOGO_SRC = path.join(ROOT, "assets-src", "logos");
 const OUT_LOGO = path.join(PUB, "images", "logos");
 const LOGO_MANIFEST = path.join(ROOT, "content", "logos.json");
@@ -1034,7 +1063,8 @@ async function processLogos() {
       continue;
     }
     // Trim the margin, then cap at 192 px tall: 4x the largest display size.
-    const trimmed = await sharp(src).ensureAlpha().trim({ threshold: 12 }).toBuffer();
+    const input = l.ink === "ground" ? await keyGround(src) : src;
+    const trimmed = await sharp(input).ensureAlpha().trim({ threshold: 12 }).toBuffer();
     const img = sharp(trimmed).resize({ height: 192, withoutEnlargement: true }).ensureAlpha();
     const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
     const n = info.width * info.height;

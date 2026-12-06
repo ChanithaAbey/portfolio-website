@@ -82,5 +82,19 @@
     "mono": "/images/logos/bcs-mono.png",
     "w": 151,
     "h": 192
+  },
+  "anphaema": {
+    "name": "Anphaema International",
+    "colour": "/images/logos/anphaema.png",
+    "mono": "/images/logos/anphaema-mono.png",
+    "w": 156,
+    "h": 192
+  },
+  "scarlet": {
+    "name": "Scarlet Fellows",
+    "colour": "/images/logos/scarlet.png",
+    "mono": "/images/logos/scarlet-mono.png",
+    "w": 175,
+    "h": 192
   }
 }

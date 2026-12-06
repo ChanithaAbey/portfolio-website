@@ -21,10 +21,5 @@ Originals are kept in `assets-src/logos/`. `pnpm assets:process logos` writes th
 | `westminster` | University of Westminster | Wikimedia Commons, `File:University of Westminster Logo.svg`, public domain | |
 | `handshake` | Handshake | Simple Icons (`handshake`), CC0 | Shown in black. The brand lime (#D3FB52) does not read on the paper ground |
 | `bcs` | BCS, The Chartered Institute for IT | bcs.org, `black-logo-main.png` | |
-
-## Missing
-
-No official logo could be found for these, so the site shows a typographic monogram:
-
-- `anphaema`: Anphaema International (monogram "AN")
-- `scarlet`: Scarlet Fellows (monogram "SF")
+| `anphaema` | Anphaema International | Supplied by Chanitha (`anphaema.jpg`) | JPEG on white: the ground is keyed out and edges un-mixed from it, then trimmed |
+| `scarlet` | Scarlet Fellows | Supplied by Chanitha (`scarlet.png`) | 1024 px on a cream ground: keyed out, trimmed and resized to 192 px tall |

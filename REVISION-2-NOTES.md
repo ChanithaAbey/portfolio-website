@@ -4,9 +4,6 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 
 ## Needs Chanitha
 
-- **Logos not found.** No official logo could be found for these, so Experience shows a typographic monogram. Please supply an SVG, or a PNG at least 96 px tall, for each and drop it in `assets-src/logos/`. Then add it to `LOGOS` in `scripts/process-images.ts`.
-  - Anphaema International (monogram "AN")
-  - Scarlet Fellows (monogram "SF")
 - **Package installs.** After you approved installs, the brief's libraries are in: `three`, `@react-three/fiber`, `@react-three/drei` and `resend`. `@shadergradient/react` was removed again in revision 2.1. The two build-time packages refused earlier stay replaced, because the replacements already produce the shipped art:
   - `@imgly/background-removal-node` (statue cutouts): replaced by a custom segmentation in `scripts/process-images.ts` (colour model, GrabCut-style refinement, guided filter, hand-traced outlines where needed).
   - `potrace` (silhouettes): replaced by marching squares plus Douglas-Peucker and quadratic smoothing.
