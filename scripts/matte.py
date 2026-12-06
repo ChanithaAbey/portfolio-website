@@ -25,7 +25,7 @@ from rembg import new_session, remove
 ROOT = Path(__file__).resolve().parent.parent
 PICKS = json.loads((ROOT / "scripts" / "asset-picks.json").read_text(encoding="utf-8"))
 OUT = ROOT / "assets-src" / "mattes"
-DEFAULT = ["athena", "nike", "apollo", "vulcan", "hermes", "minotaur", "icarus"]
+DEFAULT = ["athena", "nike", "apollo", "vulcan", "hermes", "minotaur", "column"]
 
 
 def crop(img: Image.Image, box):

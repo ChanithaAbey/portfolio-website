@@ -1,17 +1,6 @@
 {
   "credits": [
     {
-      "key": "daedalus",
-      "source": "commons",
-      "id": "File:(Venice) Dedalo e Icaro by Antonio Canova - Museo Correr 2.jpg",
-      "title": "Daedalus and Icarus",
-      "artist": "Antonio Canova; photograph by Didier Descouens",
-      "date": "1777-79",
-      "url": "https://commons.wikimedia.org/wiki/File:(Venice)_Dedalo_e_Icaro_by_Antonio_Canova_-_Museo_Correr_2.jpg",
-      "credit": "Own work",
-      "licence": "Public domain (Wikimedia Commons)"
-    },
-    {
       "key": "athena",
       "source": "commons",
       "id": "File:Louvre Athena, Marble Replica of Bronze by Cresilas, 430 BC (9811950735).jpg",
@@ -47,12 +36,12 @@
     {
       "key": "apollo",
       "source": "commons",
-      "id": "File:Belvedere Apollo Pio-Clementino Inv1015.jpg",
-      "title": "Apollo Belvedere",
-      "artist": "Photograph by Marie-Lan Nguyen",
-      "date": "Roman copy, 2nd century CE",
-      "url": "https://commons.wikimedia.org/wiki/File:Belvedere_Apollo_Pio-Clementino_Inv1015.jpg",
-      "credit": "Own work",
+      "id": "File:Apollo Musagetes Pio-Clementino Inv310.jpg",
+      "title": "Apollo Citharoedus (Apollo Musagetes)",
+      "artist": "Photograph by Jastrow",
+      "date": "Roman, 2nd century AD",
+      "url": "https://commons.wikimedia.org/wiki/File:Apollo_Musagetes_Pio-Clementino_Inv310.jpg",
+      "credit": "Jastrow (2006)",
       "licence": "Public domain (Wikimedia Commons)"
     },
     {
@@ -80,12 +69,12 @@
     {
       "key": "icarus",
       "source": "met",
-      "id": 343580,
-      "title": "Icarus, from \"The Four Disgracers\"",
-      "artist": "Hendrick Goltzius",
-      "date": "1588",
-      "url": "https://www.metmuseum.org/art/collection/search/343580",
-      "credit": "Harris Brisbane Dick Fund, 1953",
+      "id": 376761,
+      "title": "Daedalus and Icarus, from 'Game of Mythology' (Jeu de la Mythologie)",
+      "artist": "Stefano della Bella",
+      "date": "1644",
+      "url": "https://www.metmuseum.org/art/collection/search/376761",
+      "credit": "Gift of Robert Hartsdhorne, 1918",
       "licence": "Public domain (The Met Open Access, CC0)"
     },
     {
@@ -207,17 +196,6 @@
       "date": "ca. 425-424 BCE",
       "url": "https://www.metmuseum.org/art/collection/search/252472",
       "credit": "Fletcher Fund, 1926",
-      "licence": "Public domain (The Met Open Access, CC0)"
-    },
-    {
-      "key": "temple-cliff",
-      "source": "met",
-      "id": 363049,
-      "title": "View of the Temple of the Temple of the Sibyl at Tivoli, from Vedute di Roma (Roman Views)",
-      "artist": "Giovanni Battista Piranesi",
-      "date": "ca. 1761",
-      "url": "https://www.metmuseum.org/art/collection/search/363049",
-      "credit": "Gift of Edward W. Root, Elihu Root Jr. and Mrs. Ulysses S. Grant III, 1937",
       "licence": "Public domain (The Met Open Access, CC0)"
     },
     {

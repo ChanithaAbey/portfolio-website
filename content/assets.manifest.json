@@ -1,20 +1,5 @@
 {
   "assets": {
-    "daedalus": {
-      "key": "daedalus",
-      "kind": "statue",
-      "alt": "Antonio Canova's marble Daedalus fitting wings to Icarus.",
-      "day": {
-        "1x": "images/art/daedalus-day-1x",
-        "2x": "images/art/daedalus-day-2x"
-      },
-      "night": {
-        "1x": "images/art/daedalus-night-1x",
-        "2x": "images/art/daedalus-night-2x"
-      },
-      "width": 560,
-      "height": 997
-    },
     "athena": {
       "key": "athena",
       "kind": "statue",
@@ -28,7 +13,7 @@
         "2x": "images/art/athena-night-2x"
       },
       "width": 420,
-      "height": 776
+      "height": 698
     },
     "nike": {
       "key": "nike",
@@ -43,7 +28,7 @@
         "2x": "images/art/nike-night-2x"
       },
       "width": 760,
-      "height": 933
+      "height": 934
     },
     "minotaur": {
       "key": "minotaur",
@@ -63,7 +48,7 @@
     "apollo": {
       "key": "apollo",
       "kind": "statue",
-      "alt": "The Apollo Belvedere, marble, standing with a cloak over his arm.",
+      "alt": "Apollo Citharoedus: marble, robed and wreathed in laurel, playing the lyre.",
       "day": {
         "1x": "images/art/apollo-day-1x",
         "2x": "images/art/apollo-day-2x"
@@ -73,7 +58,7 @@
         "2x": "images/art/apollo-night-2x"
       },
       "width": 560,
-      "height": 939
+      "height": 967
     },
     "vulcan": {
       "key": "vulcan",
@@ -88,12 +73,12 @@
         "2x": "images/art/vulcan-night-2x"
       },
       "width": 460,
-      "height": 948
+      "height": 990
     },
     "hermes": {
       "key": "hermes",
       "kind": "statue",
-      "alt": "Bronze Mercury in flight after Giambologna, one arm pointing up.",
+      "alt": "Bronze Mercury after Giambologna, from the waist up, one arm pointing to the sky.",
       "day": {
         "1x": "images/art/hermes-day-1x",
         "2x": "images/art/hermes-day-2x"
@@ -102,13 +87,13 @@
         "1x": "images/art/hermes-night-1x",
         "2x": "images/art/hermes-night-2x"
       },
-      "width": 460,
-      "height": 1216
+      "width": 400,
+      "height": 498
     },
     "icarus": {
       "key": "icarus",
       "kind": "statue",
-      "alt": "Icarus falling, from Hendrick Goltzius's Four Disgracers.",
+      "alt": "Icarus falling head-first, draped at the hips, his wings trailing, from Stefano della Bella's Game of Mythology.",
       "day": {
         "1x": "images/art/icarus-day-1x",
         "2x": "images/art/icarus-day-2x"
@@ -118,7 +103,7 @@
         "2x": "images/art/icarus-night-2x"
       },
       "width": 380,
-      "height": 372
+      "height": 508
     },
     "owl-coin": {
       "key": "owl-coin",
@@ -285,21 +270,6 @@
       "width": 300,
       "height": 296
     },
-    "temple-cliff": {
-      "key": "temple-cliff",
-      "kind": "engraving",
-      "alt": "Piranesi etching of the round Temple of the Sibyl on its cliff at Tivoli.",
-      "day": {
-        "1x": "images/art/temple-cliff-ink-1x",
-        "2x": "images/art/temple-cliff-ink-2x"
-      },
-      "night": {
-        "1x": "images/art/temple-cliff-ink-1x",
-        "2x": "images/art/temple-cliff-ink-2x"
-      },
-      "width": 900,
-      "height": 517
-    },
     "temple-band": {
       "key": "temple-band",
       "kind": "engraving",
@@ -318,7 +288,7 @@
     "forge": {
       "key": "forge",
       "kind": "engraving",
-      "alt": "Engraving of Vulcan's forge, smiths hammering at an anvil.",
+      "alt": "Engraving of Vulcan's forge: smiths with hammers raised over the anvil.",
       "day": {
         "1x": "images/art/forge-ink-1x",
         "2x": "images/art/forge-ink-2x"
@@ -328,7 +298,7 @@
         "2x": "images/art/forge-ink-2x"
       },
       "width": 800,
-      "height": 599
+      "height": 271
     },
     "coastline": {
       "key": "coastline",

@@ -38,7 +38,7 @@ Working copies go to `assets-src/art/{key}.jpg` (2400 px on the long side by def
 
 | Kind | Treatment | Output |
 | --- | --- | --- |
-| `statue`, `artefact` | A realistic cutout. The background is removed by a colour-model segmentation, refined twice in the style of GrabCut. It is seeded from the image border and the pick's `fg` boxes, and can be limited by a hand-traced `poly`. Then a border flood, a guided filter at full size, and a 1 px matte. The result is greyscale with a gentle S-curve and a little grain. Night is a pale blue-white grade. Statues with `shadow` get a soft contact shadow. | `public/images/art/{key}-{day,night}-{1x,2x}.{avif,webp}` |
+| `statue`, `artefact` | A realistic cutout. The statues and the hero column use a BiRefNet alpha matte (`seg.method: "matte"`, see below). Elsewhere the background is removed by a colour-model segmentation, refined twice in the style of GrabCut. It is seeded from the image border and the pick's `fg` boxes, and can be limited by a hand-traced `poly`. Then a border flood, a guided filter at full size, and a 1 px matte. The result is greyscale with a gentle S-curve and a little grain. Night is a pale blue-white grade. Statues with `shadow` get a soft contact shadow. | `public/images/art/{key}-{day,night}-{1x,2x}.{avif,webp}` |
 | `engraving` | Alpha follows the ink. One theme-neutral mask that CSS fills black in Day and pale blue (#C9D8FF) in Night | `art/{key}-ink-{1x,2x}.{avif,webp}` |
 | `cloud` | Only the bright cloud tops are kept, and blue sky is removed. The shading is tinted blue-grey in Day and cobalt in Night | `art/{key}-{day,night}-...` |
 | `silhouette` | Black-figure (or, with `invert`, red-figure) vase figures. Each is thresholded, traced with marching squares, simplified and smoothed | SVG paths in `content/silhouettes.json`, filled with `currentColor` |
@@ -55,7 +55,7 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 
 | Field | Meaning |
 | --- | --- |
-| `method` | `model` (colour model), `luma` (brighter or darker than the border, plus `chroma` for painted pottery on grey), `poly` (hand-traced outline only) or `density` |
+| `method` | `matte` (the BiRefNet matte in `assets-src/mattes/{key}.png`), `model` (colour model), `luma` (brighter or darker than the border, plus `chroma` for painted pottery on grey), `poly` (hand-traced outline only) or `density` |
 | `poly` | Hand-traced outline, in percent of the crop. Nothing outside it is kept |
 | `cutPoly` | Hand-traced holes, in percent of the crop |
 | `fg`, `bg` | Seed boxes `[left, top, width, height]` as fractions of the crop |
@@ -65,18 +65,40 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 
 `crop` is `[left, top, width, height]` as fractions of the source image. Set `SEG_DEBUG=<folder>` to dump the score, flood and mask images for a pick.
 
+### BiRefNet mattes (BRIEF-v2.1 section 5)
+
+`scripts/matte.py` runs rembg (MIT) with the `birefnet-general-lite` model on a pick's cropped original. It writes the alpha matte to `assets-src/mattes/{key}.png`. This is a build-time step, and only the processed images ship. You only need Python with `pip install "rembg[cpu]"` to re-cut a statue.
+
+```
+python scripts/matte.py athena nike     # no keys: the six statues and the column
+pnpm assets:process art athena nike
+```
+
+Each statue's BiRefNet cut was compared with its earlier colour-model cutout at 200% zoom, in Day and Night. BiRefNet won every time:
+
+| Key | Winner | Notes |
+| --- | --- | --- |
+| athena | BiRefNet | The helmet is whole and the edge is clean. The old cut was ragged around the helmet. |
+| nike | BiRefNet | Cleaner wing and drapery edges, with no halo. |
+| apollo | BiRefNet | A new, draped photo (see section 7 below), so only the BiRefNet cut exists. |
+| vulcan | BiRefNet | No holes in the figure. The old cut punched holes where the bronze was close to the background tone. |
+| hermes | BiRefNet | Cleaner fingers and hat-wing edges. Now cropped above the hips (see below), with `gamma` 0.7 so the dark bronze reads pale at night. |
+| minotaur | BiRefNet | Cleaner horns and break edge, with no background specks. |
+| column | BiRefNet | Re-fetched at full size (1352×4000) for the hero portico (v2.1 section 8). The fluting edges are straight. |
+
+The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch lines, but it was then replaced under section 7. The new Icarus is an etching with a hatched sky, and BiRefNet kept every hatch line. So it uses a hand-traced `poly` instead, which is clean at its 36 px size in the footer.
+
 ## Museum art in use
 
 | Key | Kind | Work | Source |
 | --- | --- | --- | --- |
-| daedalus | statue | Antonio Canova, Daedalus and Icarus, 1777-79 (Museo Correr) | Commons, public domain |
 | athena | statue | Athena, Roman copy after Kresilas (Louvre) | Commons, CC0 |
 | nike | statue | Winged Victory of Samothrace (Louvre) | Commons, CC0 |
 | minotaur | statue | Minotaur, fragment of a group with Theseus (Palazzo Massimo) | Commons, CC0 |
-| apollo | statue | Apollo Belvedere (Vatican, Pio-Clementino) | Commons, public domain |
+| apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
 | vulcan | statue | Bertel Thorvaldsen, Vulcan | Commons, CC0 |
-| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury | Commons, CC0 |
-| icarus | statue | Hendrick Goltzius, Icarus, from The Four Disgracers, 1588 (cut out from the print) | The Met 343580 |
+| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips) | Commons, CC0 |
+| icarus | statue | Stefano della Bella, Daedalus and Icarus, from the Game of Mythology, 1644 (only Icarus, cut out from the print) | The Met 376761 |
 | owl-coin | artefact | Silver tetradrachm of Athens | The Met 330160 |
 | coin-herakles | artefact | Silver tetradrachm with Herakles | The Met 247146 |
 | mask | artefact | Terracotta comic mask | The Met 241076 |
@@ -88,9 +110,8 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 | horse | artefact | Bronze statuette of a horse | The Met 251268 |
 | amphora | artefact | Panathenaic prize amphora, Euphiletos Painter | The Met 248902 |
 | inscription | artefact | Fragmentary marble inscription | The Met 252472 |
-| temple-cliff | engraving | Piranesi, Temple of the Sibyl at Tivoli | The Met 363049 |
 | temple-band | engraving | Piranesi, Temple of Concord with the Temple of Saturn | The Met 400194 |
-| forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 | The Met 399871 |
+| forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 (top band only) | The Met 399871 |
 | coastline | engraving | Simon Novellanus, River Landscape with Daedalus and Icarus | The Met 415267 |
 | harbour | engraving | The arrival of Henri III at the Lido, 1591 | The Met 669493 |
 | cloud-a | cloud | Simon Denis, Cloud Study (Early Evening) | The Met 438642 |
@@ -106,9 +127,35 @@ Silhouettes (`content/silhouettes.json`):
 
 Full credits, with links, are in `content/credits.json` and the footer.
 
+### No visible genitals (BRIEF-v2.1 section 7)
+
+No statue, engraving, silhouette, 3D scan or artwork on the site may show visible genitals. For each figure, the order of preference is:
+
+1. A draped or clothed version.
+2. A bust, or a crop above the hips.
+3. A version with a fig leaf.
+4. A different artwork.
+
+Every pick was checked at full size on 6 December 2026:
+
+| Key | Result | Change |
+| --- | --- | --- |
+| apollo | Failed. The Apollo Belvedere is nude. | Replaced by the draped Apollo Citharoedus from the same museum (option 1). |
+| hermes | Failed. Righetti's Flying Mercury is nude. | Cropped above the hips: head, raised arm and chest (option 2). |
+| icarus | Failed. Goltzius's Icarus is nude and seen from the front, and the pose can't be cropped. | Replaced by Stefano della Bella's falling Icarus, seen from behind and draped at the hips (option 4). |
+| forge | Failed. The standing Cupid in Cornelis Bos's Forge of Vulcan is nude and seen from the front. | Cropped to the top band of the print (option 2). |
+| daedalus | Failed. Canova's Icarus is nude. | v2.1 section 1 had already removed it from the hero. Its files and credit are now deleted. |
+| athena, nike | Pass. Fully draped. | None. |
+| minotaur | Pass. The fragment breaks off above the hips. | None. |
+| vulcan | Pass. The apron covers him. | None. |
+| silhouettes | Pass. The figures are clothed, turned away, or too small to show anatomy. | None. |
+| coastline, harbour, temple-band | Pass. The figures are tiny, clothed or far away. | None. |
+| artefacts | Pass. | None. |
+
+New picks, including the 3D scans for v2.1 section 6, are checked the same way before they are processed.
+
 ### Known cutout limits
 
-- **Daedalus.** A few fragments of the wall fresco remain between the two figures. They are faint at display size.
 - **Vulcan.** The dark gap behind the legs is part of the sculpture (the quiver and stump), not background.
 - **Horse.** Tiny traces of the museum mounting rods remain under two hooves.
 

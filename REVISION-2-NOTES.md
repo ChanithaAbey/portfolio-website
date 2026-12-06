@@ -4,13 +4,10 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 
 ## Needs Chanitha
 
-- **Disk space (blocks sections 5 and 6, and builds).** Drive C: is almost full: 0.14 GB free when this was found, about 0.9 GB now. Clearing caches made from this work (the pip download cache, a partial venv and the `.next` folder) freed some. But installing rembg and loading the BiRefNet model filled it again: the model's memory use seems to grow the page file (16.8 GB allocated). Please free at least 10 GB, then run `scripts/matte.py` (instructions at its top) and `pnpm assets:process art`. A production build and the Playwright run also need a few GB.
-- **3D scans (section 6).** No CC0 or CC BY museum scan of Athena or the Minotaur downloads without an account, so the flat cutouts stay. Candidates to check and, if suitable, download into `assets-src/3d/`:
-  - Athena Pallas Giustiniani, Scan the World cast from the SMK Royal Cast Collection: https://www.myminifactory.com/object/3d-print-52556 (the licence could not be read: the page refuses automated visits).
-  - "Athena" by CODAME on Sketchfab, CC BY 4.0, 200k triangles, but a festival scan, not a museum object: https://sketchfab.com/3d-models/athena-a18564c632af4c3b9273db8469fd833f
-  - Bust of a Minotaur (National Archaeological Museum, Athens), Scan the World: https://www.myminifactory.com/object/3d-print-43450 (licence unread for the same reason). Its Sketchfab copy is CC BY-NC-SA, so it is ruled out.
-  - The Minotaur (National Roman Museum), Scan the World: https://www.myminifactory.com/object/31151 (licence unread).
-  - Ruled out: the Glyptotek Athena on Sketchfab (CC BY-NC-SA), the Woburn Abbey Athena (all rights reserved) and the Athena Hope-Farnese (paid).
+- **3D scan licences (section 6).** Thank you for the three STL files in `assets-src/3d/`. Their MyMiniFactory pages refuse automated visits, so I could not read the licence fields:
+  - `smk52-kas255-athena-pallas-giustiniani.stl`: a cast from the SMK Royal Cast Collection. SMK says it released these scans into the public domain, and the brief lists SMK casts as CC0, so **I am using it for Athena in About**. Please glance at the licence on its page (https://www.myminifactory.com/object/3d-print-52556) and tell me if it says anything other than CC0 or CC BY.
+  - `3867-athens-archaeological-museum-minotaur-5-repaired.stl` (Athens) and `museo-nazionale-romano-palazzo-massimo-2475-ff-10.stl` (Palazzo Massimo): **on hold**. The Sketchfab copy of the Athens bust is CC BY-NC-SA, which the brief rules out. Please check the licence on https://www.myminifactory.com/object/3d-print-43450 and https://www.myminifactory.com/object/31151. If either is CC0 or CC BY, say which and I'll put it in the labyrinth. Until then the Minotaur stays the flat cutout.
+  - The STL files are 35 to 59 MB, so they are git-ignored. Only the converted GLBs (under 2 MB each) are committed.
 
 - **Package installs.** After you approved installs, the brief's libraries are in: `three`, `@react-three/fiber`, `@react-three/drei` and `resend`. `@shadergradient/react` was removed again in revision 2.1. The two build-time packages refused earlier stay replaced, because the replacements already produce the shipped art:
   - `@imgly/background-removal-node` (statue cutouts): replaced by a custom segmentation in `scripts/process-images.ts` (colour model, GrabCut-style refinement, guided filter, hand-traced outlines where needed).
@@ -91,3 +88,9 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **Book a Call is the main CTA** in the hero and the nav (solid). Download CV is the secondary (outline) in the hero, and the nav keeps a smaller outline CV button from the `sm` breakpoint up.
 - **Book a Call opens the cal.com popup in place** (`components/ui/BookCallButton.tsx`): the 30-minute event in month view, themed to the brand, never a scroll to Contact. The embed script starts loading on hover or focus, so the popup is usually ready by the click. Without JS, or with a modifier click, the link opens cal.com/chanitha/30min in a new tab.
 
+### Revision 2.1, sections 5 and 7: BiRefNet re-cuts, no visible genitals
+
+- **Matting.** rembg with `birefnet-general-lite` re-cut Athena, Nike, Vulcan, the Minotaur and the column. It also cut the two new picks below. It beat the colour-model cutouts on every statue at 200% zoom (details in `ASSETS.md`). The full `birefnet-general` model gave the same edges with a model four times the size, so the lite model is the default.
+- **Section 7 audit.** Apollo, Hermes, Icarus, the Forge of Vulcan and the unused Daedalus failed. Apollo is now the draped Apollo Citharoedus (Vatican). Hermes is cropped above the hips. The forge print is cropped to its top band. Icarus is now Stefano della Bella's falling Icarus (The Met 376761), draped and seen from behind. Daedalus and the Piranesi Temple of the Sibyl were dropped from the hero in section 1; their files, picks and credits are now deleted. Everything else passed. The table is in `ASSETS.md`.
+- **Icarus cut by hand.** The della Bella is an etching with a hatched sky. BiRefNet treats every hatch line as foreground, so Icarus uses a hand-traced outline. At 36 px in the footer the outline is clean.
+- **Hermes at night.** The dark bronze graded to a saturated mid-blue that would vanish on a blue ground. Hermes now has `gamma` 0.7, so he reads pale like the marble statues.
