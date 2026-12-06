@@ -1,0 +1,518 @@
+/* ------------------------------------------------------------------
+   Hero: the open sky (BRIEF-v2 5). Markup and layer order in
+   components/sections/Hero.tsx; the scroll dive and pointer depth in
+   components/effects/hero-motion.ts.
+
+   Static offsets use the individual `translate` and `scale` properties so
+   they compose with the `transform` that GSAP writes.
+   ------------------------------------------------------------------ */
+@layer components {
+  .hero {
+    --stage-h: max(100svh, 560px);
+    --name-size: min(calc((100vw - 2 * var(--margin)) / 5.1), 12.5rem, 24svh);
+    position: relative;
+    height: var(--stage-h);
+    isolation: isolate;
+    background: var(--bg);
+  }
+  .hero-stage {
+    position: relative;
+    height: var(--stage-h);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+  }
+  /* The dive: with JS and motion the section is 275svh and the stage sticks.
+     Without JS, or with reduced motion, it is one plain screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-js] .hero {
+      height: calc(var(--stage-h) + 175svh);
+    }
+    html[data-js] .hero-stage {
+      position: sticky;
+      top: 0;
+    }
+  }
+
+  .hero-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-depth {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Sky: a CSS gradient first, the ShaderGradient canvas over it once loaded. */
+  .hero-sky-layer {
+    z-index: 0;
+  }
+  .hero-sky,
+  .hero-shader {
+    position: absolute;
+    inset: 0;
+  }
+  .hero-sky {
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 52%, color-mix(in srgb, var(--marble) 85%, transparent), transparent 75%),
+      linear-gradient(to bottom, #7fa3ec 0%, #a9c4f0 28%, #dfe7f4 58%, var(--marble) 100%);
+  }
+  .hero-shader {
+    opacity: 0;
+    transition: opacity 1.6s var(--ease);
+  }
+  .hero-shader.is-ready {
+    opacity: 1;
+  }
+  /* Grain on the CSS sky, and a fade to the page ground at the foot, over either sky. */
+  .hero-sky::after,
+  .hero-sky-layer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .hero-sky::after {
+    opacity: 0.3;
+    mix-blend-mode: var(--grain-blend);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  }
+  .hero-sky-layer::after {
+    background:
+      radial-gradient(ellipse 48% 30% at 50% 50%, color-mix(in srgb, var(--bg) 55%, transparent), transparent 80%),
+      linear-gradient(to bottom, transparent 62%, var(--bg) 100%);
+  }
+  [data-theme="night"] .hero-sky {
+    background:
+      radial-gradient(ellipse 70% 45% at 50% 52%, color-mix(in srgb, #2a4cf0 80%, transparent), transparent 75%),
+      linear-gradient(to bottom, var(--abyss) 0%, #14249a 40%, var(--cobalt) 100%);
+  }
+  [data-theme="night"] .hero-sky-layer::after {
+    background: linear-gradient(to bottom, transparent 62%, var(--bg) 100%);
+  }
+
+  /* Cloud studies: soft edges so no image border ever shows, and a slow drift. */
+  .hero .hero-cloud {
+    position: absolute;
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      linear-gradient(to right, transparent, #000 10%, #000 90%, transparent),
+      linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+    mask-composite: intersect;
+  }
+  .hero-far {
+    z-index: 1;
+  }
+  .cloud-far-l {
+    left: -8%;
+    top: 2%;
+    width: max(50vw, 420px);
+    opacity: 0.8;
+  }
+  .cloud-far-r {
+    right: -10%;
+    top: -4%;
+    width: max(52vw, 440px);
+    scale: -1 1;
+    opacity: 0.75;
+  }
+  .hero-temple {
+    z-index: 2;
+  }
+  .hero .hero-temple-art {
+    position: absolute;
+    right: 9%;
+    bottom: 17%;
+    width: clamp(170px, 20vw, 320px);
+    opacity: 0.34;
+    -webkit-mask-image:
+      radial-gradient(60% 70% at 45% 45%, #000 40%, transparent 100%),
+      linear-gradient(to bottom, #000 55%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(60% 70% at 45% 45%, #000 40%, transparent 100%),
+      linear-gradient(to bottom, #000 55%, transparent);
+    mask-composite: intersect;
+  }
+  .hero-birds {
+    z-index: 3;
+  }
+  .hero-mid {
+    z-index: 4;
+  }
+  .cloud-mid-l {
+    left: -18%;
+    top: 40%;
+    width: max(44vw, 380px);
+  }
+  .cloud-mid-r {
+    right: -16%;
+    top: 30%;
+    width: max(42vw, 360px);
+    scale: -1 1;
+  }
+  .hero-near {
+    z-index: 6;
+  }
+  .cloud-near-l {
+    left: -22%;
+    bottom: -24%;
+    width: max(66vw, 520px);
+  }
+  .cloud-near-r {
+    right: -24%;
+    bottom: -26%;
+    width: max(70vw, 560px);
+    scale: -1 1;
+  }
+
+  /* The ground and the cloud bank wait below the frame until the dive. */
+  .hero-ground {
+    z-index: 7;
+    inset: 100% 0 auto 0;
+  }
+  .hero .hero-coast {
+    width: max(112vw, 900px);
+    margin-left: 50%;
+    translate: -50% 0;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
+  .hero-veil {
+    z-index: 8;
+    inset: 100% 0 auto 0;
+    height: 160%;
+    background: linear-gradient(to bottom, transparent 0, var(--bg) 24%);
+  }
+  .veil-cloud-l {
+    left: -14%;
+    top: -16%;
+    width: max(80vw, 640px);
+  }
+  .veil-cloud-r {
+    right: -16%;
+    top: -22%;
+    width: max(86vw, 680px);
+    scale: -1 1;
+  }
+
+  /* Birds: black-figure by day, pale by night. */
+  .hero .bird {
+    position: absolute;
+    left: 0;
+    width: 34px;
+    fill: var(--obsidian);
+    opacity: 0.8;
+    overflow: visible;
+  }
+  [data-theme="night"] .hero .bird {
+    fill: var(--pale);
+  }
+  .bird-1 {
+    top: 21%;
+  }
+  .bird-2 {
+    top: 27%;
+    width: 24px;
+  }
+  .bird-3 {
+    top: 16%;
+    width: 18px;
+  }
+  .bird-wing {
+    transform-box: view-box;
+    transform-origin: 0 0;
+  }
+  /* Still birds (reduced motion) hold a place in the sky; moving ones fly from the left edge. */
+  @media (prefers-reduced-motion: reduce) {
+    .bird-1 {
+      left: 24%;
+    }
+    .bird-2 {
+      left: 70%;
+    }
+    .bird-3 {
+      left: 58%;
+    }
+  }
+
+  /* Centre: the name with Daedalus behind it, the line and the buttons. */
+  .hero-center {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 64px var(--margin) 0;
+  }
+  .hero-name-wrap {
+    position: relative;
+    isolation: isolate;
+    font-size: var(--name-size);
+  }
+  .hero .hero-name {
+    position: relative;
+    align-items: center;
+    line-height: 0.85;
+    letter-spacing: -0.01em;
+    color: var(--display);
+  }
+  .hero-statue-layer {
+    inset: auto;
+    left: 50%;
+    top: -0.62em;
+    width: 1.5em;
+    translate: -50% 0;
+    z-index: -1;
+  }
+  .hero-statue-layer .hero-depth {
+    position: relative;
+    inset: auto;
+  }
+  .hero .hero-statue {
+    -webkit-mask-image: linear-gradient(to bottom, #000 48%, transparent 86%);
+    mask-image: linear-gradient(to bottom, #000 48%, transparent 86%);
+  }
+
+  /* The line: four phrases that slide up in turn (CSS only, transform and
+     opacity). Screen readers get the static sentence in .sr-only instead. */
+  .hero-line {
+    --cycle: calc(var(--lines) * 3.6s);
+    display: grid;
+    margin-top: clamp(18px, 3svh, 30px);
+    max-width: min(34rem, 100%);
+    overflow: hidden;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: var(--text);
+    text-shadow: 0 0 10px var(--bg), 0 0 2px var(--bg);
+  }
+  .hero-line-item {
+    grid-area: 1 / 1;
+    padding: 0 4px;
+  }
+  .hero-line-item:not(:first-child) {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-line-item:not(:first-child) {
+      visibility: visible;
+    }
+    .hero-line-item {
+      animation: hero-line var(--cycle) var(--ease) infinite both;
+      animation-delay: calc(var(--i) * 3.6s - 0.4s);
+    }
+  }
+  @keyframes hero-line {
+    0% {
+      transform: translateY(100%);
+      opacity: 0;
+    }
+    3.5%,
+    22% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    25.5%,
+    100% {
+      transform: translateY(-100%);
+      opacity: 0;
+    }
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: clamp(18px, 3svh, 28px);
+  }
+
+  .hero-cue {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 9;
+    translate: -50% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .hero-cue-line {
+    position: relative;
+    width: 1px;
+    height: 34px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--text) 25%, transparent);
+  }
+  .hero-cue-line::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--text);
+    transform: translateY(-100%);
+  }
+
+  @media (max-width: 639px) {
+    .hero {
+      --name-size: calc((100vw - 2 * var(--margin)) / 4.9);
+    }
+    .hero-statue-layer {
+      top: -0.9em;
+      width: 1.9em;
+    }
+    .hero-ctas {
+      flex-direction: column;
+      align-items: stretch;
+      width: min(100%, 320px);
+    }
+    .cloud-near-l {
+      left: -60%;
+      bottom: -12%;
+    }
+    .cloud-near-r {
+      right: -64%;
+      bottom: -14%;
+    }
+    .hero .hero-temple-art {
+      right: 4%;
+      bottom: 12%;
+    }
+  }
+
+  /* Ambient motion: entrance, drift, birds, the cue. All transform and opacity. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-name [data-letter] {
+      animation: hero-letter-in 1s var(--ease) backwards;
+      animation-delay: calc(var(--n, 0) * 35ms + var(--intro, 0ms));
+    }
+    html[data-intro] {
+      --intro: 900ms;
+    }
+    .hero .hero-statue {
+      animation: hero-rise 1.6s var(--ease) calc(200ms + var(--intro, 0ms)) backwards;
+    }
+    .hero-line,
+    .hero-ctas {
+      animation: hero-rise 1s var(--ease) calc(700ms + var(--intro, 0ms)) backwards;
+    }
+    .hero .hero-cloud {
+      animation: hero-drift var(--drift, 70s) ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .cloud-far-l {
+      --drift: 90s;
+    }
+    .cloud-far-r {
+      --drift: 110s;
+      animation-delay: -40s;
+    }
+    .cloud-mid-l {
+      --drift: 60s;
+      animation-delay: -20s;
+    }
+    .cloud-mid-r {
+      --drift: 75s;
+    }
+    .cloud-near-l {
+      --drift: 48s;
+    }
+    .cloud-near-r {
+      --drift: 56s;
+      animation-delay: -30s;
+    }
+    .hero .bird {
+      animation: bird-fly var(--fly, 60s) linear infinite;
+      animation-delay: var(--late, 0s);
+      will-change: transform;
+    }
+    .bird-1 {
+      --late: -18s;
+    }
+    .bird-2 {
+      --fly: 78s;
+      --late: -50s;
+    }
+    .bird-3 {
+      --fly: 96s;
+      --late: -10s;
+    }
+    .bird-wing {
+      animation: bird-flap 0.9s ease-in-out infinite alternate;
+    }
+    .bird-2 .bird-wing {
+      animation-duration: 0.75s;
+    }
+    .bird-3 .bird-wing {
+      animation-duration: 0.6s;
+    }
+    .hero-cue-line::after {
+      animation: hero-cue 2.4s var(--ease) infinite;
+    }
+    /* Off screen, everything ambient stops. */
+    .hero.is-away *,
+    .hero.is-away *::after {
+      animation-play-state: paused !important;
+    }
+  }
+  @keyframes hero-letter-in {
+    from {
+      opacity: 0.001;
+      transform: translateY(0.24em);
+    }
+  }
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+  }
+  @keyframes hero-drift {
+    from {
+      transform: translate3d(-2.5%, 0.5%, 0);
+    }
+    to {
+      transform: translate3d(2.5%, -1%, 0);
+    }
+  }
+  @keyframes bird-fly {
+    from {
+      transform: translate3d(-12vw, 0, 0);
+    }
+    50% {
+      transform: translate3d(50vw, -18px, 0);
+    }
+    to {
+      transform: translate3d(112vw, 6px, 0);
+    }
+  }
+  @keyframes bird-flap {
+    from {
+      transform: scaleY(1);
+    }
+    to {
+      transform: scaleY(-0.45);
+    }
+  }
+  @keyframes hero-cue {
+    from {
+      transform: translateY(-100%);
+    }
+    to {
+      transform: translateY(100%);
+    }
+  }
+}

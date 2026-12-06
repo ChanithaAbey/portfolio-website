@@ -7,6 +7,7 @@ import "./globals.css";
 import "./site.css";
 import "./sections.css";
 import "./poster.css";
+import "./hero.css";
 import { fontVars } from "@/lib/fonts";
 import { themeScript } from "@/lib/theme";
 import { baseMetadata, personJsonLd } from "@/lib/seo";

@@ -11,7 +11,8 @@
  *
  * Effects (and where they live):
  *   Lenis smooth scroll ............ whole page (lerp 0.1, wheelMultiplier 1)
- *   Parallax [data-parallax] ........ hero layers 0.85x to 1.1x; Nike, Athena
+ *   Hero dive and pointer depth ..... hero-motion.ts
+ *   Parallax [data-parallax] ........ Nike, Athena
  *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
  *   Stacking slabs [data-slab] ...... the covered slab scales to 0.94 and dims
@@ -19,12 +20,13 @@
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
  *   Count-up [data-count] ........... Feats figures, once
- * The hero blur-in and the loader are CSS (site.css), so they run before this loads.
+ * The hero entrance and the loader are CSS (hero.css, site.css), so they run before this loads.
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { GSAP_EASE, prefersReducedMotion, scrambleText } from "@/lib/motion";
+import { setupHero } from "./hero-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -64,6 +66,11 @@ function setupLenis() {
     });
   };
   document.addEventListener("click", onClick);
+
+  // A jump that started before this layer loaded (a native anchor scroll, which
+  // Lenis halts when it takes over) is finished here, so it never stops short.
+  const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (hashTarget && Math.abs(hashTarget.getBoundingClientRect().top - 80) > 40) lenis.scrollTo(hashTarget, { duration: 1 });
 
   return () => {
     document.removeEventListener("click", onClick);
@@ -255,7 +262,9 @@ export function startMotion() {
   }
   document.documentElement.dataset.motion = "full";
   const stopLenis = setupLenis();
+  let stopHero = () => {};
   const ctx = gsap.context(() => {
+    stopHero = setupHero();
     setupParallax();
     setupMeander();
     setupSlabs();
@@ -274,6 +283,7 @@ export function startMotion() {
   const onChange = () => {
     if (mq.matches) {
       unfitSlabs();
+      stopHero();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -283,6 +293,7 @@ export function startMotion() {
 
   return () => {
     unfitSlabs();
+    stopHero();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

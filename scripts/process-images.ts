@@ -702,7 +702,7 @@ async function processCloud(p: Pick, manifest: Manifest) {
       // White highlights, cobalt-tinted shadows.
       const rgb: RGB =
         mode === "day"
-          ? mapStops(v, [[0, hex("#6F7DAE")], [0.55, hex("#B4BDD8")], [1, hex("#E9ECF5")]])
+          ? mapStops(v, [[0, hex("#93A3D4")], [0.5, hex("#D3DBF0")], [1, hex("#FFFFFF")]])
           : mapStops(v, [[0, hex("#2A3FA8")], [0.55, hex("#7F95E8")], [1, hex("#DCE4FF")]]);
       buf[i * 4] = rgb[0];
       buf[i * 4 + 1] = rgb[1];

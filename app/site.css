@@ -472,31 +472,6 @@
     }
   }
 
-  /* Hero wordmark blur-in (BRIEF 5.0): CSS only, so it never waits on JS.
-     Letters start at opacity 0.001 so the wordmark still counts for LCP. */
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-lockup [data-letter] {
-      /* Own layer per letter, so the blur and fade run on the compositor
-         rather than repainting the wordmark on the main thread every frame. */
-      will-change: filter, opacity;
-      animation: wm-blur-in 1.1s var(--ease) both;
-      animation-delay: calc(var(--n, 0) * 40ms + var(--intro, 0ms));
-    }
-    /* data-intro stays set after the loader clears, so the delay never changes mid-animation. */
-    html[data-intro] {
-      --intro: 900ms;
-    }
-  }
-  @keyframes wm-blur-in {
-    from {
-      opacity: 0.001;
-      filter: blur(12px);
-    }
-    to {
-      opacity: 1;
-      filter: blur(0);
-    }
-  }
 }
 
 /* ------------------------------------------------------------------
@@ -721,20 +696,3 @@
   }
 }
 
-/* The hero border draws in on load with CSS, after the wordmark starts. */
-@layer components {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-meander path {
-      stroke-dasharray: 1;
-      animation: meander-draw 1.4s var(--ease) calc(300ms + var(--intro, 0ms)) both;
-    }
-  }
-  @keyframes meander-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-}

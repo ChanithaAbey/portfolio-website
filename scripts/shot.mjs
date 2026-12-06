@@ -10,7 +10,7 @@ await ctx.addInitScript((t) => { localStorage.setItem("theme", t); localStorage.
 const page = await ctx.newPage();
 page.on("console", (m) => { if (m.type() === "error") console.log("console error:", m.text()); });
 page.on("pageerror", (e) => console.log("page error:", e.message));
-await page.goto("http://localhost:3123" + path, { waitUntil: "networkidle" });
+await page.goto(`http://localhost:${process.env.PORT ?? 3123}` + path, { waitUntil: "networkidle" });
 await page.waitForTimeout(1500);
 if (full === "1") {
   // scroll through to trigger lazy content

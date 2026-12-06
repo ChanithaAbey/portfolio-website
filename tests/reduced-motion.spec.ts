@@ -32,7 +32,7 @@ test("reduced motion: no pinning, slabs are a list, everything visible @mobile",
   // Marquee is a static row and the hero letters do not animate.
   const anim = await page.evaluate(() => [
     getComputedStyle(document.querySelector(".marquee-track")!).animationName,
-    getComputedStyle(document.querySelector(".hero-lockup [data-letter]")!).animationName,
+    getComputedStyle(document.querySelector(".hero-name [data-letter]")!).animationName,
   ]);
   expect(anim).toEqual(["none", "none"]);
 });

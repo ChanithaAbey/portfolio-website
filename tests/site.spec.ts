@@ -46,10 +46,11 @@ test("nav anchors scroll to their sections", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
   for (const [label, id] of [
-    ["Feats", "feats"],
+    ["About", "about"],
+    ["Achievements", "achievements"],
     ["Experience", "experience"],
     ["Contact", "contact"],
-    ["Work", "work"],
+    ["Projects", "projects"],
   ] as const) {
     // The nav hides while scrolling down; a short scroll up brings it back, as for a visitor.
     await page.mouse.wheel(0, -120);
@@ -57,7 +58,7 @@ test("nav anchors scroll to their sections", async ({ page }) => {
     await page.getByTestId("site-nav").getByRole("link", { name: label, exact: true }).click();
     await expect(page).toHaveURL(new RegExp(`#${id}$`));
     await expect
-      .poll(async () => page.evaluate((i) => Math.round(document.getElementById(i)!.getBoundingClientRect().top), id), { timeout: 4000 })
+      .poll(async () => page.evaluate((i) => Math.round(document.getElementById(i)!.getBoundingClientRect().top), id), { timeout: 4000, message: `#${id} reaches the top` })
       .toBeLessThan(120);
   }
 });
@@ -78,7 +79,7 @@ test("sound is silent by default and the switch persists", async ({ page, contex
   await countAudio(context);
   await page.goto("/");
   // Interact the way a visitor would, with sound still off.
-  await page.getByTestId("site-nav").getByRole("link", { name: "Work", exact: true }).hover();
+  await page.getByTestId("site-nav").getByRole("link", { name: "Projects", exact: true }).hover();
   await page.getByTestId("hero-cv").hover();
   await page.mouse.click(5, 400);
   await page.waitForTimeout(500);
@@ -123,7 +124,7 @@ test("CV download links exist @mobile", async ({ page }) => {
 
 test("contact shows the cal.com embed or the fallback link", async ({ page }) => {
   await page.goto("/#contact");
-  await expect(page.getByTestId("cal-fallback")).toHaveAttribute("href", "https://cal.com/chanitha");
+  await expect(page.getByTestId("cal-fallback")).toHaveAttribute("href", "https://cal.com/chanitha/30min");
   await page.getByRole("button", { name: /Book a 30-minute call/ }).click();
   const embed = page.locator("iframe[src*='cal.com']");
   // Either is acceptable: the live embed, or the plain link if cal.com cannot load.

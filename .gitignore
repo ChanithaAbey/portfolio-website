@@ -43,3 +43,6 @@ references/
 public/fonts/ruigslay/*.ttf
 public/fonts/ruigslay/*.otf
 public/fonts/ruigslay/4. Item Description.txt
+
+# Throwaway dev scripts
+scripts/.*.tmp.mjs
