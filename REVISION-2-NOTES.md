@@ -218,3 +218,25 @@ Your change to the brief: Experience is now a neutral ground, not blue. The orde
 
   No long tasks. The cold pass has three slow frames (about 190, 140 and 67 ms) in whichever theme runs first in a new browser, and none in the second, so they are the browser's one-time GPU warm-up seen in steps 5 to 7, not this scene. I will look at warming them up front in step 9.
 
+#### The band between Experience and Skills
+
+- **What it is.** Piranesi's view of the Forum with the Temple of Saturn (the `temple-band` engraving) runs full-bleed between two heavy black rules (cobalt at night), and pans sideways as it passes. A black label tab hangs from its lower rule ("The Temple of Saturn, after Piranesi") with a key to two numbered dots on the engraving: the temple's portico and the Arch of Septimius Severus, as on the reference's theatre band. With Experience and Skills on the same ground, the heavy rules and the full-bleed engraving are what separate them.
+- **Smoothness.** The panning layer is only as tall as the strip that shows; the engraving is cropped by the mask's size and position. A layer three times taller would have to be rasterised whole.
+
+#### Skills: Hephaestus
+
+- **Ground.** Neutral, as you asked, with the forge in it: the paper darkens a little towards the edges and a warm light rises from the bench (cobalt at night). Thorvaldsen's Vulcan stands on the left, cut off by the frame, with Cornelis Bos's engraved Forge of Vulcan faint behind the bench.
+- **The bench is an anvil.** The five groups stand on one long black rule, which is the anvil's face; its horn and foot hang below the rule's right end. Each group is a short column: a plate rule, an uppercase heading and the skills as plain text with thin dots. On hover the plate heats up and the heading glows like hot metal (orange by day; pale blue with a cobalt glow at night).
+- **Embers.** 34 sparks rise from the bench in CSS (transform and opacity only), and pause when Skills is off screen. Under reduced motion they stand still. Orange is the one warm colour on the page: I kept it to the sparks and the hover glow, where the brief asks for hot metal.
+- **Certifications** are one quiet mono line each, under the bench.
+- **Two things simplified for smoothness.** The first measurement had a 370 ms stall on first sight. A trace put it in the GPU process: one raster pass that took 390 ms the first time it met two things together, the forge engraving faded by a second mask inside its own, and embers each drawn with a gradient and a blurred glow. Now the forge's fade is baked into its own mask file (`node scripts/make-forge-soft.mjs` writes `public/images/art/forge-soft-ink.webp`, 110 KB), and each ember is a plain solid dot. The stall is gone, and the look is the same at the size they show.
+- **Frame rate** (from the end of Experience through Skills):
+
+  | Pass | Day | Night |
+  | --- | --- | --- |
+  | Cold (first theme in a fresh browser) | 59.1 fps | 59.1 fps |
+  | Cold (second theme) | 59.4 fps | 59.4 fps |
+  | Warm | 59.7 fps | 60 fps |
+
+  No long tasks. The one slow frame left (50 ms, at the very end) comes from the old Contact section's calendar starting to load. I deal with it in Contact.
+

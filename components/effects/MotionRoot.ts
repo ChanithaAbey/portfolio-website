@@ -19,6 +19,7 @@
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
  *   Projects ........................ the labyrinth runs itself (LabyrinthStage, lib/labyrinth.ts)
  *   Experience ...................... Apollo's arrival, the turning sun, the pinned roles (voyage-motion.ts)
+ *   Skills .......................... the panorama band's pan, embers on while on screen (skills-motion.ts)
  *   Reveals [data-reveal] ........... 12 px fade-up on entry
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
@@ -32,6 +33,7 @@ import { GSAP_EASE, prefersReducedMotion, scrambleText } from "@/lib/motion";
 import { setupHero } from "./hero-motion";
 import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
+import { setupSkills } from "./skills-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -275,11 +277,13 @@ export function startMotion() {
   let stopAbout = () => {};
   let stopFeats = () => {};
   let stopVoyage = () => {};
+  let stopSkills = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
     stopAbout = setupAbout();
     stopFeats = setupFeats();
     stopVoyage = setupVoyage();
+    stopSkills = setupSkills();
     setupParallax();
     setupMeander();
     setupReveals();
@@ -300,6 +304,7 @@ export function startMotion() {
       stopAbout();
       stopFeats();
       stopVoyage();
+      stopSkills();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -312,6 +317,7 @@ export function startMotion() {
     stopAbout();
     stopFeats();
     stopVoyage();
+    stopSkills();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

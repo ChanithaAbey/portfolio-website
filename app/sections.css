@@ -1739,8 +1739,9 @@
     }
     html[data-js] .voy-apollo-art {
       height: 100%;
-      -webkit-mask-image: linear-gradient(#000 62%, transparent 86%);
-      mask-image: linear-gradient(#000 62%, transparent 86%);
+      /* Faded out before the frame's lower edge, so he is never cut off. */
+      -webkit-mask-image: linear-gradient(#000 52%, transparent 73%);
+      mask-image: linear-gradient(#000 52%, transparent 73%);
     }
     html[data-js] .voy-sun {
       width: 92%;
@@ -1806,31 +1807,337 @@
   }
 
   /* ------------------------------------------------------------------
-     V. Instruments
+     V. Skills: Hephaestus (BRIEF-v2 section 10.3), on the neutral ground
+     it shares with Experience. The panorama band at its head separates them.
      ------------------------------------------------------------------ */
-  .skills-grid {
-    grid-template-columns: 1fr;
+  .skills {
+    --ember: #e2662a;
+    --ember-glow: rgb(255 120 40 / 0.55);
+    --hot: #b4431a; /* hot-metal text on paper: 5.2:1 on marble */
+    --forge-shade: rgb(11 12 16 / 0.16);
+    --forge-warm: rgb(226 102 42 / 0.1);
+    position: relative;
+    z-index: 2;
+    padding-block: 0 clamp(120px, 22svh, 220px);
+    overflow: clip;
   }
-  @media (min-width: 640px) {
-    .skills-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
+  [data-theme="night"] .skills {
+    --ember: #a9b9f2;
+    --ember-glow: rgb(87 112 220 / 0.7);
+    --hot: #c9d8ff;
+    --forge-shade: rgb(0 0 0 / 0.35);
+    --forge-warm: rgb(55 82 190 / 0.18);
   }
-  @media (min-width: 1024px) {
-    .skills-grid {
-      grid-template-columns: 1.15fr 1fr 1fr;
-    }
+
+  /* The band: Piranesi's Forum, engraved full-bleed between two heavy rules. */
+  .panorama {
+    position: relative;
+    z-index: 1;
+    border-block: 10px solid var(--tab-bg);
+    box-shadow: 0 0 0 1px var(--bg), 0 -16px 0 -9px var(--tab-bg), 0 16px 0 -9px var(--tab-bg);
+    margin-block: 7px 0;
   }
-  .skills-cell {
-    padding: 28px;
-    background: var(--bg);
+  .panorama-plate {
+    position: relative;
+    height: clamp(240px, 40svh, 420px);
+    overflow: hidden;
   }
-  .skills-list {
+  /* Wider than the screen, so it can pan sideways as it passes, but only as
+     tall as the strip that shows: the engraving is cropped by the mask's
+     size and position, so the moving layer stays small. */
+  .panorama-pan {
+    --hi: calc(max(150vw, 1500px) * 0.5421); /* the engraving's height at this width */
+    --crop: 0.38; /* which part of the height shows: 0 the top, 1 the bottom */
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: max(150vw, 1500px);
+    height: 100%;
+  }
+  .panorama-art {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .panorama .panorama-art.art-engraving .art-top {
+    -webkit-mask-size: 100% auto;
+    mask-size: 100% auto;
+    -webkit-mask-position: 0 calc(var(--crop) * 100%);
+    mask-position: 0 calc(var(--crop) * 100%);
+  }
+  /* A dot at a fraction --yi of the engraving's height, through the crop. */
+  .panorama-dot {
+    top: calc(var(--yi) * var(--hi) - (var(--hi) - 100%) * var(--crop));
+  }
+  /* The label tab hangs from the band's lower rule, the key beside it. */
+  .panorama-legend {
+    position: absolute;
+    left: var(--margin);
+    top: calc(100% + 10px);
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
-    font-size: 0.9375rem;
+    align-items: center;
+    gap: 6px 16px;
   }
+  .panorama-tab {
+    padding: 8px 14px;
+    background: var(--tab-bg);
+    color: var(--tab-text);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .panorama-key {
+    display: none;
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    color: var(--meta);
+  }
+  .panorama-key span {
+    display: inline-grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-inline: 8px 4px;
+    border-radius: 50%;
+    background: var(--dot);
+    color: var(--dot-text);
+    font-size: 0.5625rem;
+  }
+  .panorama-key span:first-child {
+    margin-left: 0;
+  }
+  @media (min-width: 900px) {
+    .panorama-key {
+      display: block;
+    }
+  }
+
+  /* The forge. */
+  .skills-scene {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(96px, 14svh, 150px) var(--margin) 0;
+  }
+  .skills-air {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    /* The paper darkens towards the edges, with a warm light at the anvil. */
+    background:
+      radial-gradient(ellipse 55% 45% at 62% 88%, var(--forge-warm), transparent 75%),
+      radial-gradient(ellipse 80% 75% at 55% 55%, transparent 55%, var(--forge-shade) 100%);
+  }
+  /* Bos's smithy, faint behind the bench. Its edges are faded in the file
+     itself: one mask, not two nested, which cost a long first GPU raster. */
+  .skills-forge {
+    position: absolute;
+    left: 50%;
+    top: 14%;
+    width: min(96vw, 1400px);
+    aspect-ratio: 1200 / 406;
+    translate: -50% 0;
+    opacity: 0.14;
+    background-color: var(--engraving);
+  }
+  html:not([data-js]) .skills-forge,
+  .skills-scene.is-near .skills-forge {
+    -webkit-mask: url("/images/art/forge-soft-ink.webp") center / contain no-repeat;
+    mask: url("/images/art/forge-soft-ink.webp") center / contain no-repeat;
+  }
+  html[data-js] .skills-scene:not(.is-near) .skills-forge {
+    background-color: transparent;
+  }
+  .skills-embers {
+    position: absolute;
+    left: 30%;
+    right: 2%;
+    bottom: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  /* Plain sparks: a solid dot each. A gradient or a blurred glow on every
+     moving ember cost a long first GPU raster. */
+  .ember {
+    position: absolute;
+    left: var(--x);
+    bottom: 6%;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--ember);
+    opacity: 0;
+    animation: ember-rise var(--dur) linear var(--delay) infinite;
+  }
+  @keyframes ember-rise {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.8;
+    }
+    100% {
+      transform: translate3d(var(--drift), calc(-1 * var(--rise)), 0) scale(0.4);
+      opacity: 0;
+    }
+  }
+  /* Off screen the embers rest (the motion layer marks the scene live). */
+  html[data-js] .skills:not(.is-live) .ember {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ember {
+      animation: none;
+      opacity: 0.7;
+      transform: translate3d(calc(var(--drift) * 0.4), calc(-0.4 * var(--rise)), 0);
+    }
+  }
+
+  .skills-vulcan {
+    position: relative;
+    width: min(300px, 62%);
+    margin: 0 auto 24px;
+    -webkit-mask-image: linear-gradient(#000 72%, transparent);
+    mask-image: linear-gradient(#000 72%, transparent);
+  }
+  .skills-body {
+    position: relative;
+    z-index: 1;
+  }
+  .skills-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    color: var(--display);
+  }
+  .skills-bench {
+    margin-top: clamp(40px, 6svh, 64px);
+  }
+  .skills-tools {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 36px 28px;
+    align-items: end;
+  }
+  .skills-tool {
+    position: relative;
+    padding-top: 14px;
+    border-top: 2px solid var(--text);
+    transition: border-color 0.35s var(--ease);
+  }
+  /* The plate's top edge heats up on hover. */
+  .skills-tool::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -2px;
+    height: 2px;
+    background: var(--ember);
+    box-shadow: 0 0 12px 2px var(--ember-glow);
+    opacity: 0;
+    transition: opacity 0.35s var(--ease);
+  }
+  .skills-tool-name {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.35s var(--ease), text-shadow 0.35s var(--ease);
+  }
+  .skills-items {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    transition: color 0.35s var(--ease);
+  }
+  .skills-items > li {
+    display: inline;
+  }
+  .skills-items > li:not(:last-child)::after {
+    content: "\00B7";
+    margin-inline: 0.45em;
+    color: var(--meta);
+  }
+  @media (hover: hover) {
+    .skills-tool:hover::before {
+      opacity: 1;
+    }
+    .skills-tool:hover .skills-tool-name {
+      color: var(--hot);
+      text-shadow: 0 0 14px var(--ember-glow);
+    }
+  }
+  /* The bench is a long anvil: the rule is its face, and its horn, waist
+     and foot hang below the rule's right end. The tools stand on it. */
+  .skills-line {
+    --anvil-w: clamp(130px, 14vw, 210px);
+    position: relative;
+    height: 6px;
+    margin-top: 28px;
+    margin-bottom: calc(var(--anvil-w) * 0.38);
+    margin-right: calc(var(--anvil-w) * 0.08);
+    background: var(--text);
+  }
+  .skills-anvil {
+    position: absolute;
+    right: calc(var(--anvil-w) * -0.08);
+    /* The face of the drawing (y 16 of 92) meets the rule's top. */
+    top: calc(var(--anvil-w) * -0.08);
+    width: var(--anvil-w);
+    height: auto;
+    fill: var(--text);
+  }
+  .skills-certs {
+    display: grid;
+    gap: 6px;
+    margin-top: clamp(44px, 6svh, 64px);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    color: var(--meta);
+  }
+
+  @media (min-width: 1000px) {
+    .skills-scene {
+      min-height: 100svh;
+    }
+    .skills-vulcan {
+      position: absolute;
+      z-index: 0;
+      left: max(0px, calc(50vw - 720px));
+      bottom: calc(-1 * clamp(120px, 22svh, 220px) - 6svh);
+      height: min(108svh, 1020px);
+      width: auto;
+      aspect-ratio: 460 / 990;
+      margin: 0;
+      -webkit-mask-image: linear-gradient(#000 70%, transparent 92%);
+      mask-image: linear-gradient(#000 70%, transparent 92%);
+    }
+    .skills-vulcan .art {
+      height: 100%;
+    }
+    .skills-body {
+      margin-left: clamp(300px, 31vw, 470px);
+      max-width: 1000px;
+    }
+    .skills-tools {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 28px;
+    }
+    .skills-line {
+      margin-left: -6vw;
+    }
+  }
+
   /* ------------------------------------------------------------------
      VI. Wings
      ------------------------------------------------------------------ */
