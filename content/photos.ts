@@ -1,43 +1,60 @@
-// Personal photo manifest (BRIEF 9.5). Photos are proof, never decoration.
-// Only entries with `consent: true` render. Chanitha sets consent after checking with
-// anyone clearly identifiable in the shot. Missing files are skipped silently.
+// Personal photo manifest (BRIEF-v2 section 9). Photos render in muted colour with grain,
+// never dithered, never wider than 420 px (screenshots 360 px). Chanitha has given consent
+// for every photo listed here to be used publicly. Missing files are skipped silently.
 // See public/images/SORTING.md for how each file was identified.
 
-export type PhotoSection = "origin" | "feats" | "work" | "experience";
+export type PhotoSection = "about" | "feats" | "work" | "experience";
 
 export type Photo = {
   id: string;
-  /** Source file under /public. Duotone variants are generated from it. */
+  /** Source file under /public. The colour variant is generated from it. */
   file: string;
   width: number;
   height: number;
   section: PhotoSection;
-  /** Mono FIG caption body (after "FIG. nn / "). Facts from the brief or visible in the image only. */
+  /** Short caption. Facts from the brief or visible in the image only. */
   caption: string;
   alt: string;
   consent: boolean;
+  /** colour (default): muted colour with grain. duotone: also writes cobalt Day and Night variants. */
+  treatment?: "colour" | "duotone";
+  /** A product screenshot: capped at 360 px instead of 420 px. */
+  screenshot?: boolean;
 };
 
 export const photos: Photo[] = [
+  // About
   {
     id: "portrait",
     file: "/images/portrait.jpg",
     width: 1320,
     height: 1301,
-    section: "origin",
+    section: "about",
     caption: "Chanitha Abeygunawardena",
     alt: "Chanitha, smiling, head and shoulders, in a dark shirt against a white wall.",
-    consent: false,
+    consent: true,
   },
+  {
+    id: "portrait-suit",
+    file: "/images/portrait-suit.jpg",
+    width: 516,
+    height: 516,
+    section: "about",
+    caption: "Chanitha Abeygunawardena",
+    alt: "Chanitha in a suit, head and shoulders.",
+    consent: true,
+  },
+
+  // Achievements
   {
     id: "seamo-stage-2020",
     file: "/images/seamo-stage-2020.jpg",
     width: 1280,
     height: 917,
     section: "feats",
-    caption: "SEAMO 2020, bronze award winners",
+    caption: "SEAMO X, bronze award winners on stage",
     alt: "Students on a stage under a screen reading SEAMO X Bronze Award Winners, one holding the Sri Lankan flag.",
-    consent: false,
+    consent: true,
   },
   {
     id: "seamo-medal",
@@ -45,9 +62,49 @@ export const photos: Photo[] = [
     width: 600,
     height: 800,
     section: "feats",
-    caption: "SEAMO 2020, bronze medal",
+    caption: "SEAMO bronze medal",
     alt: "Close-up of a bronze Southeast Asian Mathematical Olympiad medal with a lightning-bolt rim.",
-    consent: false,
+    consent: true,
+  },
+  {
+    id: "seamo-certificates",
+    file: "/images/seamo-certificates.jpg",
+    width: 1280,
+    height: 959,
+    section: "feats",
+    caption: "SEAMO certificate and medals",
+    alt: "A framed SEAMO bronze certificate beside two SEAMO medals, one on a SEAMO X ribbon.",
+    consent: true,
+  },
+  {
+    id: "seamo-certificate-single",
+    file: "/images/seamo-certificate-single.jpg",
+    width: 1280,
+    height: 993,
+    section: "feats",
+    caption: "SEAMO bronze certificate",
+    alt: "A framed SEAMO bronze certificate with one medal.",
+    consent: true,
+  },
+  {
+    id: "seamo-merit-certificate",
+    file: "/images/seamo-merit-certificate.jpg",
+    width: 1163,
+    height: 780,
+    section: "feats",
+    caption: "SEAMO X Merit Award",
+    alt: "A SEAMO X Merit Award certificate with its medal.",
+    consent: true,
+  },
+  {
+    id: "ieeextreme-team",
+    file: "/images/ieeextreme-team.jpg",
+    width: 1280,
+    height: 960,
+    section: "feats",
+    caption: "Team CipherX at the IIT Excellence Awards 2025",
+    alt: "Three students holding certificates and a trophy in front of the IIT Excellence Awards backdrop.",
+    consent: true,
   },
   {
     id: "ieeextreme-award",
@@ -55,9 +112,30 @@ export const photos: Photo[] = [
     width: 480,
     height: 853,
     section: "feats",
-    caption: "IIT Excellence Award 2025, IEEEXtreme 18.0, Sri Lanka Rank 1",
+    caption: "IEEEXtreme 18.0, Sri Lanka Rank 1",
     alt: "A glass IIT Excellence Awards trophy on a table beside a certificate reading IEEEXtreme 18.0, Sri Lanka Rank 1.",
-    consent: false,
+    consent: true,
+  },
+  {
+    id: "ieeextreme-certificate",
+    file: "/images/ieeextreme-certificate.jpg",
+    width: 569,
+    height: 800,
+    section: "feats",
+    caption: "IIT Excellence Award 2025 certificate",
+    alt: "Certificate of the IIT Excellence Award 2025 for IEEEXtreme 18.0, Sri Lanka Rank 1.",
+    consent: true,
+  },
+  {
+    id: "ieeextreme-ranking",
+    file: "/images/ieeextreme-ranking.png",
+    width: 1280,
+    height: 480,
+    section: "feats",
+    caption: "IEEEXtreme 18.0 ranking, Sri Lanka",
+    alt: "Ranking table with team CipherX of the Informatics Institute of Technology in first place.",
+    consent: true,
+    screenshot: true,
   },
   {
     id: "cursor-team",
@@ -65,9 +143,39 @@ export const photos: Photo[] = [
     width: 1280,
     height: 852,
     section: "feats",
-    caption: "Cursor Colombo 24H Buildathon, Beyond Presence Track",
+    caption: "Cursor Colombo 24H Buildathon, Best use of Beyond Presence",
     alt: "The Opti5 Labs team on stage at the Cursor Colombo 24H Buildathon holding a Best use of Beyond Presence prize cheque.",
-    consent: false,
+    consent: true,
+  },
+  {
+    id: "cursor-judges",
+    file: "/images/cursor-judges.jpg",
+    width: 1280,
+    height: 852,
+    section: "feats",
+    caption: "Pitching to the judges",
+    alt: "A presenter showing a laptop to a table of judges at the Cursor Colombo buildathon.",
+    consent: true,
+  },
+  {
+    id: "cursor-medal",
+    file: "/images/cursor-medal.jpg",
+    width: 800,
+    height: 1200,
+    section: "feats",
+    caption: "Cursor Colombo medals",
+    alt: "Three gold medals reading Cursor Colombo 24H Buildathon, Best use of Beyond Presence.",
+    consent: true,
+  },
+  {
+    id: "cursor-hall",
+    file: "/images/cursor-hall.jpg",
+    width: 1280,
+    height: 852,
+    section: "feats",
+    caption: "Cursor Colombo 24H Buildathon",
+    alt: "Wide view of the Cursor Colombo buildathon hall, teams working at long tables.",
+    consent: true,
   },
   {
     id: "iit-excellence-2026",
@@ -77,39 +185,37 @@ export const photos: Photo[] = [
     section: "feats",
     caption: "IIT Excellence Award 2026, National Gold",
     alt: "Chanitha in a suit holding an IIT Excellence Awards certificate and a glass trophy in a hotel corridor.",
-    consent: false,
+    consent: true,
   },
   {
-    id: "edexcel-ceremony",
-    file: "/images/edexcel-ceremony.jpg",
-    width: 1280,
-    height: 929,
+    id: "iit-excellence-2026-stage",
+    file: "/images/iit-excellence-2026-stage.jpg",
+    width: 1600,
+    height: 1066,
     section: "feats",
-    // TODO(chanitha): confirm the event; it was identified from the original file name.
-    caption: "Academic distinction award ceremony",
-    alt: "Chanitha on stage receiving a certificate from a presenter in a red academic gown.",
-    consent: false,
+    caption: "IIT Excellence Awards 2026, National Category Gold",
+    alt: "Five people on stage at the IIT Excellence Awards 2026 under a screen reading Student Competitions, National Category Gold.",
+    consent: true,
   },
   {
-    id: "trophies",
-    // TODO(chanitha): supply public/images/trophies.jpg (trophies and certificates shelf).
-    file: "/images/trophies.jpg",
-    width: 1280,
-    height: 960,
+    id: "iit-excellence-2026-certificates",
+    file: "/images/iit-excellence-2026-certificates.jpg",
+    width: 720,
+    height: 1280,
     section: "feats",
-    caption: "Trophies and certificates",
-    alt: "A shelf of trophies, medals and framed certificates.",
-    consent: false,
+    caption: "Competition Awards 2026, Undergraduate, Gold",
+    alt: "A hand holding an Excellence Awards trophy over Competition Awards 2026 Gold certificates.",
+    consent: true,
   },
   {
-    id: "cursor-pitch",
-    file: "/images/cursor-pitch.jpg",
+    id: "iit-excellence-trophies",
+    file: "/images/iit-excellence-trophies.jpg",
     width: 1280,
-    height: 852,
-    section: "work",
-    caption: "Demo on the Cursor Colombo 24H Buildathon stage",
-    alt: "Two presenters on the Cursor Colombo Buildathon stage with a photorealistic avatar on the large screen behind them.",
-    consent: false,
+    height: 1024,
+    section: "feats",
+    caption: "Two IIT Excellence Award trophies",
+    alt: "Two glass IIT Excellence Award trophies held up against a wall.",
+    consent: true,
   },
   {
     id: "iit-excellence-2026-team",
@@ -119,7 +225,51 @@ export const photos: Photo[] = [
     section: "work",
     caption: "IIT Excellence Awards 2026",
     alt: "Three students in suits holding Excellence Awards certificates and a trophy.",
-    consent: false,
+    consent: true,
+  },
+  {
+    id: "edexcel-ceremony",
+    file: "/images/edexcel-ceremony.jpg",
+    width: 1280,
+    height: 929,
+    section: "feats",
+    caption: "Academic distinction award ceremony",
+    alt: "Chanitha on stage receiving a certificate from a presenter in a red academic gown.",
+    consent: true,
+  },
+  {
+    id: "optilearn-translate",
+    file: "/images/projects/optilearn.jpg",
+    width: 1280,
+    height: 719,
+    section: "feats",
+    caption: "OptiLearn, Translate and Learn",
+    alt: "OptiLearn screen with English text, an AI tutor answer and a Tamil translation.",
+    consent: true,
+    screenshot: true,
+  },
+  {
+    id: "optilearn-connect",
+    file: "/images/projects/optilearn-2.jpg",
+    width: 1280,
+    height: 719,
+    section: "feats",
+    caption: "OptiLearn, connecting students on the local network",
+    alt: "OptiLearn teacher dashboard with a QR code and a local network address for students to join.",
+    consent: true,
+    screenshot: true,
+  },
+
+  // Projects
+  {
+    id: "cursor-pitch",
+    file: "/images/cursor-pitch.jpg",
+    width: 1280,
+    height: 852,
+    section: "work",
+    caption: "Demo on the Cursor Colombo 24H Buildathon stage",
+    alt: "Two presenters on the Cursor Colombo Buildathon stage with a photorealistic avatar on the large screen behind them.",
+    consent: true,
   },
   {
     id: "yarnos-mas",
@@ -129,7 +279,7 @@ export const photos: Photo[] = [
     section: "work",
     caption: "Discovery visit, MAS Holdings (Unichela)",
     alt: "Five team members standing in front of a Unichela, MAS Intimates sign.",
-    consent: false,
+    consent: true,
   },
   {
     id: "yarnos-velona",
@@ -137,20 +287,41 @@ export const photos: Photo[] = [
     width: 1280,
     height: 960,
     section: "work",
-    // TODO(chanitha): confirm; identified from the original file name.
-    caption: "Meeting with Velona Group and Threadworks leadership",
+    caption: "YarnOS meeting with a manufacturing team",
     alt: "Seven people standing behind a meeting-room table set with coffee cups and notebooks.",
-    consent: false,
+    consent: true,
   },
+  {
+    id: "infotel-stand",
+    file: "/images/infotel-stand.jpg",
+    width: 1280,
+    height: 854,
+    section: "work",
+    caption: "YarnOS at INFOTEL 2026",
+    alt: "Five people in black shirts with exhibitor lanyards at an IIT stand.",
+    consent: true,
+  },
+  {
+    id: "infotel-badge",
+    file: "/images/infotel-badge.jpg",
+    width: 720,
+    height: 1280,
+    section: "work",
+    caption: "INFOTEL 2026 exhibitor badge",
+    alt: "A hand holding an INFOTEL 2026 Exhibitor badge in front of a YarnOS dashboard.",
+    consent: true,
+  },
+
+  // Experience
   {
     id: "hacksphere-team",
     file: "/images/hacksphere-team.jpg",
     width: 1280,
     height: 959,
     section: "experience",
-    caption: "HackSphere'26",
+    caption: "HackSphere'26 organisers",
     alt: "Four organisers in front of a backdrop with Sysco LABS, IIT and IEEEXtreme logos.",
-    consent: false,
+    consent: true,
   },
   {
     id: "micromaze-bots",
@@ -160,7 +331,17 @@ export const photos: Photo[] = [
     section: "experience",
     caption: "MicroMaze 3.0, competition robots",
     alt: "Small maze-solving robots lined up on a table in front of a maze.",
-    consent: false,
+    consent: true,
+  },
+  {
+    id: "micromaze-group",
+    file: "/images/micromaze-group.jpg",
+    width: 1280,
+    height: 539,
+    section: "experience",
+    caption: "MicroMaze 3.0",
+    alt: "Large group photo of MicroMaze 3.0 participants and organisers.",
+    consent: true,
   },
   {
     id: "ieee-speech",
@@ -170,6 +351,46 @@ export const photos: Photo[] = [
     section: "experience",
     caption: "Speaking at Vertex",
     alt: "Chanitha speaking at a lectern microphone in front of an Informatics Institute of Technology backdrop.",
-    consent: false,
+    consent: true,
+  },
+  {
+    id: "vertex-group",
+    file: "/images/vertex-group.jpg",
+    width: 1280,
+    height: 884,
+    section: "experience",
+    caption: "Vertex",
+    alt: "Large group photo in a hotel ballroom in front of IIT banners.",
+    consent: true,
+  },
+  {
+    id: "ras-team",
+    file: "/images/ras-team.jpg",
+    width: 1280,
+    height: 1047,
+    section: "experience",
+    caption: "IEEE RAS team",
+    alt: "Nine people in front of a sponsor wall.",
+    consent: true,
+  },
+  {
+    id: "ras-robot",
+    file: "/images/ras-robot.jpg",
+    width: 629,
+    height: 800,
+    section: "experience",
+    caption: "A competition robot",
+    alt: "A wheeled robot with an arm and ultrasonic sensors on a wooden floor.",
+    consent: true,
+  },
+  {
+    id: "techtrek-workshop",
+    file: "/images/techtrek-workshop.jpg",
+    width: 600,
+    height: 800,
+    section: "experience",
+    caption: "TechTrek 3.0, Workshop 08",
+    alt: "TechTrek 3.0 Workshop 08 post with a group photo of the workshop.",
+    consent: true,
   },
 ];

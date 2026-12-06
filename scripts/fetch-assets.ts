@@ -1,179 +1,237 @@
 /**
- * Fetch public-domain museum art from The Met Collection API (BRIEF 9.1).
+ * Fetch public-domain and CC0 artwork (BRIEF-v2 section 9).
  *
- *   pnpm assets:fetch                 download every pick in scripts/asset-picks.json
- *   pnpm assets:fetch --search "Nike" write a labelled contact sheet of candidates to .cache/search/
+ *   pnpm assets:fetch            download every pick in scripts/asset-picks.json
+ *   pnpm assets:fetch athena     only the named keys
  *
- * Only objects with isPublicDomain === true are accepted. Each download records
- * title, artistDisplayName, objectDate, objectURL and creditLine in
- * content/credits.json and the object id in content/assets.manifest.json.
+ * Sources, each checked per object before anything is downloaded:
+ *   met      The Met Open Access         isPublicDomain === true
+ *   commons  Wikimedia Commons           LicenseShortName is Public domain, PDM or CC0
+ *   cma      Cleveland Museum of Art     share_license_status === "CC0"
+ *   aic      Art Institute of Chicago    is_public_domain === true
  *
- * Note: /public/collection/v1/search was retired on 2026-10-01; v1.1/search is
- * paginated with offset and limit.
+ * Working copies go to assets-src/art/{key}.jpg (long side capped by the pick's
+ * `srcMax`, default 2400 px). Every accepted object is written to
+ * content/credits.json with its title, artist, date, link and licence.
+ *
+ * Note: The Met's /v1/search was retired on 2026-10-01; discovery uses
+ * /v1.1/search (paginated). Object lookups still use /v1/objects/{id}.
  */
 import fs from "node:fs";
 import path from "node:path";
-import sharp, { type OverlayOptions } from "sharp";
+import sharp from "sharp";
 
-const API = "https://collectionapi.metmuseum.org/public/collection";
 const ROOT = process.cwd();
-const SRC_DIR = path.join(ROOT, "assets-src", "met");
-const CACHE = path.join(ROOT, ".cache", "search");
+const SRC_DIR = path.join(ROOT, "assets-src", "art");
 const PICKS = path.join(ROOT, "scripts", "asset-picks.json");
 const CREDITS = path.join(ROOT, "content", "credits.json");
-const MANIFEST = path.join(ROOT, "content", "assets.manifest.json");
 
-type MetObject = {
-  objectID: number;
-  isPublicDomain: boolean;
-  primaryImage: string;
-  primaryImageSmall: string;
-  title: string;
-  artistDisplayName: string;
-  objectDate: string;
-  objectURL: string;
-  creditLine: string;
-  classification?: string;
-};
+export type Source = "met" | "commons" | "cma" | "aic";
 
 export type Pick = {
   key: string;
-  objectID: number;
-  kind: "statue" | "engraving";
+  source: Source;
+  /** Met/CMA/AIC object id, or a Commons file title ("File:...jpg"). */
+  id: number | string;
+  kind: "statue" | "artefact" | "engraving" | "cloud" | "silhouette";
   alt: string;
-  /** Display width in CSS px; dithers use 2 px cells, so width / 2 cells across. */
-  width: number;
-  /** Crop as fractions of the source: [left, top, width, height]. */
-  crop?: [number, number, number, number];
-  /** Flood-fill the studio background away before dithering. */
-  cutout?: boolean;
-  /** Tone curve before dithering; below 1 lifts dark bronzes. */
-  gamma?: number;
+  /** Long side of the working copy. */
+  srcMax?: number;
+  /** Met only: use additionalImages[n] instead of the primary image. */
+  image?: number;
+  /** Credit overrides, for Commons photos whose metadata names the file and photographer rather than the work. */
+  title?: string;
+  artist?: string;
+  date?: string;
+  [k: string]: unknown;
 };
 
-/** The site bans en and em dashes; museum date ranges keep a plain hyphen. */
-const clean = (t: string) => (t ?? "").replace(/s*[–—]s*/g, "-").trim();
+export type Credit = {
+  key: string;
+  source: Source;
+  id: number | string;
+  title: string;
+  artist: string;
+  date: string;
+  url: string;
+  credit: string;
+  licence: string;
+};
 
+type Found = { image: string; credit: Omit<Credit, "key" | "source" | "id"> };
+
+const UA = { "User-Agent": "portfolio-asset-script/2.0 (open-access image pipeline)" };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** The site bans en and em dashes; museum date ranges keep a plain hyphen. */
+const clean = (t: unknown) =>
+  String(t ?? "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/\s*[–—]\s*/g, "-")
+    .replace(/\s+/g, " ")
+    .trim();
 
-async function getJSON<T>(url: string, tries = 3): Promise<T> {
+async function getJSON<T>(url: string, tries = 4): Promise<T> {
+  let last = "";
   for (let i = 0; i < tries; i++) {
-    const res = await fetch(url, { headers: { "User-Agent": "portfolio-asset-script" } });
+    const res = await fetch(url, { headers: UA });
     if (res.ok) return (await res.json()) as T;
-    await sleep(600 * (i + 1));
+    last = `${res.status}`;
+    await sleep(800 * (i + 1));
   }
-  throw new Error(`GET ${url} failed`);
-}
-
-async function getObject(id: number) {
-  return getJSON<MetObject>(`${API}/v1/objects/${id}`);
+  throw new Error(`GET ${url} failed (${last})`);
 }
 
 async function download(url: string): Promise<Buffer> {
-  const res = await fetch(url, { headers: { "User-Agent": "portfolio-asset-script" } });
-  if (!res.ok) throw new Error(`download ${url}: ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
+  for (let i = 0; i < 4; i++) {
+    const res = await fetch(url, { headers: UA });
+    if (res.ok) return Buffer.from(await res.arrayBuffer());
+    await sleep(1000 * (i + 1));
+  }
+  throw new Error(`download ${url} failed`);
 }
 
-async function search(term: string, limit = 24) {
-  fs.mkdirSync(CACHE, { recursive: true });
-  const q = encodeURIComponent(term);
-  const r = await getJSON<{ total: number; objectIDs: number[] | null }>(
-    `${API}/v1.1/search?hasImages=true&q=${q}&limit=${limit}&offset=0`,
-  );
-  const ids = r.objectIDs ?? [];
-  const found: MetObject[] = [];
-  for (const id of ids) {
-    try {
-      const o = await getObject(id);
-      if (o.isPublicDomain && o.primaryImageSmall) found.push(o);
-    } catch {}
-    await sleep(80);
-  }
-  // Contact sheet: 4 columns of 260 px tiles, labelled with the object id.
-  const tile = 260;
-  const cols = 4;
-  const rows = Math.ceil(found.length / cols) || 1;
-  const comps: OverlayOptions[] = [];
-  for (let i = 0; i < found.length; i++) {
-    const o = found[i];
-    try {
-      const buf = await download(o.primaryImageSmall);
-      const img = await sharp(buf).resize(tile, tile - 30, { fit: "contain", background: "#fff" }).png().toBuffer();
-      const x = (i % cols) * tile;
-      const y = Math.floor(i / cols) * tile;
-      comps.push({ input: img, left: x, top: y });
-      const label = Buffer.from(
-        `<svg width="${tile}" height="30"><rect width="100%" height="100%" fill="#000"/><text x="6" y="20" font-family="monospace" font-size="15" fill="#fff">${o.objectID}</text></svg>`,
-      );
-      comps.push({ input: label, left: x, top: y + tile - 30 });
-    } catch {}
-  }
-  const slug = term.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
-  await sharp({ create: { width: cols * tile, height: rows * tile, channels: 3, background: "#ddd" } })
-    .composite(comps)
-    .jpeg({ quality: 70 })
-    .toFile(path.join(CACHE, `${slug}.jpg`));
-  fs.writeFileSync(
-    path.join(CACHE, `${slug}.json`),
-    JSON.stringify(
-      found.map((o) => ({ id: o.objectID, title: o.title, artist: o.artistDisplayName, date: o.objectDate, cls: o.classification })),
-      null,
-      2,
-    ),
-  );
-  console.log(`${term}: ${found.length} public-domain results → .cache/search/${slug}.jpg`);
+async function met(p: Pick): Promise<Found | null> {
+  const o = await getJSON<Record<string, unknown>>(`https://collectionapi.metmuseum.org/public/collection/v1/objects/${p.id}`);
+  if (o.isPublicDomain !== true) return null;
+  const extra = (o.additionalImages as string[] | undefined) ?? [];
+  const image = p.image !== undefined ? extra[p.image] : (o.primaryImage as string) || (o.primaryImageSmall as string);
+  if (!image) return null;
+  return {
+    image,
+    credit: {
+      title: clean(o.title),
+      artist: clean(o.artistDisplayName),
+      date: clean(o.objectDate),
+      url: String(o.objectURL),
+      credit: clean(o.creditLine),
+      licence: "Public domain (The Met Open Access, CC0)",
+    },
+  };
 }
 
-async function fetchPicks() {
+const COMMONS_OK = /^(public domain|pd\b|pdm|cc0|cc-zero)/i;
+
+async function commons(p: Pick): Promise<Found | null> {
+  const q = new URLSearchParams({
+    action: "query",
+    format: "json",
+    titles: String(p.id),
+    prop: "imageinfo",
+    iiprop: "url|extmetadata|size",
+    iiurlwidth: String(p.srcMax ?? 2400),
+  });
+  const r = await getJSON<{ query: { pages: Record<string, { imageinfo?: Record<string, unknown>[] }> } }>(
+    `https://commons.wikimedia.org/w/api.php?${q}`,
+  );
+  const page = Object.values(r.query.pages)[0];
+  const ii = page?.imageinfo?.[0] as { url: string; thumburl?: string; width: number; descriptionurl: string; extmetadata: Record<string, { value: string }> } | undefined;
+  if (!ii) return null;
+  const m = ii.extmetadata ?? {};
+  const licence = clean(m.LicenseShortName?.value);
+  if (!COMMONS_OK.test(licence)) return null;
+  const want = p.srcMax ?? 2400;
+  return {
+    image: ii.width > want && ii.thumburl ? ii.thumburl : ii.url,
+    credit: {
+      title: clean(m.ObjectName?.value) || String(p.id).replace(/^File:/, "").replace(/\.\w+$/, ""),
+      artist: clean(m.Artist?.value).slice(0, 120),
+      // Commons dates can carry a Wikidata template ("1861date QS:P571,...") or a time of day.
+      date: clean(m.DateTimeOriginal?.value)
+        .replace(/date QS:.*$/, "")
+        .replace(/\s+\d{1,2}:\d{2}(:\d{2})?$/, "")
+        .trim()
+        .slice(0, 40),
+      url: ii.descriptionurl,
+      credit: clean(m.Credit?.value).slice(0, 160) || "Wikimedia Commons",
+      licence: `${licence} (Wikimedia Commons)`,
+    },
+  };
+}
+
+async function cma(p: Pick): Promise<Found | null> {
+  const r = await getJSON<{ data: Record<string, unknown> }>(`https://openaccess-api.clevelandart.org/api/artworks/${p.id}`);
+  const o = r.data;
+  if (o.share_license_status !== "CC0") return null;
+  const images = o.images as Record<string, { url: string }> | undefined;
+  const image = images?.print?.url ?? images?.web?.url;
+  if (!image) return null;
+  const creators = (o.creators as { description: string }[] | undefined) ?? [];
+  return {
+    image,
+    credit: {
+      title: clean(o.title),
+      artist: clean(creators[0]?.description),
+      date: clean(o.creation_date),
+      url: String(o.url),
+      credit: clean(o.creditline),
+      licence: "CC0 (Cleveland Museum of Art Open Access)",
+    },
+  };
+}
+
+async function aic(p: Pick): Promise<Found | null> {
+  const r = await getJSON<{ data: Record<string, unknown> }>(
+    `https://api.artic.edu/api/v1/artworks/${p.id}?fields=id,title,image_id,is_public_domain,date_display,artist_display,credit_line`,
+  );
+  const o = r.data;
+  if (o.is_public_domain !== true || !o.image_id) return null;
+  return {
+    image: `https://www.artic.edu/iiif/2/${o.image_id}/full/1686,/0/default.jpg`,
+    credit: {
+      title: clean(o.title),
+      artist: clean(o.artist_display).split("\n")[0],
+      date: clean(o.date_display),
+      url: `https://www.artic.edu/artworks/${o.id}`,
+      credit: clean(o.credit_line),
+      licence: "CC0 (Art Institute of Chicago)",
+    },
+  };
+}
+
+const lookup: Record<Source, (p: Pick) => Promise<Found | null>> = { met, commons, cma, aic };
+
+async function main() {
+  const only = new Set(process.argv.slice(2));
   const picks: Pick[] = JSON.parse(fs.readFileSync(PICKS, "utf8"));
   fs.mkdirSync(SRC_DIR, { recursive: true });
-  const credits: unknown[] = [];
-  const manifest: { assets: Record<string, unknown> } = fs.existsSync(MANIFEST)
-    ? JSON.parse(fs.readFileSync(MANIFEST, "utf8"))
-    : { assets: {} };
-  manifest.assets ??= {};
+  const previous: Credit[] = fs.existsSync(CREDITS) ? (JSON.parse(fs.readFileSync(CREDITS, "utf8")).credits ?? []) : [];
+  const credits: Credit[] = [];
 
   for (const p of picks) {
-    const o = await getObject(p.objectID);
-    if (!o.isPublicDomain) {
-      console.warn(`SKIP ${p.key}: object ${p.objectID} is not public domain`);
+    if (only.size && !only.has(p.key)) {
+      const prev = previous.find((c) => c.key === p.key);
+      if (prev) credits.push(prev);
+      continue;
+    }
+    const found = await lookup[p.source](p);
+    if (!found) {
+      console.warn(`SKIP ${p.key}: ${p.source} ${p.id} is not public domain or CC0, or has no image`);
       continue;
     }
     const out = path.join(SRC_DIR, `${p.key}.jpg`);
     if (!fs.existsSync(out)) {
-      const url = o.primaryImage || o.primaryImageSmall;
-      const buf = await download(url);
-      // Keep a 2000 px working copy: enough for every output, small enough for git.
-      await sharp(buf).rotate().resize({ width: 2000, height: 2000, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 88 }).toFile(out);
-      console.log(`downloaded ${p.key} (${p.objectID})`);
+      const buf = await download(found.image);
+      const max = p.srcMax ?? 2400;
+      await sharp(buf).rotate().resize({ width: max, height: max, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 88, mozjpeg: true }).toFile(out);
+      console.log(`downloaded ${p.key} (${p.source} ${p.id})`);
     }
-    credits.push({
-      key: p.key,
-      objectID: o.objectID,
-      title: clean(o.title),
-      artistDisplayName: clean(o.artistDisplayName),
-      objectDate: clean(o.objectDate),
-      objectURL: o.objectURL,
-      creditLine: clean(o.creditLine),
-      licence: "Public domain (The Met Open Access, CC0)",
-    });
-    const prev = (manifest.assets[p.key] as Record<string, unknown>) ?? {};
-    manifest.assets[p.key] = { ...prev, key: p.key, kind: p.kind, objectID: o.objectID, source: "met", alt: p.alt };
-    await sleep(150);
+    const over = { ...(p.title && { title: p.title }), ...(p.artist && { artist: p.artist }), ...(p.date && { date: p.date }) };
+    credits.push({ key: p.key, source: p.source, id: p.id, ...found.credit, ...over });
+    await sleep(250);
   }
-  fs.writeFileSync(CREDITS, JSON.stringify({ credits }, null, 2) + "\n");
-  fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n");
-  console.log(`credits: ${credits.length}`);
+  // Silhouettes are traced shapes; they share a source object with other picks, so list each object once.
+  const seen = new Set<string>();
+  const unique = credits.filter((c) => {
+    const k = `${c.source}:${c.id}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+  fs.writeFileSync(CREDITS, JSON.stringify({ credits: unique }, null, 2) + "\n");
+  console.log(`credits: ${unique.length}`);
 }
 
-const args = process.argv.slice(2);
-const si = args.indexOf("--search");
-if (si >= 0) {
-  const terms = args.slice(si + 1);
-  (async () => {
-    for (const t of terms) await search(t);
-  })();
-} else {
-  fetchPicks();
-}
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

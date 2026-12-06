@@ -3,7 +3,7 @@ import type { ResolvedPhoto } from "@/lib/photos";
 import { LightboxTrigger } from "./Lightbox";
 
 /**
- * Ruled evidence plate: hairline frame, duotone photo in both themes, mono FIG
+ * Ruled photo plate: hairline frame, the photo in muted colour with grain, and a
  * caption. Only ever rendered for consented photos (see lib/photos.ts).
  */
 export function PhotoPlate({
@@ -24,20 +24,19 @@ export function PhotoPlate({
     <figure className={`plate ${className}`}>
       <LightboxTrigger
         label={`Open photo: ${photo.caption}`}
-        image={{ day: photo.day, night: photo.night, alt: photo.alt, caption, width: photo.width, height: photo.height }}
+        image={{ day: photo.src, night: photo.src, alt: photo.alt, caption, width: photo.width, height: photo.height }}
         className="plate-frame"
       >
         <span className="plate-img" style={aspect ? { aspectRatio: aspect } : { aspectRatio: `${photo.width} / ${photo.height}` }}>
           <Image
-            src={photo.day}
+            src={photo.src}
             alt={photo.alt}
             fill
             sizes={sizes}
-            className="theme-day object-cover"
+            className="object-cover"
             placeholder={photo.blur ? "blur" : "empty"}
             blurDataURL={photo.blur}
           />
-          <Image src={photo.night} alt="" fill sizes={sizes} className="theme-night object-cover" />
         </span>
       </LightboxTrigger>
       <figcaption className="t-label text-meta mt-2">{caption}</figcaption>

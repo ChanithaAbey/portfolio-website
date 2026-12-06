@@ -57,15 +57,15 @@ export function Colophon({ home = true }: { home?: boolean }) {
       </div>
 
       <div className="coast" aria-hidden="true">
-        <Art id="coastline" mode="ink" decorative className="coast-art" />
+        <Art id="coastline" decorative className="coast-art" />
         <div className="icarus">
-          <Art id="icarus" mode="ink" decorative />
+          <Art id="icarus" decorative />
         </div>
       </div>
 
       <div className="wrap colophon-bottom t-label">
         <div>
-          Built by Chanitha in Next.js · Marble and engravings courtesy of The Met and others,{" "}
+          Built by Chanitha in Next.js · Marble, engravings and clouds from public-domain museum collections,{" "}
           <span className="whitespace-nowrap">see </span>
           <details className="credits inline">
             <summary className="colophon-link inline cursor-pointer">credits</summary>
@@ -74,11 +74,11 @@ export function Colophon({ home = true }: { home?: boolean }) {
                 <ul className="space-y-2 normal-case tracking-normal">
                   {credits.map((c) => (
                     <li key={c.key}>
-                      <a className="colophon-link" href={c.objectURL} rel="noopener">
+                      <a className="colophon-link" href={c.url} rel="noopener">
                         {c.title}
                       </a>
-                      {c.artistDisplayName ? `, ${c.artistDisplayName}` : ""}
-                      {c.objectDate ? `, ${c.objectDate}` : ""}. {c.creditLine}. {c.licence}.
+                      {c.artist ? `, ${c.artist}` : ""}
+                      {c.date ? `, ${c.date}` : ""}. {c.credit ? `${c.credit}. ` : ""}{c.licence}.
                     </li>
                   ))}
                 </ul>

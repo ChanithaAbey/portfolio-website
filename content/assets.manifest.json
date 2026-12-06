@@ -1,186 +1,394 @@
 {
   "assets": {
-    "hero-daedalus": {
-      "key": "hero-daedalus",
+    "daedalus": {
+      "key": "daedalus",
       "kind": "statue",
-      "objectID": 255426,
-      "source": "met",
-      "alt": "Marble relief of Daedalus seated at work beside the standing figure of Icarus.",
-      "width": 460,
-      "height": 554,
-      "files": {
-        "ditherDay": "/images/generated/art/hero-daedalus-dither-day.png",
-        "ditherNight": "/images/generated/art/hero-daedalus-dither-night.png",
-        "mono": "/images/generated/art/hero-daedalus-full.jpg"
-      }
-    },
-    "hero-temple": {
-      "key": "hero-temple",
-      "kind": "engraving",
-      "objectID": 365362,
-      "source": "met",
-      "alt": "Piranesi etching of three ruined Corinthian columns under an open sky.",
-      "width": 1600,
-      "height": 694,
-      "files": {
-        "inkDay": "/images/generated/art/hero-temple-ink-day.png",
-        "inkNight": "/images/generated/art/hero-temple-ink-night.png",
-        "mono": "/images/generated/art/hero-temple-full.jpg"
-      }
-    },
-    "bird": {
-      "key": "bird",
-      "kind": "statue",
-      "objectID": 54733,
-      "source": "met",
-      "alt": "A swallow in flight.",
-      "width": 180,
-      "height": 121,
-      "files": {
-        "ditherDay": "/images/generated/art/bird-dither-day.png",
-        "ditherNight": "/images/generated/art/bird-dither-night.png",
-        "mono": "/images/generated/art/bird-full.jpg"
-      }
+      "alt": "Antonio Canova's marble Daedalus fitting wings to Icarus.",
+      "day": {
+        "1x": "images/art/daedalus-day-1x",
+        "2x": "images/art/daedalus-day-2x"
+      },
+      "night": {
+        "1x": "images/art/daedalus-night-1x",
+        "2x": "images/art/daedalus-night-2x"
+      },
+      "width": 560,
+      "height": 997
     },
     "athena": {
       "key": "athena",
       "kind": "statue",
-      "objectID": 251476,
-      "source": "met",
-      "alt": "Marble statue of Athena, head and draped upper body.",
-      "width": 380,
-      "height": 575,
-      "files": {
-        "ditherDay": "/images/generated/art/athena-dither-day.png",
-        "ditherNight": "/images/generated/art/athena-dither-night.png",
-        "mono": "/images/generated/art/athena-full.jpg"
-      }
-    },
-    "owl-coin": {
-      "key": "owl-coin",
-      "kind": "statue",
-      "objectID": 330160,
-      "source": "met",
-      "alt": "Silver tetradrachm of Athens showing the head of Athena.",
-      "width": 260,
-      "height": 243,
-      "files": {
-        "ditherDay": "/images/generated/art/owl-coin-dither-day.png",
-        "ditherNight": "/images/generated/art/owl-coin-dither-night.png",
-        "mono": "/images/generated/art/owl-coin-full.jpg"
-      }
+      "alt": "Marble statue of Athena in a crested helmet, one arm raised.",
+      "day": {
+        "1x": "images/art/athena-day-1x",
+        "2x": "images/art/athena-day-2x"
+      },
+      "night": {
+        "1x": "images/art/athena-night-1x",
+        "2x": "images/art/athena-night-2x"
+      },
+      "width": 420,
+      "height": 776
     },
     "nike": {
       "key": "nike",
       "kind": "statue",
-      "objectID": 12019,
-      "source": "met",
-      "alt": "Statue of Victory with outstretched arm and raised wings.",
-      "width": 400,
-      "height": 479,
-      "files": {
-        "ditherDay": "/images/generated/art/nike-dither-day.png",
-        "ditherNight": "/images/generated/art/nike-dither-night.png",
-        "mono": "/images/generated/art/nike-full.jpg"
-      }
-    },
-    "forge": {
-      "key": "forge",
-      "kind": "engraving",
-      "objectID": 399871,
-      "source": "met",
-      "alt": "Engraving of Vulcan's forge, smiths hammering at an anvil.",
-      "width": 560,
-      "height": 424,
-      "files": {
-        "inkDay": "/images/generated/art/forge-ink-day.png",
-        "inkNight": "/images/generated/art/forge-ink-night.png",
-        "mono": "/images/generated/art/forge-full.jpg"
-      }
-    },
-    "ship": {
-      "key": "ship",
-      "kind": "engraving",
-      "objectID": 338707,
-      "source": "met",
-      "alt": "Engraved sailing ship on rough sea, with Daedalus and Icarus in the sky.",
-      "width": 280,
-      "height": 193,
-      "files": {
-        "inkDay": "/images/generated/art/ship-ink-day.png",
-        "inkNight": "/images/generated/art/ship-ink-night.png",
-        "mono": "/images/generated/art/ship-full.jpg"
-      }
-    },
-    "apollo": {
-      "key": "apollo",
-      "kind": "statue",
-      "objectID": 394436,
-      "source": "met",
-      "alt": "Engraving of the Apollo Belvedere, head and torso.",
-      "width": 400,
-      "height": 405,
-      "files": {
-        "ditherDay": "/images/generated/art/apollo-dither-day.png",
-        "ditherNight": "/images/generated/art/apollo-dither-night.png",
-        "mono": "/images/generated/art/apollo-full.jpg"
-      }
-    },
-    "hermes": {
-      "key": "hermes",
-      "kind": "statue",
-      "objectID": 205648,
-      "source": "met",
-      "alt": "Bronze statuette of Mercury in flight, one arm raised.",
-      "width": 220,
-      "height": 445,
-      "files": {
-        "ditherDay": "/images/generated/art/hermes-dither-day.png",
-        "ditherNight": "/images/generated/art/hermes-dither-night.png",
-        "mono": "/images/generated/art/hermes-full.jpg"
-      }
-    },
-    "icarus": {
-      "key": "icarus",
-      "kind": "engraving",
-      "objectID": 376761,
-      "source": "met",
-      "alt": "Etching of Icarus falling from the sky.",
-      "width": 160,
-      "height": 231,
-      "files": {
-        "inkDay": "/images/generated/art/icarus-ink-day.png",
-        "inkNight": "/images/generated/art/icarus-ink-night.png",
-        "mono": "/images/generated/art/icarus-full.jpg"
-      }
-    },
-    "coastline": {
-      "key": "coastline",
-      "kind": "engraving",
-      "objectID": 415267,
-      "source": "met",
-      "alt": "Engraved coastal landscape with a river mouth, ships and mountains.",
-      "width": 1800,
-      "height": 820,
-      "files": {
-        "inkDay": "/images/generated/art/coastline-ink-day.png",
-        "inkNight": "/images/generated/art/coastline-ink-night.png",
-        "mono": "/images/generated/art/coastline-full.jpg"
-      }
+      "alt": "The Winged Victory of Samothrace, wings spread.",
+      "day": {
+        "1x": "images/art/nike-day-1x",
+        "2x": "images/art/nike-day-2x"
+      },
+      "night": {
+        "1x": "images/art/nike-night-1x",
+        "2x": "images/art/nike-night-2x"
+      },
+      "width": 760,
+      "height": 933
     },
     "minotaur": {
       "key": "minotaur",
       "kind": "statue",
-      "objectID": 192857,
-      "source": "met",
-      "alt": "Bronze of Theseus wrestling the Minotaur, detail of the Minotaur's head.",
+      "alt": "Roman marble torso of the Minotaur, a man's body with a bull's head.",
+      "day": {
+        "1x": "images/art/minotaur-day-1x",
+        "2x": "images/art/minotaur-day-2x"
+      },
+      "night": {
+        "1x": "images/art/minotaur-night-1x",
+        "2x": "images/art/minotaur-night-2x"
+      },
+      "width": 900,
+      "height": 1527
+    },
+    "apollo": {
+      "key": "apollo",
+      "kind": "statue",
+      "alt": "The Apollo Belvedere, marble, standing with a cloak over his arm.",
+      "day": {
+        "1x": "images/art/apollo-day-1x",
+        "2x": "images/art/apollo-day-2x"
+      },
+      "night": {
+        "1x": "images/art/apollo-night-1x",
+        "2x": "images/art/apollo-night-2x"
+      },
+      "width": 560,
+      "height": 939
+    },
+    "vulcan": {
+      "key": "vulcan",
+      "kind": "statue",
+      "alt": "Bertel Thorvaldsen's marble Vulcan holding hammer and tongs.",
+      "day": {
+        "1x": "images/art/vulcan-day-1x",
+        "2x": "images/art/vulcan-day-2x"
+      },
+      "night": {
+        "1x": "images/art/vulcan-night-1x",
+        "2x": "images/art/vulcan-night-2x"
+      },
+      "width": 460,
+      "height": 948
+    },
+    "hermes": {
+      "key": "hermes",
+      "kind": "statue",
+      "alt": "Bronze Mercury in flight after Giambologna, one arm pointing up.",
+      "day": {
+        "1x": "images/art/hermes-day-1x",
+        "2x": "images/art/hermes-day-2x"
+      },
+      "night": {
+        "1x": "images/art/hermes-night-1x",
+        "2x": "images/art/hermes-night-2x"
+      },
+      "width": 460,
+      "height": 1216
+    },
+    "icarus": {
+      "key": "icarus",
+      "kind": "statue",
+      "alt": "Icarus falling, from Hendrick Goltzius's Four Disgracers.",
+      "day": {
+        "1x": "images/art/icarus-day-1x",
+        "2x": "images/art/icarus-day-2x"
+      },
+      "night": {
+        "1x": "images/art/icarus-night-1x",
+        "2x": "images/art/icarus-night-2x"
+      },
+      "width": 380,
+      "height": 372
+    },
+    "owl-coin": {
+      "key": "owl-coin",
+      "kind": "artefact",
+      "alt": "Silver tetradrachm of Athens with the head of Athena.",
+      "day": {
+        "1x": "images/art/owl-coin-day-1x",
+        "2x": "images/art/owl-coin-day-2x"
+      },
+      "night": {
+        "1x": "images/art/owl-coin-night-1x",
+        "2x": "images/art/owl-coin-night-2x"
+      },
+      "width": 200,
+      "height": 194
+    },
+    "coin-herakles": {
+      "key": "coin-herakles",
+      "kind": "artefact",
+      "alt": "Silver tetradrachm with the head of Herakles in a lion skin.",
+      "day": {
+        "1x": "images/art/coin-herakles-day-1x",
+        "2x": "images/art/coin-herakles-day-2x"
+      },
+      "night": {
+        "1x": "images/art/coin-herakles-night-1x",
+        "2x": "images/art/coin-herakles-night-2x"
+      },
+      "width": 180,
+      "height": 178
+    },
+    "mask": {
+      "key": "mask",
+      "kind": "artefact",
+      "alt": "Terracotta comic theatre mask with an open mouth.",
+      "day": {
+        "1x": "images/art/mask-day-1x",
+        "2x": "images/art/mask-day-2x"
+      },
+      "night": {
+        "1x": "images/art/mask-night-1x",
+        "2x": "images/art/mask-night-2x"
+      },
+      "width": 220,
+      "height": 220
+    },
+    "kylix": {
+      "key": "kylix",
+      "kind": "artefact",
+      "alt": "Black-figure drinking cup painted with dancers.",
+      "day": {
+        "1x": "images/art/kylix-day-1x",
+        "2x": "images/art/kylix-day-2x"
+      },
+      "night": {
+        "1x": "images/art/kylix-night-1x",
+        "2x": "images/art/kylix-night-2x"
+      },
+      "width": 300,
+      "height": 128
+    },
+    "owl-cup": {
+      "key": "owl-cup",
+      "kind": "artefact",
+      "alt": "Red-figure cup painted with an owl between olive sprigs.",
+      "day": {
+        "1x": "images/art/owl-cup-day-1x",
+        "2x": "images/art/owl-cup-day-2x"
+      },
+      "night": {
+        "1x": "images/art/owl-cup-night-1x",
+        "2x": "images/art/owl-cup-night-2x"
+      },
+      "width": 220,
+      "height": 123
+    },
+    "wreath": {
+      "key": "wreath",
+      "kind": "artefact",
+      "alt": "Gold funerary wreath of leaves.",
+      "day": {
+        "1x": "images/art/wreath-day-1x",
+        "2x": "images/art/wreath-day-2x"
+      },
+      "night": {
+        "1x": "images/art/wreath-night-1x",
+        "2x": "images/art/wreath-night-2x"
+      },
+      "width": 320,
+      "height": 229
+    },
+    "capital": {
+      "key": "capital",
+      "kind": "artefact",
+      "alt": "Ionic column capital with two volutes.",
+      "day": {
+        "1x": "images/art/capital-day-1x",
+        "2x": "images/art/capital-day-2x"
+      },
+      "night": {
+        "1x": "images/art/capital-night-1x",
+        "2x": "images/art/capital-night-2x"
+      },
       "width": 420,
-      "height": 484,
-      "files": {
-        "ditherDay": "/images/generated/art/minotaur-dither-day.png",
-        "ditherNight": "/images/generated/art/minotaur-dither-night.png",
-        "mono": "/images/generated/art/minotaur-full.jpg"
-      }
+      "height": 202
+    },
+    "column": {
+      "key": "column",
+      "kind": "artefact",
+      "alt": "Fluted marble column.",
+      "day": {
+        "1x": "images/art/column-day-1x",
+        "2x": "images/art/column-day-2x"
+      },
+      "night": {
+        "1x": "images/art/column-night-1x",
+        "2x": "images/art/column-night-2x"
+      },
+      "width": 300,
+      "height": 1594
+    },
+    "horse": {
+      "key": "horse",
+      "kind": "artefact",
+      "alt": "Bronze statuette of a horse.",
+      "day": {
+        "1x": "images/art/horse-day-1x",
+        "2x": "images/art/horse-day-2x"
+      },
+      "night": {
+        "1x": "images/art/horse-night-1x",
+        "2x": "images/art/horse-night-2x"
+      },
+      "width": 240,
+      "height": 295
+    },
+    "amphora": {
+      "key": "amphora",
+      "kind": "artefact",
+      "alt": "Panathenaic prize amphora painted with runners.",
+      "day": {
+        "1x": "images/art/amphora-day-1x",
+        "2x": "images/art/amphora-day-2x"
+      },
+      "night": {
+        "1x": "images/art/amphora-night-1x",
+        "2x": "images/art/amphora-night-2x"
+      },
+      "width": 240,
+      "height": 383
+    },
+    "inscription": {
+      "key": "inscription",
+      "kind": "artefact",
+      "alt": "Marble fragment with a Greek inscription.",
+      "day": {
+        "1x": "images/art/inscription-day-1x",
+        "2x": "images/art/inscription-day-2x"
+      },
+      "night": {
+        "1x": "images/art/inscription-night-1x",
+        "2x": "images/art/inscription-night-2x"
+      },
+      "width": 300,
+      "height": 296
+    },
+    "temple-cliff": {
+      "key": "temple-cliff",
+      "kind": "engraving",
+      "alt": "Piranesi etching of the round Temple of the Sibyl on its cliff at Tivoli.",
+      "day": {
+        "1x": "images/art/temple-cliff-ink-1x",
+        "2x": "images/art/temple-cliff-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/temple-cliff-ink-1x",
+        "2x": "images/art/temple-cliff-ink-2x"
+      },
+      "width": 900,
+      "height": 517
+    },
+    "temple-band": {
+      "key": "temple-band",
+      "kind": "engraving",
+      "alt": "Piranesi etching of Roman temple ruins.",
+      "day": {
+        "1x": "images/art/temple-band-ink-1x",
+        "2x": "images/art/temple-band-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/temple-band-ink-1x",
+        "2x": "images/art/temple-band-ink-2x"
+      },
+      "width": 1400,
+      "height": 759
+    },
+    "forge": {
+      "key": "forge",
+      "kind": "engraving",
+      "alt": "Engraving of Vulcan's forge, smiths hammering at an anvil.",
+      "day": {
+        "1x": "images/art/forge-ink-1x",
+        "2x": "images/art/forge-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/forge-ink-1x",
+        "2x": "images/art/forge-ink-2x"
+      },
+      "width": 800,
+      "height": 599
+    },
+    "coastline": {
+      "key": "coastline",
+      "kind": "engraving",
+      "alt": "Engraved coastal landscape with a river mouth, ships and mountains.",
+      "day": {
+        "1x": "images/art/coastline-ink-1x",
+        "2x": "images/art/coastline-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/coastline-ink-1x",
+        "2x": "images/art/coastline-ink-2x"
+      },
+      "width": 1400,
+      "height": 953
+    },
+    "harbour": {
+      "key": "harbour",
+      "kind": "engraving",
+      "alt": "Engraving of an ancient harbour with ships and temples.",
+      "day": {
+        "1x": "images/art/harbour-ink-1x",
+        "2x": "images/art/harbour-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/harbour-ink-1x",
+        "2x": "images/art/harbour-ink-2x"
+      },
+      "width": 1200,
+      "height": 662
+    },
+    "cloud-a": {
+      "key": "cloud-a",
+      "kind": "cloud",
+      "alt": "",
+      "day": {
+        "1x": "images/art/cloud-a-day-1x",
+        "2x": "images/art/cloud-a-day-2x"
+      },
+      "night": {
+        "1x": "images/art/cloud-a-night-1x",
+        "2x": "images/art/cloud-a-night-2x"
+      },
+      "width": 1400,
+      "height": 1115
+    },
+    "cloud-b": {
+      "key": "cloud-b",
+      "kind": "cloud",
+      "alt": "",
+      "day": {
+        "1x": "images/art/cloud-b-day-1x",
+        "2x": "images/art/cloud-b-day-2x"
+      },
+      "night": {
+        "1x": "images/art/cloud-b-night-1x",
+        "2x": "images/art/cloud-b-night-2x"
+      },
+      "width": 1400,
+      "height": 874
     }
   }
 }

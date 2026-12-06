@@ -1,0 +1,86 @@
+{
+  "opti5": {
+    "name": "Opti5 Labs",
+    "colour": "/images/logos/opti5.png",
+    "mono": "/images/logos/opti5-mono.png",
+    "w": 176,
+    "h": 192
+  },
+  "quantlib": {
+    "name": "QuantLib",
+    "colour": "/images/logos/quantlib.png",
+    "mono": "/images/logos/quantlib-mono.png",
+    "w": 185,
+    "h": 46
+  },
+  "ollama": {
+    "name": "Ollama",
+    "colour": "/images/logos/ollama.svg",
+    "mono": "/images/logos/ollama.svg",
+    "w": 100,
+    "h": 100
+  },
+  "kubernetes": {
+    "name": "Kubernetes",
+    "colour": "/images/logos/kubernetes.svg",
+    "mono": "/images/logos/kubernetes.svg",
+    "w": 100,
+    "h": 100
+  },
+  "arrow": {
+    "name": "Apache Arrow",
+    "colour": "/images/logos/arrow.svg",
+    "mono": "/images/logos/arrow.svg",
+    "w": 100,
+    "h": 100
+  },
+  "lyceum": {
+    "name": "Lyceum International School",
+    "colour": "/images/logos/lyceum.png",
+    "mono": "/images/logos/lyceum-mono.png",
+    "w": 775,
+    "h": 155
+  },
+  "ieee": {
+    "name": "IEEE",
+    "colour": "/images/logos/ieee.svg",
+    "mono": "/images/logos/ieee.svg",
+    "w": 100,
+    "h": 100
+  },
+  "ieee-ras": {
+    "name": "IEEE Robotics and Automation Society",
+    "colour": "/images/logos/ieee-ras.svg",
+    "mono": "/images/logos/ieee-ras.svg",
+    "w": 850,
+    "h": 346
+  },
+  "iit": {
+    "name": "Informatics Institute of Technology",
+    "colour": "/images/logos/iit.png",
+    "mono": "/images/logos/iit-mono.png",
+    "w": 468,
+    "h": 192
+  },
+  "westminster": {
+    "name": "University of Westminster",
+    "colour": "/images/logos/westminster.svg",
+    "mono": "/images/logos/westminster.svg",
+    "w": 2263,
+    "h": 420
+  },
+  "handshake": {
+    "name": "Handshake",
+    "colour": "/images/logos/handshake.svg",
+    "mono": "/images/logos/handshake.svg",
+    "w": 100,
+    "h": 100
+  },
+  "bcs": {
+    "name": "BCS, The Chartered Institute for IT",
+    "colour": "/images/logos/bcs.png",
+    "mono": "/images/logos/bcs-mono.png",
+    "w": 151,
+    "h": 192
+  }
+}

@@ -13,7 +13,7 @@ export function Workshop() {
   return (
     <section id={s.id} className="section workshop" aria-labelledby={`${s.id}-title`}>
       <div className="workshop-forge" aria-hidden="true">
-        <Art id="forge" mode="ink" decorative />
+        <Art id="forge" decorative />
       </div>
       <MeanderLabyrinth className="workshop-labyrinth" />
       <div className="wrap relative">

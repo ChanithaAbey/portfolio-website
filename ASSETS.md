@@ -1,75 +1,128 @@
 # Assets
 
-Every image on the site is one of three kinds:
+Every image on the site is one of four kinds:
 
-1. Public-domain museum art from The Met Open Access programme (CC0).
-2. Chanitha's own photos and project screenshots in `public/images/`. See `public/images/SORTING.md`.
-3. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons.
+1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases.
+2. Chanitha's own photos and project screenshots in `public/images/`. Chanitha has given consent for all of them to be used publicly. See `public/images/SORTING.md`.
+3. Organisation logos in `public/images/logos/`. See `public/images/logos/SOURCES.md`.
+4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons.
 
 There is no AI-generated imagery and no stock photography.
 
 ## Pipeline
 
 ```bash
-pnpm assets          # all three steps below
-pnpm assets:fetch    # download picks from The Met into assets-src/met/, write content/credits.json
-pnpm assets:process  # write dithers, ink art, duotones into public/images/generated/
-pnpm assets:ascii    # write content/ascii-apollo.txt
+pnpm assets                      # fetch, process, icons, textures
+pnpm assets:fetch [keys...]      # download picks into assets-src/art/, write content/credits.json
+pnpm assets:process              # everything below
+pnpm assets:process art [keys]   # museum art only, optionally just some keys
+pnpm assets:process photos       # personal photos
+pnpm assets:process logos        # Experience logos
+pnpm assets:process texture      # the one background dither texture
 ```
 
-| Step | Script | Input | Output |
-| --- | --- | --- | --- |
-| Find candidates | `pnpm assets:fetch --search "Nike" "Athena"` | Met API v1.1 search | contact sheets in `.cache/search/` |
-| Fetch | `scripts/fetch-assets.ts` | `scripts/asset-picks.json` | `assets-src/met/{key}.jpg` (2000 px working copies), `content/credits.json`, `content/assets.manifest.json` |
-| Statues | `scripts/process-images.ts` | crop, then optional cutout | Bayer 4×4 ordered dither, 2 px cells, ink on transparent: `art/{key}-dither-day.png` (cobalt), `-night.png` (aegean), plus `{key}-full.jpg` for the cursor reveal |
-| Engravings | same | crop | alpha follows darkness: `art/{key}-ink-day.png` (cobalt), `-night.png` (aegean) |
-| Project covers | same | `public/images/projects/{slug}.*` | Floyd-Steinberg dither, 2 px cells: `projects/{slug}-day.png` (cobalt on marble), `-night.png` (aegean on obsidian). Covers that show a person get a duotone instead, because faces are never dithered. |
-| Photos | same | `content/photos.ts` with `consent: true` | banner duotone (greyscale, shadows to cobalt and highlights to marble, lifted blacks, about 47% noise and 29% paper) in `photos/{id}-day.jpg` and `-night.jpg`, plus a 24 px blurred placeholder in `{id}-blur.txt` |
-| Press | same | `content/press.ts` | round-dot 45° halftone, cobalt on marble, in `press/{name}.png` |
-| ASCII | `scripts/make-ascii.ts` | Apollo engraving and `assets-src/quantlib-2739.diff` | `content/ascii-apollo.txt`, drawn only with characters from the added code lines of the QuantLib fix |
+### Fetch (`scripts/fetch-assets.ts`)
 
-Photos without consent are never processed, and a normal run deletes any left over. To preview every photo locally, run `PREVIEW_ALL_PHOTOS=1 pnpm assets:process`, then start `PREVIEW_ALL_PHOTOS=1 pnpm dev`. Run `pnpm assets:process` again before you commit.
+Picks live in `scripts/asset-picks.json`, one per line. Each pick names a source and an object, and the script checks the licence of every object before downloading it:
 
-next/image serves the PNG and JPG masters as AVIF or WebP. Dithers are set with `image-rendering: pixelated` so the cells stay sharp.
+| Source | Accepted when |
+| --- | --- |
+| `met`, The Met Open Access | `isPublicDomain === true` |
+| `commons`, Wikimedia Commons | the licence is Public domain, PDM or CC0 |
+| `cma`, Cleveland Museum of Art | `share_license_status === "CC0"` |
+| `aic`, Art Institute of Chicago | `is_public_domain === true` |
+
+Working copies go to `assets-src/art/{key}.jpg` (2400 px on the long side by default). Each accepted object is written to `content/credits.json` with its title, artist, date, link and licence. A pick can override `title`, `artist` and `date`, because Commons metadata often names the photo file and the photographer rather than the work.
+
+### Process (`scripts/process-images.ts`)
+
+| Kind | Treatment | Output |
+| --- | --- | --- |
+| `statue`, `artefact` | A realistic cutout. The background is removed by a colour-model segmentation, refined twice in the style of GrabCut. It is seeded from the image border and the pick's `fg` boxes, and can be limited by a hand-traced `poly`. Then a border flood, a guided filter at full size, and a 1 px matte. The result is greyscale with a gentle S-curve and a little grain. Night is a pale blue-white grade. Statues with `shadow` get a soft contact shadow. | `public/images/art/{key}-{day,night}-{1x,2x}.{avif,webp}` |
+| `engraving` | Alpha follows the ink. One theme-neutral mask that CSS fills black in Day and pale blue (#C9D8FF) in Night | `art/{key}-ink-{1x,2x}.{avif,webp}` |
+| `cloud` | Only the bright cloud tops are kept, and blue sky is removed. The shading is tinted blue-grey in Day and cobalt in Night | `art/{key}-{day,night}-...` |
+| `silhouette` | Black-figure (or, with `invert`, red-figure) vase figures. Each is thresholded, traced with marching squares, simplified and smoothed | SVG paths in `content/silhouettes.json`, filled with `currentColor` |
+| photos | Muted colour (82% saturation), lifted blacks, about 6% grain. Capped at 840 px (photos) or 720 px (screenshots), twice the 420 px and 360 px display limits | `public/images/generated/photos/{id}.jpg` and a 24 px blur placeholder `{id}-blur.txt` |
+| logos | Colour file plus a mono mask whose alpha follows the ink | `public/images/logos/`, `content/logos.json` |
+| texture | A Bayer 4×4 dither of `temple-band`, for background use only | `public/images/textures/dither-temple.png` |
+
+`content/assets.manifest.json` lists every art key with its alt text, size and file stems. `lib/assets.ts` reads it, and `components/effects/Art.tsx` renders each piece as a CSS background through `image-set()` (AVIF, then WebP, at 1x and 2x). Day and Night switch with `[data-theme]`, so a visitor downloads only the active theme's file.
+
+No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dither texture is the only one.
+
+### Segmentation settings (`seg` in a pick)
+
+| Field | Meaning |
+| --- | --- |
+| `method` | `model` (colour model), `luma` (brighter or darker than the border, plus `chroma` for painted pottery on grey), `poly` (hand-traced outline only) or `density` |
+| `poly` | Hand-traced outline, in percent of the crop. Nothing outside it is kept |
+| `cutPoly` | Hand-traced holes, in percent of the crop |
+| `fg`, `bg` | Seed boxes `[left, top, width, height]` as fractions of the crop |
+| `hole` | Pixels scoring below this are background even when enclosed, such as gaps between limbs or handle loops |
+| `cut`, `keep` | Boxes forced to background or foreground |
+| `t`, `hi`, `tol` | Thresholds for the score and for the background flood |
+
+`crop` is `[left, top, width, height]` as fractions of the source image. Set `SEG_DEBUG=<folder>` to dump the score, flood and mask images for a pick.
 
 ## Museum art in use
 
-All objects are public domain via The Met Open Access (CC0). `fetch-assets` accepts an object only when the API returns `isPublicDomain: true`. The footer credits list is built from `content/credits.json`.
+| Key | Kind | Work | Source |
+| --- | --- | --- | --- |
+| daedalus | statue | Antonio Canova, Daedalus and Icarus, 1777-79 (Museo Correr) | Commons, public domain |
+| athena | statue | Athena, Roman copy after Kresilas (Louvre) | Commons, CC0 |
+| nike | statue | Winged Victory of Samothrace (Louvre) | Commons, CC0 |
+| minotaur | statue | Minotaur, fragment of a group with Theseus (Palazzo Massimo) | Commons, CC0 |
+| apollo | statue | Apollo Belvedere (Vatican, Pio-Clementino) | Commons, public domain |
+| vulcan | statue | Bertel Thorvaldsen, Vulcan | Commons, CC0 |
+| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury | Commons, CC0 |
+| icarus | statue | Hendrick Goltzius, Icarus, from The Four Disgracers, 1588 (cut out from the print) | The Met 343580 |
+| owl-coin | artefact | Silver tetradrachm of Athens | The Met 330160 |
+| coin-herakles | artefact | Silver tetradrachm with Herakles | The Met 247146 |
+| mask | artefact | Terracotta comic mask | The Met 241076 |
+| kylix | artefact | Komast cup, KX Painter | The Met 251200 |
+| owl-cup | artefact | Terracotta owl skyphos | The Met 257599 |
+| wreath | artefact | Gold funerary wreath | The Met 254968 |
+| capital | artefact | Limestone Ionic capital | The Met 242347 |
+| column | artefact | Marble column with base and capital | The Met 250646 |
+| horse | artefact | Bronze statuette of a horse | The Met 251268 |
+| amphora | artefact | Panathenaic prize amphora, Euphiletos Painter | The Met 248902 |
+| inscription | artefact | Fragmentary marble inscription | The Met 252472 |
+| temple-cliff | engraving | Piranesi, Temple of the Sibyl at Tivoli | The Met 363049 |
+| temple-band | engraving | Piranesi, Temple of Concord with the Temple of Saturn | The Met 400194 |
+| forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 | The Met 399871 |
+| coastline | engraving | Simon Novellanus, River Landscape with Daedalus and Icarus | The Met 415267 |
+| harbour | engraving | The arrival of Henri III at the Lido, 1591 | The Met 669493 |
+| cloud-a | cloud | Simon Denis, Cloud Study (Early Evening) | The Met 438642 |
+| cloud-b | cloud | Simon Denis, Cloud Study (Distant Storm) | The Met 438643 |
 
-| Key | Where | Treatment | Object | Source | Cutout |
-| --- | --- | --- | --- | --- | --- |
-| hero-daedalus | Hero | dither + reveal | Relief of Daedalus and Icarus | [255426](https://www.metmuseum.org/art/collection/search/255426) | no; the relief keeps its stone |
-| hero-temple | Hero backdrop | ink | Piranesi, Ruins of the Temple of Jupiter Stator, ca. 1748 | [365362](https://www.metmuseum.org/art/collection/search/365362) | no |
-| bird | Hero birds | dither | Okada Baison, A Swallow in the Rain, ca. 1891-92 | [54733](https://www.metmuseum.org/art/collection/search/54733) | auto |
-| athena | Origin | dither | Marble head and torso of Athena, 1st-2nd century CE | [251476](https://www.metmuseum.org/art/collection/search/251476) | auto |
-| owl-coin | Origin | dither | Silver tetradrachm of Athens, ca. 440-404 BC | [330160](https://www.metmuseum.org/art/collection/search/330160) | auto |
-| nike | Feats | dither + reveal | Augustus Saint-Gaudens, Victory, 1892-1903 | [12019](https://www.metmuseum.org/art/collection/search/12019) | auto |
-| forge | Workshop | ink | Cornelis Bos, The Forge of Vulcan, 1546 | [399871](https://www.metmuseum.org/art/collection/search/399871) | no |
-| ship | Voyage | ink | Pieter Bruegel the Elder, Armed Three-master with Daedalus and Icarus, 1561-65 | [338707](https://www.metmuseum.org/art/collection/search/338707) | no |
-| apollo | Instruments (ASCII) | ASCII | Asher Brown Durand, Apollo Belvedere, 1825 | [394436](https://www.metmuseum.org/art/collection/search/394436) | silhouette by flood fill |
-| hermes | Wings | dither | Giambologna, Mercury, 17th-18th century? | [205648](https://www.metmuseum.org/art/collection/search/205648) | auto |
-| icarus | Footer | ink | Stefano della Bella, Daedalus and Icarus, 1644 | [376761](https://www.metmuseum.org/art/collection/search/376761) | no |
-| coastline | Footer | ink, inverted | Simon Novellanus, River Landscape with Daedalus and Icarus, ca. 1595 | [415267](https://www.metmuseum.org/art/collection/search/415267) | no |
-| minotaur | 404 | dither | Antoine-Louis Barye, Theseus Slaying the Minotaur | [192857](https://www.metmuseum.org/art/collection/search/192857) | no (detail crop, gamma 0.5) |
+Silhouettes (`content/silhouettes.json`):
 
-### Cutout notes
+| Name | Traced from |
+| --- | --- |
+| `komast-runner`, `komast-dancer` | the komast cup (`kylix`) |
+| `runners` | the Panathenaic amphora (`amphora`) |
+| `kitharode` | Berlin Painter amphora, red-figure (The Met 254896) |
 
-The automatic cutout flood-fills plain studio backgrounds from the image edges. It works well on Athena, Nike, Hermes and the swallow. Three pieces would look better with a hand-made cutout:
+Full credits, with links, are in `content/credits.json` and the footer.
 
-- The Minotaur is a dark bronze detail. Even with lifted tones it reads as texture more than as a head. A hand-masked version saved over `assets-src/met/minotaur.jpg`, with the background painted white, would help. Then set `"cutout": true` and re-run `pnpm assets:process`.
-- The owl coin is dark silver, so the face of Athena is faint at 260 px.
-- The Daedalus relief keeps its stone ground on purpose. Cutting it out would lose the slab edge.
+### Known cutout limits
+
+- **Daedalus.** A few fragments of the wall fresco remain between the two figures. They are faint at display size.
+- **Vulcan.** The dark gap behind the legs is part of the sculpture (the quiver and stump), not background.
+- **Horse.** Tiny traces of the museum mounting rods remain under two hooves.
+
+To improve a cutout, tighten its `poly` or add a `cutPoly`, then run `pnpm assets:process art <key>`.
 
 ## Swapping an asset
 
-1. Run `pnpm assets:fetch --search "your term"` and open `.cache/search/your-term.jpg`. Each tile is labelled with its object id.
-2. In `scripts/asset-picks.json`, set the pick's `objectID`, `crop` (fractions of the image: left, top, width, height), `width` (display width in CSS px), and `cutout` or `gamma` if needed.
-3. Delete `assets-src/met/{key}.jpg`, then run `pnpm assets`.
+1. Find a candidate on one of the four sources and check its licence.
+2. In `scripts/asset-picks.json`, set the pick's `source`, `id`, `crop`, `width` (display width in CSS px) and `seg`.
+3. Delete `assets-src/art/{key}.jpg`, then run `pnpm assets:fetch {key}` and `pnpm assets:process art {key}`.
 
 ## Not shipped
 
-- `references/`: the LinkedIn banner (PNG and PSD) is only a reference for type and photo treatment. It is never copied into `public/`, and the PSD is git-ignored.
-- `assets-src/`: museum working copies and the QuantLib diff. They are committed so the pipeline re-runs offline, but they are not served.
+- `references/`: reference images for the design. They are never copied into `public/`, and the folder is git-ignored.
+- `assets-src/`: working copies of the museum art and the logo originals. They are committed so the pipeline re-runs offline, but they are not served.
 - `public/images/projects/OptiLearn1.jpg` is kept but never used or processed. It shows photographs of refugees.
 
 ## Fonts

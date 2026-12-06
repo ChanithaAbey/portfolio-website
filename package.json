@@ -9,8 +9,7 @@
     "lint": "eslint",
     "assets:fetch": "tsx scripts/fetch-assets.ts",
     "assets:process": "tsx scripts/process-images.ts",
-    "assets:ascii": "tsx scripts/make-ascii.ts",
-    "assets": "pnpm assets:fetch && pnpm assets:process && pnpm assets:ascii && pnpm assets:icons && pnpm assets:textures",
+    "assets": "pnpm assets:fetch && pnpm assets:process && pnpm assets:icons && pnpm assets:textures",
     "assets:icons": "tsx scripts/make-icons.ts",
     "test:e2e": "playwright test",
     "assets:textures": "tsx scripts/make-textures.ts"

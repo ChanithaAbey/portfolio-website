@@ -1,9 +1,3 @@
-@property --r {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 0px;
-}
-
 @layer components {
   /* ------------------------------------------------------------------
      JS-only affordances: without JS everything is open and visible.
@@ -29,12 +23,18 @@
   }
 
   /* ------------------------------------------------------------------
-     Museum art layers
+     Museum art layers: realistic cutouts (statue, artefact), clouds, and
+     engravings. Day and Night files swap by [data-theme]. Engravings are one
+     theme-neutral mask filled with the ink colour: black by day, pale blue at night.
      ------------------------------------------------------------------ */
   .art {
     position: relative;
     display: block;
     width: 100%;
+    --engraving-ink: var(--obsidian, #14161b);
+  }
+  [data-theme="night"] .art {
+    --engraving-ink: #c9d8ff;
   }
   .art-layer {
     position: absolute;
@@ -49,53 +49,24 @@
   [data-theme="night"] .art-top {
     background-image: var(--art-night);
   }
-  .art-full {
-    background-image: var(--art-full);
-    filter: grayscale(1) contrast(1.05);
-  }
-  /* The colour layer is fetched only once a reveal is first used. */
-  .reveal:not(.is-armed):not(.is-full) .art-full {
+  .art-engraving .art-top,
+  [data-theme="night"] .art-engraving .art-top {
     background-image: none;
+    background-color: var(--engraving-ink);
+    -webkit-mask: var(--art-day) center bottom / contain no-repeat;
+    mask: var(--art-day) center bottom / contain no-repeat;
   }
   /* Lazy artwork: no image until LazyArt marks it near the viewport.
      Without JS, data-js is absent and everything loads normally. */
   html[data-js] [data-lazy]:not(.is-near) .art-layer {
     background-image: none !important;
+    -webkit-mask: none !important;
+    mask: none !important;
   }
-  .art-dither .art-top {
-    image-rendering: pixelated;
-  }
-  .art-ink .art-top {
-    mix-blend-mode: var(--ink-blend);
-  }
-
-  /* Cursor reveal: a circle (--r) at (--mx, --my) cut out of the two-tone layer. */
-  .reveal {
-    --mx: 50%;
-    --my: 50%;
-    position: relative;
-    display: block;
-    transition: --r 420ms var(--ease);
-  }
-  .reveal .reveal-top {
-    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--r) - 1px), #000 var(--r));
-    mask-image: radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--r) - 1px), #000 var(--r));
-    transition: opacity 250ms var(--ease);
-  }
-  .reveal.is-full .reveal-top {
-    opacity: 0;
-  }
-  /* The full-colour layer shows only inside the circle, so it never leaks
-     through the transparent cells of a dithered statue. */
-  .reveal .art-full,
-  .reveal .project-full {
-    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) - 1px), transparent var(--r));
-    mask-image: radial-gradient(circle at var(--mx) var(--my), #000 calc(var(--r) - 1px), transparent var(--r));
-  }
-  .reveal.is-full .art-full,
-  .reveal.is-full .project-full {
-    -webkit-mask-image: none;
-    mask-image: none;
+  @media (forced-colors: active) {
+    .art-top {
+      forced-color-adjust: none;
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -820,35 +791,6 @@
       border-right: 1px solid var(--hairline);
     }
   }
-  .project-reveal {
-    position: absolute;
-    inset: 0;
-  }
-  .project-full {
-    overflow: hidden;
-  }
-  .project-reveal .art-top {
-    background-size: cover;
-    background-position: left top;
-    image-rendering: pixelated;
-  }
-  .project-reveal .art-top.is-duotone {
-    image-rendering: auto;
-  }
-  .drafting {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1;
-  }
-  .drafting * {
-    fill: none;
-    stroke: var(--accent);
-    stroke-opacity: 0.4;
-    stroke-width: 1;
-  }
   .project-fig {
     position: absolute;
     left: 12px;
@@ -981,9 +923,6 @@
     .skills-grid {
       grid-template-columns: 1.15fr 1fr 1fr;
     }
-    .skills-ascii {
-      grid-row: span 3;
-    }
   }
   .skills-cell {
     padding: 28px;
@@ -995,40 +934,6 @@
     gap: 4px 14px;
     font-size: 0.9375rem;
   }
-  .skills-ascii {
-    position: relative;
-    margin: 0;
-    padding: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--surface);
-    overflow: hidden;
-    container-type: inline-size;
-    min-height: 360px;
-  }
-  @media (max-width: 1023px) {
-    .skills-ascii {
-      grid-column: 1 / -1;
-    }
-  }
-  .ascii {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-size: clamp(5px, calc((100cqw - 48px) / 37), 14px);
-    line-height: 1.05;
-    letter-spacing: 0;
-    color: var(--accent);
-    margin: 0;
-    user-select: none;
-  }
-  .skills-ascii-cap {
-    position: absolute;
-    left: 12px;
-    bottom: 10px;
-    font-size: 0.625rem;
-  }
-
   /* ------------------------------------------------------------------
      VI. Wings
      ------------------------------------------------------------------ */
@@ -1181,11 +1086,10 @@
   }
   .coast-art .art-top,
   [data-theme="night"] .coast-art .art-top {
-    background-image: var(--art-full);
-    background-size: cover;
-    background-position: center 60%;
-    filter: grayscale(1) invert(1) contrast(1.4);
-    mix-blend-mode: screen;
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-position: center 60%;
+    mask-position: center 60%;
     opacity: 0.85;
   }
   .icarus {
@@ -1193,12 +1097,6 @@
     left: 62%;
     top: 0;
     width: 36px;
-  }
-  .icarus .art-top,
-  [data-theme="night"] .icarus .art-top {
-    background-image: var(--art-full);
-    filter: grayscale(1) invert(1) contrast(1.6);
-    mix-blend-mode: screen;
   }
   .colophon-bottom {
     position: relative;
@@ -1227,53 +1125,3 @@
   }
 }
 
-/* ------------------------------------------------------------------
-   Hero art as masks (BRIEF 12: the LCP element is the wordmark text).
-   Each dither and ink file is one colour on transparent (the theme accent,
-   or cobalt / marble for ink), so filling the element with that colour
-   through the image as a mask draws the same pixels. A mask is not a
-   largest-contentful-paint candidate, so the wordmark is.
-   ------------------------------------------------------------------ */
-@layer components {
-  .hero .art-dither {
-    --art-ink: var(--accent);
-  }
-  .hero .art-ink {
-    --art-ink: var(--cobalt);
-  }
-  [data-theme="night"] .hero .art-ink {
-    --art-ink: var(--marble);
-  }
-  .hero .art-dither .art-top,
-  .hero .art-ink .art-top,
-  [data-theme="night"] .hero .art-dither .art-top,
-  [data-theme="night"] .hero .art-ink .art-top {
-    background-image: none;
-    background-color: var(--art-ink);
-    -webkit-mask-image: var(--art-day);
-    mask-image: var(--art-day);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: center bottom;
-    mask-position: center bottom;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-  }
-  /* The statue keeps its cursor circle: both masks, intersected. */
-  .hero .reveal .reveal-top,
-  [data-theme="night"] .hero .reveal .reveal-top {
-    -webkit-mask-image: var(--art-day), radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--r) - 1px), #000 var(--r));
-    mask-image: var(--art-day), radial-gradient(circle at var(--mx) var(--my), transparent calc(var(--r) - 1px), #000 var(--r));
-    -webkit-mask-position: center bottom, 0 0;
-    mask-position: center bottom, 0 0;
-    -webkit-mask-size: contain, 100% 100%;
-    mask-size: contain, 100% 100%;
-    -webkit-mask-composite: source-in;
-    mask-composite: intersect;
-  }
-  @media (forced-colors: active) {
-    .hero .art-top {
-      forced-color-adjust: none;
-    }
-  }
-}
