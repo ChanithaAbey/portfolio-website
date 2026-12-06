@@ -4,6 +4,14 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 
 ## Needs Chanitha
 
+- **Disk space (blocks sections 5 and 6, and builds).** Drive C: is almost full: 0.14 GB free when this was found, about 0.9 GB now. Clearing caches made from this work (the pip download cache, a partial venv and the `.next` folder) freed some. But installing rembg and loading the BiRefNet model filled it again: the model's memory use seems to grow the page file (16.8 GB allocated). Please free at least 10 GB, then run `scripts/matte.py` (instructions at its top) and `pnpm assets:process art`. A production build and the Playwright run also need a few GB.
+- **3D scans (section 6).** No CC0 or CC BY museum scan of Athena or the Minotaur downloads without an account, so the flat cutouts stay. Candidates to check and, if suitable, download into `assets-src/3d/`:
+  - Athena Pallas Giustiniani, Scan the World cast from the SMK Royal Cast Collection: https://www.myminifactory.com/object/3d-print-52556 (the licence could not be read: the page refuses automated visits).
+  - "Athena" by CODAME on Sketchfab, CC BY 4.0, 200k triangles, but a festival scan, not a museum object: https://sketchfab.com/3d-models/athena-a18564c632af4c3b9273db8469fd833f
+  - Bust of a Minotaur (National Archaeological Museum, Athens), Scan the World: https://www.myminifactory.com/object/3d-print-43450 (licence unread for the same reason). Its Sketchfab copy is CC BY-NC-SA, so it is ruled out.
+  - The Minotaur (National Roman Museum), Scan the World: https://www.myminifactory.com/object/31151 (licence unread).
+  - Ruled out: the Glyptotek Athena on Sketchfab (CC BY-NC-SA), the Woburn Abbey Athena (all rights reserved) and the Athena Hope-Farnese (paid).
+
 - **Package installs.** After you approved installs, the brief's libraries are in: `three`, `@react-three/fiber`, `@react-three/drei` and `resend`. `@shadergradient/react` was removed again in revision 2.1. The two build-time packages refused earlier stay replaced, because the replacements already produce the shipped art:
   - `@imgly/background-removal-node` (statue cutouts): replaced by a custom segmentation in `scripts/process-images.ts` (colour model, GrabCut-style refinement, guided filter, hand-traced outlines where needed).
   - `potrace` (silhouettes): replaced by marching squares plus Douglas-Peucker and quadratic smoothing.
