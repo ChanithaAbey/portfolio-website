@@ -9,8 +9,8 @@ const NS = "chanitha";
 
 /**
  * cal.com inline embed (month view), themed to the brand: cobalt (#3752BE) in
- * Day and the light cobalt (#8C9EE6) in Night via cssVarsPerTheme. Shows
- * ruled skeleton cells while it loads and a plain link if it fails.
+ * Day and the light cobalt (#8C9EE6) in Night via cssVarsPerTheme. Ruled
+ * skeleton cells cover it while it loads; a plain link shows if it fails.
  */
 export function CalEmbed({ calLink, fallbackHref }: { calLink: string; fallbackHref: string }) {
   const [theme, setTheme] = useState<Theme>(() => getTheme());
@@ -59,15 +59,22 @@ export function CalEmbed({ calLink, fallbackHref }: { calLink: string; fallbackH
     );
   }
 
+  // The calendar is laid out at full size from the start, under a cover of
+  // ruled cells, so it draws bit by bit as cal.com boots. Showing it all at
+  // once when it was ready cost a long frame (and shifted the page).
   return (
     <div className="cal-embed" aria-busy={state === "loading"}>
-      {state === "loading" ? <CalSkeleton /> : null}
       <Cal
         namespace={NS}
         calLink={calLink}
-        style={{ width: "100%", height: state === "ready" ? "100%" : 0, minHeight: state === "ready" ? 640 : 0, overflow: "auto" }}
+        style={{ width: "100%", minHeight: 640, overflow: "auto" }}
         config={{ layout: "month_view", theme: theme === "night" ? "dark" : "light" }}
       />
+      {state === "loading" ? (
+        <div className="cal-cover">
+          <CalSkeleton />
+        </div>
+      ) : null}
     </div>
   );
 }

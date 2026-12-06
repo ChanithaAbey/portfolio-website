@@ -267,3 +267,30 @@ Your change to the brief: Experience is now a neutral ground, not blue. The orde
 
   No long tasks in the scroll. The cold first-theme pass has one 50 ms frame where the form and the calendar first come into view. The second theme has none, so it is the same first-sight warm-up as in Experience. The calendar's own start-up is heavy, so it waits until you stop scrolling at it.
 
+#### The footer: Icarus falling
+
+- **One final scene.** Contact is the sky and the footer is the sea: the same cobalt family, the footer a shade deeper (`--cobalt-deep`), so the block stays cobalt and the white type keeps its contrast. As the footer comes in, a row of curling wave crests along its top edge rises over Contact (`node scripts/make-sea.mjs` writes `public/images/wave-edge.svg` and `sea-lines.svg`).
+- **Icarus** (Stefano della Bella's etching) falls from the top of the footer, behind the links and past the wordmark, into the sea. He speeds up as he goes and turns from head-down to tumbling; five loose feathers lag behind him and drift apart. All of it is scrubbed to the scroll (transforms only).
+  - He is pale blue-white on the cobalt, as the brief asks. The cutout carried patches of hatched sky with a hard edge, which read as a scrap of paper pasted on the blue. I first tried him as pale line work only (the etching's ink as the alpha), but at the size he shows he became a ghost. Instead the pale grade is kept and the cutout's edge is faded over a few per cent of its width (`node scripts/make-icarus-soft.mjs` writes `public/images/art/icarus-soft.webp`, 148 KB), so he reads as the figure, with a soft glow.
+- **The sea.** The engraved coastline band, as before, then the water he falls into: solid under a row of smaller crests, so he goes under, with engraved lines on it, close at the horizon and wider apart nearer, broken like a burin's cut. As the scroll ends, three rings spread on the water where he went in.
+- **The sun** is the engraved disc from Experience (`SunRays`), in pale lines with a cobalt disc, in the top left corner. It turns a little with the scroll. Decided: top left, not right, because on the right its rays crossed the email address and the clock.
+- **Kept:** the links (with Book a Call going to the open calendar on the page), the email, the Colombo clock, the big wordmark and the credits.
+- **Reduced motion, no JS, and the case studies** (where the motion layer does not run): Icarus hangs still, mid-fall and turned; the crests stand at full height; no rings.
+- **Frame rate** (from the end of Contact to the end of the page):
+
+  | Pass | Day | Night |
+  | --- | --- | --- |
+  | Cold (first theme in a fresh browser) | 60 fps | 59.4 fps |
+  | Cold (second theme) | 59.7 fps | 60 fps |
+  | Warm | 60 fps | 60 fps |
+
+  No long tasks, no frames over 34 ms.
+
+#### The calendar's start-up
+
+cal.com's calendar is the heaviest thing on the page, and it is third-party: about a second of its own script, then one large first raster on the GPU (about 0.5 to 0.6 s on this profile, the CPU slowed 2x). It never starts during a scroll: it loads only once the calendar is on screen and the scroll has paused, and it now draws under its cover of ruled cells at full size, so it no longer shifts the page when it appears. So the cost lands while the visitor is stopped at the calendar. If they scroll on in the half second after it starts, that scroll can catch one long frame. The footer figures above leave it out, so they measure the footer itself.
+
+Two things about measuring it:
+- Playwright's Chromium turns off site isolation, so its runs put cal.com's script on the page's own thread, with long tasks of up to 1 s. In Chrome as shipped, a cross-site iframe like app.cal.com runs in its own process, and with site isolation on, the page's thread had no long tasks at all. I measured Contact and the footer both ways and record the site-isolated figures.
+- What remains is that first raster on the shared GPU, which this page cannot make smaller without making the calendar smaller.
+
