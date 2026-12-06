@@ -168,7 +168,7 @@ const STAGES: Stage[] = (() => {
     s.push({ kind: "turn", corner: k, len: 35 }, { kind: "hold", corner: k, len: 80 });
     if (k < CORNERS.length - 1) s.push({ kind: "walk", corner: k, len: 40 });
   }
-  s.push({ kind: "others", len: 230 }, { kind: "light", len: 140 });
+  s.push({ kind: "others", len: 160 }, { kind: "light", len: 140 });
   return s;
 })();
 
@@ -185,8 +185,11 @@ function stageAt(kind: Stage["kind"], frac: number, corner?: number) {
 
 /** Progress at which project k is fully in view. */
 export const holdProgress = (k: number) => stageAt("hold", 0.4, k);
+/** Within the others stage: when the grid gathers, and when it clears. */
+export const OTHERS_IN = [0.2, 0.42] as const;
+export const OTHERS_OUT = [0.84, 0.97] as const;
 /** Progress at which the other projects are all in view. */
-export const othersProgress = () => stageAt("others", 0.5);
+export const othersProgress = () => stageAt("others", (OTHERS_IN[1] + OTHERS_OUT[0]) / 2);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -301,15 +304,15 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       break;
     }
     case "others": {
-      // The last panel is left behind, the other projects gather in the
-      // middle of the corridor and stay a long beat, then clear the way.
+      // The last panel is left behind and gone before the other projects
+      // gather in the middle of the corridor; they hold, then clear the way.
       f.doors = 1;
       f.cam.yaw = headingAngle(FINAL_HEADING);
       f.cam.z = lz;
       f.cam.x = lerp(runFrom, runMid, ease(t));
-      const out = ramp(t, 0, 0.12);
+      const out = ramp(t, 0, OTHERS_IN[0] - 0.03);
       f.panels[last] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
-      f.others = { in: ramp(t, 0.04, 0.26), o: 1 - ramp(t, 0.86, 0.98), t };
+      f.others = { in: ramp(t, OTHERS_IN[0], OTHERS_IN[1]), o: 1 - ramp(t, OTHERS_OUT[0], OTHERS_OUT[1]), t };
       f.light = 0;
       break;
     }

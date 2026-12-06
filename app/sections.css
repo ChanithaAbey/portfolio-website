@@ -1478,10 +1478,21 @@
     /* A dark backing, so the light at the end of the corridor stays hidden
        behind the grid until the cards clear. */
     html[data-js]:not([data-lab="2d"]) .lab-others-list {
+      position: relative;
       margin-top: clamp(14px, 2.6svh, 26px);
-      background: rgb(11 12 16 / 0.92);
-      box-shadow: 0 0 0 12px rgb(11 12 16 / 0.92), 0 30px 80px rgb(0 0 0 / 0.6);
       transform: translate3d(0, calc(var(--others-roll, 0) * -1 * var(--others-shift, 0px)), 0);
+    }
+    /* It comes in with the cards, not before them, but turns solid quickly so
+       the light never shows through the gaps. */
+    html[data-js]:not([data-lab="2d"]) .lab-others-list::before {
+      content: "";
+      position: absolute;
+      inset: -12px;
+      z-index: -1;
+      background: rgb(11 12 16 / 0.92);
+      box-shadow: 0 30px 80px rgb(0 0 0 / 0.6);
+      opacity: clamp(0, calc(var(--others-in, 0) * 2.5), 1);
+      pointer-events: none;
     }
     html[data-js]:not([data-lab="2d"]) .lab-other {
       --in: clamp(0, calc(var(--others-in, 0) * 1.8 - var(--k, 0) * 0.8), 1);

@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
-import { frameAt, holdProgress, othersProgress, type Frame } from "@/lib/labyrinth";
+import { OTHERS_IN, OTHERS_OUT, frameAt, holdProgress, othersProgress, type Frame } from "@/lib/labyrinth";
 import { getTheme } from "@/lib/theme";
 
 const LabyrinthScene = dynamic(() => import("@/components/three/LabyrinthScene"), { ssr: false });
@@ -47,7 +47,7 @@ function paint(root: HTMLElement, f: Frame, last: { current: number }) {
   set(root, "--others-in", fmt(f.others.in));
   set(root, "--others-o", fmt(f.others.o));
   // Where the grid is taller than the screen, it rolls up while it holds.
-  set(root, "--others-roll", fmt(clamp((f.others.t - 0.22) / 0.6)));
+  set(root, "--others-roll", fmt(clamp((f.others.t - OTHERS_IN[1]) / (OTHERS_OUT[0] - 0.04 - OTHERS_IN[1]))));
   q(".lab-project").forEach((el, i) => {
     const s = f.panels[i];
     if (!s) return;
