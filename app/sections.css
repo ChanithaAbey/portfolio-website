@@ -546,6 +546,15 @@
     letter-spacing: -0.01em;
     max-width: 16ch;
   }
+  .feat-title .nowrap {
+    white-space: nowrap;
+  }
+  /* A long award name (as on the CV) sets smaller and wider, so it stays within three or four lines. */
+  .feat-title-alone[data-long] {
+    font-size: clamp(1.875rem, 2.9vw, 2.75rem);
+    line-height: 1.02;
+    max-width: 22ch;
+  }
   .feat-meta {
     margin-top: 12px;
     font-size: 0.75rem;
@@ -622,7 +631,8 @@
     }
     html[data-js] .feats-title {
       position: absolute;
-      top: 92px;
+      /* Well clear of the fixed nav. */
+      top: clamp(124px, 15svh, 160px);
       left: calc(var(--margin) + 56px);
       font-size: clamp(3rem, 5.6vw, 5.75rem);
     }
@@ -682,8 +692,8 @@
       position: absolute;
       z-index: 3;
       left: calc(var(--margin) + 8px);
-      top: 24svh;
-      bottom: 14svh;
+      top: 30svh;
+      bottom: 10svh;
       width: 1px;
       background: rgb(255 255 255 / 0.28);
     }
@@ -719,7 +729,7 @@
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
       column-gap: 4vw;
       align-items: center;
-      padding: clamp(180px, 26svh, 250px) var(--margin) 56px calc(var(--margin) + 56px);
+      padding: clamp(230px, 31svh, 300px) var(--margin) 48px calc(var(--margin) + 56px);
       pointer-events: none;
     }
     html[data-js] .feat.is-active {

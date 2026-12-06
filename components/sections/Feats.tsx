@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { feats } from "@/content/feats";
+import { featPhotos, feats } from "@/content/feats";
 import { sections } from "@/content/profile";
 import { getPhotos } from "@/lib/photos";
 import { Art } from "@/components/effects/Art";
@@ -7,6 +7,24 @@ import { GroundContours } from "@/components/poster/GroundContours";
 import { Laurel } from "@/components/poster/Laurel";
 import { Print } from "@/components/poster/Print";
 import { WingEdge } from "@/components/poster/WingEdge";
+
+/** Keeps hyphenated words such as "24-Hour" whole: a display title never breaks at its hyphen. */
+function keepHyphens(text: string) {
+  return text.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="nowrap">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
+/** Tall photos print narrower, so they keep to the slot's height. */
+function printScale(aspect: number) {
+  return aspect < 0.65 ? 0.64 : aspect < 0.9 ? 0.74 : 1;
+}
 
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
@@ -21,10 +39,11 @@ const SLOTS: { x: number; y: number; w: number; tilt: number }[][] = [
     { x: 4, y: 6, w: 310, tilt: -4 },
     { x: 40, y: 40, w: 290, tilt: 3 },
   ],
+  // The front print sits below the back one and clear of the right one, so no caption is covered.
   [
     { x: 2, y: 2, w: 290, tilt: -4.5 },
-    { x: 46, y: 10, w: 240, tilt: 3.5 },
-    { x: 20, y: 46, w: 280, tilt: -1.5 },
+    { x: 50, y: 10, w: 250, tilt: 3.5 },
+    { x: 6, y: 54, w: 270, tilt: -1.5 },
   ],
 ];
 
@@ -33,7 +52,8 @@ const SLOTS: { x: number; y: number; w: number; tilt: number }[][] = [
  *
  * With JS and motion on a desktop, a pinned scene: about one screen of scroll
  * per achievement. The text of the next one wipes in from below as the old one
- * lifts away, the prints slide and settle with depth, and a nine-notch line at
+ * lifts away, the prints (strongest first, not tied to the text: featPhotos)
+ * slide and settle with depth, and a nine-notch line at
  * the far left shows the place. The Winged Victory stands behind the split, cut
  * off by the frame, her wings moving a little with the scroll. A faint Roman
  * numeral and laurel outlines sit behind everything. The choreography lives in
@@ -77,7 +97,7 @@ export function Feats() {
 
           <ol className="feats-list">
             {feats.map((f, i) => {
-              const photos = getPhotos(f.photos).slice(0, 3);
+              const photos = getPhotos(featPhotos[i] ?? []).slice(0, 3);
               const slots = SLOTS[photos.length];
               return (
                 <li key={f.id} className="feat" data-feat={i}>
@@ -86,7 +106,9 @@ export function Feats() {
                       {String(i + 1).padStart(2, "0")} / {String(feats.length).padStart(2, "0")}
                     </p>
                     {f.numeral ? <p className="feat-figure">{f.numeral}</p> : null}
-                    <h3 className={`feat-title ${f.numeral ? "" : "feat-title-alone"}`}>{f.title}</h3>
+                    <h3 className={`feat-title ${f.numeral ? "" : "feat-title-alone"}`} data-long={!f.numeral && f.title.length > 36 ? "" : undefined}>
+                      {keepHyphens(f.title)}
+                    </h3>
                     <p className="feat-meta t-mono">
                       {f.meta} · {f.date}
                     </p>
@@ -109,7 +131,7 @@ export function Feats() {
                         data-depth={k}
                         style={{ "--x": `${slots[k].x}%`, "--y": `${slots[k].y}%`, "--z": k } as CSSProperties}
                       >
-                        <Print photo={p} width={slots[k].w} tilt={slots[k].tilt} />
+                        <Print photo={p} width={Math.round(slots[k].w * printScale(p.width / p.height))} tilt={slots[k].tilt} />
                       </div>
                     ))}
                   </div>

@@ -144,3 +144,7 @@ You confirmed the licences of all three STL files in `assets-src/3d/`, so the SM
 
   The first Day pass had two slow frames (the worst was 183 ms), most likely prints decoding as they first arrive. I will recheck this in the step 9 performance pass.
 - **Tests.** The reduced-motion test now checks that every achievement and print is visible, and ignores the fixed contour fields, which are backgrounds rather than pins. It no longer checks the marquee, which was removed in step 1. The no-JS test looks for Team CipherX in the achievement's meta line, since a print caption now mentions it too.
+- **Your feedback after step 6.**
+  - **Title spacing.** The "Achievements" title sits lower, clear of the nav, and the steps start lower with it.
+  - **No rank numerals.** "121st", "#1" and "1st" are gone. Those steps lead with the award name as on the CV, with the description below. A long award name sets smaller and wider, so it stays within three or four lines, and a hyphenated word such as "24-Hour" never breaks. The figures that explain themselves stay: "22 / 1,600+" (OptiLearn), "7 A*" and "10".
+  - **Photo order.** The prints no longer follow the achievement on screen. They run from the strongest photos to the quietest (`featPhotos` in `content/feats.ts`): the Cursor prize cheque, the IEEEXtreme Rank 1 trophy and the SEAMO stage come first, and the hall and portrait last. This also fixes three steps that had shown three photos of the same event. Tall photos go in the right-hand or front slot and print narrower, so no print hides another print's caption.
