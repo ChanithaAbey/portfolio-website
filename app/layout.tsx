@@ -6,6 +6,7 @@ import "lenis/dist/lenis.css";
 import "./globals.css";
 import "./site.css";
 import "./sections.css";
+import "./poster.css";
 import { fontVars } from "@/lib/fonts";
 import { themeScript } from "@/lib/theme";
 import { baseMetadata, personJsonLd } from "@/lib/seo";
@@ -37,6 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body>
+        {/* The contour-line field behind everything (BRIEF-v2 2.1). */}
+        <div className="contours" aria-hidden="true">
+          <div className="contours-field" />
+        </div>
         <SoundProvider>
           <TransitionProvider>
             <Loader />

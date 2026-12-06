@@ -71,6 +71,21 @@
   --paper-opacity: 0.03;
   --nav-bg: color-mix(in srgb, var(--marble) 85%, transparent);
 
+  /* Revision 2 pieces (BRIEF-v2 2.1, 2.5). */
+  --pale: #c9d8ff; /* pale blue-white: Night statues, engravings, meta */
+  --panel-bg: var(--cobalt); /* body text on a solid panel */
+  --panel-text: #ffffff;
+  --tab-bg: var(--obsidian); /* black label tabs */
+  --tab-text: #ffffff;
+  --medallion: var(--cobalt);
+  --display: var(--cobalt); /* display type */
+  --contour: var(--obsidian);
+  --contour-opacity: 0.11;
+  --dot: var(--cobalt);
+  --dot-text: #ffffff;
+  --print-mat: #ffffff;
+  --print-shadow: 0 1px 2px rgb(11 12 16 / 0.08), 0 8px 24px -12px rgb(11 12 16 / 0.25);
+
   --font-display: "Ruigslay", "Ruigslay Fallback", "Kalnia Variable", Georgia, serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --gutter: 24px;
@@ -80,26 +95,40 @@
 }
 
 [data-theme="night"] {
-  --bg: #0b0c10;
-  --surface: #0a1440;
-  --surface-2: #0e1019;
-  --text: #f6f5f1;
-  --accent: #15a4e0;
-  --accent-2: #5b7bff;
-  --accent-ink: #0b0c10;
-  --meta: #9a9da6;
-  --hairline: rgba(246, 245, 241, 0.12);
-  --deco: #15a4e0;
-  --footer-bg: #0a1440;
-  --footer-text: #f6f5f1;
-  --sky-top: #0a1440;
-  --sky-mid: #0b1230;
-  --sky-bottom: #0b0c10;
+  /* A cobalt ground (BRIEF-v2 2.5): white display type, pale blue-white statues,
+     obsidian panels and tabs, abyss shadows. */
+  --bg: var(--cobalt);
+  --surface: var(--cobalt-deep);
+  --surface-2: #2a4bf0;
+  --text: #ffffff;
+  --accent: #ffffff;
+  --accent-2: var(--pale);
+  --accent-ink: var(--cobalt);
+  --meta: var(--pale);
+  --hairline: rgb(255 255 255 / 0.3);
+  --deco: var(--pale);
+  --footer-bg: var(--abyss);
+  --footer-text: #ffffff;
+  --sky-top: var(--cobalt);
+  --sky-mid: var(--cobalt-deep);
+  --sky-bottom: var(--cobalt);
   --ink-blend: screen;
-  --grain-blend: screen;
-  --grain-opacity: 0.1;
+  --grain-blend: overlay;
+  --grain-opacity: 0.14;
   --paper-opacity: 0;
-  --nav-bg: color-mix(in srgb, #0b0c10 85%, transparent);
+  --nav-bg: color-mix(in srgb, var(--cobalt) 85%, transparent);
+  --panel-bg: var(--obsidian);
+  --panel-text: #ffffff;
+  --tab-bg: var(--obsidian);
+  --tab-text: #ffffff;
+  --medallion: var(--obsidian);
+  --display: #ffffff;
+  --contour: #8fa6ff;
+  --contour-opacity: 0.35;
+  --dot: #ffffff;
+  --dot-text: var(--cobalt);
+  --print-mat: #ffffff;
+  --print-shadow: 0 1px 2px rgb(10 20 64 / 0.3), 0 10px 28px -12px rgb(10 20 64 / 0.6);
   color-scheme: dark;
 }
 
@@ -115,6 +144,7 @@
   --color-hairline: var(--hairline);
   --font-display: var(--font-display);
   --font-serif: var(--font-instrument), Georgia, serif;
+  --font-book: var(--font-newsreader), Georgia, serif;
   --font-sans: var(--font-switzer), system-ui, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
   --ease-house: cubic-bezier(0.22, 1, 0.36, 1);
@@ -132,6 +162,7 @@
 }
 html {
   background: var(--bg);
+  transition: background-color 250ms var(--ease);
   color: var(--text);
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: 80px;
@@ -140,13 +171,13 @@ body {
   font-family: var(--font-sans);
   font-size: 1.0625rem;
   line-height: 1.6;
-  background-color: var(--bg);
+  /* No background here: html paints the ground, so the contour layer (z-index -1) shows through. */
   color: var(--text);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   /* Decorative artefacts may hang past the edge; clip (not hidden) keeps sticky slabs working. */
   overflow-x: clip;
-  transition: background-color 250ms var(--ease), color 250ms var(--ease);
+  transition: color 250ms var(--ease);
 }
 /* Faint paper texture (Day only). */
 body::before {
@@ -161,6 +192,40 @@ body::before {
      first frame on a slow phone. */
   background-image: url("/images/paper.png");
   background-size: 300px 300px;
+}
+/* Contour-line field (BRIEF-v2 2.1): fine wavy lines like a fingerprint or a
+   topographic map, drifting behind everything. One 1200 px seamless tile used as
+   a mask, so the colour follows the theme. The drift is a transform on its own
+   layer, so it never repaints. */
+.contours {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--contour-opacity);
+}
+.contours-field {
+  position: absolute;
+  top: -1200px;
+  left: -1200px;
+  width: calc(100% + 2400px);
+  height: calc(100% + 2400px);
+  background-color: var(--contour);
+  -webkit-mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
+  mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
+  animation: contour-drift 240s linear infinite;
+  will-change: transform;
+}
+@keyframes contour-drift {
+  to {
+    transform: translate3d(1200px, 1200px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contours-field {
+    animation: none;
+  }
 }
 ::selection {
   background: var(--accent);

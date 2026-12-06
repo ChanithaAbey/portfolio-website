@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Serif, Newsreader } from "next/font/google";
 
 // Display (Ruigslay, with automatic Kalnia fallback) is declared in app/globals.css
 // as plain @font-face so a missing file falls through without breaking the build.
@@ -25,6 +25,15 @@ export const instrument = Instrument_Serif({
   preload: false,
 });
 
+/** Body copy in the story sections (BRIEF-v2 2.4): a small bookish serif, 15 to 16 px. */
+export const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
+  display: "swap",
+  preload: false,
+});
+
 export const plexMono = IBM_Plex_Mono({
   weight: ["500"],
   subsets: ["latin"],
@@ -38,4 +47,4 @@ export const plexMono = IBM_Plex_Mono({
   fallback: ["Plex Mono Fallback", "ui-monospace", "monospace"],
 });
 
-export const fontVars = `${switzer.variable} ${instrument.variable} ${plexMono.variable}`;
+export const fontVars = `${switzer.variable} ${instrument.variable} ${newsreader.variable} ${plexMono.variable}`;

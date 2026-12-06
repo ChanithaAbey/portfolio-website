@@ -1,0 +1,305 @@
+/* ------------------------------------------------------------------
+   Poster language (BRIEF-v2 2.1): the pieces of the reference rebuilt as
+   components. See /dev/kit (development only) for each next to its crop.
+   ------------------------------------------------------------------ */
+@layer components {
+  /* Type: book body, column headings, sources (BRIEF-v2 2.4). */
+  .t-book {
+    font-family: var(--font-book);
+    font-size: 0.9688rem; /* 15.5 px */
+    line-height: 1.5;
+    max-width: 34ch;
+    font-optical-sizing: auto;
+  }
+  .t-book b,
+  .t-book strong {
+    font-weight: 600;
+  }
+  .t-book em {
+    font-style: italic;
+  }
+  .t-colhead {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.7188rem; /* 11.5 px */
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .t-source {
+    font-family: var(--font-book);
+    font-style: italic;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--meta);
+    max-width: 34ch;
+  }
+  .t-display {
+    color: var(--display);
+  }
+
+  /* Column grid: 12 columns, the gutter, and a 34ch text column. */
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    row-gap: 32px;
+  }
+  .col-text {
+    max-width: 34ch;
+  }
+
+  /* Chevron */
+  .chevron {
+    display: inline-grid;
+    place-items: center;
+    width: 14px;
+    height: 14px;
+    color: var(--text);
+    flex: none;
+  }
+  .chevron svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: square;
+  }
+  .chevron-boxed {
+    width: 30px;
+    height: 30px;
+    background: var(--tab-bg);
+    color: var(--tab-text);
+  }
+  .chevron-boxed svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+  }
+
+  /* Callout: heading, book body, chevron */
+  .callout {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .callout-right {
+    align-items: flex-end;
+    text-align: right;
+  }
+  .callout .t-colhead {
+    margin-bottom: 2px;
+  }
+  .callout-chevron {
+    margin-top: 6px;
+  }
+  .callout-point-up .callout-chevron {
+    margin: 0 0 4px;
+  }
+  .callout-point-left .callout-chevron {
+    align-self: flex-start;
+  }
+  .callout-point-right .callout-chevron {
+    align-self: flex-end;
+  }
+  .callout-point-down .callout-chevron {
+    align-self: center;
+  }
+
+  /* Black label tab on a rule */
+  .label-tab {
+    display: flex;
+    align-items: center;
+  }
+  .label-tab-rule::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--tab-bg);
+  }
+  .label-tab-text {
+    display: inline-block;
+    padding: 6px 28px 5px 12px;
+    background: var(--tab-bg);
+    color: var(--tab-text);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Panel: body text on cobalt (Day) or obsidian (Night) */
+  .panel {
+    background: var(--panel-bg);
+    color: var(--panel-text);
+    padding: 18px 22px 20px;
+    max-width: none;
+  }
+  .panel p + p {
+    margin-top: 0.75em;
+  }
+
+  /* Medallion: a solid circle holding an artefact */
+  .medallion {
+    --size: 180px;
+    --spill: 0.92;
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: var(--medallion);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .medallion-art {
+    position: relative;
+    width: calc(var(--size) * var(--spill));
+    filter: drop-shadow(0 6px 10px rgb(10 20 64 / 0.35));
+  }
+  .medallion-art .art-layer {
+    background-position: center;
+  }
+
+  /* Framed print: white mat, hairline, mono caption, a little tilt */
+  .print {
+    --tilt: 0deg;
+    display: block;
+    padding: 8px 8px 0;
+    background: var(--print-mat);
+    border: 1px solid var(--hairline);
+    box-shadow: var(--print-shadow);
+    transform: rotate(var(--tilt));
+    color: #0b0c10;
+  }
+  .print-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #e9e7e1;
+  }
+  .print-cap {
+    padding: 8px 2px 9px;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.625rem;
+    line-height: 1.35;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #62656e;
+  }
+
+  /* Statue on an Ionic column pedestal: statue, Ionic capital, fluted shaft */
+  .pedestal {
+    --w: 360px;
+    --col: 0.7;
+    position: relative;
+    width: var(--w);
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .pedestal-statue {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+  .pedestal-capital {
+    position: relative;
+    z-index: 1;
+    width: 88%;
+    margin-top: calc(var(--w) * -0.085);
+  }
+  .pedestal-shaft {
+    position: relative;
+    width: 86%;
+    height: calc(var(--w) * var(--col));
+    margin-top: calc(var(--w) * -0.07);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 65%, transparent);
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+  /* The column photo is 300 x 1594: hide its own Corinthian capital behind ours. */
+  .pedestal-shaft .art {
+    position: absolute;
+    left: 0;
+    top: calc(var(--w) * -0.74);
+  }
+
+  /* Black-figure silhouettes */
+  .silhouette {
+    display: block;
+    fill: currentColor;
+    color: var(--obsidian);
+  }
+  [data-theme="night"] .silhouette {
+    color: #ffffff;
+  }
+
+  /* Numbered dots on an engraving */
+  .number-dot {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    background: var(--dot);
+    color: var(--dot-text);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 0.625rem;
+    line-height: 1;
+    box-shadow: 0 0 0 2px var(--bg);
+  }
+}
+
+/* /dev/kit only */
+@layer components {
+  .kit {
+    padding-block: 120px 160px;
+  }
+  .kit-row {
+    margin-top: 72px;
+  }
+  .kit-pair {
+    display: grid;
+    gap: 32px;
+    margin-top: 24px;
+    align-items: start;
+  }
+  @media (min-width: 1000px) {
+    .kit-pair {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+  .kit-refs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .kit-ref {
+    max-width: 100%;
+    max-height: 420px;
+    width: auto;
+    border: 1px solid var(--hairline);
+  }
+  .kit-stage {
+    display: flex;
+    align-items: flex-end;
+    gap: 24px;
+  }
+  .kit-sils {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    padding-bottom: 40px;
+  }
+}

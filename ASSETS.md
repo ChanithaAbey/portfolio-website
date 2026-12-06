@@ -45,6 +45,7 @@ Working copies go to `assets-src/art/{key}.jpg` (2400 px on the long side by def
 | photos | Muted colour (82% saturation), lifted blacks, about 6% grain. Capped at 840 px (photos) or 720 px (screenshots), twice the 420 px and 360 px display limits | `public/images/generated/photos/{id}.jpg` and a 24 px blur placeholder `{id}-blur.txt` |
 | logos | Colour file plus a mono mask whose alpha follows the ink | `public/images/logos/`, `content/logos.json` |
 | texture | A Bayer 4×4 dither of `temple-band`, for background use only | `public/images/textures/dither-temple.png` |
+| contour field | `pnpm assets:textures`: isolines of a smooth periodic noise field, as one seamless 1200 px tile | `public/images/textures/contours.svg` |
 
 `content/assets.manifest.json` lists every art key with its alt text, size and file stems. `lib/assets.ts` reads it, and `components/effects/Art.tsx` renders each piece as a CSS background through `image-set()` (AVIF, then WebP, at 1x and 2x). Day and Night switch with `[data-theme]`, so a visitor downloads only the active theme's file.
 
@@ -131,6 +132,7 @@ To improve a cutout, tighten its `poly` or add a `cutPoly`, then run `pnpm asset
 | --- | --- | --- |
 | Ruigslay | display wordmark and section titles | 1001Fonts "Free For Personal Use". **Commercial use needs the designer's permission.** Fallback: Kalnia (OFL). Swap with `--font-display` in `app/globals.css`. |
 | Switzer | body and UI | Fontshare Free Font Licence (`public/fonts/switzer/FFL.txt`) |
-| Instrument Serif | quotes and fig captions | SIL OFL, via next/font/google |
+| Newsreader | body copy in the story sections (15 to 16 px, max 34ch) | SIL OFL, via next/font/google |
+| Instrument Serif | large italic pull lines | SIL OFL, via next/font/google |
 | IBM Plex Mono | labels and numerals | SIL OFL, via next/font/google |
 | Kalnia | display fallback | SIL OFL, via @fontsource-variable/kalnia |

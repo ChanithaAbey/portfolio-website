@@ -37,3 +37,11 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **IEEE RAS logo** is published white for dark grounds. The colour file fills it IEEE blue.
 - **Weight.** The largest file a visitor can download is the coastline engraving at 1.5x (about 1 MB as AVIF). It loads lazily in the footer. I will recheck it in the step 9 performance pass.
 
+### Step 3: design system
+
+- **Night mode** is now a cobalt ground: white display type and text, pale blue (#C9D8FF) meta text and links, obsidian panels, tabs and medallions, and an abyss footer. Day keeps marble paper with obsidian text and cobalt display type, panels and medallions. New semantic tokens: `--display`, `--panel-bg`, `--tab-bg`, `--medallion`, `--contour`, `--dot` and `--print-mat`.
+- **Contour field.** `pnpm assets:textures` writes a 1200 px seamless tile of contour lines (`public/images/textures/contours.svg`, 101 KB before compression). A fixed layer uses it as a mask filled with `--contour`, so it is obsidian at 11% by day and light blue at 35% at night. It drifts diagonally once every four minutes using a transform only, and stands still with reduced motion.
+- **Pedestal.** The reference's Ionic pedestal is built from two real photographs: the Met's Ionic capital on the fluted shaft of the Met's column. The column's own Corinthian top is hidden behind the capital, and the shaft fades out at the foot.
+- **Components** live in `components/poster/`: `Callout` (uppercase heading, Newsreader body, chevron), `Chevron` (plain or boxed), `LabelTab`, `Panel`, `Medallion` (with `spill` so artefacts can break out of the circle), `Print` (white mat, hairline, mono caption, tilt, capped at 420 px or 360 px for screenshots), `Pedestal`, `Silhouette` and `NumberDot`. Styles are in `app/poster.css`.
+- **`/dev/kit`** shows each piece next to its crop of the reference. It and its crop route (`/dev/kit/ref/[name]`) run only in development: production answers 404, the page is `noindex`, and `robots.txt` disallows `/dev/`. The reference image is read from `references/` at request time and never copied into `public/`.
+
