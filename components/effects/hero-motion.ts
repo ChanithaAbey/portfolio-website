@@ -139,8 +139,9 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   tl.to(q(".hero-bank-3"), { opacity: 0, duration: 0.16 }, 0.2);
   tl.to(q(".hero-bank-2"), { y: () => -h() * 0.3, scale: 1.9, transformOrigin: "50% 100%", duration: 0.65 }, 0);
   tl.to(q(".hero-bank-2"), { opacity: 0, duration: 0.18 }, 0.3);
+  // The back bank never fades: it rises to the top of the frame and stays,
+  // until the veil closes over it.
   tl.to(q(".hero-bank-1"), { y: () => -h() * 0.5, scale: 1.4, transformOrigin: "50% 100%", duration: 0.8 }, 0);
-  tl.to(q(".hero-bank-1"), { opacity: 0, duration: 0.2 }, 0.62);
 
   // The engraved scene that peeks up at rest rises whole, then the last bank
   // closes over it.

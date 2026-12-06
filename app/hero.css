@@ -293,6 +293,18 @@
     line-height: 0.85;
     letter-spacing: -0.01em;
     color: var(--display);
+    /* Readability over clouds: a tight dark edge and a wide soft halo. */
+    text-shadow:
+      0 1px 2px rgb(13 19 48 / 0.22),
+      0 0 28px rgb(246 245 241 / 0.6);
+  }
+  [data-theme="night"] .hero .hero-name {
+    text-shadow:
+      0 2px 4px rgb(5 8 24 / 0.45),
+      0 0 32px rgb(13 19 48 / 0.65);
+  }
+  .hero .hero-name .wm-sparkle {
+    filter: drop-shadow(0 1px 2px rgb(13 19 48 / 0.22));
   }
 
   /* The line: four phrases that slide up in turn (CSS only, transform and
