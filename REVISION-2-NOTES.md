@@ -4,11 +4,6 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 
 ## Needs Chanitha
 
-- **3D scan licences (section 6).** Thank you for the three STL files in `assets-src/3d/`. Their MyMiniFactory pages refuse automated visits, so I could not read the licence fields:
-  - `smk52-kas255-athena-pallas-giustiniani.stl`: a cast from the SMK Royal Cast Collection. SMK says it released these scans into the public domain, and the brief lists SMK casts as CC0, so **I am using it for Athena in About**. Please glance at the licence on its page (https://www.myminifactory.com/object/3d-print-52556) and tell me if it says anything other than CC0 or CC BY.
-  - `3867-athens-archaeological-museum-minotaur-5-repaired.stl` (Athens) and `museo-nazionale-romano-palazzo-massimo-2475-ff-10.stl` (Palazzo Massimo): **on hold**. The Sketchfab copy of the Athens bust is CC BY-NC-SA, which the brief rules out. Please check the licence on https://www.myminifactory.com/object/3d-print-43450 and https://www.myminifactory.com/object/31151. If either is CC0 or CC BY, say which and I'll put it in the labyrinth. Until then the Minotaur stays the flat cutout.
-  - The STL files are 35 to 59 MB, so they are git-ignored. Only the converted GLBs (under 2 MB each) are committed.
-
 - **Package installs.** After you approved installs, the brief's libraries are in: `three`, `@react-three/fiber`, `@react-three/drei` and `resend`. `@shadergradient/react` was removed again in revision 2.1. The two build-time packages refused earlier stay replaced, because the replacements already produce the shipped art:
   - `@imgly/background-removal-node` (statue cutouts): replaced by a custom segmentation in `scripts/process-images.ts` (colour model, GrabCut-style refinement, guided filter, hand-traced outlines where needed).
   - `potrace` (silhouettes): replaced by marching squares plus Douglas-Peucker and quadratic smoothing.
@@ -95,6 +90,10 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 - **Icarus cut by hand.** The della Bella is an etching with a hatched sky. BiRefNet treats every hatch line as foreground, so Icarus uses a hand-traced outline. At 36 px in the footer the outline is clean.
 - **Hermes at night.** The dark bronze graded to a saturated mid-blue that would vanish on a blue ground. Hermes now has `gamma` 0.7, so he reads pale like the marble statues.
 
+### 3D scan licences (resolved)
+
+You confirmed the licences of all three STL files in `assets-src/3d/`, so the SMK Athena stays in About and both Minotaur scans (Athens and Palazzo Massimo) are cleared for the labyrinth in step 7. The STL files are 35 to 59 MB, so they stay git-ignored. Only the converted GLBs are committed.
+
 ### Step 5: About, with the 3D Athena (v2.1 sections 3 and 6)
 
 - **Ground.** About is `data-ground="neutral"`: paper by day, black by night. A neutral ground is now transparent, so the fixed contour field shows through it. Before, the section's solid background hid the field. Blue grounds will carry their own contour layer from step 6.
@@ -108,7 +107,7 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
   - Phones and tablets get one or two columns, with the statue under the title. The chevrons are hidden there, because the statue is no longer beside the text.
 - **Hand-over from the hero.** The dive used to end on one blank screen of paper. About now starts 40svh earlier and rides over the closing veil, so the dive lands on the title and Athena. This applies only while the dive runs; with reduced motion or no JS the hero is one plain screen.
 - **3D Athena.**
-  - **Model.** The SMK cast of the Athena Giustiniani (see "Needs Chanitha"). `pnpm assets:3d` welds the 59 MB STL, decimates it with meshoptimizer, and writes `public/models/athena.glb` with quantised attributes and meshopt compression: 1,182,522 to 109,756 triangles, 0.66 MB.
+  - **Model.** The SMK cast of the Athena Giustiniani (licence confirmed; see "3D scan licences"). `pnpm assets:3d` welds the 59 MB STL, decimates it with meshoptimizer, and writes `public/models/athena.glb` with quantised attributes and meshopt compression: 1,182,522 to 109,756 triangles, 0.66 MB.
   - **Look.** Plain marble with no texture: greyscale by day, pale blue-white by night. A key light from the upper left, a faint rim light, and a contact shadow baked once.
   - **Motion.** `frameloop="demand"`, so a frame is drawn only when the scroll or the pointer moves her. She turns 30 degrees over the section (from -16 to +14) and follows the pointer by 4 degrees.
   - **Loading.** The canvas mounts one screen before About and unmounts when About is more than 2.5 screens away (the one-canvas rule; the hero has no canvas now). The model is lazy-loaded with three.js in a separate chunk.
@@ -126,4 +125,22 @@ Decisions that `BRIEF-v2.md` does not cover, and the acceptance results (section
 
   There were no long tasks over 50 ms. The first pass has one or two dropped frames (up to about 120 ms by day). They come when new content scrolls in for the first time while the WebGL canvas is on screen: image uploads compete with the canvas. Giving the reveal elements their compositor layers in advance removed one of them. Turning off the contact shadow, lowering the DPR, switching the GPU preference and using a desynchronized canvas made no difference. Recheck this on a phone-class device in step 9.
 - **Removed.** The fluted-glass portrait (`FlutedGlass.tsx`), the old two-column bio and the Origin CSS, as BRIEF-v2 section 6 asks.
-- **Tests.** The Book a Call test now reloads the page between the hero and nav buttons, because the open popup covered the second button. The home test checks the current section ids, and the no-JS test checks the new About copy. The reduced-motion test still expects the v1 Achievements figures; it will be updated with step 6.
+- **Tests.** The Book a Call test now reloads the page between the hero and nav buttons, because the open popup covered the second button. The home test checks the current section ids, and the no-JS test checks the new About copy.
+
+### Step 6: Achievements, with Nike (v2.1 section 3)
+
+- **Layout.** A pinned scene on a blue ground, with about one screen of scroll per achievement (nine in all). The text sits on the left and the prints on the right. The Winged Victory stands behind the split, cut off by the bottom of the frame. A nine-notch progress line runs down the far left. A faint Roman numeral and a laurel outline sit behind everything.
+- **Hand-over between achievements.** The old text lifts away under a mask while the next one wipes in from below. The old prints rise out; the new ones slide up, turn and settle, with the back print travelling less than the front one. The Roman numeral cross-fades, and the ground drifts between cobalt and a paler tint on alternate steps. Across the whole scene Nike's wings grow and turn a little.
+- **Wing edge.** The boundary with About is the feathered edge of a wing, with long primaries fanned on the left and rounded coverts along the rest, and it sweeps sideways as the boundary passes (BRIEF-v2 4.1). `scripts/make-wing-edge.mjs` writes it once as `public/images/wing-edge.svg` and the CSS uses it as a mask, so the page carries no path data. The contour field runs through the feathers, so there is no seam where the section starts.
+- **Justified text.** You asked for justified text where it applies. All body copy set in `.t-book` (About columns, achievement bullets, and from now on every story and case-study paragraph) is justified with British hyphenation (`lang="en-GB"`, `hyphens: auto`). A justified column needs room: under about 30 em it opens wide word gaps, so the achievement bullets are 30 rem wide. Titles, meta lines, captions and buttons stay ragged.
+- **Keyboard.** Every achievement stays in the tab order. Tabbing to a link in a step that is not on screen (the "Letter (PDF)" links) scrolls the scene to that step.
+- **When it is a list.** On phones, under 900 px wide or 600 px tall, under reduced motion and without JS, the same markup is a plain list, with Nike at the head of the section and each achievement's prints below its text.
+- **Frame rate** (production build, 1440 × 900 at DPR 2, scripted scroll through the whole pinned scene):
+
+  | Pass | Day | Night |
+  | --- | --- | --- |
+  | First pass | 58.3 fps | 60 fps |
+  | Second pass | 60 fps | 60 fps |
+
+  The first Day pass had two slow frames (the worst was 183 ms), most likely prints decoding as they first arrive. I will recheck this in the step 9 performance pass.
+- **Tests.** The reduced-motion test now checks that every achievement and print is visible, and ignores the fixed contour fields, which are backgrounds rather than pins. It no longer checks the marquee, which was removed in step 1. The no-JS test looks for Team CipherX in the achievement's meta line, since a print caption now mentions it too.

@@ -1,0 +1,124 @@
+/**
+ * Achievements: Nike (BRIEF-v2 section 7). One timeline scrubbed across the
+ * pinned scene (the CSS makes .feats-stage sticky inside a pin of one screen per
+ * step). Between steps:
+ *   - the old text lifts away under a mask while the new one wipes in from below;
+ *   - the old prints rise out, the new ones slide up, turn and settle, the back
+ *     print travelling less than the front one;
+ *   - the Roman numeral and the ground's tint change.
+ * Across the whole scene Nike's wings move a little (scale and rotation), and
+ * the progress line fills notch by notch.
+ *
+ * Also the wing edge on top of the blue ground sweeps sideways as the boundary
+ * with About passes (BRIEF-v2 4.1).
+ *
+ * Only runs when the CSS has pinned the stage: phones and reduced motion get
+ * the plain list, and this does nothing there.
+ */
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+/** Each hand-over takes this share of a step; the rest is a hold. */
+const SWAP = 0.5;
+
+export function setupFeats(): () => void {
+  const scene = document.querySelector<HTMLElement>(".feats");
+  if (!scene) return () => {};
+  const cleanups: (() => void)[] = [];
+
+  const wing = scene.querySelector<HTMLElement>(".feats-wing");
+  if (wing) {
+    // Tweens the mask, not the box, so the contour field inside stays put.
+    gsap.fromTo(
+      wing,
+      { "--wing-x": "22%", "--wing-sy": 0.5 },
+      { "--wing-x": "70%", "--wing-sy": 1, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top 35%", scrub: true } },
+    );
+  }
+
+  const pin = scene.querySelector<HTMLElement>(".feats-pin");
+  const stage = scene.querySelector<HTMLElement>(".feats-stage");
+  if (!pin || !stage || getComputedStyle(stage).position !== "sticky") return () => {};
+
+  const steps = gsap.utils.toArray<HTMLElement>(".feat", stage);
+  const romans = gsap.utils.toArray<HTMLElement>(".feats-roman", stage);
+  const notches = gsap.utils.toArray<HTMLElement>(".feats-notch", stage);
+  const fill = stage.querySelector<HTMLElement>(".feats-progress-fill");
+  const nike = stage.querySelector<HTMLElement>(".feats-nike");
+  const tint = stage.querySelector<HTMLElement>(".feats-tint");
+  const n = steps.length;
+  const text = (i: number) => steps[i].querySelector<HTMLElement>(".feat-text");
+  const prints = (i: number) => gsap.utils.toArray<HTMLElement>(".feat-print", steps[i]);
+
+  // Start state: only the first step shows (the CSS already hides the rest before this runs).
+  steps.forEach((_, i) => {
+    if (i === 0) return;
+    gsap.set(text(i), { clipPath: "inset(100% 0% 0% 0%)", y: 70 });
+    prints(i).forEach((p, k) => gsap.set(p, { opacity: 0, y: 240 + k * 90, rotation: k % 2 ? 9 : -9 }));
+  });
+
+  const tl = gsap.timeline({ defaults: { ease: "none" } });
+  for (let i = 0; i < n - 1; i++) {
+    const at = i + (1 - SWAP);
+    const out = text(i);
+    const inn = text(i + 1);
+    tl.to(out, { clipPath: "inset(0% 0% 100% 0%)", y: -70, duration: SWAP * 0.8, ease: "power1.in" }, at);
+    tl.fromTo(inn, { clipPath: "inset(100% 0% 0% 0%)", y: 70 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: SWAP * 0.8, ease: "power2.out" }, at + SWAP * 0.2);
+    prints(i).forEach((p, k) => {
+      // Depth: the back print (k = 0) travels least.
+      tl.to(p, { y: -(160 + k * 90), opacity: 0, rotation: k % 2 ? -6 : 6, duration: SWAP * 0.7, ease: "power1.in" }, at + k * 0.03);
+    });
+    prints(i + 1).forEach((p, k) => {
+      tl.fromTo(
+        p,
+        { y: 240 + k * 90, opacity: 0, rotation: k % 2 ? 9 : -9 },
+        { y: 0, opacity: 1, rotation: 0, duration: SWAP * 0.85, ease: "power3.out" },
+        at + SWAP * 0.15 + k * 0.05,
+      );
+    });
+    if (romans[i] && romans[i + 1]) {
+      tl.to(romans[i], { opacity: 0, yPercent: -12, duration: SWAP * 0.6 }, at);
+      tl.fromTo(romans[i + 1], { opacity: 0, yPercent: 12 }, { opacity: 0.08, yPercent: 0, duration: SWAP * 0.6 }, at + SWAP * 0.4);
+    }
+    // The ground drifts from cobalt towards a paler aegean and back.
+    if (tint) tl.to(tint, { opacity: (i + 1) % 2 ? 0.55 : 0, duration: SWAP }, at);
+  }
+  tl.to({}, { duration: 1 - SWAP }); // hold on the last step
+  if (nike) tl.fromTo(nike, { scale: 1, rotation: -1.4, y: 30 }, { scale: 1.07, rotation: 1.4, y: -30, duration: tl.duration() }, 0);
+  if (fill) tl.fromTo(fill, { scaleY: 0 }, { scaleY: 1, duration: n - 1 }, 0);
+
+  let current = -1;
+  const mark = (p: number) => {
+    // Step i is fully in at time i and hands over from i + (1 - SWAP); it counts as current from halfway through its arrival.
+    const i = Math.min(n - 1, Math.max(0, Math.floor(p * tl.duration() + SWAP * 0.5)));
+    if (i === current) return;
+    current = i;
+    steps.forEach((s, k) => s.classList.toggle("is-active", k === i));
+    notches.forEach((s, k) => s.classList.toggle("is-on", k <= i));
+  };
+  mark(0);
+
+  const st = ScrollTrigger.create({
+    trigger: pin,
+    start: "top top",
+    end: "bottom bottom",
+    scrub: 0.6,
+    animation: tl,
+    invalidateOnRefresh: true,
+    onUpdate: (self) => mark(self.progress),
+  });
+
+  // Keyboard: focusing a link in a step that is not on screen scrolls to that step.
+  const onFocus = (e: FocusEvent) => {
+    const step = (e.target as Element).closest?.<HTMLElement>(".feat");
+    if (!step) return;
+    const i = steps.indexOf(step);
+    if (i < 0 || i === current) return;
+    const p = Math.min(1, (i + 0.1) / tl.duration());
+    window.scrollTo({ top: st.start + (st.end - st.start) * p, behavior: "instant" as ScrollBehavior });
+  };
+  stage.addEventListener("focusin", onFocus);
+  cleanups.push(() => stage.removeEventListener("focusin", onFocus));
+
+  return () => cleanups.forEach((f) => f());
+}

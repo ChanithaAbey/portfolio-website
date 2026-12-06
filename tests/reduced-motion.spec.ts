@@ -19,7 +19,8 @@ test("reduced motion: no pinning, slabs are a list, everything visible @mobile",
   }
   // Nothing anywhere is pinned.
   const pinned = await page.evaluate(() =>
-    [...document.querySelectorAll("main *")].filter((e) => ["sticky", "fixed"].includes(getComputedStyle(e).position)).length,
+    // The contour fields are fixed backgrounds, not pins.
+    [...document.querySelectorAll("main *:not(.contours-field)")].filter((e) => ["sticky", "fixed"].includes(getComputedStyle(e).position)).length,
   );
   expect(pinned).toBe(0);
 
@@ -28,13 +29,15 @@ test("reduced motion: no pinning, slabs are a list, everything visible @mobile",
     [...document.querySelectorAll("[data-reveal], [data-words], .port")].filter((e) => parseFloat(getComputedStyle(e).opacity) < 1).length,
   );
   expect(hidden).toBe(0);
-  await expect(page.locator(".feat-figure").first()).toContainText("22 / 1,600+");
-  // Marquee is a static row and the hero letters do not animate.
-  const anim = await page.evaluate(() => [
-    getComputedStyle(document.querySelector(".marquee-track")!).animationName,
-    getComputedStyle(document.querySelector(".hero-name [data-letter]")!).animationName,
-  ]);
-  expect(anim).toEqual(["none", "none"]);
+  await expect(page.locator(".feat-figure").first()).toContainText("121st");
+  // Achievements are a plain list: every step and every print shows.
+  const feats = await page.evaluate(() =>
+    [...document.querySelectorAll(".feat-text, .feat-print")].filter((e) => parseFloat(getComputedStyle(e).opacity) < 1 || getComputedStyle(e).clipPath !== "none").length,
+  );
+  expect(feats).toBe(0);
+  // The hero letters do not animate.
+  const anim = await page.evaluate(() => [...document.querySelectorAll(".hero-name [data-letter]")].map((e) => getComputedStyle(e).animationName));
+  expect(anim.filter((a) => a !== "none")).toEqual([]);
 });
 
 test("reduced motion: page transitions are a short crossfade", async ({ page, context }) => {

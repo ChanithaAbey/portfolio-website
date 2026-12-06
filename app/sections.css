@@ -426,114 +426,329 @@
   }
 
   /* ------------------------------------------------------------------
-     II. Feats
+     II. Achievements: Nike (BRIEF-v2 section 7), on a blue ground.
+     The default is a plain list (phones, reduced motion, no JS). With JS
+     and motion on a large screen it becomes a pinned scene, one screen of
+     scroll per achievement (feats-motion.ts).
      ------------------------------------------------------------------ */
-  .archive {
+  .feats {
     position: relative;
-  }
-  .archive-plate {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1px;
-    background: var(--hairline);
-    border: 1px solid var(--hairline);
-    padding: 1px;
-    width: 100%;
-  }
-  .archive-plate .plate {
-    background: var(--bg);
-    padding: 10px;
-  }
-  .archive-plate .plate-frame {
-    border: 0;
-    padding: 0;
-  }
-  @media (min-width: 900px) {
-    .archive-plate {
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      width: 82%;
-    }
-    .archive-lead {
-      grid-row: span 2;
-    }
-  }
-  .archive-nike {
-    position: absolute;
-    right: -2%;
-    bottom: -8%;
-    width: clamp(140px, 22vw, 340px);
     z-index: 2;
-    pointer-events: auto;
+    padding-block: 120px 140px;
   }
-  .archive-nike.is-alone {
+  /* Statues on a blue ground are pale blue-white in both modes (BRIEF-v2.1 section 3). */
+  [data-ground="blue"] .art-statue .art-top {
+    background-image: var(--art-night);
+  }
+
+  /* The feathered edge of Nike's wing tops the blue ground (BRIEF-v2 4.1).
+     The box never moves (so the contour field inside stays fixed to the
+     viewport like the one below it); the motion layer sweeps the mask
+     through --wing-x and lifts it through --wing-sy. */
+  .wing-edge {
+    --wing-x: 50%;
+    --wing-sy: 1;
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: clamp(110px, 14vw, 230px);
+    top: calc(1px - clamp(110px, 14vw, 230px));
+    background-color: var(--bg);
+    -webkit-mask: url("/images/wing-edge.svg") var(--wing-x) 100% / max(160%, 1500px) calc(100% * var(--wing-sy)) no-repeat;
+    mask: url("/images/wing-edge.svg") var(--wing-x) 100% / max(160%, 1500px) calc(100% * var(--wing-sy)) no-repeat;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* The page's contour field, repeated inside a blue ground and clipped to it. */
+  .ground-contours {
+    position: absolute;
+    inset: 0;
+    clip-path: inset(0);
+    opacity: var(--contour-opacity);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .ground-contours .contours-field {
+    position: fixed;
+  }
+
+  .feats-pin,
+  .feats-stage {
     position: relative;
-    right: auto;
-    bottom: auto;
-    margin-left: auto;
-    margin-top: -120px;
-    width: clamp(180px, 24vw, 360px);
-    overflow: hidden;
-    /* Wings cut by the frame. */
-    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-    mask-image: linear-gradient(to bottom, #000 80%, transparent);
+    z-index: 1;
   }
-  .feat-grid {
+  .feats-stage {
+    padding-inline: var(--margin);
+  }
+  .feats-title {
+    position: relative;
+    z-index: 3;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+  }
+  .feats-backdrop,
+  .feats-progress {
+    display: none;
+  }
+  .feats-nike {
+    position: relative;
+    width: min(560px, 92%);
+    margin: -40px auto 0;
+    -webkit-mask-image: linear-gradient(#000 62%, transparent);
+    mask-image: linear-gradient(#000 62%, transparent);
+  }
+  .feats-list {
+    position: relative;
+    z-index: 2;
     display: grid;
-    grid-template-columns: 1fr;
-    border-top: 1px solid var(--hairline);
-    border-left: 1px solid var(--hairline);
+    gap: 80px;
+    margin-top: 8px;
   }
-  .feat-grid > li {
-    border-right: 1px solid var(--hairline);
-    border-bottom: 1px solid var(--hairline);
-    background: var(--surface);
+  .feat {
+    display: grid;
+    gap: 28px;
+    align-items: start;
   }
-  @media (min-width: 640px) {
-    .feat-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1024px) {
-    .feat-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .feat-card {
-    padding: 32px 28px 24px;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
+  .feat-step {
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    color: var(--meta);
   }
   .feat-figure {
-    color: var(--accent);
+    margin-top: 14px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3rem, 7vw, 6.25rem);
+    line-height: 0.9;
+    letter-spacing: -0.01em;
+    color: var(--display);
     white-space: nowrap;
   }
-  .feat-toggle {
-    gap: 8px;
-    background: none;
-    border: 0;
-    padding: 0;
-    color: var(--accent-2);
-    cursor: pointer;
-    align-self: flex-start;
-    margin-top: auto;
-    padding-top: 12px;
+  .feat-title {
+    margin-top: 16px;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1.3125rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    max-width: 30ch;
+    text-wrap: balance;
   }
-  .feat-plus {
-    width: 1ch;
-    display: inline-block;
+  .feat-title-alone {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.125rem, 3.8vw, 3.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
   }
-  .feat-details {
-    padding-top: 8px;
+  .feat-meta {
+    margin-top: 12px;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--meta);
+    max-width: 52ch;
   }
-  .press {
+  .feats .feat-bullets {
+    margin-top: 18px;
+    /* Wide enough that justified lines keep even word gaps. */
+    max-width: 30rem;
+    display: grid;
+    gap: 10px;
+  }
+  .feat-bullets li {
     position: relative;
+    padding-left: 18px;
   }
-  .press-scrap {
+  .feat-bullets li::before {
+    content: "";
     position: absolute;
-    width: 140px;
-    height: auto;
-    border: 1px solid var(--hairline);
+    left: 0;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    background: currentColor;
+  }
+  .feat-letter {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 6px;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .feat-photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+  }
+  .feat-print {
+    width: calc(50% - 10px);
+  }
+  @media (min-width: 640px) {
+    .feat-print {
+      width: auto;
+    }
+  }
+  @media (min-width: 900px) {
+    .feat {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 48px;
+    }
+  }
+
+  /* The pinned scene. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 600px) {
+    html[data-js] .feats {
+      padding-block: 0;
+    }
+    html[data-js] .feats-pin {
+      height: calc(var(--steps) * 100svh);
+    }
+    html[data-js] .feats-stage {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: hidden;
+      padding: 0;
+    }
+    html[data-js] .feats-title {
+      position: absolute;
+      top: 92px;
+      left: calc(var(--margin) + 56px);
+      font-size: clamp(3rem, 5.6vw, 5.75rem);
+    }
+    html[data-js] .feats-backdrop {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+    html[data-js] .feats-tint {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 70% at 68% 38%, #5aa7de 0%, rgb(90 167 222 / 0) 70%);
+      opacity: 0;
+    }
+    html[data-js] .feats-laurel {
+      position: absolute;
+      left: 64%;
+      top: 52%;
+      width: min(86svh, 780px);
+      height: auto;
+      translate: -50% -50%;
+      color: #ffffff;
+      opacity: 0.16;
+    }
+    html[data-js] .feats-roman {
+      position: absolute;
+      left: 64%;
+      top: 52%;
+      translate: -50% -50%;
+      font-family: var(--font-display);
+      font-size: min(40svh, 380px);
+      line-height: 1;
+      color: #ffffff;
+      opacity: 0;
+    }
+    html[data-js] .feats-roman[data-roman="0"] {
+      opacity: 0.08;
+    }
+    html[data-js] .feats-nike {
+      position: absolute;
+      z-index: 1;
+      left: 50%;
+      bottom: -26svh;
+      width: min(100svh, 980px);
+      margin: 0;
+      translate: -26% 0;
+      transform-origin: 50% 80%;
+      /* Her near wing fades into the ground behind the text. */
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 26%);
+      opacity: 0.94;
+    }
+    html[data-js] .feats-progress {
+      display: block;
+      position: absolute;
+      z-index: 3;
+      left: calc(var(--margin) + 8px);
+      top: 24svh;
+      bottom: 14svh;
+      width: 1px;
+      background: rgb(255 255 255 / 0.28);
+    }
+    html[data-js] .feats-progress-fill {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      transform-origin: 50% 0;
+      transform: scaleY(0);
+    }
+    html[data-js] .feats-notch {
+      position: absolute;
+      left: -4px;
+      top: calc(var(--at) * 100%);
+      width: 9px;
+      height: 1px;
+      background: #ffffff;
+      transition: width 0.3s var(--ease), left 0.3s var(--ease);
+    }
+    html[data-js] .feats-notch.is-on {
+      left: -8px;
+      width: 17px;
+    }
+    html[data-js] .feats-list {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      display: block;
+    }
+    html[data-js] .feat {
+      position: absolute;
+      inset: 0;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      column-gap: 4vw;
+      align-items: center;
+      padding: clamp(180px, 26svh, 250px) var(--margin) 56px calc(var(--margin) + 56px);
+      pointer-events: none;
+    }
+    html[data-js] .feat.is-active {
+      pointer-events: auto;
+    }
+    html[data-js] .feat-text {
+      align-self: start;
+      max-width: 540px;
+    }
+    /* Until the motion layer takes over, only the first achievement shows. */
+    html[data-js] .feat:not([data-feat="0"]) .feat-text {
+      clip-path: inset(100% 0 0 0);
+    }
+    html[data-js] .feat:not([data-feat="0"]) .feat-print {
+      opacity: 0;
+    }
+    html[data-js] .feat-photos {
+      display: block;
+      position: relative;
+      align-self: stretch;
+      margin-top: -40px;
+    }
+    html[data-js] .feat-print {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      z-index: var(--z);
+      width: auto;
+    }
   }
 
   /* ------------------------------------------------------------------

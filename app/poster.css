@@ -10,6 +10,16 @@
     line-height: 1.5;
     max-width: 34ch;
     font-optical-sizing: auto;
+    /* Body copy is justified like the reference's columns. Hyphenation
+       (html lang="en-GB") keeps the narrow columns free of rivers. */
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 7 3 3;
+  }
+  .t-mono {
+    font-family: var(--font-mono);
+    font-weight: 500;
   }
   .t-book b,
   .t-book strong {

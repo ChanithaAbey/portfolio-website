@@ -14,6 +14,7 @@
  *   Hero dive and pointer depth ..... hero-motion.ts
  *   Parallax [data-parallax] ........ Nike
  *   About ........................... columns, medallions, flat Athena tilt (setupAbout)
+ *   Achievements .................... pinned Nike scene and the wing edge (feats-motion.ts)
  *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
  *   Stacking slabs [data-slab] ...... the covered slab scales to 0.94 and dims
@@ -28,6 +29,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { GSAP_EASE, prefersReducedMotion, scrambleText } from "@/lib/motion";
 import { setupHero } from "./hero-motion";
+import { setupFeats } from "./feats-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -308,9 +310,11 @@ export function startMotion() {
   const stopLenis = setupLenis();
   let stopHero = () => {};
   let stopAbout = () => {};
+  let stopFeats = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
     stopAbout = setupAbout();
+    stopFeats = setupFeats();
     setupParallax();
     setupMeander();
     setupSlabs();
@@ -331,6 +335,7 @@ export function startMotion() {
       unfitSlabs();
       stopHero();
       stopAbout();
+      stopFeats();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -342,6 +347,7 @@ export function startMotion() {
     unfitSlabs();
     stopHero();
     stopAbout();
+    stopFeats();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();
