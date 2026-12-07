@@ -323,3 +323,35 @@ Two things about measuring it:
   - Nothing moves, so `footer-motion.ts`, the wave crests, the sun and the splash are gone.
   - Decided: the wordmark is the reference's size, not the big one the brief asked to keep, because the reference is what Chanitha asked for.
 - **Frame rate** from the end of Skills to the end of the page (calendar hidden, as before): 58.7 fps warm in Day and Night, no long tasks.
+
+### Your feedback: statues with a meaning, and one pace through the labyrinth
+
+- **Five statues, five myths.** The niches held whatever was to hand (an amphora, Mercury again, a horse, Vulcan again, a comic mask). Now each niche holds a statue that tells its own myth, in the order you meet them:
+  1. **Ariadne** asleep: the thread that brought Theseus out of the labyrinth.
+  2. **Heracles** in the lion skin: the twelve labours.
+  3. **Canova's Orpheus**, a hand over his eyes: he turned back at the edge of the light and lost Eurydice. He is Apollo's son.
+  4. **Canova's Head of Medusa**, straight before the Medusa project.
+  5. **Canova's Daedalus and Icarus**: the man who built the labyrinth and his son, who flew out of it. Icarus falls into the sea in the footer.
+- A first set had Hermes and Athena in the second and third niches. With Medusa, that made three of the five about Perseus, so Chanitha asked for other myths.
+- **Cut cleanly.** Each statue is a BiRefNet matte, checked in Day and Night. Two needed more:
+  - The metal rod holding up the Medusa is cut away by a new `cutPoly` on matte picks.
+  - The Canova group and the Heracles are cropped above the waist, under section 7. Orpheus is covered by the skin at his hips. Rodin's Orpheus and Eurydice (The Met) was the first choice for Orpheus, but it fails section 7.
+  - Ariadne has no baked contact shadow, so they stand on the podium instead of floating above it.
+  - All five are public domain or CC0 (listed in ASSETS.md and the image credits).
+- **Night inside, in both themes.** By day the labyrinth was lit amber, which sat oddly against the site's cobalt. A cool blue-white Day was tried first; Chanitha preferred the Night lighting for both. So the inside (walls, floor, torches, niches and statues) always uses the Night look, and the page's theme dresses only the outside:
+  - By day the facade, its two columns and the forecourt are white marble, as white as the doors in front of them. Under the sky light alone the marble's baked shading read grey, so by day these give off some of their own texture. The floor is split at the facade line so the forecourt can be white while the floor inside is blue.
+  - The sky light turns from the page's light outside to the labyrinth's as the camera crosses the threshold, so there is no jump at the door.
+  - **The project panels** are on the neutral ground now, white paper by day and obsidian at night, instead of cobalt, which had blended into the blue corridors.
+- **A stray column after a theme switch (fixed).** The columns, walls and torch brackets are drawn in batches. A theme switch gives a batch new stone, which rebuilds it, but the code that places each piece did not run again, so every column stood at the scene's origin, in the middle of the first corridor. It showed once the entrance columns had their own white Day stone. Each batch is now placed again whenever it is rebuilt.
+- **No carving on the walls.** The Greek "ΔΑΙΔΑΛΟΣ ΕΠΟΙΗΣΕΝ" (Daedalus made it) cut into one wall in seven is gone, with its texture, so the only lettering in the labyrinth is on the podiums.
+- **Engraved podiums.** Each statue stands on a podium with a moulded foot and cap. Its myth is cut lightly into the front: the name in capitals over a short rule, then two to four sentences. The lettering is drawn with a pale edge under a shaded one, so it reads as incised stone, and it uses the site's display and book faces.
+- **One pace.** Before, a project held for 80vh while the camera crept half a metre. Then the next corner and corridor (75vh) rushed by at up to 60 times that speed, so a fast flick in a project threw you past the statue and the corner. Now:
+  - The camera follows the corridors' centre line with each corner rounded into a quarter circle.
+  - Scroll pays for movement: 8vh a metre walked, and a turn costs as much as 2.5 m more per radian.
+  - So the view moves about the same amount per scroll everywhere: 0.14 a vh on the straights, 0.09 to 0.16 round the corners.
+  - The speed changes gently only where a straight meets a corner.
+  - Each project is on screen for most of the corridor after its corner. It is left behind about 2 m before the next niche, so you see the statue and its inscription on the way to the turn.
+  - The whole scene is slightly shorter (1150vh, was 1180vh).
+- **Frame rate** (1440 x 900, scrolling at about 1000 px a second through the five corners): 56.5 to 60 fps.
+  - There is one long frame (about 300 ms) the first time you reach the end of the last project. That is where the other projects' grid is first rasterised.
+  - It is the same pre-warm point as before, and it is gone on a second pass.

@@ -4,7 +4,6 @@
  *   lab-wall.webp            one 3 m x 4.5 m wall panel: veined marble ashlar,
  *                            a meander frieze along the top, a darker plinth,
  *                            and the light baked in (darker towards the floor)
- *   lab-wall-inscribed.webp  the same panel with a carved inscription
  *   lab-floor.webp           one 3 m x 3 m floor cell: four worn flagstones
  *
  * Procedural and deterministic, so nothing is downloaded and every run writes
@@ -84,30 +83,20 @@ function wallPixels(W, H, seed) {
   return { px, band: frieze };
 }
 
-async function wall(name, W, H, seed, inscription) {
+async function wall(name, W, H, seed) {
   const { px, band } = wallPixels(W, H, seed);
   // The meander: seven periods across the panel, so it runs on from panel to panel.
   const periods = 7;
   const unit = W / (periods * 10);
   const top = band[0] + Math.round(((band[1] - band[0]) - unit * 8) / 2);
   const d = meanderPath(periods, unit, 0, top);
-  const text = inscription
-    ? inscription
-        .map((line, i) => {
-          const y = H * 0.5 + i * 46;
-          // Carved: a dark cut with a pale lower lip.
-          return `<text x="${W / 2}" y="${y + 1.5}" fill="#ffffff" fill-opacity="0.55" ${FONT}>${line}</text><text x="${W / 2}" y="${y}" fill="#222222" fill-opacity="0.62" ${FONT}>${line}</text>`;
-        })
-        .join("")
-    : "";
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#333" stroke-opacity="0.58" stroke-width="${(unit * 0.95).toFixed(2)}" stroke-linecap="square"/>${text}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#333" stroke-opacity="0.58" stroke-width="${(unit * 0.95).toFixed(2)}" stroke-linecap="square"/></svg>`;
   await sharp(Buffer.from(px), { raw: { width: W, height: H, channels: 1 } })
     .composite([{ input: Buffer.from(svg) }])
     .greyscale()
     .webp({ quality: 80 })
     .toFile(fileURLToPath(new URL(name, OUT)));
 }
-const FONT = `font-family="Times New Roman, Georgia, serif" font-size="34" letter-spacing="7" text-anchor="middle"`;
 
 async function floor(name, W, seed) {
   const px = new Uint8Array(W * W);
@@ -133,8 +122,6 @@ async function floor(name, W, seed) {
     .toFile(fileURLToPath(new URL(name, OUT)));
 }
 
-await wall("lab-wall.webp", 512, 768, 11, null);
-// "Daedalus made it": the maker's mark on his own labyrinth.
-await wall("lab-wall-inscribed.webp", 512, 768, 23, ["ΔΑΙΔΑΛΟΣ", "ΕΠΟΙΗΣΕΝ"]);
+await wall("lab-wall.webp", 512, 768, 11);
 await floor("lab-floor.webp", 512, 5);
 console.log("labyrinth textures written to public/textures/");

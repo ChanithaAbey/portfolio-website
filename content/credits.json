@@ -276,6 +276,61 @@
       "licence": "Public domain (The Met Open Access, CC0)"
     },
     {
+      "key": "ariadne",
+      "source": "commons",
+      "id": "File:Ariadna dormida - vaciado en RABASF.jpg",
+      "title": "Sleeping Ariadne, plaster cast after the Vatican marble (Real Academia de San Fernando)",
+      "artist": "Orazio Albrizio, photograph by Laci3",
+      "date": "ca. 1650",
+      "url": "https://commons.wikimedia.org/wiki/File:Ariadna_dormida_-_vaciado_en_RABASF.jpg",
+      "credit": "Own work",
+      "licence": "CC0 (Wikimedia Commons)"
+    },
+    {
+      "key": "medusa",
+      "source": "met",
+      "id": 204759,
+      "title": "Head of Medusa",
+      "artist": "Antonio Canova",
+      "date": "ca. 1801",
+      "url": "https://www.metmuseum.org/art/collection/search/204759",
+      "credit": "Fletcher Fund, 1967",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "daedalus",
+      "source": "commons",
+      "id": "File:(Venice) Dedalo e Icaro by Antonio Canova - Museo Correr 2.jpg",
+      "title": "Daedalus and Icarus",
+      "artist": "Antonio Canova, photograph by Didier Descouens",
+      "date": "1777-79",
+      "url": "https://commons.wikimedia.org/wiki/File:(Venice)_Dedalo_e_Icaro_by_Antonio_Canova_-_Museo_Correr_2.jpg",
+      "credit": "Own work",
+      "licence": "Public domain (Wikimedia Commons)"
+    },
+    {
+      "key": "heracles",
+      "source": "met",
+      "id": 247001,
+      "title": "Statue of a bearded Hercules",
+      "artist": "",
+      "date": "68-98 CE",
+      "url": "https://www.metmuseum.org/art/collection/search/247001",
+      "credit": "Gift of Mrs. Frederick F. Thompson, 1903",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "orpheus",
+      "source": "commons",
+      "id": "File:Museo Correr Canova Orfeo e Eurydice 03032015 2.jpg",
+      "title": "Orpheus",
+      "artist": "Antonio Canova, photograph by Vassil",
+      "date": "1775-76",
+      "url": "https://commons.wikimedia.org/wiki/File:Museo_Correr_Canova_Orfeo_e_Eurydice_03032015_2.jpg",
+      "credit": "Own work",
+      "licence": "CC0 (Wikimedia Commons)"
+    },
+    {
       "key": "athena-scan",
       "source": "scan",
       "id": "SMK KAS255",

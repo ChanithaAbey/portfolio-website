@@ -374,6 +374,81 @@
       },
       "width": 420,
       "height": 764
+    },
+    "ariadne": {
+      "key": "ariadne",
+      "kind": "statue",
+      "alt": "Ariadne asleep on a rock, draped, one arm folded over her head.",
+      "day": {
+        "1x": "images/art/ariadne-day-1x",
+        "2x": "images/art/ariadne-day-2x"
+      },
+      "night": {
+        "1x": "images/art/ariadne-night-1x",
+        "2x": "images/art/ariadne-night-2x"
+      },
+      "width": 620,
+      "height": 331
+    },
+    "medusa": {
+      "key": "medusa",
+      "kind": "statue",
+      "alt": "Antonio Canova's head of Medusa: winged hair, serpents at the throat, the mouth fallen open.",
+      "day": {
+        "1x": "images/art/medusa-day-1x",
+        "2x": "images/art/medusa-day-2x"
+      },
+      "night": {
+        "1x": "images/art/medusa-night-1x",
+        "2x": "images/art/medusa-night-2x"
+      },
+      "width": 380,
+      "height": 381
+    },
+    "daedalus": {
+      "key": "daedalus",
+      "kind": "statue",
+      "alt": "Canova's Daedalus fastening a wing to his son Icarus, shown from the chest up.",
+      "day": {
+        "1x": "images/art/daedalus-day-1x",
+        "2x": "images/art/daedalus-day-2x"
+      },
+      "night": {
+        "1x": "images/art/daedalus-night-1x",
+        "2x": "images/art/daedalus-night-2x"
+      },
+      "width": 460,
+      "height": 414
+    },
+    "heracles": {
+      "key": "heracles",
+      "kind": "statue",
+      "alt": "Roman marble Heracles, bearded, the lion's skin over his head and knotted at his chest, shown from the waist up.",
+      "day": {
+        "1x": "images/art/heracles-day-1x",
+        "2x": "images/art/heracles-day-2x"
+      },
+      "night": {
+        "1x": "images/art/heracles-night-1x",
+        "2x": "images/art/heracles-night-2x"
+      },
+      "width": 420,
+      "height": 696
+    },
+    "orpheus": {
+      "key": "orpheus",
+      "kind": "statue",
+      "alt": "Canova's Orpheus turning back, one hand over his eyes and the other reaching out behind him.",
+      "day": {
+        "1x": "images/art/orpheus-day-1x",
+        "2x": "images/art/orpheus-day-2x"
+      },
+      "night": {
+        "1x": "images/art/orpheus-night-1x",
+        "2x": "images/art/orpheus-night-2x"
+      },
+      "width": 420,
+      "height": 805
     }
   }
 }

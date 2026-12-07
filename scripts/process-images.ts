@@ -492,7 +492,7 @@ function guided(I: Float32Array, p: Float32Array, w: number, h: number, r: numbe
 async function cutout(img: Sharp, seg: Seg, key = ""): Promise<{ alpha: Float32Array<ArrayBufferLike>; w: number; h: number; full: Raw }> {
   const meta = await img.metadata();
   const W = meta.width!, H = meta.height!;
-  if (seg.method === "matte") return matteCutout(img, W, H, key);
+  if (seg.method === "matte") return matteCutout(img, W, H, key, seg.cutPoly);
   const scale = Math.min(1, 900 / Math.max(W, H));
   const aw = Math.max(8, Math.round(W * scale)), ah = Math.max(8, Math.round(H * scale));
   const small = await raw(img.clone().blur(0.8), aw, ah);
@@ -531,12 +531,17 @@ async function cutout(img: Sharp, seg: Seg, key = ""): Promise<{ alpha: Float32A
  * A BiRefNet matte, already soft and clean: tightened a touch at the edge so no
  * background tone survives in the half-transparent rim, then a hairline feather.
  */
-async function matteCutout(img: Sharp, W: number, H: number, key: string) {
+async function matteCutout(img: Sharp, W: number, H: number, key: string, cuts: Pt[][] = []) {
   const file = path.join(ROOT, "assets-src", "mattes", `${key}.png`);
   if (!fs.existsSync(file)) throw new Error(`${key}: no matte at ${file}; run scripts/matte.py ${key}`);
   const m = await sharp(file).resize(W, H, { fit: "fill", kernel: "lanczos3" }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
   let alpha: Float32Array<ArrayBufferLike> = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) alpha[i] = smooth(0.18, 0.82, m.data[i * m.info.channels] / 255);
+  // Anything the matte keeps that is not the sculpture (a mounting rod, say) is cut away.
+  for (const c of cuts) {
+    const hole = rasterPoly(c, W, H);
+    for (let i = 0; i < hole.length; i++) if (hole[i]) alpha[i] = 0;
+  }
   alpha = boxBlur(alpha, W, H, 1);
   return { alpha, w: W, h: H, full: await raw(img, W, H) };
 }

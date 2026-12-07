@@ -36,12 +36,13 @@ export type LabLook = "day" | "night";
 export type LabDrive = { p: number };
 
 /**
- * Day: warm marble lit by torches. Night: cobalt-tinted walls and pale blue
- * torches (BRIEF-v2 section 8). Inside is always dark; outside the facade is
+ * Night: cobalt-tinted walls and pale blue torches (BRIEF-v2 section 8). The
+ * inside always uses it, in both themes. Day is only the outside: the facade
+ * and forecourt in cool white marble under the page's own light. Inside is always dark; outside the facade is
  * the page's neutral ground, read from the CSS tokens.
  */
 const LOOK: Record<LabLook, { wall: string; floor: string; inside: string; torch: string; flame: [string, string, string]; iron: string; marble: string; hemi: [string, string, number] }> = {
-  day: { wall: "#f4f1ea", floor: "#bdb7ad", inside: "#0e0d0c", torch: "#ffd3a3", flame: ["#fff4d6", "#ffa53a", "#e8551a"], iron: "#2b2622", marble: "#e4e1da", hemi: ["#fffaf2", "#35312d", 0.55] },
+  day: { wall: "#eef1f8", floor: "#d9dde6", inside: "#0a0c14", torch: "#d4e0ff", flame: ["#ffffff", "#a8bcff", "#3752be"], iron: "#232a3c", marble: "#e2e6f0", hemi: ["#ffffff", "#e8ebf2", 0.8] },
   night: { wall: "#a9b8ee", floor: "#74809f", inside: "#060a18", torch: "#a8c2ff", flame: ["#f4f7ff", "#9db6ff", "#3f5cf0"], iron: "#1a2040", marble: "#c9d6ff", hemi: ["#c6d4ff", "#0c1230", 0.45] },
 };
 
@@ -56,7 +57,147 @@ const ALL_TORCHES: { x: number; y: number; z: number; k: number }[] = [
   ...WALL_TORCHES.map((t) => ({ x: t.x + t.nx * 0.45, y: FLAME_Y, z: t.z + t.nz * 0.45, k: 9 })),
 ];
 
-const NICHE_ART = ["amphora", "hermes", "horse", "vulcan", "mask"];
+/**
+ * One statue for each niche, in the order the walk meets them, each with its
+ * myth cut into the podium: the thread that gets you through the labyrinth,
+ * Heracles's labours, Orpheus losing Eurydice at the edge of the light,
+ * Medusa (just before the Medusa project), and the way Daedalus and Icarus
+ * got out. Orpheus is Apollo's son, and Icarus falls in the footer.
+ *
+ * h is the statue's height and w the podium's width, in metres.
+ */
+const NICHE_ART: { id: string; h: number; w: number; title: string; text: string }[] = [
+  {
+    id: "ariadne",
+    h: 1.1,
+    w: 2.3,
+    title: "Ariadne",
+    text: "She gave Theseus a ball of thread to unwind behind him in the labyrinth. He killed the Minotaur, followed the thread back out, and left her asleep on Naxos.",
+  },
+  {
+    id: "heracles",
+    h: 1.45,
+    w: 1.2,
+    title: "Heracles",
+    text: "Son of Zeus, bound to serve King Eurystheus for twelve labours. He strangled the Nemean lion and wore its skin, killed the Hydra, and dragged Cerberus up from the underworld.",
+  },
+  {
+    id: "orpheus",
+    h: 2.1,
+    w: 1.2,
+    title: "Orpheus",
+    text: "Son of Apollo, whose songs could move stones. He sang his way into the underworld to bring Eurydice back, if he never looked behind him. At the edge of the light he turned, and lost her.",
+  },
+  {
+    id: "medusa",
+    h: 1.05,
+    w: 1.2,
+    title: "Medusa",
+    text: "The one mortal Gorgon, whose gaze turned anyone who met it to stone. Perseus cut off her head while he watched her in Athena's shield.",
+  },
+  {
+    id: "daedalus",
+    h: 1.4,
+    w: 1.6,
+    title: "Daedalus and Icarus",
+    text: "Daedalus built the labyrinth for King Minos and was shut inside it. He made wings of feathers and wax for himself and his son. Icarus flew too near the sun, the wax melted, and he fell into the sea.",
+  },
+];
+/** The podium under each statue: its die, and the moulded foot and cap. */
+const PODIUM_H = 0.9;
+const PODIUM_D = 1.1;
+const PODIUM_LIP = 0.07;
+/** Texels per metre for the inscriptions. */
+const CUT_RES = 720;
+
+/** Lines of text that fit a width, broken at spaces. */
+function wrap(g: CanvasRenderingContext2D, text: string, width: number) {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const next = line ? `${line} ${word}` : word;
+    if (line && g.measureText(next).width > width) {
+      lines.push(line);
+      line = word;
+    } else line = next;
+  }
+  if (line) lines.push(line);
+  // No word alone on the last line: bring one down from the line above.
+  const n = lines.length;
+  if (n > 1 && !lines[n - 1].includes(" ")) {
+    const cut = lines[n - 2].lastIndexOf(" ");
+    if (cut > 0) {
+      lines[n - 1] = `${lines[n - 2].slice(cut + 1)} ${lines[n - 1]}`;
+      lines[n - 2] = lines[n - 2].slice(0, cut);
+    }
+  }
+  return lines;
+}
+
+/** A font stack from a CSS custom property on the page, for drawing on a canvas. */
+function cssFont(name: string, fallback: string) {
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return v || fallback;
+}
+
+/**
+ * The myth, cut lightly into the front of a podium: a transparent texture
+ * with each letter drawn twice, a pale edge a hair below a shaded one, so it
+ * reads as incised stone rather than print. Drawn again once the web fonts
+ * have loaded.
+ */
+function inscription(look: LabLook, w: number, title: string, text: string) {
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * CUT_RES);
+  c.height = Math.round(PODIUM_H * CUT_RES);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 4;
+  const [cut, lit] = look === "day" ? ["rgba(30, 38, 62, 0.5)", "rgba(248, 250, 255, 0.55)"] : ["rgba(10, 16, 48, 0.55)", "rgba(226, 234, 255, 0.42)"];
+  const draw = () => {
+    const g = c.getContext("2d")!;
+    g.clearRect(0, 0, c.width, c.height);
+    g.textAlign = "center";
+    g.textBaseline = "alphabetic";
+    const u = CUT_RES / 100; // one centimetre
+    const display = cssFont("--font-display", "Georgia, serif");
+    const book = cssFont("--font-book", "Georgia, serif");
+    const pad = Math.min(12 * u, c.width * 0.1);
+    const titleSize = 9.5 * u;
+    const bodySize = 6 * u;
+    const lead = bodySize * 1.42;
+    g.font = `${bodySize}px ${book}`;
+    const lines = wrap(g, text, c.width - pad * 2);
+    const block = titleSize + 4 * u + lines.length * lead;
+    let y = (c.height - block) / 2 + titleSize * 0.8;
+    const cutText = (s: string, x: number, yy: number) => {
+      g.fillStyle = lit;
+      g.fillText(s, x, yy + 0.22 * u);
+      g.fillStyle = cut;
+      g.fillText(s, x, yy);
+    };
+    g.font = `${titleSize}px ${display}`;
+    g.letterSpacing = `${0.9 * u}px`;
+    cutText(title.toUpperCase(), c.width / 2, y);
+    g.letterSpacing = "0px";
+    // A short rule under the name.
+    y += 3 * u;
+    g.fillStyle = lit;
+    g.fillRect(c.width / 2 - 6 * u, y + 0.2 * u, 12 * u, 0.25 * u);
+    g.fillStyle = cut;
+    g.fillRect(c.width / 2 - 6 * u, y, 12 * u, 0.25 * u);
+    y += 1 * u + lead;
+    g.font = `${bodySize}px ${book}`;
+    for (const l of lines) {
+      cutText(l, c.width / 2, y);
+      y += lead;
+    }
+    t.needsUpdate = true;
+  };
+  draw();
+  document.fonts?.ready.then(draw).catch(() => {});
+  return t;
+}
 
 /** A box whose texture repeats once every cell (3 m) across and once per wall height. */
 function tiledBox(w: number, h: number, d: number, vFrom = 0) {
@@ -148,20 +289,27 @@ function prepared(src: Texture, aniso: number, repeat?: [number, number]) {
   return t;
 }
 
-function useMaterials(look: LabLook) {
-  const [wallSrc, inscribedSrc, floorSrc] = useTexture(["/textures/lab-wall.webp", "/textures/lab-wall-inscribed.webp", "/textures/lab-floor.webp"]);
+/**
+ * The scene's stone. glow > 0 makes it give off some of its own texture, for
+ * the outside by day: under the sky light alone the marble's baked shading
+ * reads grey against the white page, and the facade should look as white as
+ * the doors in front of it.
+ */
+function useMaterials(look: LabLook, floorDepth: number, glow = 0) {
+  const [wallSrc, floorSrc] = useTexture(["/textures/lab-wall.webp", "/textures/lab-floor.webp"]);
   const aniso = useThree((s) => Math.min(8, s.gl.capabilities.getMaxAnisotropy()));
   const m = LOOK[look];
   const mats = useMemo(() => {
     // Floor cells are 3 m, like the walls.
-    const floorMap = prepared(floorSrc, aniso, [FLOOR.w / CELL, FLOOR.d / CELL]);
+    const floorMap = prepared(floorSrc, aniso, [FLOOR.w / CELL, floorDepth / CELL]);
+    const wallMap = prepared(wallSrc, aniso);
+    const lit = (c: string, k: number) => new Color(c).multiplyScalar(k);
     return {
-      wall: new MeshLambertMaterial({ map: prepared(wallSrc, aniso), color: new Color(m.wall) }),
-      inscribed: new MeshLambertMaterial({ map: prepared(inscribedSrc, aniso), color: new Color(m.wall) }),
-      floor: new MeshLambertMaterial({ map: floorMap, color: new Color(m.floor) }),
-      stone: new MeshLambertMaterial({ color: new Color(m.wall).multiplyScalar(0.92) }),
+      wall: new MeshLambertMaterial({ map: wallMap, color: new Color(m.wall), emissive: lit(m.wall, glow), emissiveMap: glow ? wallMap : null }),
+      floor: new MeshLambertMaterial({ map: floorMap, color: new Color(m.floor), emissive: lit(m.floor, glow), emissiveMap: glow ? floorMap : null }),
+      stone: new MeshLambertMaterial({ color: new Color(m.wall).multiplyScalar(0.92), emissive: lit(m.wall, glow * 0.8) }),
     };
-  }, [wallSrc, inscribedSrc, floorSrc, aniso, m.wall, m.floor]);
+  }, [wallSrc, floorSrc, aniso, m.wall, m.floor, floorDepth, glow]);
   useEffect(
     () => () =>
       Object.values(mats).forEach((x) => {
@@ -173,8 +321,7 @@ function useMaterials(look: LabLook) {
   return mats;
 }
 
-const PLAIN_WALLS = walls().filter((w) => !w.inscribed);
-const CARVED_WALLS = walls().filter((w) => w.inscribed);
+const WALLS = walls();
 
 function placeWalls(mesh: InstancedMesh | null, list: Wall[]) {
   if (!mesh) return;
@@ -189,26 +336,32 @@ function placeWalls(mesh: InstancedMesh | null, list: Wall[]) {
   mesh.computeBoundingSphere();
 }
 
-function Walls({ look }: { look: LabLook }) {
-  const mats = useMaterials(look);
+/** The floor's two parts meet under the facade: the forecourt outside, the labyrinth's floor inside. */
+const FLOOR_IN = { z0: FLOOR.z - FLOOR.d / 2, z1: FACADE_Z };
+const FLOOR_OUT = { z0: FACADE_Z, z1: FLOOR.z + FLOOR.d / 2 };
+
+function Walls({ look, face }: { look: LabLook; face: LabLook }) {
+  const mats = useMaterials(look, FLOOR_IN.z1 - FLOOR_IN.z0);
+  const outside = useMaterials(face, FLOOR_OUT.z1 - FLOOR_OUT.z0, face === "day" ? 1 : 0);
   const geo = useMemo(() => new BoxGeometry(CELL, WALL_H, 0.5), []);
   const plain = useRef<InstancedMesh>(null);
-  const carved = useRef<InstancedMesh>(null);
-  useLayoutEffect(() => {
-    placeWalls(plain.current, PLAIN_WALLS);
-    placeWalls(carved.current, CARVED_WALLS);
-  }, []);
+  // Placed again whenever the mesh is rebuilt (a new material or geometry makes
+  // a new mesh, whose instances all start at the origin).
+  useLayoutEffect(() => placeWalls(plain.current, WALLS), [geo, mats.wall]);
   useEffect(() => () => geo.dispose(), [geo]);
 
   return (
     <>
-      <instancedMesh ref={plain} args={[geo, mats.wall, PLAIN_WALLS.length]} frustumCulled={false} />
-      <instancedMesh ref={carved} args={[geo, mats.inscribed, CARVED_WALLS.length]} frustumCulled={false} />
-      <mesh rotation-x={-Math.PI / 2} position={[FLOOR.x, 0, FLOOR.z]} material={mats.floor}>
-        <planeGeometry args={[FLOOR.w, FLOOR.d]} />
+      <instancedMesh ref={plain} args={[geo, mats.wall, WALLS.length]} frustumCulled={false} />
+      <mesh rotation-x={-Math.PI / 2} position={[FLOOR.x, 0, (FLOOR_IN.z0 + FLOOR_IN.z1) / 2]} material={mats.floor}>
+        <planeGeometry args={[FLOOR.w, FLOOR_IN.z1 - FLOOR_IN.z0]} />
       </mesh>
-      <Facade mats={mats} />
-      <Columns material={mats.stone} />
+      <mesh rotation-x={-Math.PI / 2} position={[FLOOR.x, 0, (FLOOR_OUT.z0 + FLOOR_OUT.z1) / 2]} material={outside.floor}>
+        <planeGeometry args={[FLOOR.w, FLOOR_OUT.z1 - FLOOR_OUT.z0]} />
+      </mesh>
+      <Facade mats={outside} />
+      <Columns material={outside.stone} at="door" />
+      <Columns material={mats.stone} at="niches" />
     </>
   );
 }
@@ -237,13 +390,15 @@ function Facade({ mats }: { mats: ReturnType<typeof useMaterials> }) {
   );
 }
 
-/** Columns flank the doorway and every niche opening. */
-function Columns({ material }: { material: MeshLambertMaterial }) {
+/** Columns flank the doorway (outside, in the facade's stone) and every niche opening (inside). */
+function Columns({ material, at }: { material: MeshLambertMaterial; at: "door" | "niches" }) {
   const spots = useMemo(() => {
-    const s: [number, number][] = [
-      [-2.15, FACADE_Z + 0.75],
-      [2.15, FACADE_Z + 0.75],
-    ];
+    if (at === "door")
+      return [
+        [-2.15, FACADE_Z + 0.75],
+        [2.15, FACADE_Z + 0.75],
+      ] as [number, number][];
+    const s: [number, number][] = [];
     NICHES.forEach((n) => {
       const [x, z] = world(n.cell);
       const [fx, fz] = n.facing;
@@ -253,7 +408,7 @@ function Columns({ material }: { material: MeshLambertMaterial }) {
       s.push([ox + fz * 1.25, oz + fx * 1.25], [ox - fz * 1.25, oz - fx * 1.25]);
     });
     return s;
-  }, []);
+  }, [at]);
   const shaft = useMemo(() => new CylinderGeometry(0.22, 0.26, WALL_H - 0.6, 18), []);
   const block = useMemo(() => new BoxGeometry(0.7, 0.3, 0.7), []);
   useEffect(
@@ -281,7 +436,10 @@ function Columns({ material }: { material: MeshLambertMaterial }) {
     });
     if (shafts.current) shafts.current.instanceMatrix.needsUpdate = true;
     if (blocks.current) blocks.current.instanceMatrix.needsUpdate = true;
-  }, [spots]);
+    // Runs again when a new material or geometry rebuilds the meshes (a theme
+    // change does): their instances would otherwise all stand at the origin,
+    // in the middle of the first corridor.
+  }, [spots, material, shaft, block]);
   return (
     <>
       <instancedMesh ref={shafts} args={[shaft, material, spots.length]} frustumCulled={false} />
@@ -290,9 +448,9 @@ function Columns({ material }: { material: MeshLambertMaterial }) {
   );
 }
 
-/** An artefact on a plinth in each niche, as a lit billboard. */
+/** A statue on its podium in each niche, as a lit billboard, with its myth cut into the front. */
 function Niches({ look, material }: { look: LabLook; material: MeshLambertMaterial }) {
-  const maps = useTexture(NICHE_ART.map((id) => `/images/art/${id}-${look}-1x.webp`)) as Texture[];
+  const maps = useTexture(NICHE_ART.map((a) => `/images/art/${a.id}-${look}-1x.webp`)) as Texture[];
   const mats = useMemo(
     () =>
       maps.map((src) => {
@@ -303,29 +461,55 @@ function Niches({ look, material }: { look: LabLook; material: MeshLambertMateri
       }),
     [maps],
   );
+  const cuts = useMemo(
+    () =>
+      NICHE_ART.map(
+        (a) =>
+          new MeshLambertMaterial({
+            map: inscription(look, a.w, a.title, a.text),
+            transparent: true,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+          }),
+      ),
+    [look],
+  );
   useEffect(
     () => () =>
-      mats.forEach((m) => {
+      [...mats, ...cuts].forEach((m) => {
         m.map?.dispose();
         m.dispose();
       }),
-    [mats],
+    [mats, cuts],
   );
+  const top = PODIUM_H + PODIUM_LIP;
   return (
     <>
       {NICHES.map((n, i) => {
+        const a = NICHE_ART[i % NICHE_ART.length];
         const [x, z] = world(n.cell);
-        const t = maps[i % maps.length];
-        const img = t.image as { width: number; height: number };
+        const img = maps[i % maps.length].image as { width: number; height: number };
         const aspect = img.width / img.height;
-        const h = aspect > 0.9 ? 1.1 : 2.1;
+        // As tall as asked, but never wider than the podium.
+        const h = Math.min(a.h, (a.w + PODIUM_LIP) / aspect);
         const yaw = Math.atan2(n.facing[0], n.facing[1]);
+        const wide = a.w + PODIUM_LIP * 2;
         return (
           <group key={i} position={[x, 0, z]} rotation-y={yaw}>
-            <mesh position={[0, 0.45, 0]} material={material}>
-              <boxGeometry args={[1.1, 0.9, 1.1]} />
+            <mesh position={[0, PODIUM_LIP / 2, 0]} material={material}>
+              <boxGeometry args={[wide, PODIUM_LIP, PODIUM_D + PODIUM_LIP * 2]} />
             </mesh>
-            <mesh position={[0, 0.9 + h / 2, 0]} material={mats[i % mats.length]}>
+            <mesh position={[0, PODIUM_H / 2, 0]} material={material}>
+              <boxGeometry args={[a.w, PODIUM_H, PODIUM_D]} />
+            </mesh>
+            <mesh position={[0, PODIUM_H + PODIUM_LIP / 2, 0]} material={material}>
+              <boxGeometry args={[wide, PODIUM_LIP, PODIUM_D + PODIUM_LIP * 2]} />
+            </mesh>
+            <mesh position={[0, PODIUM_H / 2, PODIUM_D / 2 + 0.002]} material={cuts[i % cuts.length]}>
+              <planeGeometry args={[a.w, PODIUM_H]} />
+            </mesh>
+            <mesh position={[0, top + h / 2, 0]} material={mats[i % mats.length]}>
               <planeGeometry args={[h * aspect, h]} />
             </mesh>
           </group>
@@ -414,7 +598,7 @@ function WallTorches({ look }: { look: LabLook }) {
       cups.current?.setMatrixAt(i, o.matrix);
     });
     for (const m of [plates.current, arms.current, cups.current]) if (m) m.instanceMatrix.needsUpdate = true;
-  }, []);
+  }, [iron, geos]);
   const n = WALL_TORCHES.length;
   return (
     <>
@@ -453,9 +637,9 @@ function Daylight() {
       </mesh>
       {/* Bloom: drawn over the walls, as a bright light glares past what stands in front of it. */}
       <sprite name="daylight-glow" position={[x - 0.2, WALL_H * 0.45, z]} scale={[7, 7, 1]} renderOrder={10}>
-        <spriteMaterial map={tex} color="#fffaf0" opacity={0.4} blending={AdditiveBlending} depthWrite={false} depthTest={false} transparent fog={false} toneMapped={false} />
+        <spriteMaterial map={tex} color="#f6f8ff" opacity={0.4} blending={AdditiveBlending} depthWrite={false} depthTest={false} transparent fog={false} toneMapped={false} />
       </sprite>
-      <pointLight name="daylight-light" position={[x - 1.2, 2.8, z]} color="#fff6e8" intensity={0} distance={24} decay={1.3} />
+      <pointLight name="daylight-light" position={[x - 1.2, 2.8, z]} color="#eef2ff" intensity={0} distance={24} decay={1.3} />
     </>
   );
 }
@@ -489,6 +673,7 @@ const OUT = new Color();
 const INN = new Color();
 const MIX = new Color();
 const DAY = new Color();
+const SKY = new Color();
 
 const ramp = (t: number, a: number, b: number) => MathUtils.smoothstep(t, a, b);
 
@@ -497,7 +682,7 @@ const ramp = (t: number, a: number, b: number) => MathUtils.smoothstep(t, a, b);
  * the fog and background (the page's ground outside, dark inside), the
  * torch lights, the lantern and the daylight at the way out.
  */
-function Rig({ drive, look, outside, exit }: { drive: RefObject<LabDrive>; look: LabLook; outside: string; exit: string }) {
+function Rig({ drive, look, face, outside, exit }: { drive: RefObject<LabDrive>; look: LabLook; face: LabLook; outside: string; exit: string }) {
   useFrame((state) => {
     const { camera, scene } = state;
     const f = frameAt(drive.current?.p ?? 0);
@@ -521,8 +706,14 @@ function Rig({ drive, look, outside, exit }: { drive: RefObject<LabDrive>; look:
       lantern.intensity = MathUtils.lerp(0, 9, f.inside);
     }
     // Daylight on the facade outside; only a little of it reaches inside.
+    // Its colour turns from the page's light outside to the labyrinth's inside.
     const hemi = scene.getObjectByName("sky") as HemisphereLight | undefined;
-    if (hemi) hemi.intensity = LOOK[look].hemi[2] * MathUtils.lerp(1.6, 0.6, f.inside);
+    if (hemi) {
+      const [o, i] = [LOOK[face].hemi, LOOK[look].hemi];
+      hemi.color.set(o[0]).lerp(SKY.set(i[0]), f.inside);
+      hemi.groundColor.set(o[1]).lerp(SKY.set(i[1]), f.inside);
+      hemi.intensity = MathUtils.lerp(o[2] * 1.6, i[2] * 0.6, f.inside);
+    }
     // The doorway stays dark until the camera walks through it.
     const veil = scene.getObjectByName("veil") as Mesh | undefined;
     if (veil) {
@@ -578,7 +769,7 @@ function Rig({ drive, look, outside, exit }: { drive: RefObject<LabDrive>; look:
 
   return (
     <>
-      <pointLight name="lantern" color={look === "day" ? "#fff4e6" : LOOK[look].torch} intensity={0} distance={10} decay={1.5} />
+      <pointLight name="lantern" color={LOOK[look].torch} intensity={0} distance={10} decay={1.5} />
       {/* The two torch lights, kept out of the interior group so hiding it
           never changes the number of lights (that recompiles every shader). */}
       <pointLight name="torch-light-0" color={LOOK[look].torch} intensity={0} distance={16} decay={1.6} />
@@ -634,6 +825,8 @@ export default function LabyrinthScene({
   kickRef?: RefObject<(() => void) | null>;
   onReady?: () => void;
 }) {
+  // The labyrinth is always lit as at night; the page's theme dresses only the outside.
+  const inside: LabLook = "night";
   const m = LOOK[look];
   return (
     <Canvas
@@ -649,14 +842,14 @@ export default function LabyrinthScene({
       aria-hidden="true"
     >
       <hemisphereLight name="sky" args={m.hemi} />
-      <Rig drive={drive} look={look} outside={outside} exit={exit} />
+      <Rig drive={drive} look={inside} face={look} outside={outside} exit={exit} />
       <Daylight />
       <Suspense fallback={null}>
-        <Walls look={look} />
+        <Walls look={inside} face={look} />
         <group name="interior">
-          <Torches look={look} />
-          <WallTorches look={look} />
-          {light ? null : <NicheSet look={look} />}
+          <Torches look={inside} />
+          <WallTorches look={inside} />
+          {light ? null : <NicheSet look={inside} />}
         </group>
         <Ready onReady={onReady} />
       </Suspense>

@@ -88,15 +88,12 @@ export type Wall = {
   z: number;
   /** True if the wall runs along x (it faces +z or -z). */
   alongX: boolean;
-  /** One wall in a few carries the carved inscription. */
-  inscribed: boolean;
 };
 
 /** Every wall panel: one per cell side that borders an empty cell. */
 export function walls(): Wall[] {
   const cells = cellsOf();
   const out: Wall[] = [];
-  let n = 0;
   for (const k of cells) {
     const [cx, cz] = k.split(",").map(Number) as V2;
     const sides: [V2, boolean][] = [
@@ -109,8 +106,7 @@ export function walls(): Wall[] {
       if (cells.has(key([cx + dx, cz + dz]))) continue;
       if (cx === DOOR[0] && cz === DOOR[1] && dz === 1) continue; // the doorway
       if (cx === END[0] && cz === END[1] && dx === FINAL_HEADING[0] && dz === FINAL_HEADING[1]) continue; // the way out
-      n++;
-      out.push({ x: (cx + dx * 0.5) * CELL, z: (cz + dz * 0.5) * CELL, alongX, inscribed: n % 7 === 3 });
+      out.push({ x: (cx + dx * 0.5) * CELL, z: (cz + dz * 0.5) * CELL, alongX });
     }
   }
   return out;
@@ -183,24 +179,48 @@ type Stage =
   | { kind: "enter"; len: number }
   | { kind: "turn"; corner: number; len: number }
   | { kind: "hold"; corner: number; len: number }
-  | { kind: "walk"; corner: number; len: number }
   | { kind: "others"; len: number }
   | { kind: "light"; len: number };
 
-/**
- * Stage lengths in vh of scroll. One wheel step (about 100 px) moves the
- * scene a little, not a whole beat: the doors take most of a screen to open
- * and each project holds for 80vh (the brief asks for 60 to 80).
+/*
+ * One pace for the whole walk. The camera follows the corridors' centre line
+ * with every corner rounded into a quarter circle, and scroll pays for the
+ * view's movement, not for the beat: a metre walked costs PACE vh, and a
+ * radian turned costs as much as TURN_COST metres more. So a corner takes as
+ * much scroll as its motion deserves, a project's stretch of corridor costs
+ * what its walk costs, and a fast flick moves the view the same amount
+ * wherever it lands. The speed is eased only where a straight meets a corner,
+ * so the hand-over from walking to turning never jolts.
  */
+/** Scroll per metre walked, in vh. */
+const PACE = 8;
+/** Radius of the camera's path round each corner, in metres. */
+const TURN_R = 1.1;
+/** What a radian of turning costs, in metres of walking. */
+const TURN_COST = 2.5;
+/** How unevenly a corner turns: 0 turns at a constant rate; more starts and ends it more gently. */
+const TURN_SOFT = 0.3;
+/** Share of a straight spent changing speed at each end. */
+const BLEND = 0.15;
+
+const TURN_VH = Math.round(PACE * (TURN_R + TURN_COST) * (Math.PI / 2));
+const cornerAt = (k: number) => world(CORNERS[k]);
+/** The straight after corner k: from the end of its curve to the start of the next one (the last runs as far as the others). */
+const runLength = (k: number) => {
+  const j = Math.min(k + 1, CORNERS.length - 1) === k ? k - 1 : k;
+  const [ax, az] = cornerAt(j);
+  const [bx, bz] = cornerAt(j + 1);
+  return Math.hypot(bx - ax, bz - az) - 2 * TURN_R;
+};
+
+/** Stage lengths in vh of scroll. The doors open over most of a screen; the rest follows from PACE. */
 const STAGES: Stage[] = (() => {
   const s: Stage[] = [
     { kind: "doors", len: 75 },
-    { kind: "enter", len: 70 },
+    { kind: "enter", len: 160 },
   ];
-  for (let k = 0; k < CORNERS.length; k++) {
-    s.push({ kind: "turn", corner: k, len: 35 }, { kind: "hold", corner: k, len: 80 });
-    if (k < CORNERS.length - 1) s.push({ kind: "walk", corner: k, len: 40 });
-  }
+  for (let k = 0; k < CORNERS.length; k++)
+    s.push({ kind: "turn", corner: k, len: TURN_VH }, { kind: "hold", corner: k, len: Math.round(PACE * runLength(k)) });
   s.push({ kind: "others", len: 160 }, { kind: "light", len: 140 });
   return s;
 })();
@@ -238,8 +258,25 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** 0 before a, 1 after b, eased in between. */
 const ramp = (t: number, a: number, b: number) => ease(clamp((t - a) / (b - a)));
 
-/** How far into the new corridor the camera steps while it turns a corner, in metres. */
-const STEP_IN = 1.3;
+/** Where the turn's easing puts the camera, 0 to 1 through a corner: gentle at both ends. */
+const turnCurve = (t: number) => t - (TURN_SOFT * Math.sin(2 * Math.PI * t)) / (2 * Math.PI);
+
+/**
+ * Distance covered (0 to D) at time t through a stretch whose speed starts at
+ * v0, eases to a cruise over the first share q, and eases to v1 over the last.
+ * Speeds are in metres per whole stage.
+ */
+function travel(t: number, D: number, v0: number, v1: number, q = BLEND) {
+  const a = (D - (q * (v0 + v1)) / 2) / (1 - q);
+  if (t <= q) return v0 * t + ((a - v0) * t * t) / (2 * q);
+  const head = (q * (v0 + a)) / 2;
+  if (t <= 1 - q) return head + a * (t - q);
+  const u = t - (1 - q);
+  return head + a * (1 - 2 * q) + a * u + ((v1 - a) * u * u) / (2 * q);
+}
+
+/** How fast the camera moves at either end of a corner, in metres per vh. */
+const TURN_EDGE_SPEED = (TURN_R * (Math.PI / 2) * (1 - TURN_SOFT)) / TURN_VH;
 
 const headingAngle = (h: V2) => Math.atan2(-h[0], -h[1]); // yaw: 0 looks down -z, -PI/2 looks down +x
 
@@ -289,13 +326,13 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
     current: -1,
   };
 
-  const cornerW = (k: number) => world(CORNERS[k]);
-  const [ax, az] = cornerW(0);
+  const [ax, az] = cornerAt(0);
   const last = CORNERS.length - 1;
-  const [lx, lz] = cornerW(last);
-  // The final corridor: from the last corner to the way out.
-  const runFrom = lx + FINAL_HEADING[0] * (STEP_IN + 0.5);
+  const [lx, lz] = cornerAt(last);
+  // The final corridor: past the last project, the other projects, then the way out.
+  const runFrom = lx + FINAL_HEADING[0] * (TURN_R + runLength(last));
   const runMid = EXIT[0] - 17;
+  const othersSpeed = runMid - runFrom; // metres per others stage, walked at a steady rate
 
   switch (st.kind) {
     case "doors":
@@ -303,51 +340,55 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       f.cam.z = START_Z - 1.2 * t;
       break;
     case "enter": {
+      // From rest at the doors, down the first corridor, slowing to the pace of the first corner.
       f.doors = 1;
-      if (t > 0.4) f.panels[0] = { o: WARM, x: TURNS[0] * 0.22, s: 1 };
-      const e = ease(t);
+      if (t > 0.7) f.panels[0] = { o: WARM, x: TURNS[0] * 0.22, s: 1 };
+      const from = START_Z - 1.2;
+      const to = az - HEADINGS[0][1] * TURN_R;
       f.cam.x = ax;
-      f.cam.z = lerp(START_Z - 1.2, az, e);
+      f.cam.z = from - travel(t, from - to, 0, TURN_EDGE_SPEED * st.len, 0.3);
       break;
     }
-    case "turn":
-    case "hold":
-    case "walk": {
+    case "turn": {
+      // Round corner k on a quarter circle, the view swinging with the path.
       f.doors = 1;
       const k = st.corner;
-      const [cx, cz] = cornerW(k);
-      const from = headingAngle(HEADINGS[k]);
-      const to = headingAngle(HEADINGS[k + 1]);
-      f.cam.x = cx;
-      f.cam.z = cz;
+      const [cx, cz] = cornerAt(k);
+      const hi = HEADINGS[k];
+      const ho = HEADINGS[k + 1];
+      const g = turnCurve(t);
+      const th = (g * Math.PI) / 2;
+      // Centre of the curve; it starts TURN_R before the corner and ends TURN_R into the next corridor.
+      const ox = cx + (ho[0] - hi[0]) * TURN_R;
+      const oz = cz + (ho[1] - hi[1]) * TURN_R;
+      f.cam.x = ox + TURN_R * (-Math.cos(th) * ho[0] + Math.sin(th) * hi[0]);
+      f.cam.z = oz + TURN_R * (-Math.cos(th) * ho[1] + Math.sin(th) * hi[1]);
+      f.cam.yaw = lerp(headingAngle(hi), headingAngle(ho), g);
+      // Panel k slides in from the side the camera is turning towards.
+      const inn = ramp(t, 0.35, 1);
+      f.panels[k] = { o: Math.max(inn, WARM), x: TURNS[k] * 0.22 * (1 - inn), s: 1 };
+      break;
+    }
+    case "hold": {
+      // Walk on down the corridor with project k on screen; it is left behind
+      // before the next niche, so the statue is seen on the way to the corner.
+      f.doors = 1;
+      const k = st.corner;
+      const [cx, cz] = cornerAt(k);
       const h = HEADINGS[k + 1];
-      if (st.kind === "turn") {
-        // Round the corner: turn while stepping into the new corridor, so the
-        // inner corner never fills half the view.
-        f.cam.yaw = lerp(from, to, ease(t));
-        f.cam.x += h[0] * STEP_IN * ease(t);
-        f.cam.z += h[1] * STEP_IN * ease(t);
-        // Panel k slides in from the side the camera is turning towards.
-        const inn = ramp(t, 0.35, 1);
-        f.panels[k] = { o: Math.max(inn, WARM), x: TURNS[k] * 0.22 * (1 - inn), s: 1 };
-      } else if (st.kind === "hold") {
-        f.cam.yaw = to;
-        // A slow step forward keeps the view alive while the panel is read.
-        f.cam.x += h[0] * (STEP_IN + 0.5 * t);
-        f.cam.z += h[1] * (STEP_IN + 0.5 * t);
+      f.cam.yaw = headingAngle(h);
+      const edge = TURN_EDGE_SPEED * st.len;
+      const d = TURN_R + travel(t, runLength(k), edge, k === last ? (othersSpeed * st.len) / STAGES[STAGES.length - 2].len : edge);
+      f.cam.x = cx + h[0] * d;
+      f.cam.z = cz + h[1] * d;
+      f.current = k;
+      if (k === last) {
         f.panels[k] = { o: 1, x: 0, s: 1 };
-        f.current = k;
-        if (k === last && t > 0.4) f.others = { in: 0, o: WARM, x: 0.22, s: 1, t: 0 };
+        if (t > 0.4) f.others = { in: 0, o: WARM, x: 0.22, s: 1, t: 0 };
       } else {
-        f.cam.yaw = to;
-        const [nx, nz] = cornerW(k + 1);
-        const e = ease(t);
-        f.cam.x = lerp(cx + h[0] * (STEP_IN + 0.5), nx, e);
-        f.cam.z = lerp(cz + h[1] * (STEP_IN + 0.5), nz, e);
-        // Walk past the panel: it grows and fades as if left behind.
-        const out = ramp(t, 0, 0.45);
+        const out = ramp(t, 0.6, 0.8);
         f.panels[k] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
-        if (t > 0.4) f.panels[k + 1] = { o: WARM, x: TURNS[k + 1] * 0.22, s: 1 };
+        if (t > 0.7) f.panels[k + 1] = { o: WARM, x: TURNS[k + 1] * 0.22, s: 1 };
       }
       break;
     }
@@ -357,7 +398,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       f.doors = 1;
       f.cam.yaw = headingAngle(FINAL_HEADING);
       f.cam.z = lz;
-      f.cam.x = lerp(runFrom, runMid, ease(t));
+      f.cam.x = lerp(runFrom, runMid, t);
       const out = ramp(t, 0, OTHERS_IN[0] - 0.03);
       f.panels[last] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
       // Like a featured project: they slide in from the side, hold, then grow
@@ -377,7 +418,9 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       f.cam.z = lz;
       const reach = EXIT[0] - 1.1;
       const u = clamp(t / 0.86);
-      f.cam.x = t < 0.86 ? lerp(runMid, reach, u ** 2.2) : lerp(reach, EXIT[0] - 0.3, ease((t - 0.86) / 0.14));
+      // Leaves at the others' walking speed, then gathers pace towards the light.
+      const lead = clamp((othersSpeed / STAGES[STAGES.length - 2].len) * (0.86 * st.len) / (reach - runMid));
+      f.cam.x = t < 0.86 ? lerp(runMid, reach, lead * u + (1 - lead) * u ** 2.2) : lerp(reach, EXIT[0] - 0.3, ease((t - 0.86) / 0.14));
       f.light = t;
       f.exit = ramp(t, 0.86, 0.99);
       break;

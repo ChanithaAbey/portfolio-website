@@ -70,7 +70,7 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 `scripts/matte.py` runs rembg (MIT) with the `birefnet-general-lite` model on a pick's cropped original. It writes the alpha matte to `assets-src/mattes/{key}.png`. This is a build-time step, and only the processed images ship. You only need Python with `pip install "rembg[cpu]"` to re-cut a statue.
 
 ```
-python scripts/matte.py athena nike     # no keys: the six statues and the column
+python scripts/matte.py athena nike     # no keys: every statue and the column
 pnpm assets:process art athena nike
 ```
 
@@ -98,6 +98,11 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
 | vulcan | statue | Bertel Thorvaldsen, Vulcan | Commons, CC0 |
 | hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips) | Commons, CC0 |
+| ariadne | statue | Sleeping Ariadne, plaster cast by Orazio Albrizio, ca. 1650, after the Vatican marble (Real Academia de San Fernando), photograph by Laci3. The first niche | Commons, CC0 |
+| heracles | statue | Statue of a bearded Hercules in the lion skin, Roman, 68-98 CE. Cropped above the waist, under section 7. The second niche | The Met 247001 |
+| orpheus | statue | Antonio Canova, Orpheus, 1775-76 (Museo Correr), photograph by Vassil. Covered at the hips by the skin he wears. Lifted with `gamma` because the photograph is lit from behind. The third niche | Commons, CC0 |
+| medusa | statue | Antonio Canova, Head of Medusa, ca. 1801. The mounting rod above the hair is cut away with a `cutPoly`. The fourth niche, before the Medusa project | The Met 204759 |
+| daedalus | statue | Antonio Canova, Daedalus and Icarus, 1777-79 (Museo Correr), photograph by Didier Descouens. Cropped above Icarus's waist, under section 7. The fifth niche | Commons, public domain |
 | icarus | statue | Stefano della Bella, Daedalus and Icarus, from the Game of Mythology, 1644 (only Icarus, cut out from the print) | The Met 376761 |
 | owl-coin | artefact | Silver tetradrachm of Athens | The Met 330160 |
 | coin-herakles | artefact | Silver tetradrachm with Herakles | The Met 247146 |
@@ -107,7 +112,7 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | wreath | artefact | Gold funerary wreath | The Met 254968 |
 | capital | artefact | Limestone Ionic capital | The Met 242347 |
 | column | artefact | Marble column with base and capital | The Met 250646 |
-| horse | artefact | Bronze statuette of a horse | The Met 251268 |
+| horse | artefact | Bronze statuette of a horse. Not used since the niches took the myth statues | The Met 251268 |
 | amphora | artefact | Panathenaic prize amphora, Euphiletos Painter | The Met 248902 |
 | inscription | artefact | Fragmentary marble inscription | The Met 252472 |
 | temple-band | engraving | Piranesi, Temple of Concord with the Temple of Saturn | The Met 400194 |
@@ -135,7 +140,7 @@ Full credits, with links, are in `content/credits.json` and the footer.
 
 Not used: the Athens Minotaur torso (NAM 3867, Scan the World). It stood at the end of the labyrinth until Chanitha's feedback after step 7, which ends the walk in daylight instead; `public/models/minotaur.glb` is deleted. Also not used: the Palazzo Massimo Minotaur scan (inv. 2475). Seen from the front it shows genitals, so it fails section 7 below. The flat `minotaur` cutout of the same statue passes, because its photograph breaks off above the hips; it now appears only on the 404 page.
 
-The labyrinth's marble is not a photograph. `node scripts/make-labyrinth-textures.mjs` draws it from periodic value noise and writes three small tiles to `public/textures/`: `lab-wall.webp` (10 KB, with a meander frieze, plinth and joints), `lab-wall-inscribed.webp` (12 KB, the same wall carved "ΔΑΙΔΑΛΟΣ ΕΠΟΙΗΣΕΝ", "Daedalus made it") and `lab-floor.webp` (16 KB, flagstones). The frieze uses `scripts/meander-path.mjs`, the same Greek key as `meanderBorder()` in `lib/meander.ts`.
+The labyrinth's marble is not a photograph. `node scripts/make-labyrinth-textures.mjs` draws it from periodic value noise and writes two small tiles to `public/textures/`: `lab-wall.webp` (10 KB, with a meander frieze, plinth and joints) and `lab-floor.webp` (16 KB, flagstones). The frieze uses `scripts/meander-path.mjs`, the same Greek key as `meanderBorder()` in `lib/meander.ts`.
 
 ```
 pnpm assets:3d                          # STL in assets-src/3d/ (git-ignored) to GLB

@@ -136,7 +136,7 @@ export function Labyrinth() {
             {projects.map((p, i) => (
               <li key={p.slug} className="lab-project" data-project={i} style={{ "--turn": TURNS[i] ?? 1 } as CSSProperties}>
                 {/* A cobalt panel, like the reference poster's text blocks. */}
-                <article className="lab-panel" data-ground="blue" aria-labelledby={`lab-${p.slug}`}>
+                <article className="lab-panel" data-ground="neutral" aria-labelledby={`lab-${p.slug}`}>
                   <p className="lab-step t-mono" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
                   </p>
