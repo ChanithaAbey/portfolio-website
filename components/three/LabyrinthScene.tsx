@@ -28,7 +28,7 @@ import {
   type Scene,
   type WebGLRenderer,
 } from "three";
-import { CELL, CORNERS, EXIT, EYE, FACADE_Z, NICHES, TORCHES, WALL_H, bounds, frameAt, walls, world, type Wall } from "@/lib/labyrinth";
+import { CELL, CORNERS, EXIT, EYE, FACADE_Z, NICHES, TORCHES, WALL_H, WALL_TORCHES, bounds, frameAt, walls, world, type Wall } from "@/lib/labyrinth";
 
 export type LabLook = "day" | "night";
 
@@ -40,10 +40,21 @@ export type LabDrive = { p: number };
  * torches (BRIEF-v2 section 8). Inside is always dark; outside the facade is
  * the page's neutral ground, read from the CSS tokens.
  */
-const LOOK: Record<LabLook, { wall: string; floor: string; inside: string; torch: string; marble: string; hemi: [string, string, number] }> = {
-  day: { wall: "#f4f1ea", floor: "#bdb7ad", inside: "#0e0d0c", torch: "#ffd3a3", marble: "#e4e1da", hemi: ["#fffaf2", "#35312d", 0.55] },
-  night: { wall: "#a9b8ee", floor: "#74809f", inside: "#060a18", torch: "#a8c2ff", marble: "#c9d6ff", hemi: ["#c6d4ff", "#0c1230", 0.45] },
+const LOOK: Record<LabLook, { wall: string; floor: string; inside: string; torch: string; flame: [string, string, string]; iron: string; marble: string; hemi: [string, string, number] }> = {
+  day: { wall: "#f4f1ea", floor: "#bdb7ad", inside: "#0e0d0c", torch: "#ffd3a3", flame: ["#fff4d6", "#ffa53a", "#e8551a"], iron: "#2b2622", marble: "#e4e1da", hemi: ["#fffaf2", "#35312d", 0.55] },
+  night: { wall: "#a9b8ee", floor: "#74809f", inside: "#060a18", torch: "#a8c2ff", flame: ["#f4f7ff", "#9db6ff", "#3f5cf0"], iron: "#1a2040", marble: "#c9d6ff", hemi: ["#c6d4ff", "#0c1230", 0.45] },
 };
+
+/** Where the flames of the wall torches burn, above the floor (m). */
+const FLAME_Y = 2.72;
+const FLAME_W = 0.3;
+const FLAME_H = 0.56;
+/** Every torch, for choosing the two that carry real light: the niches' and the wall torches. */
+const ALL_TORCHES: { x: number; y: number; z: number; k: number }[] = [
+  ...TORCHES.map(([x, z]) => ({ x, y: 3.0, z, k: 26 })),
+  // A little out from the flame, so the wall behind it is lit, not burnt white.
+  ...WALL_TORCHES.map((t) => ({ x: t.x + t.nx * 0.45, y: FLAME_Y, z: t.z + t.nz * 0.45, k: 9 })),
+];
 
 const NICHE_ART = ["amphora", "hermes", "horse", "vulcan", "mask"];
 
@@ -57,6 +68,52 @@ function tiledBox(w: number, h: number, d: number, vFrom = 0) {
     uv.setY(i, vFrom + uv.getY(i) * (1 - vFrom));
   }
   return g;
+}
+
+/**
+ * A flame: a teardrop with its colours drawn in (a pale core, the body, a
+ * darker tip), so it reads against a bright wall as well as in the dark.
+ */
+function flameTexture([core, body, tip]: [string, string, string]) {
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 128;
+  const g = c.getContext("2d")!;
+  g.beginPath();
+  g.moveTo(32, 4);
+  g.bezierCurveTo(44, 40, 58, 66, 56, 92);
+  g.bezierCurveTo(54, 114, 42, 124, 32, 124);
+  g.bezierCurveTo(22, 124, 10, 114, 8, 92);
+  g.bezierCurveTo(6, 66, 20, 40, 32, 4);
+  g.closePath();
+  g.save();
+  g.clip();
+  // The body, darkening towards the tip.
+  const v = g.createLinearGradient(0, 124, 0, 4);
+  v.addColorStop(0, body);
+  v.addColorStop(0.55, body);
+  v.addColorStop(1, tip);
+  g.fillStyle = v;
+  g.fillRect(0, 0, 64, 128);
+  // The core, low in the flame.
+  const r = g.createRadialGradient(32, 98, 2, 32, 92, 26);
+  r.addColorStop(0, core);
+  r.addColorStop(0.6, core);
+  r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r;
+  g.fillRect(0, 0, 64, 128);
+  g.restore();
+  // Soft edges: fade the outline and the tip.
+  g.globalCompositeOperation = "destination-in";
+  const a = g.createRadialGradient(32, 92, 6, 32, 76, 64);
+  a.addColorStop(0, "rgba(0,0,0,1)");
+  a.addColorStop(0.55, "rgba(0,0,0,0.9)");
+  a.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = a;
+  g.fillRect(0, 0, 64, 128);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
 }
 
 function glowTexture() {
@@ -295,13 +352,85 @@ function Torches({ look }: { look: LabLook }) {
             name="torch-glow"
             position={[0, 3.12, 0]}
             scale={[1.4, 1.4, 1]}
+            userData={{ base: 1.4 }}
           >
             <spriteMaterial map={tex} color={color} opacity={0.55} blending={AdditiveBlending} depthWrite={false} transparent toneMapped={false} />
           </sprite>
         </group>
       ))}
-      <pointLight name="torch-light-0" color={color} intensity={0} distance={16} decay={1.6} />
-      <pointLight name="torch-light-1" color={color} intensity={0} distance={16} decay={1.6} />
+    </>
+  );
+}
+
+/**
+ * Wall torches in iron brackets along the corridors: a back plate, an arm
+ * angled out from the wall, a cup, and a flickering flame with its glow. The
+ * iron is two instanced meshes; the flames are sprites. They add no lights of
+ * their own: the Rig gives the real lights to the two torches nearest the
+ * camera, wall torches included.
+ */
+function WallTorches({ look }: { look: LabLook }) {
+  const flame = useMemo(() => flameTexture(LOOK[look].flame), [look]);
+  const glow = useMemo(() => glowTexture(), []);
+  const iron = useMemo(() => new MeshLambertMaterial({ color: new Color(LOOK[look].iron) }), [look]);
+  const geos = useMemo(
+    () => ({
+      plate: new BoxGeometry(0.2, 0.42, 0.05),
+      arm: new CylinderGeometry(0.03, 0.035, 0.5, 8),
+      cup: new CylinderGeometry(0.12, 0.06, 0.16, 12, 1, true),
+    }),
+    [],
+  );
+  useEffect(
+    () => () => {
+      flame.dispose();
+      glow.dispose();
+      iron.dispose();
+      Object.values(geos).forEach((g) => g.dispose());
+    },
+    [flame, glow, iron, geos],
+  );
+  const plates = useRef<InstancedMesh>(null);
+  const arms = useRef<InstancedMesh>(null);
+  const cups = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const o = new Object3D();
+    WALL_TORCHES.forEach((t, i) => {
+      const yaw = Math.atan2(t.nx, t.nz); // local +z points out of the wall
+      // The plate sits on the wall face, behind the flame.
+      o.position.set(t.x - t.nx * 0.4, FLAME_Y - 0.5, t.z - t.nz * 0.4);
+      o.rotation.set(0, yaw, 0);
+      o.updateMatrix();
+      plates.current?.setMatrixAt(i, o.matrix);
+      // The arm leans out from the plate to the cup.
+      o.position.set(t.x - t.nx * 0.2, FLAME_Y - 0.36, t.z - t.nz * 0.2);
+      o.rotation.set(0, yaw, 0);
+      o.rotateX(0.85);
+      o.updateMatrix();
+      arms.current?.setMatrixAt(i, o.matrix);
+      o.position.set(t.x, FLAME_Y - 0.2, t.z);
+      o.rotation.set(0, 0, 0);
+      o.updateMatrix();
+      cups.current?.setMatrixAt(i, o.matrix);
+    });
+    for (const m of [plates.current, arms.current, cups.current]) if (m) m.instanceMatrix.needsUpdate = true;
+  }, []);
+  const n = WALL_TORCHES.length;
+  return (
+    <>
+      <instancedMesh ref={plates} args={[geos.plate, iron, n]} frustumCulled={false} />
+      <instancedMesh ref={arms} args={[geos.arm, iron, n]} frustumCulled={false} />
+      <instancedMesh ref={cups} args={[geos.cup, iron, n]} frustumCulled={false} />
+      {WALL_TORCHES.map((t, i) => (
+        <group key={i} position={[t.x, FLAME_Y, t.z]}>
+          <sprite name="torch-flame" position={[0, 0.08, 0]} scale={[FLAME_W, FLAME_H, 1]}>
+            <spriteMaterial map={flame} depthWrite={false} transparent toneMapped={false} />
+          </sprite>
+          <sprite name="torch-glow" position={[0, 0.02, 0]} scale={[0.85, 0.85, 1]} userData={{ base: 0.85 }}>
+            <spriteMaterial map={glow} color={LOOK[look].torch} opacity={0.32} blending={AdditiveBlending} depthWrite={false} transparent toneMapped={false} />
+          </sprite>
+        </group>
+      ))}
     </>
   );
 }
@@ -401,22 +530,33 @@ function Rig({ drive, look, outside, exit }: { drive: RefObject<LabDrive>; look:
       m.color.copy(INN);
       m.opacity = MathUtils.clamp(1 - f.inside * 1.8, 0, 1);
       veil.visible = m.opacity > 0.01;
+      // While the veil hides the doorway, the furnishings inside are not
+      // drawn at all (the walls stay, they give the facade its depth).
+      const inner = scene.getObjectByName("interior");
+      if (inner) inner.visible = m.opacity < 0.995;
     }
-    // The two torches nearest the camera carry the real lights.
-    const near = TORCHES.map(([x, z]) => ({ x, z, d: Math.hypot(x - f.cam.x, z - f.cam.z) })).sort((u, v) => u.d - v.d);
+    // The two torches nearest the camera (niche or wall) carry the real lights.
+    const near = ALL_TORCHES.map((t) => ({ ...t, d: Math.hypot(t.x - f.cam.x, t.z - f.cam.z) })).sort((u, v) => u.d - v.d);
+    const time = state.clock.elapsedTime;
     for (let j = 0; j < 2; j++) {
       const light = scene.getObjectByName(`torch-light-${j}`) as PointLight | undefined;
       if (!light) continue;
-      light.position.set(near[j].x, 3.0, near[j].z);
-      light.intensity = 26 * MathUtils.clamp(1.4 - near[j].d / 16, 0, 1) * f.inside;
+      light.position.set(near[j].x, near[j].y, near[j].z);
+      const flicker = 1 + 0.06 * Math.sin(time * 11 + j * 2.1);
+      light.intensity = near[j].k * flicker * MathUtils.clamp(1.4 - near[j].d / 16, 0, 1) * f.inside;
     }
     // A small flicker, only while frames are being drawn anyway.
-    const time = state.clock.elapsedTime;
     let i = 0;
+    let k = 0;
     scene.traverse((o) => {
       if (o.name === "torch-glow") {
-        (o as Sprite).scale.setScalar(1.05 + 0.06 * Math.sin(time * 9 + i * 1.7) + 0.04 * Math.sin(time * 23 + i));
+        const base = (o.userData.base as number | undefined) ?? 1;
+        (o as Sprite).scale.setScalar(base * (1 + 0.05 * Math.sin(time * 9 + i * 1.7) + 0.03 * Math.sin(time * 23 + i)));
         i++;
+      } else if (o.name === "torch-flame") {
+        const w = 1 + 0.08 * Math.sin(time * 13 + k * 2.3);
+        (o as Sprite).scale.set(FLAME_W * w, FLAME_H * (1 + 0.1 * Math.sin(time * 17 + k * 1.3)), 1);
+        k++;
       }
     });
 
@@ -439,6 +579,10 @@ function Rig({ drive, look, outside, exit }: { drive: RefObject<LabDrive>; look:
   return (
     <>
       <pointLight name="lantern" color={look === "day" ? "#fff4e6" : LOOK[look].torch} intensity={0} distance={10} decay={1.5} />
+      {/* The two torch lights, kept out of the interior group so hiding it
+          never changes the number of lights (that recompiles every shader). */}
+      <pointLight name="torch-light-0" color={LOOK[look].torch} intensity={0} distance={16} decay={1.6} />
+      <pointLight name="torch-light-1" color={LOOK[look].torch} intensity={0} distance={16} decay={1.6} />
       <mesh name="veil" position={[0, WALL_H / 2, FACADE_Z - 2.2]}>
         <planeGeometry args={[CELL, WALL_H]} />
         <meshBasicMaterial transparent depthWrite={false} fog={false} />
@@ -509,8 +653,11 @@ export default function LabyrinthScene({
       <Daylight />
       <Suspense fallback={null}>
         <Walls look={look} />
-        <Torches look={look} />
-        {light ? null : <NicheSet look={look} />}
+        <group name="interior">
+          <Torches look={look} />
+          <WallTorches look={look} />
+          {light ? null : <NicheSet look={look} />}
+        </group>
         <Ready onReady={onReady} />
       </Suspense>
     </Canvas>

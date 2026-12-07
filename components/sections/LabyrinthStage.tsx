@@ -35,25 +35,36 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  */
 const LAG = 0.11;
 
-/** Writes a frame of the script to the HTML layers, touching only what changed. */
+/**
+ * Writes a frame of the script to the HTML layers, touching only what changed.
+ * Each value is set on the element that uses it, never on the section, and
+ * the moving ones are registered as non-inheriting (globals.css): a custom
+ * property that changes on an element otherwise restyles everything inside
+ * it, on every frame (that is what made the other projects lag).
+ */
 function paint(root: HTMLElement, f: Frame, last: { current: number }) {
   const q = <T extends HTMLElement>(sel: string) => root.querySelectorAll<T>(sel);
+  const one = (sel: string) => root.querySelector<HTMLElement>(sel);
   const set = (el: HTMLElement | null | undefined, prop: string, value: string) => {
     if (el && el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value);
   };
-  set(root, "--doors", fmt(f.doors));
-  set(root, "--light", fmt(f.light));
-  set(root, "--exit", fmt(f.exit));
-  set(root, "--others-in", fmt(f.others.in));
-  set(root, "--others-o", fmt(f.others.o));
+  q(".lab-door, .door-hint").forEach((el) => set(el, "--lab-doors", fmt(f.doors)));
+  const exit = one(".lab-exit");
+  set(exit, "--lab-light", fmt(f.light));
+  set(exit, "--lab-exit", fmt(f.exit));
+  // The other projects move as one panel, like a featured project.
+  const others = one(".lab-others");
+  set(others, "--lab-o", fmt(f.others.o));
+  set(others, "--lab-x", fmt(f.others.x));
+  set(others, "--lab-s", fmt(f.others.s));
   // Where the grid is taller than the screen, it rolls up while it holds.
-  set(root, "--others-roll", fmt(clamp((f.others.t - OTHERS_IN[1]) / (OTHERS_OUT[0] - 0.04 - OTHERS_IN[1]))));
+  set(one(".lab-others-list"), "--lab-roll", fmt(clamp((f.others.t - OTHERS_IN[1]) / (OTHERS_OUT[0] - 0.04 - OTHERS_IN[1]))));
   q(".lab-project").forEach((el, i) => {
     const s = f.panels[i];
     if (!s) return;
-    set(el, "--o", fmt(s.o));
-    set(el, "--x", fmt(s.x));
-    set(el, "--s", fmt(s.s));
+    set(el, "--lab-o", fmt(s.o));
+    set(el, "--lab-x", fmt(s.x));
+    set(el, "--lab-s", fmt(s.s));
   });
   const on = f.current;
   if (on !== last.current) {
@@ -111,7 +122,7 @@ export function LabyrinthStage() {
       if (!grid) return;
       // The grid's offsetParent is the pinned others layer, which fills the screen.
       const room = others.clientHeight - grid.offsetTop - 24;
-      section.style.setProperty("--others-shift", `${Math.max(0, Math.ceil(grid.offsetHeight - room))}px`);
+      grid.style.setProperty("--others-shift", `${Math.max(0, Math.ceil(grid.offsetHeight - room))}px`);
     };
 
     let raf = 0;

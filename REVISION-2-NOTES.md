@@ -294,3 +294,20 @@ Two things about measuring it:
 - Playwright's Chromium turns off site isolation, so its runs put cal.com's script on the page's own thread, with long tasks of up to 1 s. In Chrome as shipped, a cross-site iframe like app.cal.com runs in its own process, and with site isolation on, the page's thread had no long tasks at all. I measured Contact and the footer both ways and record the site-isolated figures.
 - What remains is that first raster on the shared GPU, which this page cannot make smaller without making the calendar smaller.
 
+### Your feedback after step 8: the doors, torches, the other projects
+
+- **The doors** stand on the neutral ground now: white paper by day, obsidian at night, with the line work, the rail and the title in the ground's ink. At night the medallion and the tab are cobalt, so they do not vanish into the black.
+- **Wall torches.** Seven iron torches along the corridors: one per run, two in the long final run, on alternating sides, never on a side that opens into a turning. Each has a back plate, an arm, a cup and a flame that flickers while you scroll, warm orange by day and pale blue at night. The flame's colours are drawn into it, so it reads against the bright Day marble as well as in the dark. They add no lights of their own: the two torches nearest the camera, wall or niche, carry the real lights, as before. A first version lit the wall too hard (a white disc behind the flame), so their light is softer and set a little out from the wall.
+- **The other projects arrive like a featured project.** They are one layer that slides in from the side, holds (the grid rolls up if it is taller than the screen), then grows and fades as you walk past. Before, each card moved on its own. That was one cause of the lag; the bigger one was below.
+- **Why the labyrinth lagged, and the fix.** The stage set its moving values as CSS custom properties on large elements, and a custom property is inherited by default: changing one restyles everything inside the element, on every frame. The values are now set only on the element that uses them, and registered as non-inheriting (`@property` in `globals.css`). The doors had the same fault. Each leaf is now an outer box that only moves and an inner box that carries the neutral ground and the drawing, because restyling a box that sets a ground means resolving every token again.
+- **The half-second stall when a panel first appears.** The compositor does not prepare a layer at opacity 0, so each panel used to be rasterised on the frame it first showed. Each panel, and the other projects, now sits at an invisible opacity (0.002) just before it arrives, so it is ready in time. While the dark veil still covers the doorway, the furniture inside the labyrinth is not drawn.
+- **Frame rate** (1440 x 900 at DPR 2, CPU slowed 2x):
+
+  | Stretch | Before | Day | Night |
+  | --- | --- | --- | --- |
+  | The doors opening (warm) | 16 fps | 59.4 fps | 59.4 fps |
+  | The other projects (warm) | 15 to 18 fps | 59.7 fps | 60 fps |
+  | The whole labyrinth (warm) | | 59.9 fps | 60 fps |
+  | The whole labyrinth (cold, first theme in a fresh browser) | | 55.1 fps | 59.4 fps |
+
+  The cold Day pass still has one long frame when the first panel appears: the GPU compiles its drawing shaders the first time it meets them. Playwright starts every run with an empty shader cache. A browser keeps that cache on disk, so a visitor meets it once, and the second theme in the same browser does not meet it at all.

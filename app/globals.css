@@ -638,3 +638,43 @@ textarea,
 }
 
 }
+
+/* The labyrinth's motion values (components/sections/LabyrinthStage.tsx),
+   registered as non-inheriting: the stage changes them on every frame of the
+   scroll, and an inherited custom property restyles everything inside the
+   element that carries it. */
+@property --lab-doors {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --lab-o {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --lab-x {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --lab-s {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --lab-roll {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --lab-light {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --lab-exit {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}

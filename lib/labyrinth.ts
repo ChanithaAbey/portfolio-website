@@ -141,6 +141,39 @@ export const TORCHES: V2[] = CORNERS.map((c, k) => {
   return [x + h[0] * CELL * 1.36, z + h[1] * CELL * 1.36];
 });
 
+/**
+ * Wall torches along the corridors, in iron brackets: one halfway down each
+ * run and two in the long final corridor, on alternate sides, always on a
+ * solid wall (never across the mouth of a dead end). x and z are the flame's
+ * position; nx and nz point from the wall into the corridor.
+ */
+export const WALL_TORCHES: { x: number; z: number; nx: number; nz: number }[] = (() => {
+  const cells = cellsOf();
+  const out: { x: number; z: number; nx: number; nz: number }[] = [];
+  let side = 1;
+  for (let i = 0; i < ROUTE.length - 1; i++) {
+    const [a, b] = [ROUTE[i], ROUTE[i + 1]];
+    const h = HEADINGS[i];
+    const len = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
+    const spots = len > 8 ? [0.3, 0.62] : [0.5];
+    for (const f of spots) {
+      const n = Math.round(len * f);
+      const c: V2 = [a[0] + h[0] * n, a[1] + h[1] * n];
+      // Try one side, then the other: the torch needs a wall behind it.
+      for (const sgn of [side, -side]) {
+        const perp: V2 = [-h[1] * sgn, h[0] * sgn];
+        if (cells.has(key([c[0] + perp[0], c[1] + perp[1]]))) continue;
+        const [x, z] = world(c);
+        const off = CELL / 2 - 0.42;
+        out.push({ x: x + perp[0] * off, z: z + perp[1] * off, nx: -perp[0], nz: -perp[1] });
+        break;
+      }
+      side = -side;
+    }
+  }
+  return out;
+})();
+
 /* ------------------------------------------------------------------ */
 /* The scroll script                                                   */
 /* ------------------------------------------------------------------ */
@@ -187,6 +220,14 @@ function stageAt(kind: Stage["kind"], frac: number, corner?: number) {
 export const holdProgress = (k: number) => stageAt("hold", 0.4, k);
 /** Within the others stage: when the grid gathers, and when it clears. */
 export const OTHERS_IN = [0.2, 0.42] as const;
+
+/**
+ * An opacity too faint to see, given to a panel just before it arrives. The
+ * compositor does not draw (or rasterise) a layer at opacity 0, so without it
+ * the whole panel is rasterised on the frame it first shows, which stalls the
+ * scroll for half a second; at this opacity it is ready in advance.
+ */
+const WARM = 0.002;
 export const OTHERS_OUT = [0.84, 0.97] as const;
 /** Progress at which the other projects are all in view. */
 export const othersProgress = () => stageAt("others", (OTHERS_IN[1] + OTHERS_OUT[0]) / 2);
@@ -210,8 +251,12 @@ export type Frame = {
   doors: number;
   /** Per project: opacity, sideways offset (fraction of the viewport, signed) and scale. */
   panels: { o: number; x: number; s: number }[];
-  /** The other projects: how far they have arrived (0 to 1, staggered in CSS), opacity, and drift. */
-  others: { in: number; o: number; t: number };
+  /**
+   * The other projects, moving as one panel like a featured project: how far
+   * they have arrived (0 to 1), opacity, sideways offset (fraction of the
+   * viewport), scale, and the time through their stage.
+   */
+  others: { in: number; o: number; x: number; s: number; t: number };
   /** The light at the end: 0 a distant glow, 1 daylight filling the frame. */
   light: number;
   /** The next section's ground over everything, for the hand-over. */
@@ -238,7 +283,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
     inside: 0,
     doors: 0,
     panels: Array.from({ length: projects }, () => ({ o: 0, x: 0, s: 1 })),
-    others: { in: 0, o: 0, t: 0 },
+    others: { in: 0, o: 0, x: 0, s: 1, t: 0 },
     light: 0,
     exit: 0,
     current: -1,
@@ -259,6 +304,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       break;
     case "enter": {
       f.doors = 1;
+      if (t > 0.4) f.panels[0] = { o: WARM, x: TURNS[0] * 0.22, s: 1 };
       const e = ease(t);
       f.cam.x = ax;
       f.cam.z = lerp(START_Z - 1.2, az, e);
@@ -283,7 +329,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
         f.cam.z += h[1] * STEP_IN * ease(t);
         // Panel k slides in from the side the camera is turning towards.
         const inn = ramp(t, 0.35, 1);
-        f.panels[k] = { o: inn, x: TURNS[k] * 0.22 * (1 - inn), s: 1 };
+        f.panels[k] = { o: Math.max(inn, WARM), x: TURNS[k] * 0.22 * (1 - inn), s: 1 };
       } else if (st.kind === "hold") {
         f.cam.yaw = to;
         // A slow step forward keeps the view alive while the panel is read.
@@ -291,6 +337,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
         f.cam.z += h[1] * (STEP_IN + 0.5 * t);
         f.panels[k] = { o: 1, x: 0, s: 1 };
         f.current = k;
+        if (k === last && t > 0.4) f.others = { in: 0, o: WARM, x: 0.22, s: 1, t: 0 };
       } else {
         f.cam.yaw = to;
         const [nx, nz] = cornerW(k + 1);
@@ -300,6 +347,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
         // Walk past the panel: it grows and fades as if left behind.
         const out = ramp(t, 0, 0.45);
         f.panels[k] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
+        if (t > 0.4) f.panels[k + 1] = { o: WARM, x: TURNS[k + 1] * 0.22, s: 1 };
       }
       break;
     }
@@ -312,7 +360,11 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       f.cam.x = lerp(runFrom, runMid, ease(t));
       const out = ramp(t, 0, OTHERS_IN[0] - 0.03);
       f.panels[last] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
-      f.others = { in: ramp(t, OTHERS_IN[0], OTHERS_IN[1]), o: 1 - ramp(t, OTHERS_OUT[0], OTHERS_OUT[1]), t };
+      // Like a featured project: they slide in from the side, hold, then grow
+      // and fade as the camera walks past them towards the light.
+      const inn = ramp(t, OTHERS_IN[0], OTHERS_IN[1]);
+      const gone = ramp(t, OTHERS_OUT[0], OTHERS_OUT[1]);
+      f.others = { in: inn, o: Math.max(inn * (1 - gone), t < OTHERS_IN[1] ? WARM : 0), x: 0.22 * (1 - inn), s: 1 + 0.25 * gone, t };
       f.light = 0;
       break;
     }

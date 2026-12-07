@@ -95,7 +95,6 @@ function DoorFace() {
  */
 export function Labyrinth() {
   const s = sections.projects;
-  const count = otherProjects.length;
   return (
     <section id={s.id} className="section lab" data-ground="stone" aria-labelledby={`${s.id}-title`} style={{ "--lab-vh": SCRIPT_VH } as CSSProperties}>
       {/* The lintel over the gate: the edge between Achievements and the labyrinth. */}
@@ -114,11 +113,15 @@ export function Labyrinth() {
           </div>
           <LabyrinthStage />
           <div className="lab-doors" aria-hidden="true">
-            <div className="lab-door lab-door-l" data-ground="blue">
-              <DoorFace />
+            <div className="lab-door lab-door-l">
+              <div className="lab-door-in" data-ground="neutral">
+                <DoorFace />
+              </div>
             </div>
-            <div className="lab-door lab-door-r" data-ground="blue">
-              <DoorFace />
+            <div className="lab-door lab-door-r">
+              <div className="lab-door-in" data-ground="neutral">
+                <DoorFace />
+              </div>
             </div>
           </div>
 
@@ -176,13 +179,12 @@ export function Labyrinth() {
           <div className="lab-others">
             <h3 className="t-display lab-others-title">Other projects</h3>
             <ul className="lab-others-list">
-              {otherProjects.map((b, j) => (
+              {otherProjects.map((b) => (
                 <li
                   key={b.name}
                   className="lab-other"
                   data-ground={b.self ? "blue" : undefined}
                   data-self={b.self ? "" : undefined}
-                  style={{ "--k": j / (count - 1) } as CSSProperties}
                 >
                   {b.meta ? <p className="lab-other-meta t-mono">{b.meta}</p> : null}
                   <h4 className="lab-other-name">{b.name}</h4>
