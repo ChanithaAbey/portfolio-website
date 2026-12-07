@@ -21,7 +21,6 @@
  *   Experience ...................... Apollo's arrival, the turning sun, the pinned roles (voyage-motion.ts)
  *   Skills .......................... the panorama band's pan, embers on while on screen (skills-motion.ts)
  *   Contact ......................... the feather fringe, sparks to feathers, Hermes's flight (contact-motion.ts)
- *   Footer .......................... the rising sea, the sun, Icarus's fall and the splash (footer-motion.ts)
  *   Reveals [data-reveal] ........... 12 px fade-up on entry
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
@@ -37,7 +36,6 @@ import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
 import { setupSkills } from "./skills-motion";
 import { setupContact } from "./contact-motion";
-import { setupFooter } from "./footer-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -283,7 +281,6 @@ export function startMotion() {
   let stopVoyage = () => {};
   let stopSkills = () => {};
   let stopContact = () => {};
-  let stopFooter = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
     stopAbout = setupAbout();
@@ -291,7 +288,6 @@ export function startMotion() {
     stopVoyage = setupVoyage();
     stopSkills = setupSkills();
     stopContact = setupContact();
-    stopFooter = setupFooter();
     setupParallax();
     setupMeander();
     setupReveals();
@@ -314,7 +310,6 @@ export function startMotion() {
       stopVoyage();
       stopSkills();
       stopContact();
-      stopFooter();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -329,7 +324,6 @@ export function startMotion() {
     stopVoyage();
     stopSkills();
     stopContact();
-    stopFooter();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

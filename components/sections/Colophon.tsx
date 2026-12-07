@@ -1,145 +1,166 @@
-import { navLinks, profile } from "@/content/profile";
+import { contact, navLinks, profile } from "@/content/profile";
 import { allCredits } from "@/lib/assets";
 import { Lockup } from "@/components/ui/Wordmark";
-import type { CSSProperties } from "react";
 import { Art } from "@/components/effects/Art";
-import { SunRays } from "@/components/poster/SunRays";
-import { Feather } from "@/components/poster/Feather";
+import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon, PinIcon } from "@/components/ui/icons";
 import { ColomboClock } from "./ColomboClock";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 
-/** The feathers that trail Icarus: where each sits behind him, and how far it lags. */
-const TRAIL = [
-  { x: 64, y: -6, size: 24, turn: 30 },
-  { x: 18, y: -22, size: 18, turn: -50 },
-  { x: 82, y: -38, size: 20, turn: 70 },
-  { x: 40, y: -58, size: 15, turn: -20 },
-  { x: 70, y: -76, size: 13, turn: 110 },
-];
-
-const BUILD_DATE = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const BUILD = new Date();
+const BUILD_DATE = BUILD.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
 /**
- * The footer: Icarus falling (BRIEF-v2 section 10.5). The cobalt block and the
- * big wordmark, now the sea at the foot of the final blue scene: a row of
- * wave crests rises over Contact as it comes in, an engraved sun burns in the
- * top corner, and Icarus (pale blue-white, after della Bella) falls from the
- * top past the wordmark into an engraved sea, turning, with loose feathers
- * trailing. As the scroll ends a ring spreads where he went in.
+ * The footer (BRIEF-v2 section 10.5, made calmer): a cobalt block with the
+ * wordmark and the ways in, then an engraved landscape along the foot, printed
+ * in cobalt on cream (pale on the night sky at night). It is the land and sea
+ * under the hero's sky, and Icarus is in it, small and still, falling towards
+ * the water, as in the old paintings where nobody looks up.
  *
- * The fall is scrubbed to the scroll by footer-motion.ts (home page only).
- * Without it (reduced motion, no JS, the other pages) he hangs still, mid-fall.
+ * Nothing here moves with the scroll.
  */
 export function Colophon({ home = true }: { home?: boolean }) {
   const credits = allCredits();
   const anchor = (id: string) => (home ? `#${id}` : `/#${id}`);
   return (
-    <footer className="colophon" aria-label="Colophon">
-      <div className="colophon-crest" aria-hidden="true" />
-      <div className="colophon-sky" aria-hidden="true">
-        <div className="colophon-sun">
-          <SunRays />
-        </div>
-        <div className="icarus-fall">
-          <div className="icarus-trail">
-            {TRAIL.map((t, i) => (
-              <span
-                key={i}
-                className="icarus-feather"
-                style={{ "--x": `${t.x}%`, "--y": `${t.y}%`, "--size": `${t.size}px`, "--turn": `${t.turn}deg` } as CSSProperties}
-              >
-                <Feather />
-              </span>
-            ))}
-          </div>
-          <div className="icarus" data-lazy="" />
-        </div>
-      </div>
-
-      <div className="wrap colophon-top">
-        <nav aria-label="Footer">
-          <ul className="colophon-links">
-            {navLinks.map((l) => (
-              <li key={l.id}>
-                <a href={anchor(l.id)} className="colophon-link">
-                  {l.label}
-                </a>
-              </li>
-            ))}
+    <footer className="colophon" data-ground="blue" aria-label="Colophon">
+      <div className="wrap colophon-main">
+        <div className="colophon-brand">
+          <Lockup className="colophon-mark" />
+          <ul className="colophon-facts">
             <li>
-              <TransitionLink href="/cv" className="colophon-link">
-                CV
-              </TransitionLink>
-            </li>
-            <li>
-              <a href={profile.links.linkedin} className="colophon-link" rel="noopener">
-                LinkedIn
+              <MailIcon />
+              <a href={`mailto:${profile.email}`} className="colophon-link">
+                {profile.email}
               </a>
             </li>
             <li>
-              <a href={profile.links.github} className="colophon-link" rel="noopener">
-                GitHub
+              <PinIcon />
+              <ColomboClock />
+            </li>
+          </ul>
+          <ul className="colophon-social">
+            <li>
+              <a href={profile.links.linkedin} className="colophon-icon" rel="noopener" target="_blank">
+                <LinkedInIcon className="w-5 h-5" />
+                <span className="sr-only">LinkedIn (opens in a new tab)</span>
               </a>
             </li>
             <li>
-              <a href={anchor("book")} className="colophon-link">
-                Book a Call
+              <a href={profile.links.github} className="colophon-icon" rel="noopener" target="_blank">
+                <GitHubIcon className="w-5 h-5" />
+                <span className="sr-only">GitHub (opens in a new tab)</span>
               </a>
             </li>
           </ul>
+        </div>
+
+        <nav className="colophon-cols" aria-label="Footer">
+          <div className="colophon-col">
+            <h2 className="colophon-head">Explore</h2>
+            <ul>
+              {navLinks.map((l) => (
+                <li key={l.id}>
+                  <a href={anchor(l.id)} className="colophon-link">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="colophon-col">
+            <h2 className="colophon-head">Elsewhere</h2>
+            <ul>
+              <li>
+                <a href={profile.links.linkedin} className="colophon-link" rel="noopener">
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a href={profile.links.github} className="colophon-link" rel="noopener">
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <TransitionLink href="/cv" className="colophon-link">
+                  CV
+                </TransitionLink>
+              </li>
+              <li>
+                <a href={contact.projects.site.href} className="colophon-link" rel="noopener">
+                  {contact.projects.site.label}
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div className="colophon-col">
+            <h2 className="colophon-head">Write</h2>
+            <ul>
+              <li>
+                <a href={anchor("contact")} className="colophon-link">
+                  Send a message
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${contact.personal.email}`} className="colophon-link">
+                  Personal email
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${contact.projects.email}`} className="colophon-link">
+                  Projects email
+                </a>
+              </li>
+            </ul>
+          </div>
         </nav>
-        <div className="colophon-contact">
-          <a href={`mailto:${profile.email}`} className="colophon-link">
-            {profile.email}
+
+        <div className="colophon-call">
+          <h2 className="colophon-head">Book a Call</h2>
+          <p className="colophon-call-text">Thirty minutes, picked straight from the calendar.</p>
+          <a href={anchor("book")} className="colophon-cta">
+            <span>Open the calendar</span>
+            <span className="colophon-cta-go" aria-hidden="true">
+              <ArrowRight />
+            </span>
           </a>
-          <ColomboClock />
         </div>
       </div>
 
-      <div className="wrap colophon-lockup" aria-hidden="true">
-        <Lockup className="colophon-mark" />
-      </div>
-
-      <div className="sea" aria-hidden="true">
-        <div className="coast">
-          <Art id="coastline" decorative className="coast-art" />
-        </div>
-        <div className="sea-water">
-          <div className="sea-lines" />
-          <svg className="splash" viewBox="-100 -20 200 40" focusable="false">
-            <ellipse className="splash-ring" rx="34" ry="6" />
-            <ellipse className="splash-ring" rx="62" ry="11" />
-            <ellipse className="splash-ring" rx="94" ry="17" />
-          </svg>
-        </div>
-      </div>
-
-      <div className="wrap colophon-bottom t-label">
-        <div>
-          Built by Chanitha in Next.js · Marble, engravings and clouds from public-domain museum collections,{" "}
-          <span className="whitespace-nowrap">see </span>
-          <details className="credits inline">
-            <summary className="colophon-link inline cursor-pointer">credits</summary>
+      <div className="wrap colophon-legal">
+        <p>
+          © {BUILD.getFullYear()} {profile.name}
+        </p>
+        <div className="colophon-legal-links">
+          <span>Built by Chanitha in Next.js</span>
+          <span aria-hidden="true">|</span>
+          <details className="credits">
+            <summary className="colophon-link">Image credits</summary>
             <div className="credits-panel">
+              <p>Marble, engravings and clouds from public-domain museum collections.</p>
               {credits.length ? (
-                <ul className="space-y-2 normal-case tracking-normal">
+                <ul>
                   {credits.map((c) => (
                     <li key={c.key}>
                       <a className="colophon-link" href={c.url} rel="noopener">
                         {c.title}
                       </a>
                       {c.artist ? `, ${c.artist}` : ""}
-                      {c.date ? `, ${c.date}` : ""}. {c.credit ? `${c.credit}. ` : ""}{c.licence}.
+                      {c.date ? `, ${c.date}` : ""}. {c.credit ? `${c.credit}. ` : ""}
+                      {c.licence}.
                     </li>
                   ))}
                 </ul>
-              ) : (
-                <p className="normal-case tracking-normal">No museum images are in use yet.</p>
-              )}
+              ) : null}
             </div>
-          </details>{" "}
-          · Last updated {BUILD_DATE}
+          </details>
+          <span aria-hidden="true">|</span>
+          <span>Last updated {BUILD_DATE}</span>
         </div>
+      </div>
+
+      <div className="colophon-land" aria-hidden="true">
+        <Art id="coastline" decorative className="colophon-land-art" />
+        <div className="colophon-icarus" data-lazy="" />
       </div>
     </footer>
   );

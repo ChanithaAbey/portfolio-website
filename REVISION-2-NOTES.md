@@ -311,3 +311,15 @@ Two things about measuring it:
   | The whole labyrinth (cold, first theme in a fresh browser) | | 55.1 fps | 59.4 fps |
 
   The cold Day pass still has one long frame when the first panel appears: the GPU compiles its drawing shaders the first time it meets them. Playwright starts every run with an empty shader cache. A browser keeps that cache on disk, so a visitor meets it once, and the second theme in the same browser does not meet it at all.
+
+### Your feedback: a calmer footer
+
+- **The footer** follows the reference Chanitha sent:
+  - A cobalt block holds the wordmark, the email and the Colombo clock, and the LinkedIn and GitHub buttons.
+  - Three columns of links (Explore, Elsewhere, Write), and "Book a Call" where the reference keeps its newsletter, opening the calendar on the page.
+  - A line of fine print, with the image credits as a pop-up.
+  - Along the foot, the coastline engraving is printed in cobalt on cream, pale on the night sky at night. It is the land and sea under the hero's sky.
+  - Icarus is small and still in it, headlong over the water. He is printed in the same ink on a paper knockout of his own shape, so the water's lines do not run through him (`node scripts/make-icarus-ink.mjs`).
+  - Nothing moves, so `footer-motion.ts`, the wave crests, the sun and the splash are gone.
+  - Decided: the wordmark is the reference's size, not the big one the brief asked to keep, because the reference is what Chanitha asked for.
+- **Frame rate** from the end of Skills to the end of the page (calendar hidden, as before): 58.7 fps warm in Day and Night, no long tasks.

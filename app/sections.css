@@ -2728,131 +2728,119 @@
   }
 
   /* ------------------------------------------------------------------
-     Colophon: Icarus falling (BRIEF-v2 section 10.5). The foot of the
-     final blue scene: Contact is the sky, the footer is the sea, a
-     deeper cobalt that rises over it in a row of wave crests.
+     Colophon (BRIEF-v2 section 10.5, made calmer): a cobalt block with the
+     wordmark and the ways in, then an engraved landscape along the foot,
+     cobalt on cream (pale on the night sky at night), with Icarus small and
+     still in it. Nothing here moves with the scroll.
      ------------------------------------------------------------------ */
   .colophon {
-    --sea: var(--cobalt-deep);
-    --engraving: var(--pale);
-    --medallion: var(--cobalt);
-    --icarus-left: 60%;
-    --icarus-w: clamp(140px, 16vw, 250px);
     position: relative;
     z-index: 4;
-    background: var(--sea);
-    color: var(--footer-text);
+    background: var(--cobalt);
+    color: #ffffff;
     overflow-x: clip;
-    isolation: isolate;
   }
   .colophon :focus-visible {
-    outline-color: var(--footer-text);
+    outline-color: #ffffff;
   }
-  /* The sea rising over Contact: wave crests on the footer's top edge. The
-     motion layer lifts them as the footer comes in (a transform). */
-  .colophon-crest {
-    --crest-h: clamp(54px, 6.5vw, 104px);
-    position: absolute;
-    left: 0;
-    top: calc(1px - var(--crest-h));
-    width: 100%;
-    height: var(--crest-h);
-    background: var(--sea);
-    -webkit-mask: url("/images/wave-edge.svg") 0 100% / max(100%, 1300px) 100% no-repeat;
-    mask: url("/images/wave-edge.svg") 0 100% / max(100%, 1300px) 100% no-repeat;
-    transform-origin: 50% 100%;
-    will-change: transform;
-    pointer-events: none;
-  }
-
-  /* Behind everything: the sun (top left, clear of the links and the
-     address), and Icarus with his feathers. */
-  .colophon-sky {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 0;
-  }
-  .colophon-sun {
-    --sun-w: clamp(150px, 15vw, 240px);
-    position: absolute;
-    left: calc(-0.36 * var(--sun-w));
-    top: clamp(4px, 1.5svh, 20px);
-    width: var(--sun-w);
-    aspect-ratio: 1;
-    opacity: 0.8;
-  }
-  .colophon-sun .sun {
-    width: 100%;
-    height: 100%;
-    will-change: transform;
-  }
-  /* At rest he hangs mid-fall; the motion layer moves him from the top. */
-  .icarus-fall {
-    position: absolute;
-    left: var(--icarus-left);
-    top: 30%;
-    width: var(--icarus-w);
-    aspect-ratio: 760 / 1015;
-    transform: rotate(14deg);
-    will-change: transform;
-  }
-  .icarus {
-    position: absolute;
-    inset: 0;
-    background: no-repeat center / contain;
-  }
-  html:not([data-js]) .icarus,
-  .icarus.is-near {
-    background-image: url("/images/art/icarus-soft.webp");
-  }
-  .icarus-trail {
-    position: absolute;
-    inset: 0;
-  }
-  .icarus-feather {
-    position: absolute;
-    left: var(--x);
-    top: var(--y);
-    width: var(--size);
-    height: calc(var(--size) * 64 / 24);
-    color: var(--pale);
-    --feather-line: var(--cobalt-deep);
-    opacity: 0.85;
-    transform: rotate(var(--turn));
-    will-change: transform;
-  }
-  .icarus-feather .feather {
-    width: 100%;
-    height: 100%;
-  }
-
-  .colophon-top {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 32px;
-    padding-top: clamp(176px, 25svh, 250px);
-  }
-  .colophon-links {
+  .colophon-main {
     display: grid;
-    grid-template-columns: repeat(2, minmax(8rem, auto));
-    gap: 4px 48px;
+    gap: 48px 40px;
+    padding-block: clamp(72px, 11svh, 112px) clamp(48px, 7svh, 72px);
+  }
+  @media (min-width: 1100px) {
+    .colophon-main {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 6fr) minmax(0, 3fr);
+      gap: 56px;
+    }
+  }
+
+  /* The wordmark, the address and the clock, the two profiles. */
+  .colophon-mark {
+    display: inline-block;
+    font-size: clamp(2.5rem, 3.6vw, 3.5rem);
+    line-height: 0.9;
+    color: #ffffff;
+  }
+  .colophon-facts {
+    display: grid;
+    gap: 6px;
+    margin-top: 28px;
+    font-size: 0.9375rem;
+  }
+  .colophon-facts li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .colophon-facts svg {
+    flex: none;
+    color: var(--on-blue-meta);
+  }
+  .colophon-facts .colophon-link {
+    min-height: 32px;
+  }
+  .colophon-social {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .colophon-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    color: #ffffff;
+    transition:
+      background-color 200ms var(--ease),
+      color 200ms var(--ease),
+      border-color 200ms var(--ease);
+  }
+  .colophon-icon:hover {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--cobalt);
+  }
+
+  /* The link columns. */
+  .colophon-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px 32px;
   }
   @media (min-width: 640px) {
-    .colophon-links {
-      grid-template-columns: repeat(4, auto);
+    .colophon-cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
+  }
+  .colophon-head {
+    position: relative;
+    margin-bottom: 12px;
+    padding-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--on-blue-meta);
+  }
+  .colophon-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 28px;
+    height: 1px;
+    background: currentColor;
   }
   .colophon-link {
     color: inherit;
     text-decoration: none;
     display: inline-flex;
-    min-height: 44px;
+    min-height: 36px;
     align-items: center;
+    overflow-wrap: anywhere;
     background-image: linear-gradient(currentColor, currentColor);
     background-size: 0% 1px;
     background-position: 0 85%;
@@ -2863,124 +2851,169 @@
   .colophon-link:focus-visible {
     background-size: 100% 1px;
   }
-  .colophon-contact {
+
+  /* Book a Call, where the reference keeps its newsletter. */
+  .colophon-call-text {
+    max-width: 30ch;
+    color: var(--on-blue-meta);
+    font-size: 0.9375rem;
+  }
+  .colophon-cta {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
+    max-width: 340px;
+    min-height: 48px;
+    margin-top: 18px;
+    border: 1px solid rgb(255 255 255 / 0.6);
+    color: #ffffff;
+    text-decoration: none;
+    transition: border-color 200ms var(--ease);
   }
-  .colophon-lockup {
-    position: relative;
-    z-index: 1;
-    margin-top: clamp(56px, 9svh, 96px);
-    -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  .colophon-cta > span:first-child {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-inline: 16px;
+    font-weight: 500;
   }
-  .colophon-mark {
-    color: var(--footer-text);
-    font-size: min(calc((100vw - 2 * var(--margin)) / 5), 18rem);
-    line-height: 0.86;
+  .colophon-cta-go {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    background: #f2ecdc;
+    color: var(--cobalt);
+    transition: background-color 200ms var(--ease);
   }
-
-  /* The sea: the engraved coastline, then the water he falls into, solid
-     under its wave crests so he goes under, with engraved lines on it. */
-  .sea {
-    position: relative;
-    z-index: 2;
-    margin-top: clamp(-24px, -2vw, -8px);
+  .colophon-cta:hover {
+    border-color: #ffffff;
   }
-  .coast {
-    position: relative;
-    height: clamp(80px, 12vw, 180px);
-  }
-  .coast-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    aspect-ratio: auto !important;
-  }
-  .coast-art .art-top,
-  [data-theme="night"] .coast-art .art-top {
-    -webkit-mask-size: cover;
-    mask-size: cover;
-    -webkit-mask-position: center 60%;
-    mask-position: center 60%;
-    opacity: 0.85;
-  }
-  .sea-water {
-    position: relative;
-    height: clamp(110px, 13vw, 190px);
-    background: var(--sea);
-  }
-  .sea-water::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: calc(100% - 1px);
-    height: clamp(22px, 2.6vw, 40px);
-    background: var(--sea);
-    -webkit-mask: url("/images/wave-edge.svg") 30% 100% / max(140%, 1400px) 100% no-repeat;
-    mask: url("/images/wave-edge.svg") 30% 100% / max(140%, 1400px) 100% no-repeat;
-  }
-  .sea-lines {
-    position: absolute;
-    inset: 0;
-    background-color: var(--pale);
-    opacity: 0.5;
-    -webkit-mask: url("/images/sea-lines.svg") 0 0 / 100% 100% no-repeat;
-    mask: url("/images/sea-lines.svg") 0 0 / 100% 100% no-repeat;
-  }
-  /* Where he went in: rings spreading on the water as the scroll ends. */
-  .splash {
-    position: absolute;
-    left: calc(var(--icarus-left) + var(--icarus-w) * 0.5);
-    top: 4px;
-    width: calc(var(--icarus-w) * 1.6);
-    translate: -50% -50%;
-    overflow: visible;
-    fill: none;
-    stroke: var(--pale);
-    stroke-width: 1.4;
-    vector-effect: non-scaling-stroke;
-    opacity: 0;
-  }
-  .splash-ring {
-    transform-box: fill-box;
-    transform-origin: center;
+  .colophon-cta:hover .colophon-cta-go {
+    background: #ffffff;
   }
 
-  .colophon-bottom {
+  /* The fine print, on the right like the reference's policies. */
+  .colophon-legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px 24px;
+    padding-block: 12px 20px;
+    border-top: 1px solid rgb(255 255 255 / 0.25);
+    font-size: 0.8125rem;
+    color: var(--on-blue-meta);
+  }
+  .colophon-legal-links {
     position: relative;
-    z-index: 2;
-    padding-block: 20px 28px;
-    border-top: 1px solid color-mix(in srgb, var(--footer-text) 25%, transparent);
-    font-size: 0.6875rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 14px;
+  }
+  @media (max-width: 639px) {
+    .colophon-legal-links {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .colophon-legal-links > span[aria-hidden="true"] {
+      display: none;
+    }
   }
   .credits > summary {
     list-style: none;
-    display: inline;
-    min-height: 0;
+    cursor: pointer;
   }
   .credits > summary::-webkit-details-marker {
     display: none;
   }
   .credits-panel {
-    margin-top: 12px;
-    max-width: 68ch;
-    font-family: var(--font-sans);
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    z-index: 5;
+    width: min(560px, calc(100vw - 2 * var(--margin)));
+    max-height: 50svh;
+    overflow: auto;
+    padding: 20px 22px;
+    background: var(--cobalt-deep);
+    border: 1px solid rgb(255 255 255 / 0.3);
+    color: #ffffff;
     font-size: 0.8125rem;
-    font-weight: 400;
+  }
+  .credits-panel ul {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
   }
   .credits-panel .colophon-link {
-    min-height: 0;
     display: inline;
+    min-height: 0;
   }
-  @media (max-width: 699px) {
-    .colophon {
-      --icarus-left: 54%;
-      --icarus-w: 38vw;
-    }
+
+  /* The land and sea under the hero's sky, engraved: the band fades in from
+     the cobalt at its top, so the hills stand on the blue. */
+  .colophon-land {
+    --land-paper: #f2ecdc;
+    --engraving: var(--cobalt);
+    position: relative;
+    height: clamp(220px, 30vw, 460px);
+    background: var(--land-paper);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
+    mask-image: linear-gradient(to bottom, transparent, #000 30%);
+  }
+  [data-theme="night"] .colophon-land {
+    --land-paper: var(--abyss);
+    --engraving: var(--pale);
+  }
+  .colophon-land-art {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto !important;
+  }
+  .colophon-land-art .art-top,
+  [data-theme="night"] .colophon-land-art .art-top {
+    /* A little larger than the band, so the plate's border stays outside. */
+    -webkit-mask-size: max(106%, 1100px) auto;
+    mask-size: max(106%, 1100px) auto;
+    -webkit-mask-position: center 66%;
+    mask-position: center 66%;
+  }
+  /* Icarus, small and still, headlong towards the water, printed in the
+     landscape's own ink, on a knockout of paper in his own shape so the
+     water's lines do not run through him (both masks are written by
+     scripts/make-icarus-ink.mjs). */
+  .colophon-icarus {
+    position: absolute;
+    left: 39%;
+    top: 30%;
+    width: clamp(54px, 5.4vw, 86px);
+    aspect-ratio: 300 / 401;
+    rotate: 16deg;
+  }
+  .colophon-icarus::before,
+  .colophon-icarus::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .colophon-icarus::before {
+    background-color: var(--land-paper);
+  }
+  .colophon-icarus::after {
+    background-color: var(--engraving);
+  }
+  html[data-js] .colophon-icarus:not(.is-near) {
+    visibility: hidden;
+  }
+  html:not([data-js]) .colophon-icarus::before,
+  .colophon-icarus.is-near::before {
+    -webkit-mask: url("/images/art/icarus-shape.webp") center / contain no-repeat;
+    mask: url("/images/art/icarus-shape.webp") center / contain no-repeat;
+  }
+  html:not([data-js]) .colophon-icarus::after,
+  .colophon-icarus.is-near::after {
+    -webkit-mask: url("/images/art/icarus-ink.webp") center / contain no-repeat;
+    mask: url("/images/art/icarus-ink.webp") center / contain no-repeat;
   }
 }
