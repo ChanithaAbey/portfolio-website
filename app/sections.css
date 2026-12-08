@@ -151,9 +151,17 @@
      poster: the title behind the statue, text columns around her, chevrons
      pointing in. Phones: one column, the statue under the title.
      ------------------------------------------------------------------ */
+  /* No paper below the column: its faded foot runs down into the waves at
+     the top of Achievements. */
   .about {
     overflow: clip;
     padding-top: 72px;
+    padding-bottom: 40px;
+  }
+  @media (min-width: 900px) {
+    .about {
+      padding-bottom: 0;
+    }
   }
   .about-stage {
     --title: clamp(5.5rem, 19vw, 17rem);
@@ -254,32 +262,6 @@
     filter: saturate(0.82) contrast(1.02);
     max-width: calc(var(--size) * 0.8);
     max-height: calc(var(--size) * 0.8);
-  }
-
-  /* Silhouettes at the foot of the column */
-  .about-sils {
-    position: absolute;
-    inset: auto 0 0;
-    height: 0;
-    pointer-events: none;
-  }
-  .about-sil {
-    position: absolute;
-    bottom: 0;
-    height: auto;
-  }
-  .about-sil-a {
-    right: calc(50% + 70px);
-    width: auto;
-    height: 104px;
-  }
-  .about-sil-b {
-    left: calc(50% + 62px);
-    height: 80px;
-  }
-  .about-sil-c {
-    left: calc(50% + 124px);
-    height: 84px;
   }
 
   @media (min-width: 700px) {
@@ -438,21 +420,25 @@
     background-image: var(--art-night);
   }
 
-  /* The feathered edge of Nike's wing tops the blue ground (BRIEF-v2 4.1).
-     The box never moves (so the contour field inside stays fixed to the
-     viewport like the one below it); the motion layer sweeps the mask
-     through --wing-x and lifts it through --wing-sy. */
-  .wing-edge {
-    --wing-x: 50%;
-    --wing-sy: 1;
+  /* A row of breaking waves tops the blue ground, where About gives way to
+     Achievements. The box never moves (so the contour field inside stays
+     fixed to the viewport like the one below it). The waves are a seamless
+     tile repeated along the edge; the motion layer rolls it along through
+     --wave-x for as long as the edge is on screen, and lifts it through
+     --wave-sy as it arrives. Eleven waves to a tile, each about as wide as
+     the edge is tall. */
+  .wave-edge {
+    --wave-x: 0px;
+    --wave-sy: 1;
+    --wave-h: clamp(60px, 6.5vw, 110px);
     position: absolute;
     left: 0;
     width: 100%;
-    height: clamp(110px, 14vw, 230px);
-    top: calc(1px - clamp(110px, 14vw, 230px));
+    height: var(--wave-h);
+    top: calc(1px - var(--wave-h));
     background-color: var(--bg);
-    -webkit-mask: url("/images/wing-edge.svg") var(--wing-x) 100% / max(160%, 1500px) calc(100% * var(--wing-sy)) no-repeat;
-    mask: url("/images/wing-edge.svg") var(--wing-x) 100% / max(160%, 1500px) calc(100% * var(--wing-sy)) no-repeat;
+    -webkit-mask: url("/images/wave-edge.svg") var(--wave-x) 100% / calc(var(--wave-h) * 10) calc(100% * var(--wave-sy)) repeat-x;
+    mask: url("/images/wave-edge.svg") var(--wave-x) 100% / calc(var(--wave-h) * 10) calc(100% * var(--wave-sy)) repeat-x;
     pointer-events: none;
     z-index: 1;
   }
@@ -1568,7 +1554,7 @@
         /* Then a dwell on the first role before the roles start to turn over:
            visitors leave the maze scrolling fast and would skip it. Scroll is
            not held here, so the sun keeps turning. */
-        --voy-dwell: 90svh;
+        --voy-dwell: 45svh;
       }
     }
     /* The same by day and night: the daylight in the scene has already
@@ -1858,8 +1844,23 @@
     position: relative;
     z-index: 1;
     border-block: 10px solid var(--tab-bg);
-    box-shadow: 0 0 0 1px var(--bg), 0 -16px 0 -9px var(--tab-bg), 0 16px 0 -9px var(--tab-bg);
     margin-block: 7px;
+  }
+  /* The thin outer rules, a little away from the heavy ones, edge to edge. */
+  .panorama::before,
+  .panorama::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--tab-bg);
+  }
+  .panorama::before {
+    top: -15px;
+  }
+  .panorama::after {
+    bottom: -15px;
   }
   .panorama-plate {
     position: relative;
@@ -1886,19 +1887,6 @@
     mask-size: 100% auto;
     -webkit-mask-position: 0 calc(var(--crop) * 100%);
     mask-position: 0 calc(var(--crop) * 100%);
-  }
-  /* The label tab hangs from the band's lower rule. */
-  .panorama-tab {
-    position: absolute;
-    left: var(--margin);
-    top: calc(100% + 10px);
-    padding: 8px 14px;
-    background: var(--tab-bg);
-    color: var(--tab-text);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
   }
 
   /* The forge, on the blue ground. */
@@ -2683,6 +2671,9 @@
   .colophon {
     position: relative;
     z-index: 4;
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
     background: var(--cobalt);
     color: #ffffff;
     overflow-x: clip;
@@ -2898,19 +2889,48 @@
 
   /* The land and sea under the hero's sky, engraved: the band fades in from
      the cobalt at its top, so the hills stand on the blue. */
-  .colophon-land {
+  /* The landscape fills what the blue block leaves of the screen, and the
+     dedication stands at its foot. */
+  .colophon-foot {
     --land-paper: #f2ecdc;
     --engraving: var(--cobalt);
     position: relative;
-    height: clamp(220px, 30vw, 460px);
+    flex: 1 0 clamp(220px, 26vw, 360px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 var(--margin) clamp(16px, 2.5svh, 28px);
+  }
+  [data-theme="night"] .colophon-foot {
+    --land-paper: var(--abyss);
+    --engraving: var(--pale);
+  }
+  .colophon-dedication {
+    position: relative;
+    z-index: 1;
+    max-width: 640px;
+    padding: 12px 20px;
+    background: var(--land-paper);
+    border: 1px solid var(--engraving);
+    box-shadow: 3px 3px 0 var(--engraving);
+    color: var(--engraving);
+    font-size: 0.9375rem;
+    font-style: italic;
+    line-height: 1.5;
+    text-align: center;
+    text-wrap: pretty;
+  }
+  .colophon-dedication-thanks {
+    display: block;
+    margin-top: 6px;
+  }
+  .colophon-land {
+    position: absolute;
+    inset: 0;
     background: var(--land-paper);
     overflow: hidden;
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%);
     mask-image: linear-gradient(to bottom, transparent, #000 30%);
-  }
-  [data-theme="night"] .colophon-land {
-    --land-paper: var(--abyss);
-    --engraving: var(--pale);
   }
   .colophon-land-art {
     position: absolute;
@@ -2925,42 +2945,5 @@
     mask-size: max(106%, 1100px) auto;
     -webkit-mask-position: center 66%;
     mask-position: center 66%;
-  }
-  /* Icarus, small and still, headlong towards the water, printed in the
-     landscape's own ink, on a knockout of paper in his own shape so the
-     water's lines do not run through him (both masks are written by
-     scripts/make-icarus-ink.mjs). */
-  .colophon-icarus {
-    position: absolute;
-    left: 39%;
-    top: 30%;
-    width: clamp(54px, 5.4vw, 86px);
-    aspect-ratio: 300 / 401;
-    rotate: 16deg;
-  }
-  .colophon-icarus::before,
-  .colophon-icarus::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .colophon-icarus::before {
-    background-color: var(--land-paper);
-  }
-  .colophon-icarus::after {
-    background-color: var(--engraving);
-  }
-  html[data-js] .colophon-icarus:not(.is-near) {
-    visibility: hidden;
-  }
-  html:not([data-js]) .colophon-icarus::before,
-  .colophon-icarus.is-near::before {
-    -webkit-mask: url("/images/art/icarus-shape.webp") center / contain no-repeat;
-    mask: url("/images/art/icarus-shape.webp") center / contain no-repeat;
-  }
-  html:not([data-js]) .colophon-icarus::after,
-  .colophon-icarus.is-near::after {
-    -webkit-mask: url("/images/art/icarus-ink.webp") center / contain no-repeat;
-    mask: url("/images/art/icarus-ink.webp") center / contain no-repeat;
   }
 }

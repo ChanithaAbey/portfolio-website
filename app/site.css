@@ -72,24 +72,172 @@
 .nav-mark {
   text-decoration: none;
 }
+/* One full-width bar in three parts: the wordmark in the left corner, the
+   tools in the right, the sections centred on the page between them (the
+   side columns share what is left, and give way only when it runs out). */
+.nav-bar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 24px;
+  height: 72px;
+  padding-inline: var(--margin);
+}
+.nav-sections {
+  display: none;
+}
+.nav-sections ul {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .nav-link {
   position: relative;
-  gap: 6px;
-  padding: 0 12px;
+  display: inline-flex;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 12px 12px 0;
   font-size: 0.9375rem;
   font-weight: 500;
+  line-height: 1.2;
   text-decoration: none;
   color: var(--text);
   transition: color 150ms var(--ease);
+}
+/* A hairline drawn under the word on hover. */
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 250ms var(--ease);
 }
 .nav-link:hover,
 .nav-link[aria-current] {
   color: var(--accent-2);
 }
+.nav-link:hover::after {
+  transform: scaleX(1);
+}
+/* The section on screen: its sparkle, centred under the word. */
 .nav-spark {
-  width: 10px;
-  height: 10px;
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 9px;
+  height: 9px;
+  translate: -50% 0;
   color: var(--accent);
+}
+.nav-link[aria-current]::after {
+  transform: scaleX(0);
+}
+.nav-tools {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* The tools plate: hairline-ruled cells, like the switches it replaces. */
+.nav-plate {
+  display: none;
+  align-items: stretch;
+  height: 44px;
+  border: 1px solid var(--hairline);
+  transition: border-color 150ms var(--ease);
+}
+.nav-plate:hover {
+  border-color: color-mix(in srgb, var(--text) 45%, transparent);
+}
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  font-size: 0.6875rem;
+  /* Inactive labels at small size: darker than --meta, for 4.5:1 on any nav ground. */
+  color: color-mix(in srgb, var(--text) 72%, var(--bg));
+  white-space: nowrap;
+}
+.view-switch a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 150ms var(--ease);
+}
+.view-switch a:hover {
+  color: var(--text);
+}
+.view-switch .is-on {
+  color: var(--text);
+  background-image: linear-gradient(var(--accent), var(--accent));
+  background-size: 100% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+}
+.nav-key {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  border: 0;
+  border-left: 1px solid var(--hairline);
+  background: transparent;
+  color: var(--meta);
+  cursor: pointer;
+  transition: color 150ms var(--ease), background-color 150ms var(--ease);
+}
+.nav-key:hover {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+.nav-key[aria-pressed="true"] {
+  color: var(--accent-2);
+}
+.nav-cv {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.9375rem;
+  gap: 10px;
+}
+.nav-cv-short {
+  display: none;
+}
+@media (max-width: 479px) {
+  .nav-cv-long {
+    display: none;
+  }
+  .nav-cv-short {
+    display: inline;
+  }
+}
+@media (min-width: 1024px) {
+  .nav-bar {
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  }
+  .nav-sections {
+    display: block;
+  }
+}
+@media (min-width: 1280px) {
+  .nav-plate {
+    display: flex;
+  }
+  .menu-btn {
+    display: none !important;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav-link {
+    padding-inline: 8px;
+  }
+  .nav-link::after {
+    left: 8px;
+    right: 8px;
+  }
 }
 .switch {
   display: inline-flex;
@@ -99,7 +247,7 @@
   padding: 0 10px;
   border: 1px solid var(--hairline);
   background: transparent;
-  color: var(--meta);
+  color: color-mix(in srgb, var(--text) 72%, var(--bg));
   cursor: pointer;
   font-size: 0.6875rem;
   transition: border-color 150ms var(--ease), color 150ms var(--ease);
@@ -163,6 +311,13 @@
 }
 .sheet-switches .switch-sep {
   color: inherit;
+}
+.sheet-switches .view-switch a {
+  color: inherit;
+}
+.sheet-switches .view-switch .is-on {
+  color: var(--marble);
+  background-image: linear-gradient(var(--marble), var(--marble));
 }
 
 /* ------------------------------------------------------------------
@@ -372,15 +527,41 @@ html[data-rail]::-webkit-scrollbar {
   text-transform: uppercase;
   color: var(--meta);
 }
+/* The summary, set a size up, before the contents. */
+.legal-lead {
+  margin-top: 32px;
+  font-size: 1.1875rem !important;
+  line-height: 1.6 !important;
+  color: var(--text);
+}
 .legal-toc {
-  margin-top: 40px;
+  margin-top: 36px;
   padding-block: 20px;
   border-block: 1px solid var(--hairline);
 }
 .legal-toc ol {
   display: grid;
-  gap: 8px;
+  gap: 8px 32px;
   font-size: 0.9375rem;
+  counter-reset: toc;
+}
+@media (min-width: 640px) {
+  .legal-toc ol {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-flow: column;
+    grid-template-rows: repeat(5, auto);
+  }
+}
+.legal-toc li {
+  counter-increment: toc;
+}
+.legal-toc li::before {
+  content: counter(toc, decimal-leading-zero);
+  display: inline-block;
+  min-width: 2.4em;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--meta);
 }
 .legal-toc a {
   color: var(--text);
@@ -426,6 +607,9 @@ html[data-rail]::-webkit-scrollbar {
 }
 .legal section > ul li + li {
   margin-top: 6px;
+}
+.legal strong {
+  font-weight: 600;
 }
 .legal-table-wrap {
   margin-top: 20px;

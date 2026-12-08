@@ -53,7 +53,7 @@ export function Instruments() {
   const s = sections.skills;
   return (
     <section id={s.id} className="section skills" data-ground="neutral" aria-labelledby={`${s.id}-title`}>
-      <Panorama art="temple-band" title="The Temple of Saturn, after Piranesi" crop={0.38} />
+      <Panorama art="temple-band" crop={0.38} />
       <div className="skills-scene" data-ground="blue">
         <GroundContours />
         <div className="skills-embers" aria-hidden="true">

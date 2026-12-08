@@ -27,6 +27,7 @@ export function ContactForm() {
     if (state.status === "fallback" && state.mailto) window.location.href = state.mailto;
     if (state.status === "sent") {
       form.current?.reset();
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the form was reset after a send, so the inbox goes back with it
       setTo("personal");
       play("click");
     }

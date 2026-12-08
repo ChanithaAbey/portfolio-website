@@ -12,6 +12,7 @@ export function CtaLink({
   children,
   variant = "primary",
   download,
+  external,
   cursor,
   testId,
 }: {
@@ -19,6 +20,8 @@ export function CtaLink({
   children: ReactNode;
   variant?: "primary" | "ghost";
   download?: boolean;
+  /** Opens in a new tab (another site). */
+  external?: boolean;
   cursor?: string;
   testId?: string;
 }) {
@@ -28,6 +31,8 @@ export function CtaLink({
     <a
       href={href}
       download={download}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
       className={`btn btn-${variant}`}
       data-cursor={cursor}
       data-testid={testId}

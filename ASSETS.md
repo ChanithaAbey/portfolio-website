@@ -104,7 +104,6 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | orpheus | statue | Antonio Canova, Orpheus, 1775-76 (Museo Correr), photograph by Vassil. Covered at the hips by the skin he wears. Lifted with `gamma` because the photograph is lit from behind. The third niche | Commons, CC0 |
 | medusa | statue | Antonio Canova, Head of Medusa, ca. 1801. The mounting rod above the hair is cut away with a `cutPoly`. The fourth niche, before the Medusa project | The Met 204759 |
 | daedalus | statue | Antonio Canova, Daedalus and Icarus, 1777-79 (Museo Correr), photograph by Didier Descouens. Cropped above Icarus's waist, under section 7. The fifth niche | Commons, public domain |
-| icarus | statue | Stefano della Bella, Daedalus and Icarus, from the Game of Mythology, 1644 (only Icarus, cut out from the print) | The Met 376761 |
 | owl-coin | artefact | Silver tetradrachm of Athens | The Met 330160 |
 | coin-herakles | artefact | Silver tetradrachm with Herakles | The Met 247146 |
 | mask | artefact | Terracotta comic mask | The Met 241076 |
@@ -166,7 +165,7 @@ Every pick was checked at full size on 6 December 2026:
 | --- | --- | --- |
 | apollo | Failed. The Apollo Belvedere is nude. | Replaced by the draped Apollo Citharoedus from the same museum (option 1). |
 | hermes | Failed. Righetti's Flying Mercury is nude. | Cropped above the hips: head, raised arm and chest (option 2). |
-| icarus | Failed. Goltzius's Icarus is nude and seen from the front, and the pose can't be cropped. | Replaced by Stefano della Bella's falling Icarus, seen from behind and draped at the hips (option 4). |
+| icarus | Failed. Goltzius's Icarus is nude and seen from the front, and the pose can't be cropped. | Replaced by Stefano della Bella's falling Icarus, seen from behind and draped at the hips (option 4). Removed from the footer in Revision 2, so its files, masks and credit are now deleted. |
 | forge | Failed. The standing Cupid in Cornelis Bos's Forge of Vulcan is nude and seen from the front. | Cropped to the top band of the print (option 2). |
 | daedalus | Failed. Canova's Icarus is nude. | v2.1 section 1 had already removed it from the hero. Its files and credit are now deleted. |
 | athena, nike | Pass. Fully draped. | None. |

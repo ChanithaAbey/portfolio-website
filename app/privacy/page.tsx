@@ -7,20 +7,43 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy notice",
-  description: "How chanitha.com handles personal data: what the contact form sends, what the browser keeps, and your rights under the PDPA and the GDPR.",
+  description: "How chanitha.com handles personal data, and your rights under the PDPA, the GDPR and the UK GDPR.",
   path: "/privacy",
 });
 
 /** Change this date whenever the notice changes. */
-const UPDATED = "8 December 2026";
+const UPDATED = "9 December 2026";
+
+const SECTIONS = [
+  ["who", "Who is responsible"],
+  ["collect", "What is collected"],
+  ["use", "How it is used, and on what basis"],
+  ["storage", "Cookies and browser storage"],
+  ["share", "Sharing and international transfers"],
+  ["keep", "Retention"],
+  ["security", "Security"],
+  ["rights", "Your rights"],
+  ["other", "Other sites, children and changes"],
+] as const;
 
 /**
  * The privacy notice, written for Sri Lanka's Personal Data Protection Act,
- * No. 9 of 2022, and the GDPR and UK GDPR for visitors they cover. It says
- * only what the site actually does (see components and app/actions/contact.ts).
+ * No. 9 of 2022 (the PDPA), and the GDPR and UK GDPR for visitors they cover.
+ * It describes only what the site actually does (see app/actions/contact.ts,
+ * lib/theme.ts and app/layout.tsx), and commits to nothing beyond the law.
  */
 export default function PrivacyPage() {
   const email = contact.personal.email;
+  const mail = (
+    <a className="link" href={`mailto:${email}?subject=Privacy%20request`}>
+      {email}
+    </a>
+  );
+  const h = (i: number) => (
+    <h2 id={`${SECTIONS[i][0]}-h`}>
+      {i + 1}. {SECTIONS[i][1]}
+    </h2>
+  );
   return (
     <>
       <main id="main" className="legal">
@@ -30,156 +53,166 @@ export default function PrivacyPage() {
             <p className="legal-updated t-mono">Last updated {UPDATED}</p>
           </header>
 
+          <p className="legal-lead">
+            This notice explains how personal data is handled on chanitha.com (the &ldquo;site&rdquo;). In short: the site sets no
+            cookies, collects only what you choose to send, does not sell or share data for advertising, and keeps it only as long as
+            needed.
+          </p>
+
           <nav className="legal-toc" aria-label="On this page">
             <ol>
-              <li><a href="#who">Who is responsible</a></li>
-              <li><a href="#collect">What this site collects, and why</a></li>
-              <li><a href="#storage">Cookies and browser storage</a></li>
-              <li><a href="#services">Services that process data</a></li>
-              <li><a href="#keep">How long data is kept</a></li>
-              <li><a href="#rights">Your rights</a></li>
-              <li><a href="#other">Security, children and changes</a></li>
+              {SECTIONS.map(([id, title]) => (
+                <li key={id}>
+                  <a href={`#${id}`}>{title}</a>
+                </li>
+              ))}
             </ol>
           </nav>
 
           <section id="who" aria-labelledby="who-h">
-            <h2 id="who-h">1. Who is responsible</h2>
+            {h(0)}
             <p>
-              This site is run by {profile.name}, in {profile.location}, who decides how the personal data described here is used (the
-              controller, under Sri Lanka&rsquo;s Personal Data Protection Act, No. 9 of 2022, the PDPA, and under the GDPR and UK GDPR where
-              they apply).
-            </p>
-            <p>
-              For anything about your data, write to <a className="link" href={`mailto:${email}?subject=Privacy%20request`}>{email}</a>.
+              The site is operated by {profile.name} (&ldquo;I&rdquo;, &ldquo;me&rdquo;), {profile.location}, who is the controller of the
+              personal data described here under the PDPA and, where they apply, the GDPR and UK GDPR. Questions and requests about your data
+              can be sent to {mail}.
             </p>
           </section>
 
           <section id="collect" aria-labelledby="collect-h">
-            <h2 id="collect-h">2. What this site collects, and why</h2>
-            <h3>The contact form</h3>
-            <p>
-              When you send the form, it sends your name, your email address, your phone number if you add one, the inbox you chose and your
-              message. They are used only to read your message and reply to you. The legal basis is your consent, given when you send the
-              form, and the legitimate interest in answering messages sent to me.
-            </p>
-            <p>
-              The message is delivered by email to the inbox you chose ({contact.personal.email}, or {contact.projects.email} for Opti5 Labs).
-              It is not stored on this website. If the email service is not available, your own mail app opens with the message filled in,
-              and nothing is sent until you send it yourself.
-            </p>
-            <p>
-              To stop spam, the server notes the IP address a message came from for ten minutes, in memory only, to limit how many messages
-              can be sent in a short time. It is not written down or used for anything else.
-            </p>
-            <h3>Booking a call</h3>
-            <p>
-              &ldquo;Book a call&rdquo; opens a booking window from cal.com. Nothing loads from cal.com until you click it. The details you
-              enter there are collected by cal.com to arrange the call, under{" "}
-              <a className="link" href="https://cal.com/privacy" rel="noopener" target="_blank">
-                cal.com&rsquo;s privacy policy
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-              , and I receive them to hold the call.
-            </p>
-            <h3>Visits</h3>
-            <p>
-              The site counts visits with Vercel Web Analytics, which sets no cookies and does not identify you: it records the page, the
-              referring site, the country and the kind of device and browser, and works with a short-lived anonymous hash rather than storing
-              your IP address. The host, Vercel, also keeps brief technical logs (such as IP address and browser) to deliver the site and keep
-              it secure.
-            </p>
-            <p>This site does not sell personal data, does not use it for advertising, and makes no automated decisions about you.</p>
+            {h(1)}
+            <ul>
+              <li>
+                <strong>Messages you send.</strong> Through the contact form: your name, email address, phone number (optional), the inbox you
+                choose and your message.
+              </li>
+              <li>
+                <strong>Bookings.</strong> If you book a call, the details you enter in the cal.com window.
+              </li>
+              <li>
+                <strong>Technical data.</strong> Aggregate visit statistics from Vercel Web Analytics (page, referrer, country, device and
+                browser type; no cookies, no IP address stored), and the short-lived server logs the host keeps to deliver and secure the site.
+              </li>
+              <li>
+                <strong>Anti-abuse data.</strong> The IP address a message is sent from, held in server memory for up to ten minutes to limit
+                repeated submissions, and not recorded anywhere.
+              </li>
+            </ul>
+            <p>Please do not send sensitive information (such as health, financial or identity document details) through the form.</p>
+          </section>
+
+          <section id="use" aria-labelledby="use-h">
+            {h(2)}
+            <ul>
+              <li>To read and reply to your message or booking: my legitimate interest in answering enquiries you start, or steps taken at
+                your request.</li>
+              <li>To keep the site secure and prevent spam and abuse: my legitimate interest in protecting the site.</li>
+              <li>To understand overall use of the site, without identifying you: my legitimate interest in improving it.</li>
+              <li>Where required, to comply with the law or to establish, exercise or defend legal claims.</li>
+            </ul>
+            <p>Personal data is not sold, not used for advertising, and not used for automated decisions about you.</p>
           </section>
 
           <section id="storage" aria-labelledby="storage-h">
-            <h2 id="storage-h">3. Cookies and browser storage</h2>
+            {h(3)}
             <p>
-              This site sets no cookies. It keeps a few settings in your own browser, so they are there next time. They are never sent
-              anywhere, and you can clear them at any time in your browser&rsquo;s settings.
+              The site sets no cookies. It saves a few preferences in your own browser, which are never sent to me and can be cleared at any
+              time in your browser settings:
             </p>
             <div className="legal-table-wrap">
               <table className="legal-table">
                 <thead>
                   <tr>
                     <th scope="col">Name</th>
-                    <th scope="col">Where</th>
-                    <th scope="col">What it remembers</th>
+                    <th scope="col">Type</th>
+                    <th scope="col">Purpose</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td className="t-mono">{THEME_KEY}</td>
                     <td>Local storage</td>
-                    <td>Day or Night, if you chose one.</td>
+                    <td>Your Day or Night choice.</td>
                   </tr>
                   <tr>
                     <td className="t-mono">{SOUND_KEY}</td>
                     <td>Local storage</td>
-                    <td>Whether you turned the sound on.</td>
+                    <td>Whether sound is on.</td>
                   </tr>
                   <tr>
                     <td className="t-mono">{SOUND_ASKED_KEY}</td>
                     <td>Local storage</td>
-                    <td>That you have answered the sound question, so it is not asked again.</td>
+                    <td>That the sound prompt has been answered.</td>
                   </tr>
                   <tr>
                     <td className="t-mono">{LOADED_KEY}</td>
                     <td>Session storage</td>
-                    <td>That the opening animation has played, until you close the tab.</td>
+                    <td>That the opening animation has played, until the tab is closed.</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p>
-              The cal.com booking window, once you open it, may set its own cookies, under cal.com&rsquo;s policy. Links to LinkedIn, GitHub and
-              opti5labs.com take you to those sites, where their own policies apply.
-            </p>
+            <p>The cal.com window loads only when you open it, and may then set its own cookies under cal.com&rsquo;s policy.</p>
           </section>
 
-          <section id="services" aria-labelledby="services-h">
-            <h2 id="services-h">4. Services that process data</h2>
-            <ul>
-              <li>Vercel, which hosts the site and provides the visit counts.</li>
-              <li>Resend, which delivers messages from the contact form by email.</li>
-              <li>The email providers of the two inboxes, where messages are kept.</li>
-              <li>cal.com, for bookings you make.</li>
-            </ul>
+          <section id="share" aria-labelledby="share-h">
+            {h(4)}
             <p>
-              Some of these services are based outside Sri Lanka, including in the United States, so your data may be processed there. They
-              process it on my behalf or under their own terms, with the safeguards those terms describe.
+              Personal data is shared only with the service providers that run the site: Vercel (hosting and analytics), Resend (delivery of
+              form messages), the email providers of my inboxes, and cal.com (bookings, under{" "}
+              <a className="link" href="https://cal.com/privacy" rel="noopener" target="_blank">
+                its own privacy policy
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              ). It may also be disclosed where the law requires it, or where needed to protect my rights or the safety of others.
+            </p>
+            <p>
+              Some of these providers process data outside Sri Lanka, including in the United States. Where that happens, it is done under the
+              safeguards their terms provide, as the applicable law requires.
             </p>
           </section>
 
           <section id="keep" aria-labelledby="keep-h">
-            <h2 id="keep-h">5. How long data is kept</h2>
+            {h(5)}
             <p>
-              Messages and booking details are kept in my inbox and calendar for as long as the conversation needs them, and are deleted when
-              you ask. The anti-spam note of your IP address is gone after ten minutes. The settings in your browser stay until you clear them.
+              Messages and booking details are kept only as long as needed to deal with your enquiry and any follow-up, then deleted, unless
+              they must be kept longer to meet a legal obligation or to establish, exercise or defend legal claims. Anti-abuse data is
+              discarded within ten minutes. Browser preferences stay until you clear them.
+            </p>
+          </section>
+
+          <section id="security" aria-labelledby="security-h">
+            {h(6)}
+            <p>
+              The site is served over HTTPS only, and access to messages is limited to me. Reasonable technical and organisational measures
+              are used to protect personal data, but no method of transmission or storage over the internet is completely secure, and absolute
+              security cannot be guaranteed.
             </p>
           </section>
 
           <section id="rights" aria-labelledby="rights-h">
-            <h2 id="rights-h">6. Your rights</h2>
-            <p>Under the PDPA, and the GDPR or UK GDPR where they apply, you can ask:</p>
-            <ul>
-              <li>for a copy of the personal data I hold about you;</li>
-              <li>for it to be corrected or completed;</li>
-              <li>for it to be deleted;</li>
-              <li>to withdraw your consent, or object to its use, at any time;</li>
-              <li>for it to be limited, or given to you in a form you can take elsewhere, where the law provides for it.</li>
-            </ul>
+            {h(7)}
             <p>
-              Write to <a className="link" href={`mailto:${email}?subject=Privacy%20request`}>{email}</a>. I will reply within one month. If you
-              are not satisfied, you can complain to the Data Protection Authority of Sri Lanka, or to the data protection authority where you
-              live (in the UK, the Information Commissioner&rsquo;s Office).
+              Subject to the conditions and exceptions in the applicable law, you may ask to access, correct, complete or delete your personal
+              data, to withdraw consent, to object to or restrict its use, and, where the law provides, to receive it in a portable form.
+            </p>
+            <p>
+              Send requests to {mail}. I may need to confirm your identity first, and will respond within the time the applicable law requires.
+              A request may be refused or limited where the law permits, for example where it is manifestly unfounded or excessive, or where
+              the data must be kept. You may also complain to the Data Protection Authority of Sri Lanka, or to the supervisory authority where
+              you live (in the UK, the Information Commissioner&rsquo;s Office).
             </p>
           </section>
 
           <section id="other" aria-labelledby="other-h">
-            <h2 id="other-h">7. Security, children and changes</h2>
+            {h(8)}
             <p>
-              The site is served only over HTTPS, and messages reach only my own inboxes. The site is not meant for children under 16, and I do
-              not knowingly collect their data. If this notice changes, the date at the top changes with it.
+              Links to other sites, such as LinkedIn, GitHub, opti5labs.com and cal.com, are provided for convenience; those sites have their
+              own policies, and I am not responsible for their content or practices. The site is not directed at children under 16, and their
+              data is not knowingly collected.
+            </p>
+            <p>
+              This notice may be updated from time to time; the date at the top shows the latest version. It is provided for information and
+              does not create any contractual rights or obligations.
             </p>
             <p>
               <Link href="/#contact" className="link">

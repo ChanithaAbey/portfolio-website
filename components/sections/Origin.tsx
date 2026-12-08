@@ -5,13 +5,12 @@ import { Medallion } from "@/components/poster/Medallion";
 import { Panel } from "@/components/poster/Panel";
 import { Pedestal } from "@/components/poster/Pedestal";
 import { PhotoMedallion } from "@/components/poster/PhotoMedallion";
-import { Silhouette } from "@/components/poster/Silhouette";
 import { AthenaStage } from "./AthenaStage";
 
 /**
  * About: Athena (BRIEF-v2 section 6), built like the reference poster. Athena
  * stands on an Ionic pedestal in front of the title, with the portrait and the
- * owl coin in medallions beside her, vase silhouettes at the column's foot, the
+ * owl coin in medallions beside her, the
  * lead on a cobalt panel, and four narrow columns whose chevrons point at her.
  * A neutral ground (BRIEF-v2.1 section 3): paper by day, black by night.
  */
@@ -28,11 +27,6 @@ export function Origin() {
 
         <div className="about-figure">
           <Pedestal statue="athena-scan" figure={<AthenaStage />} width={360} column={1.05} className="about-pedestal" />
-          <div className="about-sils" aria-hidden="true">
-            <Silhouette name="kitharode" height={124} className="about-sil about-sil-a" />
-            <Silhouette name="komast-dancer" height={92} className="about-sil about-sil-b" flip />
-            <Silhouette name="komast-runner" height={98} className="about-sil about-sil-c" />
-          </div>
         </div>
 
         <div className="about-lead" data-about-col>

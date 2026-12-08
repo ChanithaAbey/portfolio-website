@@ -81,7 +81,7 @@
   --hairline: #dad8d1;
   --deco: var(--aegean); /* decorative only, never text in Day */
   --ink-blend: multiply;
-  --nav-bg: color-mix(in srgb, var(--marble) 85%, transparent);
+  --nav-bg: color-mix(in srgb, var(--marble) 93%, transparent);
   --panel-bg: var(--cobalt); /* body text on a solid panel */
   --panel-text: #ffffff;
   --tab-bg: var(--obsidian); /* black label tabs */
@@ -113,7 +113,7 @@
   --hairline: rgb(255 255 255 / 0.2);
   --deco: var(--pale);
   --ink-blend: screen;
-  --nav-bg: color-mix(in srgb, var(--obsidian) 85%, transparent);
+  --nav-bg: color-mix(in srgb, var(--obsidian) 93%, transparent);
   --panel-bg: var(--cobalt);
   --panel-text: #ffffff;
   --tab-bg: var(--cobalt);

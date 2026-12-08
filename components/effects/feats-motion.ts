@@ -26,13 +26,16 @@ export function setupFeats(): () => void {
   if (!scene) return () => {};
   const cleanups: (() => void)[] = [];
 
-  const wing = scene.querySelector<HTMLElement>(".feats-wing");
-  if (wing) {
+  const wave = scene.querySelector<HTMLElement>(".feats-wave");
+  if (wave) {
     // Tweens the mask, not the box, so the contour field inside stays put.
+    // The sea rises as it arrives, and rolls to the right, the way its crests
+    // break, all the while the edge is on screen, in step with the scroll.
+    gsap.fromTo(wave, { "--wave-sy": 0.5 }, { "--wave-sy": 1, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top 45%", scrub: true } });
     gsap.fromTo(
-      wing,
-      { "--wing-x": "22%", "--wing-sy": 0.5 },
-      { "--wing-x": "70%", "--wing-sy": 1, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top 35%", scrub: true } },
+      wave,
+      { "--wave-x": "0px" },
+      { "--wave-x": () => `${Math.round(window.innerHeight * 0.9)}px`, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } },
     );
   }
 

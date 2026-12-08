@@ -100,5 +100,6 @@ export const navLinks = [
   { id: "achievements", label: "Achievements" },
   { id: "projects", label: "Projects" },
   { id: "experience", label: "Experience" },
+  { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ] as const;

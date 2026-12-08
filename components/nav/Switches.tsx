@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useSound } from "@/components/sound/SoundProvider";
 import { getTheme, restoreRootAttributes, setTheme, syncThemeColour, type Theme } from "@/lib/theme";
+import { MoonIcon, SoundOffIcon, SoundOnIcon, SunIcon } from "@/components/ui/icons";
 
 /**
  * Square two-state switch with mono labels. A real button with aria-pressed.
@@ -40,7 +41,36 @@ function Switch({
   );
 }
 
-export function Switches({ className = "" }: { className?: string }) {
+/**
+ * The nav's compact form: one square key per switch, its glyph showing the
+ * current state (sun or moon, sound on or off). Still a button with
+ * aria-pressed; its name is fixed ("Night mode", "Sound"), as a toggle's
+ * should be, and the title says what a press does.
+ */
+function KeySwitch({
+  label,
+  pressed,
+  onClick,
+  title,
+  testId,
+  children,
+}: {
+  label: string;
+  pressed: boolean;
+  onClick: () => void;
+  title: string;
+  testId: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button type="button" className="nav-key" aria-pressed={pressed} onClick={onClick} title={title} data-testid={testId}>
+      {children}
+      <span className="sr-only">{label}</span>
+    </button>
+  );
+}
+
+export function Switches({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const { enabled, setEnabled, play } = useSound();
   const [theme, setThemeState] = useState<Theme>("day");
 
@@ -54,6 +84,25 @@ export function Switches({ className = "" }: { className?: string }) {
     return () => window.removeEventListener("themechange", on);
   }, []);
 
+  const toggleTheme = () => {
+    const next = theme === "night" ? "day" : "night";
+    setTheme(next);
+    setThemeState(next);
+    play(next === "night" ? "toggleOn" : "toggleOff");
+  };
+
+  if (compact)
+    return (
+      <>
+        <KeySwitch label="Night mode" pressed={theme === "night"} onClick={toggleTheme} title={theme === "night" ? "Night: switch to day" : "Day: switch to night"} testId="switch-theme">
+          {theme === "night" ? <MoonIcon /> : <SunIcon />}
+        </KeySwitch>
+        <KeySwitch label="Sound" pressed={enabled} onClick={() => setEnabled(!enabled)} title={enabled ? "Sound on: turn off" : "Sound off: turn on"} testId="switch-sound">
+          {enabled ? <SoundOnIcon /> : <SoundOffIcon />}
+        </KeySwitch>
+      </>
+    );
+
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <Switch
@@ -62,12 +111,7 @@ export function Switches({ className = "" }: { className?: string }) {
         pressed={theme === "night"}
         hint="night mode"
         testId="switch-theme"
-        onClick={() => {
-          const next = theme === "night" ? "day" : "night";
-          setTheme(next);
-          setThemeState(next);
-          play(next === "night" ? "toggleOn" : "toggleOff");
-        }}
+        onClick={toggleTheme}
       />
       <Switch
         left="Sound off"

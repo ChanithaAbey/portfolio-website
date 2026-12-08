@@ -90,21 +90,6 @@
       "width": 400,
       "height": 498
     },
-    "icarus": {
-      "key": "icarus",
-      "kind": "statue",
-      "alt": "Icarus falling head-first, draped at the hips, his wings trailing, from Stefano della Bella's Game of Mythology.",
-      "day": {
-        "1x": "images/art/icarus-day-1x",
-        "2x": "images/art/icarus-day-2x"
-      },
-      "night": {
-        "1x": "images/art/icarus-night-1x",
-        "2x": "images/art/icarus-night-2x"
-      },
-      "width": 380,
-      "height": 508
-    },
     "owl-coin": {
       "key": "owl-coin",
       "kind": "artefact",

@@ -89,11 +89,35 @@ function setupDepth(hero: HTMLElement) {
   return () => window.removeEventListener("deviceorientation", onTilt);
 }
 
+/** How far down the veil's cloud art the clouds have thinned to paper (its mask fades from 58% to 90%). */
+const CLOUD_FOOT = 0.72;
+
 function setupDive(hero: HTMLElement, stage: HTMLElement) {
   const q = gsap.utils.selector(hero);
   const h = () => stage.offsetHeight;
   const name = q(".hero-name")[0] as HTMLElement | undefined;
   const letters = q(".hero-name [data-letter]") as HTMLElement[];
+
+  // About comes in with the clouds: while the dive runs, its stage (the
+  // title, Athena and all around them, measured by the title) is held just
+  // under the bottom of the rising cloud bank, never ahead of it over the
+  // engraving. Only ever held down, so once the clouds lead, About scrolls on
+  // as laid out. Set through the `translate` property (hero.css), apart from
+  // any transform About's own motion uses.
+  const about = hero.nextElementSibling instanceof HTMLElement && hero.nextElementSibling.matches(".about") ? hero.nextElementSibling : null;
+  const title = about?.querySelector<HTMLElement>(".about-title") ?? null;
+  const veilArt = q(".hero-veil .bank-art")[0] as HTMLElement | undefined;
+  let lag = 0;
+  const follow = () => {
+    if (!about || !title || !veilArt) return;
+    const v = veilArt.getBoundingClientRect();
+    // Where the title would be without the hold, and where the clouds thin out.
+    const natural = title.getBoundingClientRect().top - lag;
+    const next = Math.max(0, Math.round(v.top + v.height * CLOUD_FOOT - natural));
+    if (next === lag) return;
+    lag = next;
+    about.style.setProperty("--dive-lag", `${lag}px`);
+  };
 
   const tl = gsap.timeline({
     defaults: { ease: "none" },
@@ -103,6 +127,9 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
       end: "bottom bottom",
       scrub: true,
       invalidateOnRefresh: true,
+      onUpdate: follow,
+      onLeave: follow,
+      onRefresh: follow,
     },
   });
 

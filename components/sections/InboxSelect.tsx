@@ -27,6 +27,7 @@ export function InboxSelect({ value, onChange }: { value: Inbox; onChange: (v: I
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLDivElement>(null);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- the custom list replaces the native select only once hydrated
   useEffect(() => setReady(true), []);
 
   // Close on a press anywhere else.

@@ -6,7 +6,7 @@ import { Art } from "@/components/effects/Art";
 import { GroundContours } from "@/components/poster/GroundContours";
 import { Laurel } from "@/components/poster/Laurel";
 import { Print } from "@/components/poster/Print";
-import { WingEdge } from "@/components/poster/WingEdge";
+import { WaveEdge } from "@/components/poster/WaveEdge";
 
 /** Keeps hyphenated words such as "24-Hour" whole: a display title never breaks at its hyphen. */
 function keepHyphens(text: string) {
@@ -66,7 +66,7 @@ export function Feats() {
   const s = sections.achievements;
   return (
     <section id={s.id} className="section feats" data-ground="blue" aria-labelledby={`${s.id}-title`} style={{ "--steps": feats.length } as CSSProperties}>
-      <WingEdge className="feats-wing" />
+      <WaveEdge className="feats-wave" />
       <GroundContours />
       <div className="feats-pin" data-feats>
         <div className="feats-stage">

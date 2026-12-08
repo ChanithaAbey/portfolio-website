@@ -20,7 +20,7 @@ export function Wings() {
   const s = sections.contact;
   return (
     <section id={s.id} className="section wings" data-ground="neutral" aria-labelledby={`${s.id}-title`}>
-      <Panorama art="colosseum-band" title="The Colosseum, after Piranesi" crop={0.5} />
+      <Panorama art="colosseum-band" crop={0.5} />
 
       <div className="wings-body">
         <h2 id={`${s.id}-title`} className="t-display wings-title">

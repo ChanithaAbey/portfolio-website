@@ -84,3 +84,25 @@ export const GitHubIcon = ({ className = "w-4 h-4" }: P) => (
     <path d="M8 .2a8 8 0 0 0-2.5 15.6c.4 0 .5-.2.5-.4v-1.5c-2.2.5-2.7-1-2.7-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.3 1.9.9 2.4.7 0-.5.3-.9.5-1.1-1.8-.2-3.6-.9-3.6-4 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .7-.2 2.2.8a7.4 7.4 0 0 1 4 0c1.5-1 2.2-.8 2.2-.8.4 1.1.2 1.9.1 2.1.5.6.8 1.3.8 2.1 0 3.1-1.9 3.8-3.6 4 .3.3.6.8.6 1.5v2.2c0 .2.1.5.6.4A8 8 0 0 0 8 .2z" />
   </svg>
 );
+
+export const SunIcon = ({ className = "w-4 h-4" }: P) => (
+  <svg viewBox="0 0 16 16" className={className} {...base}>
+    <circle cx="8" cy="8" r="2.75" />
+    <path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" />
+  </svg>
+);
+export const MoonIcon = ({ className = "w-4 h-4" }: P) => (
+  <svg viewBox="0 0 16 16" className={className} {...base}>
+    <path d="M13.5 10.1A5.75 5.75 0 0 1 5.9 2.5a5.75 5.75 0 1 0 7.6 7.6Z" />
+  </svg>
+);
+export const SoundOnIcon = ({ className = "w-4 h-4" }: P) => (
+  <svg viewBox="0 0 16 16" className={className} {...base}>
+    <path d="M2 6h3l3.5-3v10L5 10H2zM11 5.5a3.5 3.5 0 0 1 0 5M13 3.5a6.3 6.3 0 0 1 0 9" />
+  </svg>
+);
+export const SoundOffIcon = ({ className = "w-4 h-4" }: P) => (
+  <svg viewBox="0 0 16 16" className={className} {...base}>
+    <path d="M2 6h3l3.5-3v10L5 10H2zM11 6l4 4M15 6l-4 4" />
+  </svg>
+);

@@ -13,9 +13,12 @@ const BUILD_DATE = BUILD.toLocaleDateString("en-GB", { day: "numeric", month: "l
 /**
  * The footer (BRIEF-v2 section 10.5, made calmer): a cobalt block with the
  * wordmark and the ways in, then an engraved landscape along the foot, printed
- * in cobalt on cream (pale on the night sky at night). It is the land and sea
- * under the hero's sky, and Icarus is in it, small and still, falling towards
- * the water, as in the old paintings where nobody looks up.
+ * in cobalt on cream (pale on the night sky at night): the land and sea under
+ * the hero's sky. The legal line links the privacy notice.
+ *
+ * The footer is one screen tall at most screen sizes (the landscape takes up
+ * what the blue block leaves), so the page ends just as the blue reaches the
+ * top of the screen. The dedication closes it, on a paper label over the land.
  *
  * Nothing here moves with the scroll.
  */
@@ -132,19 +135,11 @@ export function Colophon({ home = true }: { home?: boolean }) {
           © {BUILD.getFullYear()} {profile.name}
         </p>
         <nav className="colophon-legal-links" aria-label="Legal">
+          <span>Built by Chanitha in Next.js</span>
+          <span aria-hidden="true">|</span>
           <TransitionLink href="/privacy" className="colophon-link">
             Privacy notice
           </TransitionLink>
-          <span aria-hidden="true">|</span>
-          <TransitionLink href="/privacy#storage" className="colophon-link">
-            Cookies and storage
-          </TransitionLink>
-          <span aria-hidden="true">|</span>
-          <TransitionLink href="/privacy#rights" className="colophon-link">
-            Your data rights
-          </TransitionLink>
-          <span aria-hidden="true">|</span>
-          <span>Built by Chanitha in Next.js</span>
           <span aria-hidden="true">|</span>
           <details className="credits">
             <summary className="colophon-link">Image credits</summary>
@@ -171,9 +166,15 @@ export function Colophon({ home = true }: { home?: boolean }) {
         </nav>
       </div>
 
-      <div className="colophon-land" aria-hidden="true">
-        <Art id="coastline" decorative className="colophon-land-art" />
-        <div className="colophon-icarus" data-lazy="" />
+      <div className="colophon-foot">
+        <div className="colophon-land" aria-hidden="true">
+          <Art id="coastline" decorative className="colophon-land-art" />
+        </div>
+        <p className="colophon-dedication t-serif">
+          This site is themed around Greek mythology, a childhood love that began with Rick Riordan&rsquo;s Percy Jackson books. It is
+          dedicated to my late grandfather, who inspired my love of reading and problem solving.
+          <span className="colophon-dedication-thanks">Thank You Seeya</span>
+        </p>
       </div>
     </footer>
   );

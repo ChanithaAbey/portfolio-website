@@ -527,3 +527,39 @@ Two things about measuring it:
 
 - **The lines name the figure only.** Athena: "The story is kept by Athena in all her wisdom". Nike: "Every win crowned by the blessings of Nike". Apollo: "Every role lit by the rising sun of Apollo". The others already named no title.
 - **The hero has its line again, once the visitor scrolls:** "The open sky above it all belongs to Zeus". At the very top of the page the corner stays clear; the line comes in on the first scroll and fades out again (half a second, sinking slightly, the reverse of its entrance) if the page returns to the top.
+
+### Your feedback: the nav, the hero's buttons, the waves, a shorter dwell, and a tighter privacy notice
+
+- **The nav, rebuilt as one bar in three parts.**
+  - **Left:** the wordmark.
+  - **Centre:** all six sections (Skills added), numbered I to VI like a plate's index. A hairline draws under a section on hover, and the section on screen carries the sparkle under its name. The sparkle sits outside the text flow, so nothing shifts.
+  - **Right:** a hairline-ruled plate. It holds a "Story / Quick look" switch (links to the home page and to the one-page CV at /cv, the current one marked) and two square keys for Day/Night and sound, which show a sun or moon and the speaker's state. Then Download CV, now the primary button. Book a Call is gone from the nav.
+  - **Smaller screens:** below 1280 px the plate moves into the menu, and below 1024 px the sections do too. The bar is a little taller (72 px) and more solid, so text behind it no longer shows through.
+  - **Contrast:** the inactive switch labels are darker, so they pass the contrast check on every ground. This also cures the intermittent accessibility test failure.
+- **The hero:** Download CV first, View LinkedIn second (opens in a new tab). Book a Call now lives in Contact and the footer only.
+- **Less blank paper after the clouds.** About is drawn a further 22svh (at most 200 px) up under the hero's closing cloud bank. The title now rises straight out of it.
+- **Waves, not bumps.** The feathered wing edge above Achievements is replaced by a row of breaking waves in the classical manner (scripts/make-wave-edge.mjs).
+  - **The shape:** a long back slope, a crest that curls over and hooks under itself, and a hollow beneath the lip.
+  - **The motion:** as you scroll, the sea rises and rolls to the right, the way the crests break. The old wing mask and its script are deleted.
+- **Experience:** the dwell on Co-Founder before the roles turn over is halved (90svh to 45svh).
+- **The footer:** only the privacy notice link remains in the legal line. The small Icarus over the engraved landscape is removed, with his image files, masks, scripts and credit.
+- **The privacy notice, rewritten** to be shorter and more formal, and to commit to nothing beyond the law.
+  - **Structure:** a two-line summary, then nine numbered sections.
+  - **What it says:** what is collected; the purposes and lawful bases (legitimate interests, steps at your request, legal obligations and legal claims); cookies and storage; sharing and transfers; retention; security; your rights; other sites, children and changes.
+  - **Protections:** sensitive data should not be sent through the form. Data may be kept where the law requires or for legal claims. No transmission is fully secure. Rights apply subject to the law's conditions; requests may need identity checks, are answered within the legal time limit, and may be refused where the law allows. Third-party sites are not my responsibility. The notice creates no contractual rights.
+
+### Your feedback: About with the clouds, smaller rolling waves, cleaner bands, a one-screen footer with a dedication, and a full-width nav
+
+- **About comes in with the clouds.** While the dive runs, About's whole stage (title, Athena, the panel and the medallions) is held just under the foot of the rising cloud bank (hero-motion.ts, through the `translate` property). It never runs ahead over the engraving of Icarus. Once the clouds lead, it scrolls on as laid out, now drawn up a further 38svh (at most 340 px), so the title sits right at the clouds' foot as the stage releases.
+- **The waves are smaller and roll with the scroll.** The art is now a seamless tile, repeated along the edge. Each wave is about as wide as the edge is tall: 60 to 110 px, down from 110 to 230 px. The sea rises as it arrives and keeps rolling to the right, in step with the scroll, for as long as the edge is on screen.
+- **About:** the three black vase figures at the foot of Athena's column are gone (and the kitharode's credit with them).
+- **The bands** (Temple of Saturn, Colosseum): the thin outer rules now run edge to edge, and the caption tabs are removed.
+- **The footer is one screen tall.** The landscape takes up whatever height the blue block leaves, so the page ends just as the blue reaches the top of the screen. It closes with a dedication, on a paper label in the engraving's ink: "This site is themed around Greek mythology, a childhood love that began with Rick Riordan's Percy Jackson books. It is dedicated, with thanks, to my late grandfather, who inspired my love of reading and problem solving."
+- **The nav** drops the numerals and runs the full width of the window: the wordmark in the left corner, the tools and Download CV in the right, and the sections centred on the page between them.
+- **Lint:** the two effect state updates in the contact form and the inbox picker are marked as intended, so `eslint .` is clean.
+
+### Your feedback: the dedication's wording, the footer's legal line, and less paper above the waves
+
+- **The dedication** now reads: "This site is themed around Greek mythology, a childhood love that began with Rick Riordan's Percy Jackson books. It is dedicated to my late grandfather, who inspired my love of reading and problem solving." with "Thank You Seeya" on its own last line.
+- **The footer's legal line** starts with "Built by Chanitha in Next.js", then the privacy notice.
+- **About to Achievements:** About keeps no paper below Athena's column on large screens (it was 160 px; 40 px on phones), so the column's faded foot runs down into the waves. From the last text to the crests is now under 100 px, down from about 240.

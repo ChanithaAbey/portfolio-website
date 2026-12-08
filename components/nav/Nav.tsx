@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { BookCallButton } from "@/components/ui/BookCallButton";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { navLinks, profile } from "@/content/profile";
@@ -12,6 +11,47 @@ import { useSound } from "@/components/sound/SoundProvider";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Switches } from "./Switches";
 
+/**
+ * Two ways to read the site: the full story (the home page) or a quick look
+ * (the one-page CV at /cv). Links, not a toggle: each goes to its page, and
+ * the one you are on is marked.
+ */
+function ViewSwitch({ pathname, className = "" }: { pathname: string; className?: string }) {
+  const onCv = pathname === "/cv";
+  const isHome = pathname === "/";
+  return (
+    <div className={`view-switch t-label ${className}`} role="group" aria-label="How to read the site">
+      {isHome ? (
+        <a href="#top" className="is-on" aria-current="page">
+          Story
+        </a>
+      ) : (
+        <TransitionLink href="/" className={onCv ? "" : "is-on"}>
+          Story
+        </TransitionLink>
+      )}
+      <span aria-hidden="true" className="switch-sep">
+        /
+      </span>
+      {onCv ? (
+        <span className="is-on" aria-current="page">
+          Quick look
+        </span>
+      ) : (
+        <TransitionLink href="/cv">Quick look</TransitionLink>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The nav: one full-width bar in three parts. The wordmark in the left corner;
+ * every section centred on the page, the one on screen marked by the sparkle
+ * under its name (out of the flow, so nothing shifts); and in the right corner a
+ * hairline plate holding the reading switch (Story, or the quick look at
+ * the CV page) and the day/night and sound keys, then Download CV. Below
+ * 1280 px the plate moves into the menu; below 1024 px the sections do too.
+ */
 export function Nav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -95,49 +135,54 @@ export function Nav() {
         className={`site-nav ${scrolled ? "is-scrolled" : ""} ${hidden && !open ? "is-hidden" : ""}`}
         data-testid="site-nav"
       >
-        <div className="wrap flex items-center justify-between gap-4 h-16">
+        <div className="nav-bar">
           <Link href="/" className="nav-mark tap">
             <Wordmark />
             <span className="sr-only">, home</span>
           </Link>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
-            <ul className="flex items-center gap-1">
+          <nav aria-label="Primary" className="nav-sections">
+            <ul>
               {navLinks.map((l, i) => (
                 <li key={l.id}>
                   <NavA
                     href={href(l.id)}
-                    className="nav-link tap"
+                    className="nav-link"
                     aria-current={active === l.id ? "location" : undefined}
                     onMouseEnter={() => play("hover", i)}
                     onFocus={() => play("hover", i)}
                   >
-                    {active === l.id ? <Sparkle className="nav-spark" /> : null}
                     {l.label}
+                    {active === l.id ? <Sparkle className="nav-spark" /> : null}
                   </NavA>
                 </li>
               ))}
             </ul>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <Switches className="hidden xl:flex" />
+          <div className="nav-tools">
+            <div className="nav-plate">
+              <ViewSwitch pathname={pathname} />
+              <Switches compact />
+            </div>
             <a
               href={profile.cv}
               download
-              className="btn btn-ghost !min-h-[44px] !px-4 hidden sm:inline-flex"
+              className="btn btn-primary nav-cv"
               onMouseEnter={() => play("hover", 6)}
               onClick={() => play("click")}
               data-testid="nav-cv"
             >
-              CV
+              <span className="nav-cv-long">Download CV</span>
+              <span className="nav-cv-short" aria-hidden="true">
+                CV
+              </span>
               <DownloadIcon />
             </a>
-            <BookCallButton className="!min-h-[44px] !px-4" testId="nav-book" />
             <button
               ref={menuBtn}
               type="button"
-              className="menu-btn xl:hidden tap justify-center"
+              className="menu-btn tap justify-center"
               aria-expanded={open}
               aria-controls="mobile-sheet"
               onClick={() => setOpen(true)}
@@ -174,15 +219,11 @@ export function Nav() {
                   </NavA>
                 </li>
               ))}
-              <li>
-                <TransitionLink href="/cv" className="sheet-link">
-                  CV
-                </TransitionLink>
-              </li>
             </ul>
           </nav>
-          <div className="wrap mt-12">
-            <Switches className="flex-wrap sheet-switches" />
+          <div className="wrap mt-12 flex flex-wrap items-center gap-2 sheet-switches">
+            <ViewSwitch pathname={pathname} className="switch" />
+            <Switches className="flex-wrap" />
           </div>
         </div>
       ) : null}

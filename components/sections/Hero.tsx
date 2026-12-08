@@ -2,8 +2,7 @@ import type { CSSProperties } from "react";
 import { heroLines, profile } from "@/content/profile";
 import { Lockup } from "@/components/ui/Wordmark";
 import { Art } from "@/components/effects/Art";
-import { DownloadIcon } from "@/components/ui/icons";
-import { BookCallButton } from "@/components/ui/BookCallButton";
+import { ArrowUpRight, DownloadIcon } from "@/components/ui/icons";
 import { getArt } from "@/lib/assets";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { Bird } from "@/components/hero/Bird";
@@ -96,10 +95,13 @@ export function Hero() {
           </p>
 
           <div className="hero-ctas">
-            <BookCallButton testId="hero-book" />
-            <CtaLink href={profile.cv} download variant="ghost" testId="hero-cv">
+            <CtaLink href={profile.cv} download testId="hero-cv">
               Download CV
               <DownloadIcon />
+            </CtaLink>
+            <CtaLink href={profile.links.linkedin} external variant="ghost" testId="hero-linkedin">
+              View LinkedIn
+              <ArrowUpRight />
             </CtaLink>
           </div>
         </div>

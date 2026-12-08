@@ -32,12 +32,16 @@
       position: sticky;
       top: 0;
     }
-    /* The dive lands in About: its title and Athena rise over the closing
-       veil instead of a blank screen of paper between the two scenes. */
+    /* The dive lands in About: its title and Athena rise just under the
+       closing veil, with no blank stretch of paper between the two scenes. */
     html[data-js] .hero + .about {
       position: relative;
       z-index: 1;
-      margin-top: -40svh;
+      margin-top: calc(-40svh - min(38svh, 340px));
+    }
+    /* Held under the rising clouds while the dive runs (hero-motion.ts). */
+    html[data-js] .hero + .about .about-stage {
+      translate: 0 var(--dive-lag, 0px);
     }
   }
 

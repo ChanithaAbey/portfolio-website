@@ -41,7 +41,7 @@ test.describe("routes render", () => {
     const res = await page.goto("/privacy");
     expect(res?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText("Privacy notice");
-    for (const h of ["1. Who is responsible", "3. Cookies and browser storage", "6. Your rights"]) {
+    for (const h of ["1. Who is responsible", "4. Cookies and browser storage", "8. Your rights"]) {
       await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
     }
   });
@@ -121,19 +121,24 @@ test("sound prompt asks once", async ({ browser }) => {
   await context.close();
 });
 
-test("Book a Call opens the cal.com popup in place, from the hero and the nav", async ({ page }) => {
-  for (const id of ["hero-book", "nav-book"]) {
-    // A fresh page each time: the open popup would cover the next button.
-    await page.goto("/", { waitUntil: "networkidle" });
-    const btn = page.getByTestId(id);
-    // Without JS it still goes straight to the booking page, never to #contact.
-    await expect(btn).toHaveAttribute("href", "https://cal.com/chanitha/30min");
-    const y = await page.evaluate(() => scrollY);
-    await btn.click();
-    await expect(page.locator("iframe[name='cal-embed=popup']")).toBeAttached({ timeout: 20000 });
-    expect(page.url()).not.toContain("#");
-    expect(await page.evaluate(() => scrollY)).toBe(y);
+test("hero and nav: Download CV first, LinkedIn second, and a switch to the quick look", async ({ page }) => {
+  await page.goto("/");
+  // Book a Call lives in Contact and the footer only.
+  await expect(page.getByTestId("hero-book")).toHaveCount(0);
+  await expect(page.getByTestId("nav-book")).toHaveCount(0);
+  await expect(page.locator(".hero-ctas a").first()).toHaveAttribute("href", "/chanitha-cv.pdf");
+  await expect(page.getByTestId("hero-linkedin")).toHaveAttribute("href", /linkedin\.com/);
+  await expect(page.getByTestId("hero-linkedin")).toHaveAttribute("target", "_blank");
+  await expect(page.getByTestId("nav-cv")).toHaveAttribute("href", "/chanitha-cv.pdf");
+  const nav = page.getByTestId("site-nav");
+  for (const label of ["About", "Achievements", "Projects", "Experience", "Skills", "Contact"]) {
+    await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
+  const view = nav.getByRole("group", { name: "How to read the site" });
+  await expect(view.getByRole("link", { name: "Story" })).toHaveAttribute("aria-current", "page");
+  await view.getByRole("link", { name: "Quick look" }).click();
+  await expect(page).toHaveURL(/\/cv$/);
+  await expect(page.getByTestId("site-nav").getByRole("link", { name: "Story" })).toBeVisible();
 });
 
 test("CV download links exist @mobile", async ({ page }) => {
