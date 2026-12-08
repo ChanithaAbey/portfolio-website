@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { SoundPrompt } from "@/components/sound/SoundPrompt";
 
-const Cursor = dynamic(() => import("@/components/cursor/Cursor").then((m) => m.Cursor));
+const SectionRail = dynamic(() => import("./SectionRail").then((m) => m.SectionRail));
 
 const GREETING = `
       .
@@ -75,7 +75,7 @@ export function Chrome() {
     <>
       <div className="grain" aria-hidden="true" />
       <SoundPrompt />
-      <Cursor />
+      <SectionRail />
     </>
   );
 }

@@ -176,7 +176,12 @@ function setupAbout() {
   const turn = gsap.quickTo(flat, "rotationY", { duration: 0.9, ease: "power3.out" });
   const lean = gsap.quickTo(flat, "rotationX", { duration: 0.9, ease: "power3.out" });
   const shadow = gsap.quickTo(flat, "--shadow-x", { duration: 0.9, ease: "power3.out" });
+  // Only while About is on screen: off it, a pointer move costs nothing.
+  let inView = false;
+  const io = new IntersectionObserver(([e]) => (inView = e.isIntersecting));
+  io.observe(scene);
   const onMove = (e: PointerEvent) => {
+    if (!inView) return;
     const x = (e.clientX / window.innerWidth) * 2 - 1;
     const y = (e.clientY / window.innerHeight) * 2 - 1;
     turn(x * 4);
@@ -185,7 +190,10 @@ function setupAbout() {
     shadow(-x * 10);
   };
   window.addEventListener("pointermove", onMove, { passive: true });
-  return () => window.removeEventListener("pointermove", onMove);
+  return () => {
+    io.disconnect();
+    window.removeEventListener("pointermove", onMove);
+  };
 }
 
 function setupReveals() {

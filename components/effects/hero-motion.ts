@@ -62,6 +62,9 @@ function setupDepth(hero: HTMLElement) {
     let px = 0;
     let py = 0;
     const onMove = (e: PointerEvent) => {
+      // Off screen the layers rest: no tweening, so no restyling, for every
+      // pointer move further down the page.
+      if (hero.classList.contains("is-away")) return;
       px = (e.clientX / window.innerWidth - 0.5) * 2;
       py = (e.clientY / window.innerHeight - 0.5) * 2;
       if (!frame)

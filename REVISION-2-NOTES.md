@@ -324,6 +324,17 @@ Two things about measuring it:
   - Decided: the wordmark is the reference's size, not the big one the brief asked to keep, because the reference is what Chanitha asked for.
 - **Frame rate** from the end of Skills to the end of the page (calendar hidden, as before): 58.7 fps warm in Day and Night, no long tasks.
 
+### Your feedback: a calmer Contact
+
+- **Contact** is on the neutral ground now (white paper by day, obsidian at night). Nothing moves, and a Greek key marks where it starts under Skills.
+- **One grid.** The first try still felt scattered: the title, the addresses, the form and Hermes each sat on a different alignment, under five display headings. Now there are two parts:
+  - The header holds only the title, with Hermes standing still on the rule to its right, faded at the hips.
+  - Below it are three rows ruled off from each other, each with its name in a narrow left column and its content on the right: Addresses, Send a message, Book a call.
+  - The two sets of addresses are equal cards side by side, each with a small label, the email with its copy button, and its links on one line.
+  - The calendar's column is about 960 px wide at full desktop width, wide enough for cal.com to keep the month and the times side by side.
+- The feather fringe, the sparks, the drifting feathers and `contact-motion.ts` are gone.
+- **Frame rate** through Contact (calendar hidden, as before): 58.8 fps warm by day, 59.1 at night, no long tasks.
+
 ### Your feedback: statues with a meaning, and one pace through the labyrinth
 
 - **Five statues, five myths.** The niches held whatever was to hand (an amphora, Mercury again, a horse, Vulcan again, a comic mask). Now each niche holds a statue that tells its own myth, in the order you meet them:
@@ -355,3 +366,164 @@ Two things about measuring it:
 - **Frame rate** (1440 x 900, scrolling at about 1000 px a second through the five corners): 56.5 to 60 fps.
   - There is one long frame (about 300 ms) the first time you reach the end of the last project. That is where the other projects' grid is first rasterised.
   - It is the same pre-warm point as before, and it is gone on a second pass.
+
+### Your feedback: Experience is in place when you come out into the light, and the reveal is locked
+
+- **Before:** the scene ended in light, the pin let go, and then Experience scrolled up from below, so there was a screen of bare ground before it. A first fix drew Experience up under the scene's last screen, but it still slid the last few centimetres while the scene faded, and the page could stop half-faded with Experience washed out.
+- **The hand-over:** the scene now ends with 40vh of scroll in which nothing moves. It stands in the settled daylight while the whole stage fades away.
+  - Experience is drawn up under that, and on large screens its own pin holds it still at the top of the window from before the fade begins. So it is revealed exactly where it rests, and nothing moves while it appears.
+  - Apollo's rise and the sun's glare finish out of sight, before the fade, and the roles begin only once the scene has gone.
+- **Locked, both ways:** the page never rests part-way through the fade.
+  - A wheel that reaches it is taken over. The page glides to the fade's edge if it is short of it, then crosses in 1.4 s: on to Experience going down, back into the light going up. Experience takes about 1.1 s from first showing to fully there, however fast the visitor arrived.
+  - Wheel input is ignored only during the crossing, while the page is moving, so Apollo's sun keeps turning. Once you have arrived, scroll is never ignored. (A stall that held the wheel after arriving was tried. It paused the sun, so it was replaced.)
+  - Visitors leave the maze scrolling fast, and before this they went straight past Co-Founder. So it holds for 90svh of scroll after the crossing, then its own share of a step, before the roles start to turn over: about 1.3 screens in all.
+  - A nav jump that starts during a crossing takes over from it.
+  - A keyboard or scrollbar scroll that stops inside it is finished the same way.
+  - The nav's Experience link lands where the fade has ended.
+- **Day and night:** both themes share the same timing.
+- **Clicks:** once the scene has faded, clicks reach Experience. It is not hidden as well, because showing it again cost one long frame (about 550 ms) on the way back.
+- **Where the rules live:** the labyrinth's own ground stops short of its end, so the page shows through. That rule is in globals.css, not sections.css, because the ground colours are set outside the components layer.
+- **Smaller screens:** on screens too small for Experience's pin (under 900 by 600), Experience comes up into place during the fade instead of waiting under it, but the fade still always completes. Under reduced motion, or with the flat fallback, nothing changes: there is no pin, and Experience follows the list of projects.
+- **Frame rate** (1440 x 900, on the GPU, crossing down and back up twice): 60 fps throughout in Day and Night.
+
+### Your feedback: the bands, and Skills on blue
+
+- **The band before Skills:** the numbered dots (1 and 2) and their key are gone. Only the name tab, "The Temple of Saturn, after Piranesi", remains.
+- **A second band, before Contact.** Chanitha liked the band between Experience and Skills, so the same design now heads Contact, in place of the Greek key there.
+  - It shows Piranesi's Colosseum from above, from the same set of Roman views as the Temple of Saturn (The Met 360270, public domain).
+  - It pans sideways as it passes, like the first.
+  - Both bands now come from one component, `components/poster/Panorama.tsx`.
+- **Skills on a full blue ground.** The Temple of Saturn band still sits on the paper. Below it, the forge is blue.
+  - Vulcan, the faint smithy and the anvil stay. The sparks and the light at the anvil are pale, not orange, on the blue.
+  - **The skills are a grid of plates:** three over two on wide screens, each group's skills as small labels. A plate's top edge still heats up on hover.
+  - **Certifications** have their own heading and a grid of white cards. Each card shows the issuer's logo in colour, the course, the issuer and the year.
+- **The issuers' logos** come from Wikimedia Commons, where all six are public domain: Google, Microsoft, the University of Pennsylvania, Vanderbilt, Duke and Johns Hopkins. BCS uses the logo already on the site. All are listed in `public/images/logos/SOURCES.md`. The certification list now carries the issuer, course and logo, and the CV still prints the full line.
+- **A flaky accessibility check.** Under heavy parallel load, the accessibility check sometimes catches the nav's Day/Night and Sound labels mid-fade and reports their contrast. It happens on every page, /cv included, so it is not from this change. Each page passes on its own.
+
+### Your feedback: Skills, second pass
+
+- **No engraving behind the grid.** Bos's smithy, faint behind the plates, did not sit well with them and is gone. The sparks stay.
+- **The space beside the title, redone.**
+  - **Layout:** the title sits top left with the plates under it, two across, Infrastructure spanning both.
+  - **Vulcan alone** stands beside them, the full height, on his own.
+  - **Two tries dropped:** a scattered group and then a monument with a column, a medallion holding a Hephaestus jug, and silhouettes from that jug. Chanitha preferred the statue alone, so the jug and its silhouettes are no longer in the assets.
+  - **Smaller screens:** he stands under the title.
+- **The anvil above the certifications is gone.** "Certifications" is now a display title in Ruigslay, like the section titles.
+- **Certifications are a stacked list** on one white sheet. Each row shows the issuer's logo in black, the course, the issuer and the year, each centred. On phones they stack, centred.
+  - Microsoft and Penn now use their full lockups, with the names written out: the squares with "Microsoft", and "Penn" over "University of Pennsylvania" (both Wikimedia Commons, public domain).
+- **New certification:** English Communication Skills for IT, from IIT, with the IIT logo. Its year is not known yet, so it shows without one, on the CV as well.
+- **The flaky accessibility check** (the nav's Day/Night and Sound labels) has failed more often in full parallel runs this round. It cannot be reproduced on its own, and it also fails on /cv and the case study. The labels are a mid grey on the nav's see-through paper, so their contrast depends on what is behind the nav at the moment of the check.
+
+### Your feedback: the certifications list and a cleaner Vulcan
+
+- **Certifications show the course and the awarding body only.** The years are gone from Skills (the CV keeps them). BCS reads "BCS, The Chartered Institute for IT".
+- **An even grid.** Every row is the same height, and all the rows share one grid (`subgrid`).
+  - The logos, the courses and the awarding bodies each sit in a column as wide as its longest entry.
+  - The space left over is split evenly between the columns, so they spread across the whole sheet and the sheet has no empty corner.
+  - All the text is left-aligned, so each column keeps one clean edge down the list.
+  - On phones the logo sits above the course and body.
+- **A cleaner Vulcan.** The model's matte kept the figure but only scraps of his props: a stub of the anvil block by the hammer, half of the base, and a pale smudge under one foot.
+  - Now the figure's matte is joined by a colour key against the gallery's flat maroon wall, which keeps the anvil block and the two-step base whole.
+  - Two flat faces in deep shadow are filled as the rectangles they are.
+  - The beige gallery pedestal is cut away.
+  - He now stands complete on his base, so he no longer fades out at the feet.
+
+### Your feedback: Contact, redone after a reference
+
+- **The layout follows Chanitha's reference:** a large title on the left, the form on the right, the ways in along the foot. There are no odd gaps: the title is set to hold its column against the form.
+- **The title:** "Let's get in touch" over three lines in Ruigslay, the middle line set in. The heading reads as words to a screen reader.
+- **Hermes, as a roundel.** In place of the Hermes statue, which was not working, the title is marked by a gold roundel with his head and caduceus (The Met 255480, public domain). Like the reference's disc, it sits beside "Let's" with a thin arc hanging under it.
+- **The form:** underlined fields, with small mono labels.
+  - **Inbox:** two choices side by side, Personal and Opti5 Labs, each showing its address. It is the same choice as before (it decides which address receives the message), relabelled.
+  - **Send:** a round arrow at the right, with the status line beside it.
+- **Along the foot,** five equal cells between hairlines: LinkedIn, GitHub, CV (the PDF download), Opti5 Labs and Book a call. On phones they sit two by two.
+- **No calendar on the page.** The cal.com calendar was always open on the page. Now Book a call (in Contact, the hero, the nav and the footer) opens the booking popup on top of the page. The footer's "Open the calendar" opens it too, and without JS every one of them links to cal.com.
+  - The inline calendar's components are gone, and so are the copy-email buttons.
+- **Tests:** the calendar test now checks that no calendar is on the page and that Contact's Book a call opens the popup in place. The no-JS test looks for the new heading.
+
+### Your feedback: Contact in the site's own style, phone numbers, and privacy
+
+- **Contact is built like the sections before it.** The reference-style version did not sit with the rest of the site, so it now follows Skills:
+  - **The title:** "Contact" top left, like every section title.
+  - **Hermes:** a marble head of a bearded Hermes from a herm (The Met 255016, public domain) stands on the Ionic column, the full height of the right side, as Vulcan does beside Skills. The roundel of the last version is gone from the assets.
+  - **The two ways to write:** under black label tabs (the reference's "Partes del teatro"). Personal shows the email and phone number (+94 76 154 6974, as on the CV); Opti5 Labs shows its email and site.
+  - **The form:** on a white sheet like the certifications list. It is always paper and ink, by day and by night.
+  - **Along the foot:** the five ways in. Book a call is the cobalt cell, and it opens the cal.com popup.
+  - **Smaller screens:** Hermes stands under the title, smaller.
+- **Phone numbers.** The form has an optional phone field, checked only for the usual characters, which is passed on with the message. Chanitha's own number is shown under Personal.
+- **The inbox** is now a plain select beside the phone field, listing both addresses.
+- **Privacy.** A privacy notice at /privacy, written for Sri Lanka's Personal Data Protection Act, No. 9 of 2022, and for the GDPR and UK GDPR where they apply. It says only what the site does:
+  - Who is responsible, and how to reach them.
+  - What the contact form sends and why: the legal basis, delivery by Resend to the chosen inbox, nothing stored on the site, and the IP address held in memory for ten minutes against spam.
+  - cal.com, which loads only on click.
+  - Vercel's cookieless visit counts and hosting logs.
+  - The four settings kept in the browser, by name (no cookies are set).
+  - The services involved and transfers abroad, how long data is kept, and the rights to access, correct, delete, withdraw consent and complain (to the Data Protection Authority of Sri Lanka, or a local authority).
+  - Security, children, and the date it was last changed.
+- **Where it is linked:** the form has a line on what the details are used for, with a link to the notice. The footer's legal row has "Privacy notice", "Cookies and storage" and "Your data rights". The page is in the sitemap, and a test checks it and its links.
+- **Not legal advice.** The notice is written from what the code does. It is worth a read by someone qualified before launch, and the date in app/privacy/page.tsx should change whenever the notice does.
+
+### Your feedback: a better inbox dropdown
+
+- **The problem:** a browser draws its own list for a select (system blue, plain type), and it cannot be styled.
+- **The fix:** once the page runs, the inbox is a select-only combobox in the site's style (`components/sections/InboxSelect.tsx`).
+  - **The field** shows the chosen inbox's name over its address, with a chevron that turns when it opens.
+  - **The list** opens under it on a white card with an ink border: both inboxes, name over address. The one under the pointer or the keys has a pale cobalt wash and a bar, and the chosen one is ticked in cobalt.
+- **Keys and screen readers:** it follows the WAI-ARIA pattern. Arrow keys, Home and End move; Enter or Space chooses; Escape closes; a letter jumps to an inbox; Tab chooses and moves on. The focus stays on the field, and a screen reader hears the options.
+- **Without JS** it is the plain select, so the form still works. The choice is posted as "to" either way.
+- **Alignment:** the fields in a row now line up on their rules, as the inbox is two lines tall.
+- **A test** opens the list from the keyboard, chooses Opti5 Labs, and checks the value the form posts.
+
+### Your feedback: the Opti5 Labs inbox, the cursor, the scrollbar and the patrons
+
+- **The Opti5 Labs inbox could not be chosen with the mouse (fixed).** Inputs and textareas sit at z-index 95, above the grain (globals.css), so the message box lay over the open list and took the click. The list now sits one higher. The dropdown test now chooses with the mouse as well as the keys.
+- **The cursor** (components/cursor/Cursor.tsx).
+  - **The system cursor is hidden** while the site's cursor runs: a fine pointer, with motion allowed. The cal.com popup's own frame keeps its cursor.
+  - **The site's cursor** is a dot that follows the pointer exactly and a ring that trails it a little.
+  - Over anything that can be pressed, the ring opens out. Over an element with a label (Book a call, the case links), it fills and shows the label. Over a text field it becomes a caret. A press makes the ring give.
+  - It is cobalt on paper and white on the blue and dark grounds, and stays cobalt over the white sheets.
+- **A new scrollbar** (components/effects/SectionRail.tsx).
+  - **The system scrollbar is hidden** only while the new one runs, so without JS the page keeps its own.
+  - **The new one** is a hairline track at the right edge with a slim thumb, which widens on hover. Drag the thumb, or press the track to jump. Small ticks mark where each section starts.
+  - It is cobalt and ink on paper, white on blue and dark grounds. Keys, wheel and touch scroll as before. It shows on pointer devices only.
+- **The patrons.** A small line set vertically in the bottom right corner names the patron of the section on screen. It fades in when the section changes:
+  - "The open sky above it all belongs to Zeus"
+  - "The story is kept by Athena, goddess of wisdom"
+  - "Every win crowned by Nike, goddess of victory"
+  - "Each build walked through the labyrinth of Daedalus, the first engineer"
+  - "Every role lit by Apollo, god of the sun"
+  - "Every skill forged by Hephaestus, god of the smiths"
+  - "Messages handled directly by Hermes himself"
+  - "Signed off by Icarus, still falling towards the sea"
+  - The lines live in content/patrons.ts. It is one fixed line, not one per section, so it also works through the pinned scenes. It takes the ground's colour, and is hidden on phones.
+
+### Your feedback: the arrow cursor, and the patrons reworked
+
+- **The cursor is Chanitha's reference, copied as given** (components/cursor/CustomCursor.tsx, the CSS at the end of globals.css).
+  - **The arrow:** black with a white outline. It follows the pointer 1:1, a frame at a time, and tilts with vertical movement (at most 18 degrees).
+  - **The system cursor** is hidden only while it is active.
+  - **Where it runs:** a mouse on a fine, hover-capable pointer only. Touch, pen and reduced motion keep the system cursor.
+  - **Replaced:** it replaces the dot and ring cursor. The data-cursor labels some links still carry are now unused and harmless.
+- **Two additions to the reference,** each marked in the code:
+  - **Leaving the window:** browsers fire pointerleave on the document, not on window, so the arrow did not hide when the pointer left the page. It listens on the document too.
+  - **The cal.com popup** sits at the highest z-index there is, which the cursor can only tie, and a tie goes to the popup, which comes later in the page. So while the popup is open the system cursor comes back and the arrow steps aside. Otherwise the backdrop would have had no cursor at all.
+- **The patrons.**
+  - **The right caption:** the line came from the first section whose box held the middle of the screen. Experience is drawn up under the labyrinth's last screen, so the Projects line stayed at the start of Experience. It now comes from what is actually on top there, and Apollo's line arrives as the labyrinth fades.
+  - **Never lost on the ground:** the line now sits on a small black tab, white type on near black like the site's label tabs, so it reads on paper, blue, stone and engravings alike.
+  - **Lengths:** the lines are now all 40 to 47 characters. Daedalus: "Every build mapped through the maze of Daedalus". Hephaestus: "Every skill forged at the anvil of Hephaestus". Icarus: "Signed off by Icarus, falling towards the sea".
+
+### Your feedback: quieter patrons, the cursor in the site's colours, and smoother
+
+- **The patrons are quieter.** They are smaller (9 px) and off the black tab: ink on light grounds and white on dark ones, at half strength, with a faint halo of the opposite tone so they still read over statues and engravings.
+  - **The tone** comes from the colour actually behind the line: the first solid background under it, by its brightness. Where an image or the 3D scene is on top, it goes by the ground instead (blue and stone dark, paper light), since what lies under them is hidden.
+  - **The hero has no line now.**
+- **The cursor, in the site's colours.** The same reference arrow and behaviour, now a cobalt arrow with the white outline and a hard offset shadow like the printed plates, in place of black with a soft blur.
+- **Smoother.**
+  - **The cursor:** the reference wrote three custom properties to <html> on every frame. Custom properties are inherited, so each frame restyled the whole page. The arrow now moves its own element, one transform a frame, on its own layer. The active flag is set once, not on every move. The lean eases towards the movement and back upright at rest, instead of jumping from frame to frame.
+  - **The rest of the page:** the hero's parallax layers, the About statue's tilt and the 3D Athena all answered every pointer move, even far off screen. They now listen only while their section is on screen.
+  - **Measured** over the Skills plates (300 fast moves): frames at 16.7 ms, 95th percentile 16.8. Layout went from 345 passes to 1. The cursor adds about half a millisecond of style work a frame, over the sparks' own animation.
+
+### Your feedback: no "god" or "goddess" in the patrons, and Zeus over the hero once scrolling
+
+- **The lines name the figure only.** Athena: "The story is kept by Athena in all her wisdom". Nike: "Every win crowned by the blessings of Nike". Apollo: "Every role lit by the rising sun of Apollo". The others already named no title.
+- **The hero has its line again, once the visitor scrolls:** "The open sky above it all belongs to Zeus". At the very top of the page the corner stays clear; the line comes in on the first scroll and fades out again (half a second, sinking slightly, the reverse of its entrance) if the page returns to the top.

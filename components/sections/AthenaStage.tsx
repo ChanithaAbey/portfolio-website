@@ -85,10 +85,14 @@ export function AthenaStage() {
       drive.current.progress = Math.min(1, Math.max(0, p));
       kick.current?.();
     };
+    // A pointer move only wakes the scene while it is on screen.
+    let inView = false;
+    const viewIo = new IntersectionObserver(([e]) => (inView = e.isIntersecting));
+    viewIo.observe(el);
     const onMove = (e: PointerEvent) => {
       drive.current.px = (e.clientX / window.innerWidth) * 2 - 1;
       drive.current.py = (e.clientY / window.innerHeight) * 2 - 1;
-      kick.current?.();
+      if (inView) kick.current?.();
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -96,6 +100,7 @@ export function AthenaStage() {
     return () => {
       nearIo.disconnect();
       farIo.disconnect();
+      viewIo.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
     };

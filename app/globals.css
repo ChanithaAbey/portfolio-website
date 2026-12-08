@@ -693,3 +693,90 @@ textarea,
   inherits: false;
   initial-value: 0;
 }
+
+/* ------------------------------------------------------------------
+   The cursor (components/cursor/CustomCursor.tsx): the reference arrow in
+   the site's colours, a cobalt arrow with a white outline and a hard offset
+   shadow like the printed plates. 1:1 with the pointer, leaning with
+   vertical movement. The script moves only this element (its transform), on
+   its own compositor layer. Mouse on a fine, hover-capable pointer only; the
+   system cursor is hidden only while it is active.
+   ------------------------------------------------------------------ */
+.figma-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  display: none;
+  width: 30px;
+  height: 35px;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-120px, -120px, 0);
+  transform-origin: 0 0;
+  contain: layout style;
+  transition: opacity 160ms ease;
+}
+
+.cursor-arrow {
+  display: block;
+  width: 30px;
+  height: 35px;
+  overflow: visible;
+  transform: translate(-3px, -3px);
+  filter: drop-shadow(2px 2px 0 rgb(11 12 16 / 0.85));
+}
+
+.cursor-arrow-shape {
+  fill: var(--cobalt);
+  stroke: #fff;
+  stroke-linejoin: round;
+  stroke-width: 3.2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html[data-cursor-active] body,
+  html[data-cursor-active] body * {
+    cursor: none !important;
+  }
+
+  .figma-cursor {
+    display: block;
+  }
+
+  .figma-cursor {
+    will-change: transform;
+  }
+
+  html[data-cursor-active] .figma-cursor {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body,
+  body * {
+    cursor: auto !important;
+  }
+
+  .figma-cursor {
+    display: none !important;
+  }
+}
+
+/* Added to the reference: the cal.com booking popup sits at the highest
+   z-index there is (2147483647), which the cursor can only tie, and a tie
+   goes to the popup, which comes later in the page. While it is open the
+   system cursor comes back (its own frame shows it anyway) and the arrow
+   steps aside, so the backdrop never has no cursor at all. */
+@media (hover: hover) and (pointer: fine) {
+  html[data-cursor-active]:has(cal-modal-box:not([state="closed"])) body,
+  html[data-cursor-active]:has(cal-modal-box:not([state="closed"])) body * {
+    cursor: auto !important;
+  }
+
+  html[data-cursor-active]:has(cal-modal-box:not([state="closed"])) .figma-cursor {
+    opacity: 0;
+  }
+}
