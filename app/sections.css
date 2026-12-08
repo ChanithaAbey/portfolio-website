@@ -1545,21 +1545,47 @@
       }
     }
 
-    /* The hand-over: Experience's own ground and contours, over everything
-       once the daylight fills the frame. */
-    html[data-js]:not([data-lab="2d"]) .lab-exit {
-      display: block;
-      position: absolute;
-      inset: 0;
-      z-index: 8;
-      opacity: var(--lab-exit);
-      pointer-events: none;
+    /* The hand-over. The scene ends standing in the daylight for HAND_VH of
+       scroll (lib/labyrinth.ts) while the whole stage fades away. Experience
+       is drawn up under the scene's last screen and that hand-over, so where
+       its pin holds it (large screens) it is already in place, its top at the
+       top of the window, before the fade begins, and nothing moves while it
+       is revealed. The motion layer never lets the page rest half-faded
+       (handover-motion.ts). On smaller screens Experience is not pinned, so it
+       comes up into place during the fade. The section sits above Experience
+       while they overlap, and its own ground stops where the overlap begins
+       (globals.css). An anchor to Experience lands where the fade has ended. */
+    html[data-js]:not([data-lab="2d"]) .lab {
+      z-index: 3;
     }
-    /* At night the glare dims into obsidian over a longer stretch, so the
-       white never cuts to black. */
-    [data-theme="night"] html[data-js]:not([data-lab="2d"]) .lab-exit,
-    html[data-theme="night"][data-js]:not([data-lab="2d"]) .lab-exit {
-      opacity: clamp(0, calc((var(--lab-light) - 0.6) * 2.6), 1);
+    html[data-js]:not([data-lab="2d"]) .lab + .voyage {
+      margin-top: calc(-100svh - var(--lab-hand, 0px));
+      scroll-margin-top: calc(-80px - var(--lab-hand, 0px));
+    }
+    @media (min-width: 900px) and (min-height: 600px) {
+      html[data-js]:not([data-lab="2d"]) .lab + .voyage {
+        --lab-hand: 40svh; /* HAND_VH */
+        /* Then a dwell on the first role before the roles start to turn over:
+           visitors leave the maze scrolling fast and would skip it. Scroll is
+           not held here, so the sun keeps turning. */
+        --voy-dwell: 90svh;
+      }
+    }
+    /* The same by day and night: the daylight in the scene has already
+       settled into Experience's ground (paper, or obsidian) before it fades. */
+    html[data-js]:not([data-lab="2d"]) .lab-stage {
+      opacity: calc(1 - var(--lab-exit));
+    }
+    /* Leaving: nothing on the stage takes a click, and once it has faded
+       nothing in the section does, so Experience beneath it has them all.
+       It is not hidden as well: showing it again costs a long first frame
+       on the way back. (The canvas sets its own inline pointer-events.) */
+    html[data-js]:not([data-lab="2d"]) .lab[data-leaving] .lab-stage,
+    html[data-js]:not([data-lab="2d"]) .lab[data-leaving] .lab-stage * {
+      pointer-events: none !important;
+    }
+    html[data-js]:not([data-lab="2d"]) .lab[data-out] {
+      pointer-events: none;
     }
   }
 
@@ -1711,7 +1737,8 @@
       padding-block: 0;
     }
     html[data-js] .voy-pin {
-      height: calc((var(--steps) - 1) * 75svh + 100svh);
+      /* Plus the labyrinth's hand-over and the dwell after it, when Experience is held under it. */
+      height: calc((var(--steps) - 1) * 75svh + 100svh + var(--lab-hand, 0px) + var(--voy-dwell, 0px));
     }
     html[data-js] .voy-stage {
       position: sticky;

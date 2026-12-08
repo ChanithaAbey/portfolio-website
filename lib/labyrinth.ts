@@ -180,7 +180,8 @@ type Stage =
   | { kind: "turn"; corner: number; len: number }
   | { kind: "hold"; corner: number; len: number }
   | { kind: "others"; len: number }
-  | { kind: "light"; len: number };
+  | { kind: "light"; len: number }
+  | { kind: "hand"; len: number };
 
 /*
  * One pace for the whole walk. The camera follows the corridors' centre line
@@ -213,6 +214,14 @@ const runLength = (k: number) => {
   return Math.hypot(bx - ax, bz - az) - 2 * TURN_R;
 };
 
+/**
+ * The hand-over to Experience, in vh of scroll: the scene stands still in the
+ * daylight and fades away, with Experience already in place beneath it (held
+ * by its own pin). The motion layer never lets the page rest part-way through
+ * it (handover-motion.ts). sections.css matches it in --lab-hand.
+ */
+export const HAND_VH = 40;
+
 /** Stage lengths in vh of scroll. The doors open over most of a screen; the rest follows from PACE. */
 const STAGES: Stage[] = (() => {
   const s: Stage[] = [
@@ -221,12 +230,14 @@ const STAGES: Stage[] = (() => {
   ];
   for (let k = 0; k < CORNERS.length; k++)
     s.push({ kind: "turn", corner: k, len: TURN_VH }, { kind: "hold", corner: k, len: Math.round(PACE * runLength(k)) });
-  s.push({ kind: "others", len: 160 }, { kind: "light", len: 140 });
+  s.push({ kind: "others", len: 160 }, { kind: "light", len: 140 }, { kind: "hand", len: HAND_VH });
   return s;
 })();
 
 /** Total scroll through the scene, in vh (the pin is this plus one screen). */
 export const SCRIPT_VH = STAGES.reduce((a, s) => a + s.len, 0);
+
+const lenOf = (kind: Stage["kind"]) => STAGES.find((s) => s.kind === kind)!.len;
 
 const STARTS = STAGES.reduce<number[]>((a, s, i) => (a.push(i ? a[i - 1] + STAGES[i - 1].len : 0), a), []);
 
@@ -296,7 +307,7 @@ export type Frame = {
   others: { in: number; o: number; x: number; s: number; t: number };
   /** The light at the end: 0 a distant glow, 1 daylight filling the frame. */
   light: number;
-  /** The next section's ground over everything, for the hand-over. */
+  /** The hand-over: 0 the scene, 1 the scene faded away to show Experience beneath it. */
   exit: number;
   /** Index of the project currently held, or -1. */
   current: number;
@@ -378,7 +389,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       const h = HEADINGS[k + 1];
       f.cam.yaw = headingAngle(h);
       const edge = TURN_EDGE_SPEED * st.len;
-      const d = TURN_R + travel(t, runLength(k), edge, k === last ? (othersSpeed * st.len) / STAGES[STAGES.length - 2].len : edge);
+      const d = TURN_R + travel(t, runLength(k), edge, k === last ? (othersSpeed * st.len) / lenOf("others") : edge);
       f.cam.x = cx + h[0] * d;
       f.cam.z = cz + h[1] * d;
       f.current = k;
@@ -409,20 +420,25 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       f.light = 0;
       break;
     }
-    case "light": {
+    case "light":
+    case "hand": {
       // The light at the end of the corridor: the camera speeds towards it,
       // it grows until it fills the frame, and its colour settles from white
       // into the next section's ground, like eyes adjusting to daylight.
+      // Then, standing in it, the scene fades away (the hand-over).
+      const hand = st.kind === "hand";
+      const lt = hand ? 1 : t; // the light stage's time, held at its end
       f.doors = 1;
       f.cam.yaw = headingAngle(FINAL_HEADING);
       f.cam.z = lz;
       const reach = EXIT[0] - 1.1;
-      const u = clamp(t / 0.86);
+      const u = clamp(lt / 0.86);
       // Leaves at the others' walking speed, then gathers pace towards the light.
-      const lead = clamp((othersSpeed / STAGES[STAGES.length - 2].len) * (0.86 * st.len) / (reach - runMid));
-      f.cam.x = t < 0.86 ? lerp(runMid, reach, lead * u + (1 - lead) * u ** 2.2) : lerp(reach, EXIT[0] - 0.3, ease((t - 0.86) / 0.14));
-      f.light = t;
-      f.exit = ramp(t, 0.86, 0.99);
+      const lead = clamp((othersSpeed / lenOf("others")) * (0.86 * lenOf("light")) / (reach - runMid));
+      f.cam.x = lt < 0.86 ? lerp(runMid, reach, lead * u + (1 - lead) * u ** 2.2) : lerp(reach, EXIT[0] - 0.3, ease((lt - 0.86) / 0.14));
+      f.light = lt;
+      // A little slack at each end, so the page resting a pixel short still shows all or nothing.
+      f.exit = hand ? clamp((t - 0.03) / 0.94) : 0;
       break;
     }
   }

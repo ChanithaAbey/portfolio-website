@@ -221,7 +221,7 @@ export function Labyrinth() {
             </div>
           </div>
 
-          {/* The hand-over: Experience's own ground, over everything at the very end. */}
+          {/* Experience's own ground: the colour the daylight settles into (read by the stage, not shown). */}
           <div className="lab-exit" data-ground="neutral" aria-hidden="true">
             <GroundContours />
           </div>

@@ -49,9 +49,12 @@ function paint(root: HTMLElement, f: Frame, last: { current: number }) {
     if (el && el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value);
   };
   q(".lab-door, .door-hint").forEach((el) => set(el, "--lab-doors", fmt(f.doors)));
-  const exit = one(".lab-exit");
-  set(exit, "--lab-light", fmt(f.light));
-  set(exit, "--lab-exit", fmt(f.exit));
+  // The hand-over: the stage fades away to show Experience, already in place beneath it.
+  const stage = one(".lab-stage");
+  set(stage, "--lab-light", fmt(f.light));
+  set(stage, "--lab-exit", fmt(f.exit));
+  root.toggleAttribute("data-leaving", f.exit > 0);
+  root.toggleAttribute("data-out", f.exit >= 0.999);
   // The other projects move as one panel, like a featured project.
   const others = one(".lab-others");
   set(others, "--lab-o", fmt(f.others.o));

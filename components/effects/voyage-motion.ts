@@ -26,10 +26,16 @@ export function setupVoyage(): () => void {
   const rays = scene.querySelector<SVGElement>(".voy-sun .sun");
   const light = scene.querySelector<HTMLElement>(".voy-light");
 
-  // Arrival: out of the glare, Apollo and the sun come up together.
+  // After the 3D labyrinth, Experience is drawn up under the scene's hand-over
+  // and held there by its pin while the scene fades (sections.css, --lab-hand).
+  // This is that overlap, in px: 0 anywhere else.
+  const lead = () => Math.max(0, -parseFloat(getComputedStyle(scene).marginTop) - window.innerHeight);
+
+  // Arrival: out of the glare, Apollo and the sun come up together. Under the
+  // labyrinth it happens out of sight and is settled before the scene fades.
   const arrive = gsap.timeline({
     defaults: { ease: "none" },
-    scrollTrigger: { trigger: scene, start: "top bottom", end: "top top", scrub: 0.5 },
+    scrollTrigger: { trigger: scene, start: "top bottom", end: () => (lead() > 0 ? "top 30%" : "top top"), scrub: 0.5, invalidateOnRefresh: true },
   });
   if (apollo) arrive.fromTo(apollo, { yPercent: 9, opacity: 0.0 }, { yPercent: 0, opacity: 1, ease: "power1.out" }, 0);
   if (sun) arrive.fromTo(sun, { scale: 0.55, opacity: 0 }, { scale: 1, opacity: 1, ease: "power2.out" }, 0.15);
@@ -82,9 +88,15 @@ export function setupVoyage(): () => void {
   };
   mark(0);
 
+  // Scroll before the roles begin: after the labyrinth, its hand-over and a
+  // dwell on the first role (sections.css, --lab-hand and --voy-dwell). It is
+  // what the pin holds beyond the roles' own length (75svh each, plus a screen).
+  const before = () => Math.max(0, pin.offsetHeight - ((n - 1) * 0.75 + 1) * stage.offsetHeight);
+
   const st = ScrollTrigger.create({
     trigger: pin,
-    start: "top top",
+    // The roles begin once the labyrinth has gone and the first has had its moment.
+    start: () => `top top-=${before()}`,
     end: "bottom bottom",
     scrub: 0.6,
     animation: tl,

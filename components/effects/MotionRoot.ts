@@ -18,6 +18,7 @@
  *   Drift [data-drift] .............. owl coin, ship, Hermes (light, scroll-bound)
  *   Meander [data-meander] .......... dashoffset scrubbed by scroll
  *   Projects ........................ the labyrinth runs itself (LabyrinthStage, lib/labyrinth.ts)
+ *   Labyrinth to Experience ......... the hand-over never rests half-faded (handover-motion.ts)
  *   Experience ...................... Apollo's arrival, the turning sun, the pinned roles (voyage-motion.ts)
  *   Skills .......................... the panorama band's pan, embers on while on screen (skills-motion.ts)
  *   Contact ......................... the feather fringe, sparks to feathers, Hermes's flight (contact-motion.ts)
@@ -36,6 +37,7 @@ import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
 import { setupSkills } from "./skills-motion";
 import { setupContact } from "./contact-motion";
+import { setupHandover } from "./handover-motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -53,6 +55,7 @@ function setupLenis() {
   const raf = (t: number) => lenis?.raf(t * 1000);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
+  const stopHandover = setupHandover(lenis);
 
   // In-page anchors: smooth scroll, then move focus to the target like a native jump.
   const onClick = (e: MouseEvent) => {
@@ -68,6 +71,8 @@ function setupLenis() {
     lenis?.scrollTo(target, {
       // Lenis already honours scroll-padding-top (80 px, globals.css) for the fixed nav.
       duration: 1.2,
+      // Tagged so the labyrinth's hand-over lets it pass (handover-motion.ts).
+      userData: { jump: true },
       onComplete: () => {
         if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
         target.focus({ preventScroll: true });
@@ -79,10 +84,11 @@ function setupLenis() {
   // A jump that started before this layer loaded (a native anchor scroll, which
   // Lenis halts when it takes over) is finished here, so it never stops short.
   const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  if (hashTarget && Math.abs(hashTarget.getBoundingClientRect().top - 80) > 40) lenis.scrollTo(hashTarget, { duration: 1 });
+  if (hashTarget && Math.abs(hashTarget.getBoundingClientRect().top - 80) > 40) lenis.scrollTo(hashTarget, { duration: 1, userData: { jump: true } });
 
   return () => {
     document.removeEventListener("click", onClick);
+    stopHandover();
     gsap.ticker.remove(raf);
     lenis?.destroy();
     lenis = null;
