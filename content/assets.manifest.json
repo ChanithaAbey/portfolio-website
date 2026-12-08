@@ -73,7 +73,7 @@
         "2x": "images/art/vulcan-night-2x"
       },
       "width": 460,
-      "height": 990
+      "height": 980
     },
     "hermes": {
       "key": "hermes",
@@ -449,6 +449,36 @@
       },
       "width": 420,
       "height": 805
+    },
+    "colosseum-band": {
+      "key": "colosseum-band",
+      "kind": "engraving",
+      "alt": "Piranesi etching of the Colosseum seen from above, its arena and broken tiers.",
+      "day": {
+        "1x": "images/art/colosseum-band-ink-1x",
+        "2x": "images/art/colosseum-band-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/colosseum-band-ink-1x",
+        "2x": "images/art/colosseum-band-ink-2x"
+      },
+      "width": 1400,
+      "height": 780
+    },
+    "hermes-herm": {
+      "key": "hermes-herm",
+      "kind": "statue",
+      "alt": "Marble head of a bearded Hermes, from a herm.",
+      "day": {
+        "1x": "images/art/hermes-herm-day-1x",
+        "2x": "images/art/hermes-herm-day-2x"
+      },
+      "night": {
+        "1x": "images/art/hermes-herm-night-1x",
+        "2x": "images/art/hermes-herm-night-2x"
+      },
+      "width": 460,
+      "height": 550
     }
   }
 }

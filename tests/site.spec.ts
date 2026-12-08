@@ -34,6 +34,18 @@ test.describe("routes render", () => {
     });
   }
 
+  test("/privacy, linked from the footer and the contact form @mobile", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".colophon").getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");
+    await expect(page.locator("form.cf").getByRole("link", { name: "Privacy notice" })).toHaveAttribute("href", "/privacy");
+    const res = await page.goto("/privacy");
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveText("Privacy notice");
+    for (const h of ["1. Who is responsible", "3. Cookies and browser storage", "6. Your rights"]) {
+      await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
+    }
+  });
+
   test("404", async ({ page }) => {
     const res = await page.goto("/no-such-page");
     expect(res?.status()).toBe(404);
@@ -137,15 +149,18 @@ test("CV download links exist @mobile", async ({ page }) => {
   }
 });
 
-test("contact: the calendar is always open, with the cal.com link beside it", async ({ page }) => {
-  await page.goto("/#book");
-  await expect(page.getByTestId("cal-fallback")).toHaveAttribute("href", "https://cal.com/chanitha/30min");
-  // No button to press: the calendar's place is on the page from the start.
-  await expect(page.getByRole("button", { name: /Book a 30-minute call/ })).toHaveCount(0);
-  await expect(page.locator(".cal-frame")).toBeVisible();
-  // Either is acceptable: the live embed, or the failure line if cal.com cannot load.
-  const embed = page.locator("iframe[src*='cal.com']");
-  await expect(embed.or(page.locator(".cal-failed")).first()).toBeVisible({ timeout: 20000 });
+test("contact: no calendar on the page; Book a call opens the cal.com popup in place", async ({ page }) => {
+  await page.goto("/#contact", { waitUntil: "networkidle" });
+  // The calendar is not open on the page: it opens on top of it, on request.
+  await expect(page.locator("iframe[src*='cal.com']")).toHaveCount(0);
+  const btn = page.getByTestId("contact-book");
+  // Without JS it still goes straight to the booking page.
+  await expect(btn).toHaveAttribute("href", "https://cal.com/chanitha/30min");
+  await btn.scrollIntoViewIfNeeded();
+  const y = await page.evaluate(() => scrollY);
+  await btn.click();
+  await expect(page.locator("iframe[name='cal-embed=popup']")).toBeAttached({ timeout: 20000 });
+  expect(await page.evaluate(() => scrollY)).toBe(y);
 });
 
 test("contact form: one form, errors tied to their fields", async ({ page }) => {
@@ -159,6 +174,35 @@ test("contact form: one form, errors tied to their fields", async ({ page }) => 
   await expect(page.locator("#cf-message-error")).toBeVisible();
   // The honeypot is out of reach.
   await expect(page.locator("#cf-website")).toHaveAttribute("tabindex", "-1");
+});
+
+test("contact form: the inbox choice works from the keyboard and posts its value", async ({ page }) => {
+  await page.goto("/#contact");
+  const field = page.getByRole("combobox", { name: /Inbox/ });
+  const posted = page.locator("form.cf input[name='to']");
+  await expect(posted).toHaveValue("personal");
+  await field.focus();
+  await field.press("ArrowDown");
+  await expect(field).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("option")).toHaveCount(2);
+  await field.press("ArrowDown");
+  await field.press("Enter");
+  await expect(field).toHaveAttribute("aria-expanded", "false");
+  await expect(field).toBeFocused();
+  await expect(posted).toHaveValue("projects");
+  await expect(field).toContainText("Opti5 Labs");
+  // Escape closes without changing it.
+  await field.press("ArrowDown");
+  await field.press("ArrowUp");
+  await field.press("Escape");
+  await expect(posted).toHaveValue("projects");
+  // And with the mouse: the open list sits above the fields under it.
+  await field.click();
+  await page.getByRole("option", { name: /Personal/ }).click();
+  await expect(posted).toHaveValue("personal");
+  await field.click();
+  await page.getByRole("option", { name: /Opti5 Labs/ }).click();
+  await expect(posted).toHaveValue("projects");
 });
 
 test("page transition to a case study and back @mobile", async ({ page }) => {

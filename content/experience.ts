@@ -13,7 +13,14 @@ export type LogoKey =
   | "westminster"
   | "scarlet"
   | "handshake"
-  | "bcs";
+  | "bcs"
+  // Certification issuers (Skills).
+  | "google"
+  | "microsoft"
+  | "upenn"
+  | "vanderbilt"
+  | "duke"
+  | "jhu";
 
 export type Entry = {
   id: string;

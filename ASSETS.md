@@ -81,7 +81,7 @@ Each statue's BiRefNet cut was compared with its earlier colour-model cutout at 
 | athena | BiRefNet | The helmet is whole and the edge is clean. The old cut was ragged around the helmet. |
 | nike | BiRefNet | Cleaner wing and drapery edges, with no halo. |
 | apollo | BiRefNet | A new, draped photo (see section 7 below), so only the BiRefNet cut exists. |
-| vulcan | BiRefNet | No holes in the figure. The old cut punched holes where the bronze was close to the background tone. |
+| vulcan | BiRefNet and a wall key | No holes in the figure. The old cut punched holes where the bronze was close to the background tone. The anvil block and the two-step base are keyed against the gallery's maroon wall (`seg.key: "wall"` in scripts/matte.py), which the model alone kept only in part. |
 | hermes | BiRefNet | Cleaner fingers and hat-wing edges. Now cropped above the hips (see below), with `gamma` 0.7 so the dark bronze reads pale at night. |
 | minotaur | BiRefNet | Cleaner horns and break edge, with no background specks. |
 | column | BiRefNet | Re-fetched at full size (1352×4000) for the hero portico (v2.1 section 8). The fluting edges are straight. |
@@ -96,8 +96,9 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | nike | statue | Winged Victory of Samothrace (Louvre) | Commons, CC0 |
 | minotaur | statue | Minotaur, fragment of a group with Theseus (Palazzo Massimo) | Commons, CC0 |
 | apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
-| vulcan | statue | Bertel Thorvaldsen, Vulcan | Commons, CC0 |
-| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips) | Commons, CC0 |
+| vulcan | statue | Bertel Thorvaldsen, Vulcan, whole with his anvil block and base | Commons, CC0 |
+| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used since Contact took the Hermes herm head | Commons, CC0 |
+| hermes-herm | statue | Marble head of a bearded Hermes, from a herm. On the Ionic column beside Contact | The Met 255016 |
 | ariadne | statue | Sleeping Ariadne, plaster cast by Orazio Albrizio, ca. 1650, after the Vatican marble (Real Academia de San Fernando), photograph by Laci3. The first niche | Commons, CC0 |
 | heracles | statue | Statue of a bearded Hercules in the lion skin, Roman, 68-98 CE. Cropped above the waist, under section 7. The second niche | The Met 247001 |
 | orpheus | statue | Antonio Canova, Orpheus, 1775-76 (Museo Correr), photograph by Vassil. Covered at the hips by the skin he wears. Lifted with `gamma` because the photograph is lit from behind. The third niche | Commons, CC0 |
@@ -116,7 +117,8 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | amphora | artefact | Panathenaic prize amphora, Euphiletos Painter | The Met 248902 |
 | inscription | artefact | Fragmentary marble inscription | The Met 252472 |
 | temple-band | engraving | Piranesi, Temple of Concord with the Temple of Saturn | The Met 400194 |
-| forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 (top band only) | The Met 399871 |
+| colosseum-band | engraving | Piranesi, the Colosseum (Veduta dell'Anfiteatro Flavio), from "Vedute di Roma" | The Met 360270 |
+| forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 (top band only). No longer behind the Skills grid | The Met 399871 |
 | coastline | engraving | Simon Novellanus, River Landscape with Daedalus and Icarus | The Met 415267 |
 | harbour | engraving | The arrival of Henri III at the Lido, 1591 | The Met 669493 |
 | cloud-a | cloud | Simon Denis, Cloud Study (Early Evening) | The Met 438642 |
@@ -171,7 +173,7 @@ Every pick was checked at full size on 6 December 2026:
 | minotaur | Pass. The fragment breaks off above the hips. | None. |
 | vulcan | Pass. The apron covers him. | None. |
 | silhouettes | Pass. The figures are clothed, turned away, or too small to show anatomy. | None. |
-| coastline, harbour, temple-band | Pass. The figures are tiny, clothed or far away. | None. |
+| coastline, harbour, temple-band, colosseum-band | Pass. The figures are tiny, clothed or far away. | None. |
 | artefacts | Pass. | None. |
 
 New picks, including the 3D scans for v2.1 section 6, are checked the same way before they are processed.

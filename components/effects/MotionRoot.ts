@@ -21,7 +21,6 @@
  *   Labyrinth to Experience ......... the hand-over never rests half-faded (handover-motion.ts)
  *   Experience ...................... Apollo's arrival, the turning sun, the pinned roles (voyage-motion.ts)
  *   Skills .......................... the panorama band's pan, embers on while on screen (skills-motion.ts)
- *   Contact ......................... the feather fringe, sparks to feathers, Hermes's flight (contact-motion.ts)
  *   Reveals [data-reveal] ........... 12 px fade-up on entry
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
@@ -36,7 +35,6 @@ import { setupHero } from "./hero-motion";
 import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
 import { setupSkills } from "./skills-motion";
-import { setupContact } from "./contact-motion";
 import { setupHandover } from "./handover-motion";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -286,14 +284,12 @@ export function startMotion() {
   let stopFeats = () => {};
   let stopVoyage = () => {};
   let stopSkills = () => {};
-  let stopContact = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
     stopAbout = setupAbout();
     stopFeats = setupFeats();
     stopVoyage = setupVoyage();
     stopSkills = setupSkills();
-    stopContact = setupContact();
     setupParallax();
     setupMeander();
     setupReveals();
@@ -315,7 +311,6 @@ export function startMotion() {
       stopFeats();
       stopVoyage();
       stopSkills();
-      stopContact();
       ctx.revert();
       stopLenis();
       document.documentElement.dataset.motion = "reduced";
@@ -329,7 +324,6 @@ export function startMotion() {
     stopFeats();
     stopVoyage();
     stopSkills();
-    stopContact();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
     ctx.revert();

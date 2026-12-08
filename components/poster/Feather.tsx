@@ -17,12 +17,3 @@ export function Feather({ className = "", style }: { className?: string; style?:
     </svg>
   );
 }
-
-/** The forge's anvil, as a flat black-figure silhouette. */
-export function Anvil({ className = "" }: { className?: string }) {
-  return (
-    <svg className={`anvil ${className}`} viewBox="0 0 200 92" aria-hidden="true" focusable="false">
-      <path d="M2 20C26 21 46 19.5 62 16H178V22L184 22V38H164C150 42 140 50 137 62H156L163 90H41L48 62H68C64 50 56 43 44 39C28 34 12 28 2 20Z" />
-    </svg>
-  );
-}

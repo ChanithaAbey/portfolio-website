@@ -67,6 +67,17 @@
       "licence": "CC0 (Wikimedia Commons)"
     },
     {
+      "key": "hermes-herm",
+      "source": "met",
+      "id": 255016,
+      "title": "Marble head from a herm",
+      "artist": "",
+      "date": "probably late 5th century BCE",
+      "url": "https://www.metmuseum.org/art/collection/search/255016",
+      "credit": "Purchase, Joseph Pulitzer Bequest, 1959",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
       "key": "icarus",
       "source": "met",
       "id": 376761,
@@ -207,6 +218,17 @@
       "date": "1760-78",
       "url": "https://www.metmuseum.org/art/collection/search/400194",
       "credit": "Bequest of Phyllis Massar, 2011",
+      "licence": "Public domain (The Met Open Access, CC0)"
+    },
+    {
+      "key": "colosseum-band",
+      "source": "met",
+      "id": 360270,
+      "title": "Veduta dell'Anfiteatro Flavio detto il Colosseo. From 'Vedute di Roma' (Views of Rome)",
+      "artist": "Giovanni Battista Piranesi",
+      "date": "1776",
+      "url": "https://www.metmuseum.org/art/collection/search/360270",
+      "credit": "The Elisha Whittelsey Collection, The Elisha Whittelsey Fund, 1959",
       "licence": "Public domain (The Met Open Access, CC0)"
     },
     {

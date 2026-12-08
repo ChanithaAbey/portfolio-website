@@ -15,7 +15,8 @@ test("JS disabled: home shows all content @mobile", async ({ page }) => {
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }
   await expect(page.getByText("Second-year BEng (Hons) Software Engineering undergraduate", { exact: false })).toBeVisible();
-  await expect(page.getByTestId("cal-fallback")).toBeVisible();
+  // Book a call goes straight to cal.com without JS.
+  await expect(page.getByTestId("contact-book")).toHaveAttribute("href", "https://cal.com/chanitha/30min");
   // No loader without JS.
   await expect(page.locator(".loader")).toBeHidden();
 });

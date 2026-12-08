@@ -1,9 +1,12 @@
-import { Fragment, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { skills } from "@/content/skills";
 import { certifications } from "@/content/certifications";
 import { sections } from "@/content/profile";
+import type { LogoKey } from "@/content/experience";
+import { getLogo } from "@/lib/logos";
 import { Art } from "@/components/effects/Art";
-import { Anvil } from "@/components/poster/Feather";
+import { GroundContours } from "@/components/poster/GroundContours";
+import { Panorama } from "@/components/poster/Panorama";
 
 /** Embers: fixed positions and timings (seeded), so server and client agree. */
 const EMBERS = (() => {
@@ -20,110 +23,93 @@ const EMBERS = (() => {
 })();
 
 /**
- * The band between Experience and Skills (BRIEF-v2 section 4.1): Piranesi's
- * Roman Forum, engraved full-bleed between two heavy rules, panning sideways
- * as it passes. With Experience and Skills on the same neutral ground, this
- * band is what separates them.
+ * A certification issuer's logo, printed black: its mono mask (the ink of a
+ * raster logo, or an SVG's own shape) filled with obsidian.
  */
-function Panorama() {
+function IssuerLogo({ id }: { id: LogoKey }) {
+  const logo = getLogo(id);
+  if (logo.kind !== "image") return <span className="cert-monogram">{logo.letters}</span>;
+  // Fit a 140 x 40 box: wide wordmarks fill its width, square marks its height.
+  const ratio = logo.w / logo.h;
+  const h = Math.min(40, Math.round(140 / ratio));
   return (
-    <div className="panorama" aria-hidden="true">
-      <div className="panorama-plate">
-        <div className="panorama-pan">
-          <Art id="temple-band" decorative className="panorama-art" />
-          {/* Numbered dots on the parts, as on the reference's theatre band. */}
-          <span className="number-dot panorama-dot" style={{ left: "47%", "--yi": 0.3 } as CSSProperties}>
-            1
-          </span>
-          <span className="number-dot panorama-dot" style={{ left: "92%", "--yi": 0.46 } as CSSProperties}>
-            2
-          </span>
-        </div>
-      </div>
-      <div className="panorama-legend">
-        <p className="panorama-tab">The Temple of Saturn, after Piranesi</p>
-        <p className="panorama-key t-mono">
-          <span>1</span> Portico of the temple <span>2</span> Arch of Septimius Severus
-        </p>
-      </div>
-    </div>
+    <span className="cert-logo-mark" style={{ "--mask": `url("${logo.mono}")`, width: Math.round(h * ratio), height: h } as CSSProperties} title={logo.name} />
   );
 }
 
 /**
- * Skills: Hephaestus (BRIEF-v2 section 10.3), on the neutral ground it shares
- * with Experience. The forge: Thorvaldsen's Vulcan with Cornelis Bos's
- * engraved smithy faint behind him, the paper darkening towards the edges,
- * and embers drifting up from the anvil. The five skill groups stand on the
- * anvil's line like tools on a bench, each lighting up like hot metal on
- * hover. Certifications sit below, one quiet line each.
+ * Skills: Hephaestus (BRIEF-v2 section 10.3). Piranesi's Temple of Saturn
+ * heads it on the paper ground, then the forge on a full blue ground, with
+ * sparks drifting up through it.
  *
- * The embers are CSS (transform and opacity only) and pause off screen.
+ * Thorvaldsen's Vulcan stands beside the title and the plates, the full
+ * height of them. The skill groups are a grid of plates under the title;
+ * the certifications follow under their own title, as a stacked list on a
+ * white sheet, each issuer's logo in black.
+ *
+ * The sparks are CSS (transform and opacity only) and pause off screen.
  */
 export function Instruments() {
   const s = sections.skills;
   return (
     <section id={s.id} className="section skills" data-ground="neutral" aria-labelledby={`${s.id}-title`}>
-      <Panorama />
-      <div className="skills-scene" data-lazy="">
-        <div className="skills-air" aria-hidden="true">
-          {/* Bos's Forge of Vulcan, its edges faded in the file (scripts/make-forge-soft.mjs). */}
-          <div className="skills-forge" />
-          <div className="skills-embers">
-            {EMBERS.map((e, i) => (
-              <i
-                key={i}
-                className="ember"
-                style={
-                  {
-                    "--x": `${e.x.toFixed(1)}%`,
-                    "--dur": `${e.dur.toFixed(2)}s`,
-                    "--delay": `${e.delay.toFixed(2)}s`,
-                    "--drift": `${e.drift.toFixed(0)}px`,
-                    "--size": `${e.size.toFixed(1)}px`,
-                    "--rise": `${e.rise.toFixed(0)}svh`,
-                  } as CSSProperties
-                }
-              />
-            ))}
-          </div>
-        </div>
-        <div className="skills-vulcan" aria-hidden="true">
-          <Art id="vulcan" decorative />
+      <Panorama art="temple-band" title="The Temple of Saturn, after Piranesi" crop={0.38} />
+      <div className="skills-scene" data-ground="blue">
+        <GroundContours />
+        <div className="skills-embers" aria-hidden="true">
+          {EMBERS.map((e, i) => (
+            <i
+              key={i}
+              className="ember"
+              style={
+                {
+                  "--x": `${e.x.toFixed(1)}%`,
+                  "--dur": `${e.dur.toFixed(2)}s`,
+                  "--delay": `${e.delay.toFixed(2)}s`,
+                  "--drift": `${e.drift.toFixed(0)}px`,
+                  "--size": `${e.size.toFixed(1)}px`,
+                  "--rise": `${e.rise.toFixed(0)}svh`,
+                } as CSSProperties
+              }
+            />
+          ))}
         </div>
 
         <div className="skills-body">
           <h2 id={`${s.id}-title`} className="t-display skills-title">
             {s.title}
           </h2>
-          <div className="skills-bench">
-            <ul className="skills-tools">
-              {skills.map((g) => (
-                <li key={g.label} className="skills-tool">
-                  <h3 className="skills-tool-name">{g.label}</h3>
-                  <ul className="skills-items">
-                    {/* Real spaces between the items, so a line can break after each dot. */}
-                    {g.items.map((it, k) => (
-                      <Fragment key={it}>
-                        {k ? " " : null}
-                        <li>{it}</li>
-                      </Fragment>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
-            <div className="skills-line" aria-hidden="true">
-              <Anvil className="skills-anvil" />
-            </div>
+          <div className="skills-vulcan" aria-hidden="true">
+            <Art id="vulcan" decorative />
           </div>
-          <ul className="skills-certs t-mono" aria-label="Certifications">
-            {certifications.map((c) => (
-              <li key={c.name}>
-                {c.name}, {c.year}
+
+          <ul className="skills-grid">
+            {skills.map((g) => (
+              <li key={g.label} className="skills-plate">
+                <h3 className="skills-plate-name">{g.label}</h3>
+                <ul className="skills-chips">
+                  {g.items.map((it) => (
+                    <li key={it}>{it}</li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
+
+          <div className="certs">
+            <h3 className="t-display certs-title">Certifications</h3>
+            <ul className="certs-list" data-paper>
+              {certifications.map((c) => (
+                <li key={c.name} className="cert">
+                  <span className="cert-logo">
+                    <IssuerLogo id={c.logo} />
+                  </span>
+                  <span className="cert-name">{c.title}</span>
+                  <span className="cert-issuer">{c.issuer}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

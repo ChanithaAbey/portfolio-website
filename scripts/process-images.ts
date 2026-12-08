@@ -1035,6 +1035,15 @@ const LOGOS: LogoSrc[] = [
   // Supplied by Chanitha, both on a flat light ground that is keyed out.
   { key: "anphaema", name: "Anphaema International", file: "anphaema.jpg", ink: "ground" },
   { key: "scarlet", name: "Scarlet Fellows", file: "scarlet.png", ink: "ground" },
+  // Certification issuers (Skills), shown in colour on white cards.
+  { key: "google", name: "Google Cloud", file: "google.svg" },
+  // The full lockups, with the names written out.
+  { key: "microsoft", name: "Microsoft", file: "microsoft-wordmark.svg" },
+  { key: "upenn", name: "University of Pennsylvania", file: "upenn-wordmark.svg" },
+  // Rasterised from the Commons SVG, which is 335 KB of traced paths.
+  { key: "vanderbilt", name: "Vanderbilt University", file: "vanderbilt.png", ink: "alpha" },
+  { key: "duke", name: "Duke University", file: "duke.svg" },
+  { key: "jhu", name: "Johns Hopkins University", file: "jhu.png", ink: "alpha" },
 ];
 
 /**

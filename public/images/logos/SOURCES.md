@@ -1,6 +1,6 @@
 # Logo sources
 
-Logos for the Experience section. All marks are trademarks of their owners and are used only to identify the organisations Chanitha has worked or studied with.
+Logos for the Experience section, and for the certification issuers in Skills. All marks are trademarks of their owners and are used only to identify the organisations Chanitha has worked or studied with.
 
 Originals are kept in `assets-src/logos/`. `pnpm assets:process logos` writes the files here and `content/logos.json`:
 
@@ -23,3 +23,9 @@ Originals are kept in `assets-src/logos/`. `pnpm assets:process logos` writes th
 | `bcs` | BCS, The Chartered Institute for IT | bcs.org, `black-logo-main.png` | |
 | `anphaema` | Anphaema International | Supplied by Chanitha (`anphaema.jpg`) | JPEG on white: the ground is keyed out and edges un-mixed from it, then trimmed |
 | `scarlet` | Scarlet Fellows | Supplied by Chanitha (`scarlet.png`) | 1024 px on a cream ground: keyed out, trimmed and resized to 192 px tall |
+| `google` | Google Cloud (certification issuer) | Wikimedia Commons, `File:Google 2015 logo.svg`, public domain | |
+| `microsoft` | Microsoft (certification issuer) | Wikimedia Commons, `File:Microsoft logo (2012).svg`, public domain | The squares with the wordmark |
+| `upenn` | University of Pennsylvania (certification issuer) | Wikimedia Commons, `File:University of Pennsylvania wordmark.svg`, public domain | "Penn" over "University of Pennsylvania" |
+| `vanderbilt` | Vanderbilt University (certification issuer) | Wikimedia Commons, `File:Vanderbilt University logo.svg`, public domain | Rasterised to a 192 px tall PNG: the SVG is 335 KB of traced paths |
+| `duke` | Duke University (certification issuer) | Wikimedia Commons, `File:Duke University logo.svg`, public domain | |
+| `jhu` | Johns Hopkins University (certification issuer) | Wikimedia Commons, `File:Johns Hopkins University logo.png`, public domain | |

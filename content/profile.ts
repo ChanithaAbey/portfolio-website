@@ -1,4 +1,5 @@
-// Single source of truth for identity and contact. Never add a phone number or referee details.
+// Single source of truth for identity and contact. The one phone number is the one Chanitha
+// asked to show in Contact (it is also on the CV). Never add referee details.
 // House rules: British English, no emojis, no em or en dashes, never address recruiters or
 // hiring, never show availability, location preferences or reply times.
 export const profile = {
@@ -73,6 +74,7 @@ export const contact = {
   personal: {
     heading: "Personal",
     email: "chanitha.abey22@gmail.com",
+    phone: { label: "+94 76 154 6974", href: "tel:+94761546974" },
   },
   projects: {
     heading: "Build something together",

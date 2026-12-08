@@ -1,11 +1,25 @@
-export const certifications = [
-  { name: "BCS Foundation Certificate in AI", year: "2026" },
-  { name: "Google Prompt Design in Vertex AI", year: "2026" },
-  { name: "Microsoft AI on Azure", year: "2025" },
-  { name: "UPenn Machine Learning Essentials", year: "2025" },
-  { name: "Vanderbilt AI Agents and Agentic AI Architecture in Python", year: "2025" },
-  { name: "Duke Java Programming", year: "2025" },
-  { name: "Johns Hopkins HTML, CSS and JavaScript", year: "2025" },
+import type { LogoKey } from "./experience";
+
+/**
+ * `name` is the full line (the CV prints it); `issuer` and `title` split it for
+ * the Skills section, which shows the issuer's logo (public/images/logos/)
+ * but not the year. `year` is left out where it is not known yet.
+ */
+export const certifications: { name: string; issuer: string; title: string; logo: LogoKey; year?: string }[] = [
+  { name: "BCS Foundation Certificate in AI", issuer: "BCS, The Chartered Institute for IT", title: "Foundation Certificate in AI", logo: "bcs", year: "2026" },
+  { name: "Google Prompt Design in Vertex AI", issuer: "Google Cloud", title: "Prompt Design in Vertex AI", logo: "google", year: "2026" },
+  { name: "Microsoft AI on Azure", issuer: "Microsoft", title: "AI on Azure", logo: "microsoft", year: "2025" },
+  { name: "UPenn Machine Learning Essentials", issuer: "University of Pennsylvania", title: "Machine Learning Essentials", logo: "upenn", year: "2025" },
+  {
+    name: "Vanderbilt AI Agents and Agentic AI Architecture in Python",
+    issuer: "Vanderbilt University",
+    title: "AI Agents and Agentic AI Architecture in Python",
+    logo: "vanderbilt",
+    year: "2025",
+  },
+  { name: "Duke Java Programming", issuer: "Duke University", title: "Java Programming", logo: "duke", year: "2025" },
+  { name: "Johns Hopkins HTML, CSS and JavaScript", issuer: "Johns Hopkins University", title: "HTML, CSS and JavaScript", logo: "jhu", year: "2025" },
+  { name: "IIT English Communication Skills for IT", issuer: "Informatics Institute of Technology", title: "English Communication Skills for IT", logo: "iit" },
 ];
 
 export const memberships = [

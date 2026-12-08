@@ -96,5 +96,47 @@
     "mono": "/images/logos/scarlet-mono.png",
     "w": 175,
     "h": 192
+  },
+  "google": {
+    "name": "Google Cloud",
+    "colour": "/images/logos/google.svg",
+    "mono": "/images/logos/google.svg",
+    "w": 1133,
+    "h": 383
+  },
+  "microsoft": {
+    "name": "Microsoft",
+    "colour": "/images/logos/microsoft.svg",
+    "mono": "/images/logos/microsoft.svg",
+    "w": 1407,
+    "h": 300
+  },
+  "upenn": {
+    "name": "University of Pennsylvania",
+    "colour": "/images/logos/upenn.svg",
+    "mono": "/images/logos/upenn.svg",
+    "w": 1033,
+    "h": 480
+  },
+  "vanderbilt": {
+    "name": "Vanderbilt University",
+    "colour": "/images/logos/vanderbilt.png",
+    "mono": "/images/logos/vanderbilt-mono.png",
+    "w": 884,
+    "h": 192
+  },
+  "duke": {
+    "name": "Duke University",
+    "colour": "/images/logos/duke.svg",
+    "mono": "/images/logos/duke.svg",
+    "w": 836,
+    "h": 365
+  },
+  "jhu": {
+    "name": "Johns Hopkins University",
+    "colour": "/images/logos/jhu.png",
+    "mono": "/images/logos/jhu-mono.png",
+    "w": 786,
+    "h": 191
   }
 }

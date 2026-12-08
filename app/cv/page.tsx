@@ -218,7 +218,8 @@ export default function CvPage() {
             <ul className="cv-list t-small">
               {certifications.map((c) => (
                 <li key={c.name}>
-                  {c.name} ({c.year})
+                  {c.name}
+                  {c.year ? ` (${c.year})` : ""}
                 </li>
               ))}
             </ul>

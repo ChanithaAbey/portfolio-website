@@ -5,6 +5,7 @@ import { Art } from "@/components/effects/Art";
 import { ArrowRight, GitHubIcon, LinkedInIcon, MailIcon, PinIcon } from "@/components/ui/icons";
 import { ColomboClock } from "./ColomboClock";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
+import { BookCallButton } from "@/components/ui/BookCallButton";
 
 const BUILD = new Date();
 const BUILD_DATE = BUILD.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -117,12 +118,12 @@ export function Colophon({ home = true }: { home?: boolean }) {
         <div className="colophon-call">
           <h2 className="colophon-head">Book a Call</h2>
           <p className="colophon-call-text">Thirty minutes, picked straight from the calendar.</p>
-          <a href={anchor("book")} className="colophon-cta">
+          <BookCallButton variant="plain" className="colophon-cta" testId="footer-book">
             <span>Open the calendar</span>
             <span className="colophon-cta-go" aria-hidden="true">
               <ArrowRight />
             </span>
-          </a>
+          </BookCallButton>
         </div>
       </div>
 
@@ -130,7 +131,19 @@ export function Colophon({ home = true }: { home?: boolean }) {
         <p>
           © {BUILD.getFullYear()} {profile.name}
         </p>
-        <div className="colophon-legal-links">
+        <nav className="colophon-legal-links" aria-label="Legal">
+          <TransitionLink href="/privacy" className="colophon-link">
+            Privacy notice
+          </TransitionLink>
+          <span aria-hidden="true">|</span>
+          <TransitionLink href="/privacy#storage" className="colophon-link">
+            Cookies and storage
+          </TransitionLink>
+          <span aria-hidden="true">|</span>
+          <TransitionLink href="/privacy#rights" className="colophon-link">
+            Your data rights
+          </TransitionLink>
+          <span aria-hidden="true">|</span>
           <span>Built by Chanitha in Next.js</span>
           <span aria-hidden="true">|</span>
           <details className="credits">
@@ -155,7 +168,7 @@ export function Colophon({ home = true }: { home?: boolean }) {
           </details>
           <span aria-hidden="true">|</span>
           <span>Last updated {BUILD_DATE}</span>
-        </div>
+        </nav>
       </div>
 
       <div className="colophon-land" aria-hidden="true">

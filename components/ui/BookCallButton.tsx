@@ -41,7 +41,8 @@ export function BookCallButton({
   testId,
 }: {
   children?: ReactNode;
-  variant?: "primary" | "ghost";
+  /** "plain": no button styling, for a link set in its own row (Contact, the footer). */
+  variant?: "primary" | "ghost" | "plain";
   className?: string;
   testId?: string;
 }) {
@@ -52,7 +53,7 @@ export function BookCallButton({
       href={profile.links.cal}
       target="_blank"
       rel="noopener"
-      className={`btn btn-${variant} ${className}`}
+      className={variant === "plain" ? className : `btn btn-${variant} ${className}`}
       data-cursor="Book"
       data-testid={testId}
       onMouseEnter={() => {
