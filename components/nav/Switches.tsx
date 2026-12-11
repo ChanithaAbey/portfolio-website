@@ -17,6 +17,7 @@ function Switch({
   onClick,
   hint,
   testId,
+  className = "",
 }: {
   left: string;
   right: string;
@@ -24,11 +25,12 @@ function Switch({
   onClick: () => void;
   hint: string;
   testId: string;
+  className?: string;
 }) {
   return (
     <button
       type="button"
-      className="switch t-label"
+      className={`switch t-label${className ? ` ${className}` : ""}`}
       aria-pressed={pressed}
       onClick={onClick}
       data-testid={testId}
@@ -53,6 +55,7 @@ function KeySwitch({
   onClick,
   title,
   testId,
+  className = "",
   children,
 }: {
   label: string;
@@ -60,10 +63,11 @@ function KeySwitch({
   onClick: () => void;
   title: string;
   testId: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <button type="button" className="nav-key" aria-pressed={pressed} onClick={onClick} title={title} data-testid={testId}>
+    <button type="button" className={`nav-key${className ? ` ${className}` : ""}`} aria-pressed={pressed} onClick={onClick} title={title} data-testid={testId}>
       {children}
       <span className="sr-only">{label}</span>
     </button>
@@ -71,7 +75,8 @@ function KeySwitch({
 }
 
 export function Switches({ className = "", compact = false }: { className?: string; compact?: boolean }) {
-  const { enabled, setEnabled, play } = useSound();
+  const { enabled, setEnabled, play, asked } = useSound();
+  const hint = asked ? "" : "is-unasked";
   const [theme, setThemeState] = useState<Theme>("day");
 
   useEffect(() => {
@@ -97,7 +102,7 @@ export function Switches({ className = "", compact = false }: { className?: stri
         <KeySwitch label="Night mode" pressed={theme === "night"} onClick={toggleTheme} title={theme === "night" ? "Night: switch to day" : "Day: switch to night"} testId="switch-theme">
           {theme === "night" ? <MoonIcon /> : <SunIcon />}
         </KeySwitch>
-        <KeySwitch label="Sound" pressed={enabled} onClick={() => setEnabled(!enabled)} title={enabled ? "Sound on: turn off" : "Sound off: turn on"} testId="switch-sound">
+        <KeySwitch label="Sound" pressed={enabled} onClick={() => setEnabled(!enabled)} title={enabled ? "Sound on: turn off" : "Sound off: turn on"} testId="switch-sound" className={hint}>
           {enabled ? <SoundOnIcon /> : <SoundOffIcon />}
         </KeySwitch>
       </>
@@ -119,6 +124,7 @@ export function Switches({ className = "", compact = false }: { className?: stri
         pressed={enabled}
         hint="sound"
         testId="switch-sound"
+        className={hint}
         onClick={() => setEnabled(!enabled)}
       />
     </div>

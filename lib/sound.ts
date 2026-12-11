@@ -1,6 +1,10 @@
-// Procedural sound engine (BRIEF 4.3). No audio files: everything is synthesised
-// with the Web Audio API through a single master gain. Sound is off until the
-// visitor turns it on, and nothing here runs on scroll or autoplay.
+// Procedural UI sounds (BRIEF 4.3) through one master gain. Sound is off until
+// the visitor turns it on. These never play on scroll or on autoplay. The music
+// bed and the scene cues live in lib/music.ts and share this context.
+
+import { bindContext } from "@/lib/music";
+
+export { setRoute, startBed, stopBed, watchHome } from "@/lib/music";
 
 export type SoundName = "click" | "hover" | "toggleOn" | "toggleOff" | "transition";
 
@@ -21,6 +25,7 @@ function ensureContext(): AudioContext | null {
     master = ctx.createGain();
     master.gain.value = 1;
     master.connect(ctx.destination);
+    bindContext(ctx, master);
     // One second of white noise, reused for every burst.
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);

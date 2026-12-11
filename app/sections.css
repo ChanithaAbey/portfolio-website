@@ -220,6 +220,10 @@
     line-height: 1.15;
     letter-spacing: -0.005em;
     max-width: 24ch;
+    /* The panel is book text, which is justified. At this size a short line
+       opens into a river, so the lead stays ragged. */
+    text-align: start;
+    hyphens: manual;
   }
   .about-portrait {
     grid-area: portrait;

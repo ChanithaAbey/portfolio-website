@@ -13,6 +13,7 @@
     "assets:icons": "tsx scripts/make-icons.ts",
     "test:e2e": "playwright test",
     "assets:textures": "tsx scripts/make-textures.ts",
+    "assets:music": "node scripts/make-music.mjs",
     "assets:3d": "tsx scripts/make-3d.ts"
   },
   "dependencies": {

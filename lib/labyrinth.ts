@@ -247,6 +247,12 @@ function stageAt(kind: Stage["kind"], frac: number, corner?: number) {
   return (STARTS[i] + STAGES[i].len * frac) / SCRIPT_VH;
 }
 
+/**
+ * Where the last corridor opens into daylight. The low horn plays here.
+ * The Minotaur used to stand at this end; he is gone, and the light is the exit.
+ */
+export const EXIT_AT = stageAt("light", 0.25);
+
 /** Progress at which project k is fully in view. */
 export const holdProgress = (k: number) => stageAt("hold", 0.4, k);
 /** Within the others stage: when the grid gathers, and when it clears. */

@@ -197,6 +197,33 @@
 .nav-key[aria-pressed="true"] {
   color: var(--accent-2);
 }
+/* A small lift on the sound key until the visitor has answered the prompt. */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-key.is-unasked svg {
+    animation: sound-hint 1.8s var(--ease) infinite;
+  }
+  .switch.is-unasked {
+    animation: sound-line 1.8s var(--ease) infinite;
+  }
+}
+@keyframes sound-hint {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes sound-line {
+  0%,
+  100% {
+    box-shadow: inset 0 -1px 0 transparent;
+  }
+  50% {
+    box-shadow: inset 0 -1px 0 var(--accent);
+  }
+}
 .nav-cv {
   min-height: 44px;
   padding: 0 16px;

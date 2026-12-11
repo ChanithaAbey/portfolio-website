@@ -24,6 +24,8 @@ const BUILD_DATE = BUILD.toLocaleDateString("en-GB", { day: "numeric", month: "l
  */
 export function Colophon({ home = true }: { home?: boolean }) {
   const credits = allCredits();
+  const images = credits.filter((c) => c.key !== "lyre-bed");
+  const music = credits.find((c) => c.key === "lyre-bed");
   const anchor = (id: string) => (home ? `#${id}` : `/#${id}`);
   return (
     <footer className="colophon" data-ground="blue" aria-label="Colophon">
@@ -145,9 +147,14 @@ export function Colophon({ home = true }: { home?: boolean }) {
             <summary className="colophon-link">Image credits</summary>
             <div className="credits-panel">
               <p>Marble, engravings and clouds from public-domain museum collections.</p>
-              {credits.length ? (
+              {music ? (
+                <p>
+                  Music: {music.title}, {music.artist}. {music.licence}.
+                </p>
+              ) : null}
+              {images.length ? (
                 <ul>
-                  {credits.map((c) => (
+                  {images.map((c) => (
                     <li key={c.key}>
                       <a className="colophon-link" href={c.url} rel="noopener">
                         {c.title}
