@@ -22,9 +22,9 @@ function ViewSwitch({ pathname, className = "" }: { pathname: string; className?
   return (
     <div className={`view-switch t-label ${className}`} role="group" aria-label="How to read the site">
       {isHome ? (
-        <a href="#top" className="is-on" aria-current="page">
+        <TransitionLink href="#top" className="is-on" aria-current="page">
           Story
-        </a>
+        </TransitionLink>
       ) : (
         <TransitionLink href="/" className={onCv ? "" : "is-on"}>
           Story
@@ -127,7 +127,6 @@ export function Nav() {
   useEffect(() => setOpen(false), [pathname]);
 
   const href = (id: string) => (isHome ? `#${id}` : `/#${id}`);
-  const NavA = isHome ? "a" : TransitionLink;
 
   return (
     <>
@@ -145,7 +144,7 @@ export function Nav() {
             <ul>
               {navLinks.map((l, i) => (
                 <li key={l.id}>
-                  <NavA
+                  <TransitionLink
                     href={href(l.id)}
                     className="nav-link"
                     aria-current={active === l.id ? "location" : undefined}
@@ -154,7 +153,7 @@ export function Nav() {
                   >
                     {l.label}
                     {active === l.id ? <Sparkle className="nav-spark" /> : null}
-                  </NavA>
+                  </TransitionLink>
                 </li>
               ))}
             </ul>
@@ -214,9 +213,9 @@ export function Nav() {
             <ul className="flex flex-col gap-2">
               {navLinks.map((l) => (
                 <li key={l.id}>
-                  <NavA href={href(l.id)} className="sheet-link" onClick={() => setOpen(false)}>
+                  <TransitionLink href={href(l.id)} className="sheet-link" onClick={() => setOpen(false)}>
                     {l.label}
-                  </NavA>
+                  </TransitionLink>
                 </li>
               ))}
             </ul>

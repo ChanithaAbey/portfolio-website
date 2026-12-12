@@ -27,6 +27,10 @@
   @media (prefers-reduced-motion: no-preference) {
     html[data-js] .hero {
       height: calc(var(--stage-h) + 175svh);
+      /* The solid ground behind the closing veil dissolves into the page's
+         contour field, so About does not open on a slab of flat colour. */
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
     }
     html[data-js] .hero-stage {
       position: sticky;
@@ -37,7 +41,7 @@
     html[data-js] .hero + .about {
       position: relative;
       z-index: 1;
-      margin-top: calc(-40svh - min(38svh, 340px));
+      margin-top: calc(-40svh - min(38svh, 340px) + 200px);
     }
     /* Held under the rising clouds while the dive runs (hero-motion.ts). */
     html[data-js] .hero + .about .about-stage {
@@ -502,14 +506,18 @@
   @media (prefers-reduced-motion: no-preference) {
     .hero-name [data-letter] {
       animation: hero-letter-in 1s var(--ease) backwards;
-      animation-delay: calc(var(--n, 0) * 35ms + var(--intro, 0ms));
+      animation-delay: calc(var(--n, 0) * 35ms);
     }
-    html[data-intro] {
-      --intro: 900ms;
+    /* Once the engraved doors part, the letters rise into the open bay. */
+    html[data-loading="in"] .hero-name [data-letter],
+    html[data-loading="in"] .hero-line,
+    html[data-loading="in"] .hero-ctas {
+      opacity: 0;
+      animation: none;
     }
     .hero-line,
     .hero-ctas {
-      animation: hero-rise 1s var(--ease) calc(700ms + var(--intro, 0ms)) backwards;
+      animation: hero-rise 1s var(--ease) 700ms backwards;
     }
     .hero .hero-cloud {
       animation: hero-drift var(--drift, 70s) ease-in-out infinite alternate;
@@ -531,7 +539,6 @@
     }
     .hero .bank-art {
       animation: bank-drift var(--drift, 80s) ease-in-out infinite alternate;
-      will-change: transform;
     }
     .hero-bank-1 .bank-art {
       --drift: 120s;
@@ -575,8 +582,11 @@
     .hero-cue-line::after {
       animation: hero-cue 2.4s var(--ease) infinite;
     }
-    /* Off screen, everything ambient stops. */
-    .hero.is-away * {
+    /* Off screen, everything ambient stops. While the page is scrolling, the
+       big cloud layers rest so the dive is the only thing moving them. */
+    .hero.is-away *,
+    .hero.is-scrolling .bank-art,
+    .hero.is-scrolling .hero-cloud {
       animation-play-state: paused !important;
     }
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { bootMotion, haltMotion } from "@/lib/boot-motion";
 
 /** The first sign of a visitor: any of these starts the motion layer. */
 const INTENT = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
@@ -18,18 +19,14 @@ export function MotionLoader() {
   useEffect(() => {
     const root = document.documentElement;
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let cleanup: (() => void) | undefined;
-    let cancelled = false;
     let started = false;
 
     const detach = () => INTENT.forEach((t) => window.removeEventListener(t, start));
     function start() {
-      if (started || mq.matches) return;
+      if (started || mq.matches || root.hasAttribute("data-loading")) return;
       started = true;
       detach();
-      import("./MotionRoot").then((m) => {
-        if (!cancelled) cleanup = m.startMotion();
-      });
+      void bootMotion();
     }
     // Before the layer has started, follow the setting here; afterwards MotionRoot does.
     const onPreference = () => {
@@ -41,14 +38,26 @@ export function MotionLoader() {
     onPreference();
     mq.addEventListener("change", onPreference);
     INTENT.forEach((t) => window.addEventListener(t, start, { passive: true }));
-    // Arrived part-way down the page (a #hash or restored scroll): start now.
-    if (window.scrollY > 0) start();
+    // Let the camera finish before measuring the scroll scenes.
+    let cancelIdle: (() => void) | undefined;
+    const afterOpening = () => {
+      if (window.requestIdleCallback) {
+        const id = window.requestIdleCallback(start, { timeout: 800 });
+        cancelIdle = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(start, 100);
+        cancelIdle = () => window.clearTimeout(id);
+      }
+    };
+    if (root.hasAttribute("data-loading")) window.addEventListener("loader:done", afterOpening, { once: true });
+    else if (window.scrollY > 0) start();
 
     return () => {
-      cancelled = true;
+      window.removeEventListener("loader:done", afterOpening);
+      cancelIdle?.();
       detach();
       mq.removeEventListener("change", onPreference);
-      cleanup?.();
+      haltMotion();
     };
   }, []);
   return null;

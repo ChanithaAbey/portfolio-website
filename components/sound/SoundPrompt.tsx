@@ -12,8 +12,15 @@ export function SoundPrompt() {
 
   useEffect(() => {
     if (asked || pathname === "/cv") return;
-    const t = setTimeout(() => setShow(true), 1500);
-    return () => clearTimeout(t);
+    let timer: number;
+    const schedule = () => { timer = window.setTimeout(() => setShow(true), 1500); };
+    if (document.documentElement.hasAttribute("data-loading")) {
+      window.addEventListener("loader:done", schedule, { once: true });
+    } else schedule();
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("loader:done", schedule);
+    };
   }, [asked, pathname]);
 
   if (!show || asked) return null;

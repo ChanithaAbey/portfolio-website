@@ -3,7 +3,7 @@
 // The bed loops with a crossfade. One-shot cues duck it. Layers (wind, hum,
 // embers) fade as the section changes. Nothing here runs until bindContext.
 
-import { EXIT_AT } from "@/lib/labyrinth";
+import { DOORS_OPEN } from "@/lib/labyrinth";
 
 export type Scene = "hero" | "about" | "achievements" | "projects" | "experience" | "skills" | "contact" | "footer" | "other";
 
@@ -37,9 +37,9 @@ const loops: AudioBufferSourceNode[] = [];
 let loopTimer = 0;
 let crackleTimer = 0;
 let lastOneShot = 0;
-let hornArmed = true;
+let lastHorn = 0;
 
-const BED = "/audio/lyre-bed.m4a";
+const BED = "/audio/lyre-bed.m4a?v=3";
 const CROSS = 5;
 
 /** How the bed sits in each scene: lowpass in Hz, and a quiet level. */
@@ -282,7 +282,10 @@ function splash() {
 }
 
 function horn() {
-  if (!graph || !master || !once()) return;
+  const now = performance.now();
+  if (now - lastHorn < 4000) return;
+  lastHorn = now;
+  if (!graph || !master) return;
   const { ctx: c } = graph;
   const out = master;
   const t = c.currentTime;
@@ -338,11 +341,20 @@ function arrive(next: Scene) {
   if (next === "footer") splash();
 }
 
-/** Scroll progress through Projects, for the horn at the daylight. */
-function onProgress(p: number, exitAt: number) {
-  if (p < exitAt - 0.05) hornArmed = true;
-  if (p >= exitAt && hornArmed) {
-    hornArmed = false;
+/**
+ * The horn marks the doors finishing their open, the start of the corridor.
+ * The first reading only arms it, so turning sound on while already inside
+ * does not play the entrance again.
+ */
+function onProgress(p: number, doorAt: number, state: { seen: boolean; armed: boolean }) {
+  if (!state.seen) {
+    state.seen = true;
+    state.armed = p < doorAt;
+    return;
+  }
+  if (p < doorAt - 0.015) state.armed = true;
+  if (p >= doorAt && state.armed) {
+    state.armed = false;
     horn();
   }
 }
@@ -369,7 +381,7 @@ export function watchHome(): () => void {
 
   let projectsTop = 0;
   let projectsSpan = 1;
-  let exitAt = EXIT_AT;
+  const door = { seen: false, armed: false };
 
   const measure = () => {
     const projects = document.getElementById("projects");
@@ -378,9 +390,6 @@ export function watchHome(): () => void {
       projectsTop = window.scrollY + r.top;
       projectsSpan = Math.max(1, projects.offsetHeight - window.innerHeight);
     }
-    const stage = document.querySelector(".lab-stage");
-    // The flat corridor is one long list, so the daylight sits nearer the end.
-    exitAt = stage && getComputedStyle(stage).position === "sticky" ? EXIT_AT : 0.9;
   };
 
   const sceneAt = (): Scene => {
@@ -398,19 +407,27 @@ export function watchHome(): () => void {
   const apply = () => {
     const scene = sceneAt();
     if (scene !== prev) arrive(scene);
-    if (scene === "projects") onProgress((window.scrollY - projectsTop) / projectsSpan, exitAt);
+    if (scene === "projects") onProgress((window.scrollY - projectsTop) / projectsSpan, DOORS_OPEN, door);
   };
 
   // Lenis moves the page from its own frame. A scroll listener can miss that,
-  // so follow scrollY. The hit test runs only when the scroll position changes.
+  // so follow scrollY. The hit test is the expensive part, so it runs when the
+  // page has moved a little, not on every pixel. The door cue uses the measured
+  // progress, which still updates whenever the scroll position changes.
   let raf = 0;
   let lastY = -1;
+  let lastSceneY = -1e9;
   const tick = () => {
     raf = requestAnimationFrame(tick);
     const y = window.scrollY;
     if (y === lastY) return;
     lastY = y;
-    apply();
+    if (Math.abs(y - lastSceneY) >= 32) {
+      lastSceneY = y;
+      const scene = sceneAt();
+      if (scene !== prev) arrive(scene);
+    }
+    if (prev === "projects") onProgress((y - projectsTop) / projectsSpan, DOORS_OPEN, door);
   };
 
   measure();

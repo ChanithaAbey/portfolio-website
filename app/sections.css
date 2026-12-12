@@ -744,7 +744,7 @@
       left: var(--x);
       top: var(--y);
       z-index: var(--z);
-      width: auto;
+      width: var(--print-w);
     }
   }
 
@@ -1411,6 +1411,27 @@
     }
     html[data-js]:not([data-lab="2d"]) .lab-name {
       font-size: clamp(2.25rem, 4vw, 3.5rem);
+    }
+    /* A phone's card sits in the centre of the niche, with the statue, and
+       stays short enough that the figure is not covered edge to edge. */
+    @media (max-width: 899px) {
+      html[data-js]:not([data-lab="2d"]) .lab-project {
+        place-items: center;
+        padding: 0 var(--margin);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-panel {
+        box-sizing: border-box;
+        width: 100%;
+        max-height: 46svh;
+        overflow: auto;
+        padding: 16px 18px 14px;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-panel .t-book {
+        text-align: start;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-name {
+        font-size: clamp(1.85rem, 8vw, 2.4rem);
+      }
     }
     html[data-js]:not([data-lab="2d"]) .lab-shots {
       display: none;
@@ -2942,6 +2963,64 @@
     height: 100%;
     aspect-ratio: auto !important;
   }
+  /* Phones: the desktop measure is too open in some places and too tight in
+     others. Tighten the big section pads, and give the stacked text air
+     between a display title and the lines under it. */
+  @media (max-width: 699px) {
+    .about {
+      padding-top: 48px;
+    }
+    .about-stage {
+      row-gap: 28px;
+    }
+    .feats {
+      padding-block: 64px 80px;
+    }
+    .feats-list {
+      gap: 48px;
+    }
+    .feat-title,
+    .feat-title-alone {
+      line-height: 1.08;
+    }
+    .feat-meta {
+      margin-top: 14px;
+    }
+    .voy-role {
+      line-height: 1.06;
+    }
+    .feats .feat-bullets,
+    .voyage .voy-lines {
+      margin-top: 16px;
+      gap: 12px;
+    }
+    .voyage {
+      padding-block: 56px 72px;
+    }
+    .skills-scene {
+      padding: 64px var(--margin) 80px;
+    }
+    .skills-vulcan {
+      margin-top: 20px;
+    }
+    .certs {
+      margin-top: 48px;
+    }
+    .wings-body {
+      gap: 32px;
+      padding-top: 64px;
+    }
+    .lab-projects {
+      gap: 48px;
+    }
+    .lab-project {
+      gap: 20px;
+    }
+    .lab-shot:nth-child(even) {
+      margin-top: 12px;
+    }
+  }
+
   .colophon-land-art .art-top,
   [data-theme="night"] .colophon-land-art .art-top {
     /* A little larger than the band, so the plate's border stays outside. */

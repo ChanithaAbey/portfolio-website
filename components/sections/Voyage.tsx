@@ -13,7 +13,8 @@ import { ArrowUpRight } from "@/components/ui/icons";
  * engraved sun rising behind his head.
  *
  * With JS and motion on a large screen, a pinned scene like Achievements: the
- * current role large on the left, a mask wipe between roles, a progress line,
+ * current role large on the left, a fade between roles that waits until the
+ * previous one has gone, a progress line,
  * and Apollo on the right with the sun turning as the scroll goes. The
  * choreography lives in components/effects/voyage-motion.ts.
  *

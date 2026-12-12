@@ -25,7 +25,7 @@
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
  *   Count-up [data-count] ........... Feats figures, once
- * The hero entrance and the loader are CSS (hero.css, site.css), so they run before this loads.
+ * The hero entrance and the loader are CSS (hero.css, portico.css), so they run before this loads.
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";

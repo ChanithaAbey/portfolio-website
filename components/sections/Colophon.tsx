@@ -66,9 +66,9 @@ export function Colophon({ home = true }: { home?: boolean }) {
             <ul>
               {navLinks.map((l) => (
                 <li key={l.id}>
-                  <a href={anchor(l.id)} className="colophon-link">
+                  <TransitionLink href={anchor(l.id)} className="colophon-link">
                     {l.label}
-                  </a>
+                  </TransitionLink>
                 </li>
               ))}
             </ul>
@@ -102,9 +102,9 @@ export function Colophon({ home = true }: { home?: boolean }) {
             <h2 className="colophon-head">Write</h2>
             <ul>
               <li>
-                <a href={anchor("contact")} className="colophon-link">
+                <TransitionLink href={anchor("contact")} className="colophon-link">
                   Send a message
-                </a>
+                </TransitionLink>
               </li>
               <li>
                 <a href={`mailto:${contact.personal.email}`} className="colophon-link">

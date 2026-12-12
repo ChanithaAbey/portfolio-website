@@ -46,51 +46,93 @@ export function setupHero(): () => void {
 }
 
 function setupDepth(hero: HTMLElement) {
+  // One loop writes `translate` on the depth layers. It is not a GSAP tween
+  // per layer, and it does not run while the page is scrolling: the dive
+  // already has the frame then.
   const layers = gsap.utils.toArray<HTMLElement>("[data-depth]", hero).map((el) => ({
+    el,
     d: parseFloat(el.dataset.depth || "0"),
-    x: gsap.quickTo(el, "x", { duration: 1.4, ease: "power3.out" }),
-    y: gsap.quickTo(el, "y", { duration: 1.4, ease: "power3.out" }),
+    x: 0,
+    y: 0,
+    written: "",
   }));
-  const to = (nx: number, ny: number) =>
-    layers.forEach((l) => {
-      l.x(-nx * l.d);
-      l.y(-ny * l.d * 0.6);
-    });
+  let nx = 0;
+  let ny = 0;
+  let frame = 0;
 
+  const paint = () => {
+    frame = 0;
+    if (hero.classList.contains("is-away") || hero.classList.contains("is-scrolling")) return;
+    let moving = false;
+    for (const l of layers) {
+      const tx = -nx * l.d;
+      const ty = -ny * l.d * 0.6;
+      l.x += (tx - l.x) * 0.14;
+      l.y += (ty - l.y) * 0.14;
+      if (Math.abs(tx - l.x) < 0.08) l.x = tx;
+      if (Math.abs(ty - l.y) < 0.08) l.y = ty;
+      if (l.x !== tx || l.y !== ty) moving = true;
+      const next = `${l.x.toFixed(1)}px ${l.y.toFixed(1)}px`;
+      if (next !== l.written) {
+        l.written = next;
+        l.el.style.translate = next;
+      }
+    }
+    if (moving) frame = requestAnimationFrame(paint);
+  };
+  const kick = () => {
+    if (!frame) frame = requestAnimationFrame(paint);
+  };
+
+  let scrollTimer = 0;
+  const onScroll = () => {
+    hero.classList.add("is-scrolling");
+    window.clearTimeout(scrollTimer);
+    scrollTimer = window.setTimeout(() => {
+      hero.classList.remove("is-scrolling");
+      kick();
+    }, 90);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+
+  let offInput = () => {};
   if (hasFinePointer()) {
-    let frame = 0;
-    let px = 0;
-    let py = 0;
     const onMove = (e: PointerEvent) => {
-      // Off screen the layers rest: no tweening, so no restyling, for every
-      // pointer move further down the page.
       if (hero.classList.contains("is-away")) return;
-      px = (e.clientX / window.innerWidth - 0.5) * 2;
-      py = (e.clientY / window.innerHeight - 0.5) * 2;
-      if (!frame)
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          to(px, py);
-        });
+      nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      kick();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
-    return () => {
-      window.removeEventListener("pointermove", onMove);
-      cancelAnimationFrame(frame);
+    offInput = () => window.removeEventListener("pointermove", onMove);
+  } else {
+    // Phones: tilt, where the browser allows it without a permission prompt.
+    const onTilt = (e: DeviceOrientationEvent) => {
+      if (hero.classList.contains("is-away") || e.gamma == null || e.beta == null) return;
+      nx = clamp(e.gamma / 25);
+      ny = clamp((e.beta - 45) / 25);
+      kick();
     };
+    window.addEventListener("deviceorientation", onTilt, { passive: true });
+    offInput = () => window.removeEventListener("deviceorientation", onTilt);
   }
 
-  // Phones: tilt, where the browser allows it without a permission prompt.
-  const onTilt = (e: DeviceOrientationEvent) => {
-    if (e.gamma == null || e.beta == null) return;
-    to(clamp(e.gamma / 25), clamp((e.beta - 45) / 25));
+  return () => {
+    offInput();
+    window.removeEventListener("scroll", onScroll);
+    window.clearTimeout(scrollTimer);
+    cancelAnimationFrame(frame);
+    hero.classList.remove("is-scrolling");
+    layers.forEach((l) => {
+      l.el.style.translate = "";
+    });
   };
-  window.addEventListener("deviceorientation", onTilt, { passive: true });
-  return () => window.removeEventListener("deviceorientation", onTilt);
 }
 
 /** How far down the veil's cloud art the clouds have thinned to paper (its mask fades from 58% to 90%). */
 const CLOUD_FOOT = 0.72;
+/** The clear paper kept between the clouds' foot and the About title, in px. */
+const CLOUD_GAP = 200;
 
 function setupDive(hero: HTMLElement, stage: HTMLElement) {
   const q = gsap.utils.selector(hero);
@@ -105,18 +147,21 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   // as laid out. Set through the `translate` property (hero.css), apart from
   // any transform About's own motion uses.
   const about = hero.nextElementSibling instanceof HTMLElement && hero.nextElementSibling.matches(".about") ? hero.nextElementSibling : null;
+  const held = about?.querySelector<HTMLElement>(".about-stage") ?? null;
   const title = about?.querySelector<HTMLElement>(".about-title") ?? null;
   const veilArt = q(".hero-veil .bank-art")[0] as HTMLElement | undefined;
   let lag = 0;
   const follow = () => {
-    if (!about || !title || !veilArt) return;
+    if (!held || !title || !veilArt) return;
     const v = veilArt.getBoundingClientRect();
     // Where the title would be without the hold, and where the clouds thin out.
+    // The shift is written on the stage itself, not as a custom property on
+    // the section: an inherited property restyles everything inside About.
     const natural = title.getBoundingClientRect().top - lag;
-    const next = Math.max(0, Math.round(v.top + v.height * CLOUD_FOOT - natural));
+    const next = Math.max(0, Math.round(v.top + v.height * CLOUD_FOOT + CLOUD_GAP - natural));
     if (next === lag) return;
     lag = next;
-    about.style.setProperty("--dive-lag", `${lag}px`);
+    held.style.translate = next ? `0 ${next}px` : "";
   };
 
   const tl = gsap.timeline({
@@ -137,12 +182,13 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   tl.to(q(".hero-cue"), { opacity: 0, duration: 0.04 }, 0);
   tl.to(q(".hero-line, .hero-ctas"), { opacity: 0, y: -28, duration: 0.12, stagger: 0.02 }, 0);
 
-  // First, the camera walks forward past the portico: the columns slide out and
-  // up into the corners, growing a little, gone before the letters part.
-  tl.to(q(".hero-col-l"), { xPercent: -115, yPercent: -5, scale: 1.12, transformOrigin: "0% 0%", duration: 0.26, ease: "power1.in" }, 0);
-  tl.to(q(".hero-col-r"), { xPercent: 115, yPercent: -5, scale: 1.12, transformOrigin: "100% 0%", duration: 0.26, ease: "power1.in" }, 0);
+  // The camera walks forward past the portico: the columns slide out and up
+  // into the corners. The letters start as the columns are leaving the frame,
+  // not after they have already gone.
+  tl.to(q(".hero-col-l"), { xPercent: -115, yPercent: -5, scale: 1.12, transformOrigin: "0% 0%", duration: 0.24, ease: "power1.in" }, 0);
+  tl.to(q(".hero-col-r"), { xPercent: 115, yPercent: -5, scale: 1.12, transformOrigin: "100% 0%", duration: 0.24, ease: "power1.in" }, 0);
 
-  // Then the letters part from the middle, rise and fade into the sky.
+  // The letters part from the middle, rise and fade into the sky.
   if (name && letters.length) {
     tl.to(
       letters,
@@ -158,7 +204,7 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
         duration: 0.3,
         stagger: { each: 0.006, from: "center" },
       },
-      0.26,
+      0.08,
     );
   }
 

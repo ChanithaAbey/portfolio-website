@@ -248,10 +248,10 @@ function stageAt(kind: Stage["kind"], frac: number, corner?: number) {
 }
 
 /**
- * Where the last corridor opens into daylight. The low horn plays here.
- * The Minotaur used to stand at this end; he is gone, and the light is the exit.
+ * Where the doors have just finished opening: the start of the first corridor.
+ * The low horn plays here, once, as you step inside.
  */
-export const EXIT_AT = stageAt("light", 0.25);
+export const DOORS_OPEN = stageAt("enter", 0);
 
 /** Progress at which project k is fully in view. */
 export const holdProgress = (k: number) => stageAt("hold", 0.4, k);

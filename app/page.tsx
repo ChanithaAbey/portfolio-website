@@ -8,9 +8,12 @@ import { Wings } from "@/components/sections/Wings";
 import { Colophon } from "@/components/sections/Colophon";
 import { MotionLoader } from "@/components/effects/MotionLoader";
 
+import { Loader } from "@/components/effects/Loader";
+
 export default function Home() {
   return (
     <>
+      <Loader />
       <main id="main" className="home">
         <Hero />
         <Origin />

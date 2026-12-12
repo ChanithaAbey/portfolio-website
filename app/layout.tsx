@@ -8,16 +8,17 @@ import "./site.css";
 import "./sections.css";
 import "./poster.css";
 import "./hero.css";
+import "./portico.css";
 import { fontVars } from "@/lib/fonts";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import { themeScript } from "@/lib/theme";
+import { porticoScript } from "@/components/effects/LoaderGate";
 import { baseMetadata, personJsonLd } from "@/lib/seo";
 import { SoundProvider } from "@/components/sound/SoundProvider";
 import { TransitionProvider } from "@/components/transitions/TransitionProvider";
 import { Nav } from "@/components/nav/Nav";
 import { Chrome } from "@/components/effects/Chrome";
 import { SkipLink } from "@/components/ui/SkipLink";
-import { Loader } from "@/components/effects/Loader";
 
 export const metadata: Metadata = baseMetadata;
 
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" data-theme="day" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: porticoScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
@@ -47,7 +49,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </div>
         <SoundProvider>
           <TransitionProvider>
-            <Loader />
             <SkipLink />
             <Nav />
             {children}

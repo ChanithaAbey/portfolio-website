@@ -12,10 +12,32 @@ export const useTransition = () => useContext(TransitionContext);
 const CELL = 24;
 const HALF = 450; // cover + reveal ≈ 900 ms total
 
+function sectionFromHash(hash: string): HTMLElement | null {
+  if (!hash || hash === "#") return document.getElementById("top");
+  if (hash === "#top") return document.getElementById("top");
+  return document.getElementById(decodeURIComponent(hash.slice(1)));
+}
+
+async function jumpTo(target: HTMLElement) {
+  try {
+    const { getLenis } = await import("@/components/effects/MotionRoot");
+    const lenis = getLenis();
+    if (lenis) {
+      lenis.scrollTo(target, { immediate: true, userData: { jump: true } });
+      return;
+    }
+  } catch {
+    /* motion layer not loaded yet */
+  }
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
+  const y = target.getBoundingClientRect().top + window.scrollY - pad;
+  window.scrollTo(0, Math.max(0, y));
+}
+
 /**
  * Cobalt pixel wipe: a grid of 24 px squares fills in a staggered diagonal, the
- * route changes underneath, then the squares clear on the new page. Drawn on one
- * canvas so it stays cheap. Reduced motion gets a 200 ms crossfade instead.
+ * route (or in-page section) changes underneath, then the squares clear. Drawn
+ * on one canvas so it stays cheap. Reduced motion gets a 200 ms crossfade instead.
  */
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -75,11 +97,8 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
     [draw],
   );
 
-  const navigate = useCallback(
-    async (href: string) => {
-      if (busy.current) return;
-      busy.current = true;
-      const reduced = prefersReducedMotion();
+  const cover = useCallback(
+    async (reduced: boolean) => {
       play("transition");
       if (reduced) {
         const f = fadeRef.current;
@@ -91,16 +110,60 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       } else {
         await run(false);
       }
-      pending.current = async () => {
-        if (reduced) {
-          const f = fadeRef.current;
-          if (f) {
-            f.style.opacity = "0";
-            setTimeout(() => (f.style.display = "none"), 100);
-          }
-        } else {
-          await run(true);
+    },
+    [play, run],
+  );
+
+  const reveal = useCallback(
+    async (reduced: boolean) => {
+      if (reduced) {
+        const f = fadeRef.current;
+        if (f) {
+          f.style.opacity = "0";
+          setTimeout(() => (f.style.display = "none"), 100);
         }
+      } else {
+        await run(true);
+      }
+    },
+    [run],
+  );
+
+  const navigate = useCallback(
+    async (href: string) => {
+      if (busy.current) return;
+      const url = new URL(href, location.href);
+      const samePage = url.pathname === location.pathname;
+      const hashNav = samePage && (url.hash.length > 0 || href === "#top" || href.endsWith("#top"));
+
+      // Same-page section jump: wipe, move under cover, wipe clear. Pathname
+      // does not change, so this cannot wait on the route effect used below.
+      if (hashNav) {
+        const target = sectionFromHash(url.hash || "#top");
+        if (!target) return;
+        if (url.hash && url.hash === location.hash && Math.abs(target.getBoundingClientRect().top - 80) < 8) {
+          return;
+        }
+        busy.current = true;
+        const reduced = prefersReducedMotion();
+        try {
+          await cover(reduced);
+          history.pushState(null, "", url.hash || "#top");
+          await jumpTo(target);
+          if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+          target.focus({ preventScroll: true });
+          await reveal(reduced);
+        } finally {
+          busy.current = false;
+        }
+        return;
+      }
+
+      busy.current = true;
+      const reduced = prefersReducedMotion();
+      await cover(reduced);
+      pending.current = async () => {
+        await reveal(reduced);
         busy.current = false;
       };
       router.push(href);
@@ -113,7 +176,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         }
       }, 2500);
     },
-    [play, router, run],
+    [cover, reveal, router],
   );
 
   // When the new route has rendered, clear the overlay.

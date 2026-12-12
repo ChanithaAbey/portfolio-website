@@ -4,8 +4,9 @@
  *   - Apollo arrives in the labyrinth's daylight: as the section comes up he
  *     rises a little and fades in, and his sun grows out of the glare;
  *   - the sun turns with the scroll for as long as the section is on screen;
- *   - in the pinned scene, the old role lifts away under a mask while the
- *     next wipes in from below, and the progress line fills notch by notch.
+ *   - in the pinned scene, the old role rises and fades out, and only then
+ *     does the next fade up into its place, so the two never overlap. The
+ *     progress line fills notch by notch.
  *
  * Phones and reduced motion get the plain list; there only the arrival and
  * the turning sun run (and under reduced motion nothing runs at all).
@@ -15,6 +16,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /** Each hand-over takes this share of a step; the rest is a hold. */
 const SWAP = 0.5;
+/** Of that hand-over: the old role leaves, a short gap, then the new one arrives. */
+const LEAVE = 0.22;
+const GAP = 0.05;
+const ARRIVE = 0.22;
 
 export function setupVoyage(): () => void {
   const scene = document.querySelector<HTMLElement>(".voyage");
@@ -61,26 +66,21 @@ export function setupVoyage(): () => void {
   const text = (i: number) => steps[i].querySelector<HTMLElement>(".voy-text");
 
   steps.forEach((_, i) => {
-    if (i) gsap.set(text(i), { clipPath: "inset(100% 0% 0% 0%)", y: 60 });
+    gsap.set(text(i), { clipPath: "none", autoAlpha: i === 0 ? 1 : 0, y: i === 0 ? 0 : 22 });
   });
 
   const tl = gsap.timeline({ defaults: { ease: "none" } });
   for (let i = 0; i < n - 1; i++) {
     const at = i + (1 - SWAP);
-    tl.to(text(i), { clipPath: "inset(0% 0% 100% 0%)", y: -60, duration: SWAP * 0.8, ease: "power1.in" }, at);
-    tl.fromTo(
-      text(i + 1),
-      { clipPath: "inset(100% 0% 0% 0%)", y: 60 },
-      { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: SWAP * 0.8, ease: "power2.out" },
-      at + SWAP * 0.2,
-    );
+    tl.to(text(i), { autoAlpha: 0, y: -22, duration: LEAVE, ease: "power2.in" }, at);
+    tl.fromTo(text(i + 1), { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: ARRIVE, ease: "power2.out" }, at + LEAVE + GAP);
   }
   tl.to({}, { duration: 1 - SWAP }); // hold on the last role
   if (fill) tl.fromTo(fill, { scaleY: 0 }, { scaleY: 1, duration: n - 1 }, 0);
 
   let current = -1;
   const mark = (p: number) => {
-    const i = Math.min(n - 1, Math.max(0, Math.floor(p * tl.duration() + SWAP * 0.5)));
+    const i = Math.min(n - 1, Math.max(0, Math.floor(p * tl.duration() + SWAP - LEAVE - GAP)));
     if (i === current) return;
     current = i;
     steps.forEach((s, k) => s.classList.toggle("is-active", k === i));

@@ -132,6 +132,8 @@ export function LabyrinthStage() {
     let running = false;
     let shown = -1;
     let then = 0;
+    let inView = false;
+    let nearby = false;
     const last = { current: -2 };
     const check = () => {
       const isPinned = getComputedStyle(stage).position === "sticky";
@@ -159,7 +161,10 @@ export function LabyrinthStage() {
         paint(section, frameAt(p), last);
         kick.current?.();
       }
-      raf = requestAnimationFrame(tick);
+      if (p !== goal) raf = requestAnimationFrame(tick);
+    };
+    const wake = () => {
+      if (running && !raf) raf = requestAnimationFrame(tick);
     };
     const start = () => {
       if (running || !check()) return;
@@ -177,27 +182,42 @@ export function LabyrinthStage() {
     };
 
     // Run the frame loop only while the section is on screen.
-    const onScreen = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { rootMargin: "20% 0px" });
-    onScreen.observe(section);
-    // Near: within one screen (mount the canvas, load the door grain). Far: beyond two and a half (drop the canvas).
-    const nearIo = new IntersectionObserver(
+    const onScreen = new IntersectionObserver(
       ([e]) => {
-        if (!e.isIntersecting) return;
-        section.setAttribute("data-near", "");
-        if (!check()) return;
-        if (glOk === null) glOk = webgl();
-        if (glOk) setNear(true);
-        else {
-          // No WebGL: hand the section to the 2D layout and let the page re-measure.
-          document.documentElement.setAttribute("data-lab", "2d");
-          window.dispatchEvent(new Event("resize"));
-        }
+        inView = e.isIntersecting;
+        if (inView) start();
+        else stop();
       },
-      { rootMargin: "100% 0px" },
+      { rootMargin: "20% 0px" },
     );
-    const farIo = new IntersectionObserver(([e]) => !e.isIntersecting && setNear(false), { rootMargin: "250% 0px" });
+    onScreen.observe(section);
+    // Compile ahead of arrival, keeping the opening and distant sections free of WebGL work.
+    const mount = () => {
+      if (!check()) return;
+      if (document.documentElement.dataset.lab === "2d") return;
+      section.setAttribute("data-near", "");
+      if (glOk === null) glOk = webgl();
+      if (glOk) setNear(true);
+      else {
+        document.documentElement.setAttribute("data-lab", "2d");
+        window.dispatchEvent(new Event("resize"));
+      }
+    };
+    const nearIo = new IntersectionObserver(([e]) => {
+      nearby = e.isIntersecting;
+      if (nearby) mount();
+    }, { rootMargin: "125% 0px" });
+    const farIo = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) return;
+        setNear(false);
+        section.removeAttribute("data-near");
+      },
+      { rootMargin: "250% 0px" },
+    );
     nearIo.observe(section);
     farIo.observe(section);
+    window.addEventListener("scroll", wake, { passive: true });
 
     // Re-check the mode if the viewport or the motion preference changes.
     const onResize = () => {
@@ -205,7 +225,11 @@ export function LabyrinthStage() {
       if (!check()) {
         stop();
         section.removeAttribute("data-3d");
-      } else if (!running) start();
+      } else {
+        if (nearby) mount();
+        if (inView && !running) start();
+        else wake();
+      }
     };
     window.addEventListener("resize", onResize);
 
@@ -233,6 +257,7 @@ export function LabyrinthStage() {
     section.addEventListener("focusin", onFocus);
 
     return () => {
+      window.removeEventListener("scroll", wake);
       stop();
       onScreen.disconnect();
       nearIo.disconnect();

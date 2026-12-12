@@ -121,20 +121,20 @@ export const feats: Feat[] = [
 
 /**
  * The prints beside each step of the home page scene, by step. They do not
- * follow the achievement on screen: the strongest photos come first and the
- * quieter ones last (Chanitha's call after step 6). No step shows more than
- * two photos of the same event (BRIEF-v2 section 7). A tall photo goes second,
- * in the right-hand or front slot, so it never hides another print's caption.
+ * follow the achievement on screen. The order is the one in IMAGE-MAP.md.
+ * No step shows more than
+ * two photos of the same event (BRIEF-v2 section 7). A tall photo sits in the
+ * right-hand slot, so its caption stays clear of the print in front.
  * Ids from content/photos.ts.
  */
 export const featPhotos: string[][] = [
-  ["cursor-team", "ieeextreme-award", "seamo-stage-2020"],
-  ["iit-excellence-2026-stage", "cursor-medal", "cursor-judges"],
-  ["ieeextreme-ranking", "seamo-medal", "iit-excellence-2026"],
-  ["ieeextreme-team", "iit-excellence-trophies"],
-  ["cursor-pitch", "seamo-merit-certificate"],
-  ["optilearn-translate", "optilearn-connect"],
-  ["edexcel-ceremony", "ieeextreme-certificate"],
-  ["seamo-certificates", "iit-excellence-2026-certificates"],
-  ["cursor-hall", "portrait-suit"],
+  ["seamo-stage-2020", "ieeextreme-award", "cursor-team"],
+  ["iit-excellence-2026-stage", "cursor-medal", "seamo-certificates"],
+  ["edexcel-ceremony", "ieee-speech", "iit-excellence-2026"],
+  ["cursor-pitch", "seamo-medal", "iit-excellence-trophies"],
+  ["cursor-judges", "techtrek-workshop", "infotel-stand"],
+  ["vertex-group", "micromaze-bots", "micromaze-group"],
+  ["sunday-times", "iit-excellence-2026-certificates", "iit-excellence-2026-team"],
+  ["ras-team", "hacksphere-team"],
+  ["workshop", "cursor-hall"],
 ];

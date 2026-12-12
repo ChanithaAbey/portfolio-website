@@ -5,9 +5,9 @@ import type { ComponentProps, MouseEvent } from "react";
 import { useTransition } from "./TransitionProvider";
 
 /**
- * Internal link that plays the pixel wipe. Use it for navigation to and from
- * /work/[slug] and /cv. Modified clicks (new tab etc.) behave normally, and
- * back/forward never go through here, so history and scroll restore natively.
+ * Internal link that plays the pixel wipe. Used for page changes and for
+ * in-page section jumps on the home story. Modified clicks (new tab etc.)
+ * behave normally, and back/forward never go through here.
  */
 export function TransitionLink({ href, onClick, ...rest }: ComponentProps<typeof Link> & { href: string }) {
   const t = useTransition();
@@ -15,7 +15,6 @@ export function TransitionLink({ href, onClick, ...rest }: ComponentProps<typeof
     onClick?.(e);
     if (e.defaultPrevented || !t) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (href.startsWith("#")) return;
     e.preventDefault();
     t.navigate(href);
   };

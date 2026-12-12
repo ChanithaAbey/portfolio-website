@@ -47,7 +47,7 @@ export function AthenaStage() {
   useEffect(() => {
     const fine = window.matchMedia("(min-width: 900px) and (hover: hover) and (pointer: fine)");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const check = () => setAllowed(fine.matches && !calm.matches && webgl());
+    const check = () => setAllowed(fine.matches && !calm.matches);
     check();
     fine.addEventListener("change", check);
     calm.addEventListener("change", check);
@@ -66,7 +66,12 @@ export function AthenaStage() {
     const el = box.current;
     const scene = el.closest("section") ?? el;
     // Near: within one screen. Far: more than two and a half screens away.
-    const nearIo = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 0px" });
+    let supported: boolean | undefined;
+    const nearIo = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      supported ??= webgl();
+      if (supported) setNear(true);
+    }, { rootMargin: "100% 0px" });
     const farIo = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) {
@@ -79,22 +84,25 @@ export function AthenaStage() {
     nearIo.observe(el);
     farIo.observe(el);
 
+    let inView = false;
     const onScroll = () => {
+      if (!inView) return;
       const r = scene.getBoundingClientRect();
       const p = (window.innerHeight - r.top) / (r.height + window.innerHeight);
       drive.current.progress = Math.min(1, Math.max(0, p));
       kick.current?.();
     };
     // A pointer move only wakes the scene while it is on screen.
-    let inView = false;
-    const viewIo = new IntersectionObserver(([e]) => (inView = e.isIntersecting));
+    const viewIo = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
+      if (inView) onScroll();
+    });
     viewIo.observe(el);
     const onMove = (e: PointerEvent) => {
       drive.current.px = (e.clientX / window.innerWidth) * 2 - 1;
       drive.current.py = (e.clientY / window.innerHeight) * 2 - 1;
       if (inView) kick.current?.();
     };
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {

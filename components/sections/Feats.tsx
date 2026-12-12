@@ -26,6 +26,15 @@ function printScale(aspect: number) {
   return aspect < 0.65 ? 0.64 : aspect < 0.9 ? 0.74 : 1;
 }
 
+/**
+ * Display width of the photograph. The front print of a cluster sits low,
+ * so a tall one there is pulled in further to stay inside the stage.
+ */
+function placedWidth(slotW: number, aspect: number, front: boolean) {
+  const tight = front && aspect < 0.85 ? 0.8 : 1;
+  return Math.round(slotW * printScale(aspect) * tight);
+}
+
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 
 /**
@@ -45,14 +54,33 @@ const SLOTS: { x: number; y: number; w: number; tilt: number }[][] = [
     { x: 50, y: 10, w: 250, tilt: 3.5 },
     { x: 6, y: 54, w: 270, tilt: -1.5 },
   ],
+  // Four prints: two across the top, a wide one along the bottom, the tall one in front on the right.
+  [
+    { x: 0, y: 0, w: 250, tilt: -3.5 },
+    { x: 0, y: 58, w: 300, tilt: 1.5 },
+    { x: 50, y: 0, w: 200, tilt: 3 },
+    { x: 54, y: 48, w: 176, tilt: -2 },
+  ],
 ];
+
+/**
+ * Step 9: two landscapes stacked with a clear gap, same polaroid language as the
+ * other steps but without the diagonal overlap of the default two-print slots.
+ */
+const TIGHT: Record<number, { x: number; y: number; w: number; tilt: number }[]> = {
+  8: [
+    { x: 16, y: 4, w: 340, tilt: -2.5 },
+    { x: 20, y: 50, w: 320, tilt: 2 },
+  ],
+};
 
 /**
  * Achievements: Nike (BRIEF-v2 section 7) on a blue ground (BRIEF-v2.1 section 3).
  *
  * With JS and motion on a desktop, a pinned scene: about one screen of scroll
- * per achievement. The text of the next one wipes in from below as the old one
- * lifts away, the prints (strongest first, not tied to the text: featPhotos)
+ * per achievement. The text of the current one fades away before the next
+ * fades in, so the two never overlap. The prints (strongest first, not tied
+ * to the text: featPhotos)
  * slide and settle with depth, and a nine-notch line at
  * the far left shows the place. The Winged Victory stands behind the split, cut
  * off by the frame, her wings moving a little with the scroll. A faint Roman
@@ -97,8 +125,8 @@ export function Feats() {
 
           <ol className="feats-list">
             {feats.map((f, i) => {
-              const photos = getPhotos(featPhotos[i] ?? []).slice(0, 3);
-              const slots = SLOTS[photos.length];
+              const photos = getPhotos(featPhotos[i] ?? []).slice(0, 4);
+              const slots = TIGHT[i] ?? SLOTS[photos.length];
               return (
                 <li key={f.id} className="feat" data-feat={i}>
                   <div className="feat-text">
@@ -124,16 +152,19 @@ export function Feats() {
                     ) : null}
                   </div>
                   <div className="feat-photos">
-                    {photos.map((p, k) => (
-                      <div
-                        key={p.id}
-                        className="feat-print"
-                        data-depth={k}
-                        style={{ "--x": `${slots[k].x}%`, "--y": `${slots[k].y}%`, "--z": k } as CSSProperties}
-                      >
-                        <Print photo={p} width={Math.round(slots[k].w * printScale(p.width / p.height))} tilt={slots[k].tilt} />
-                      </div>
-                    ))}
+                    {photos.map((p, k) => {
+                      const imgW = placedWidth(slots[k].w, p.width / p.height, photos.length >= 3 && k === photos.length - 1);
+                      return (
+                        <div
+                          key={p.id}
+                          className="feat-print"
+                          data-depth={k}
+                          style={{ "--x": `${slots[k].x}%`, "--y": `${slots[k].y}%`, "--z": k, "--print-w": `${imgW + 16}px` } as CSSProperties}
+                        >
+                          <Print photo={p} width={imgW} tilt={slots[k].tilt} />
+                        </div>
+                      );
+                    })}
                   </div>
                 </li>
               );

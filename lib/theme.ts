@@ -9,12 +9,21 @@ export const SOUND_ASKED_KEY = "sound-asked"; // "1" once the prompt is answered
  */
 export const LOADED_KEY = "loaded"; // sessionStorage: the loader has shown this session
 
-/**
- * Loader (BRIEF 4.1): first visit to the home page only, never under reduced
- * motion, at most 1.2 s. The overlay itself is pure CSS and wipes away on its
- * own; this script only sets the flag and scrambles the counter 000 to 100.
- */
-const loaderScript = `try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("${LOADED_KEY}")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){sessionStorage.setItem("${LOADED_KEY}","1");d.setAttribute("data-loading","");d.setAttribute("data-intro","");var C="0123456789/#",t0=performance.now();var last=-99;var f=function(n){var el=document.querySelector(".loader-count");if(el&&(n-last>=50||n-t0>=900)){last=n;var p=Math.min(1,(n-t0)/900),v=Math.round(p*100),s=("00"+v).slice(-3),o="";for(var i=0;i<3;i++)o+=p<1&&Math.random()<0.35?C[(Math.random()*C.length)|0]:s[i];el.textContent=o}if(n-t0<950)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(function(){d.removeAttribute("data-loading")},1200)}else{sessionStorage.setItem("${LOADED_KEY}","1")}}catch(e){}`;
+/** Opt in before first paint. A partial HTML response must still release the page. */
+const loaderScript = `try {
+  if (location.pathname === "/" && !location.hash && !sessionStorage.getItem("${LOADED_KEY}") &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    sessionStorage.setItem("${LOADED_KEY}", "1");
+    document.documentElement.dataset.loading = "in";
+    setTimeout(function () {
+      if (!document.documentElement.hasAttribute("data-loading")) return;
+      var plate = document.querySelector("dialog.loader[open]");
+      if (plate) plate.close();
+      document.documentElement.removeAttribute("data-loading");
+      dispatchEvent(new Event("loader:done"));
+    }, 4200);
+  }
+} catch {}`;
 
 /**
  * Labyrinth (BRIEF-v2 section 8): devices that should get the 2D version are

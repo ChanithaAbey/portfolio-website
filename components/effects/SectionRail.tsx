@@ -114,17 +114,23 @@ export function SectionRail() {
       setTicks([...els].slice(1).map((el) => Math.round(Math.min(1, (el.getBoundingClientRect().top + window.scrollY) / max) * (view - h))));
       paint();
     };
+    // The thumb follows every frame. The hit test (what is under the rail)
+    // only runs when the page has moved a short way, so a scroll does not
+    // restyle the document on every pixel.
+    let lastBucket = -1;
     const paint = () => {
       raf = 0;
       const { doc, view, h } = geo.current;
       const max = Math.max(doc - view, 1);
       const p = Math.min(1, Math.max(0, window.scrollY / max));
       if (thumb.current) thumb.current.style.transform = `translate3d(0, ${Math.round(p * (view - h))}px, 0)`;
+      const bucket = Math.round(window.scrollY / 64);
+      if (bucket === lastBucket) return;
+      lastBucket = bucket;
       setRailTone(toneAt(window.innerWidth - 6, view / 2, rail.current));
-      // The hero's line waits for the first scroll: the opening screen stays clear.
       const at = sectionAt(window.innerWidth / 2, view / 2, rail.current);
       const key = at === "top" && window.scrollY < 8 ? null : at;
-      // With no line to show, the last one stays in place and fades out (data-off), rather than vanishing.
+      // With no line to show, the last one stays in place and fades out, rather than vanishing.
       setCaption((c) => {
         if (key && patrons[key]) return c?.key === key && c.on ? c : { key, text: patrons[key], on: true };
         return c && c.on ? { ...c, on: false } : c;
@@ -141,14 +147,18 @@ export function SectionRail() {
     ro.observe(document.body);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
-    window.addEventListener("themechange", onScroll);
+    const onTheme = () => {
+      lastBucket = -1;
+      onScroll();
+    };
+    window.addEventListener("themechange", onTheme);
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
       root.removeAttribute("data-rail");
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", measure);
-      window.removeEventListener("themechange", onScroll);
+      window.removeEventListener("themechange", onTheme);
     };
   }, [enabled]);
 

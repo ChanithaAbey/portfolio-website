@@ -2,7 +2,8 @@
  * Achievements: Nike (BRIEF-v2 section 7). One timeline scrubbed across the
  * pinned scene (the CSS makes .feats-stage sticky inside a pin of one screen per
  * step). Between steps:
- *   - the old text lifts away under a mask while the new one wipes in from below;
+ *   - the old text rises and fades out, and only then does the next fade up
+ *     into its place, so the two never sit on top of each other;
  *   - the old prints rise out, the new ones slide up, turn and settle, the back
  *     print travelling less than the front one;
  *   - the Roman numeral and the ground's tint change.
@@ -20,6 +21,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /** Each hand-over takes this share of a step; the rest is a hold. */
 const SWAP = 0.5;
+/** Of that hand-over: the old text leaves, a short gap, then the new one arrives. */
+const LEAVE = 0.22;
+const GAP = 0.05;
+const ARRIVE = 0.22;
 
 export function setupFeats(): () => void {
   const scene = document.querySelector<HTMLElement>(".feats");
@@ -53,10 +58,11 @@ export function setupFeats(): () => void {
   const text = (i: number) => steps[i].querySelector<HTMLElement>(".feat-text");
   const prints = (i: number) => gsap.utils.toArray<HTMLElement>(".feat-print", steps[i]);
 
-  // Start state: only the first step shows (the CSS already hides the rest before this runs).
+  // Start state: only the first step's text shows. The CSS clip is cleared here,
+  // so a later fade is not still masked.
   steps.forEach((_, i) => {
+    gsap.set(text(i), { clipPath: "none", autoAlpha: i === 0 ? 1 : 0, y: i === 0 ? 0 : 22 });
     if (i === 0) return;
-    gsap.set(text(i), { clipPath: "inset(100% 0% 0% 0%)", y: 70 });
     prints(i).forEach((p, k) => gsap.set(p, { opacity: 0, y: 240 + k * 90, rotation: k % 2 ? 9 : -9 }));
   });
 
@@ -65,8 +71,8 @@ export function setupFeats(): () => void {
     const at = i + (1 - SWAP);
     const out = text(i);
     const inn = text(i + 1);
-    tl.to(out, { clipPath: "inset(0% 0% 100% 0%)", y: -70, duration: SWAP * 0.8, ease: "power1.in" }, at);
-    tl.fromTo(inn, { clipPath: "inset(100% 0% 0% 0%)", y: 70 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: SWAP * 0.8, ease: "power2.out" }, at + SWAP * 0.2);
+    tl.to(out, { autoAlpha: 0, y: -22, duration: LEAVE, ease: "power2.in" }, at);
+    tl.fromTo(inn, { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: ARRIVE, ease: "power2.out" }, at + LEAVE + GAP);
     prints(i).forEach((p, k) => {
       // Depth: the back print (k = 0) travels least.
       tl.to(p, { y: -(160 + k * 90), opacity: 0, rotation: k % 2 ? -6 : 6, duration: SWAP * 0.7, ease: "power1.in" }, at + k * 0.03);
@@ -92,8 +98,8 @@ export function setupFeats(): () => void {
 
   let current = -1;
   const mark = (p: number) => {
-    // Step i is fully in at time i and hands over from i + (1 - SWAP); it counts as current from halfway through its arrival.
-    const i = Math.min(n - 1, Math.max(0, Math.floor(p * tl.duration() + SWAP * 0.5)));
+    // Step i is fully in at time i. It counts as current once the next text has started to arrive.
+    const i = Math.min(n - 1, Math.max(0, Math.floor(p * tl.duration() + SWAP - LEAVE - GAP)));
     if (i === current) return;
     current = i;
     steps.forEach((s, k) => s.classList.toggle("is-active", k === i));

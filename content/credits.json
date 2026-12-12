@@ -345,12 +345,12 @@
       "key": "lyre-bed",
       "source": "original",
       "id": "lyre-bed",
-      "title": "Lyre bed",
-      "artist": "Written for chanitha.com",
-      "date": "2026",
-      "url": "",
-      "credit": "Slow lyre and strings, played only while sound is on",
-      "licence": "CC0. Original composition, dedicated to the public domain"
+      "title": "Seikilos epitaph",
+      "artist": "Seikilos, set for lyre",
+      "date": "1st century AD",
+      "url": "https://commons.wikimedia.org/wiki/File:Seikilos.mid",
+      "credit": "The oldest complete song, from a tombstone at Tralleis. Played only while sound is on",
+      "licence": "Public domain. This setting is CC0"
     }
   ]
 }

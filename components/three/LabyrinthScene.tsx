@@ -801,7 +801,8 @@ function Ready({ onReady }: { onReady?: () => void }) {
 /**
  * The 3D labyrinth (BRIEF-v2 section 8). Renders on demand: the stage asks
  * for a frame when the scroll moves, so an idle page draws nothing. Phones
- * get a lighter scene: a lower pixel ratio, no antialiasing and no niche art.
+ * get a lighter scene: a lower pixel ratio and no antialiasing. The niche
+ * statues stay, so the walk still meets them.
  */
 export default function LabyrinthScene({
   drive,
@@ -833,7 +834,7 @@ export default function LabyrinthScene({
       className={className}
       frameloop="demand"
       resize={{ scroll: false, debounce: { scroll: 0, resize: 100 } }}
-      dpr={light ? [1, 1.5] : [1, 2]}
+      dpr={light ? [1, 1.25] : [1, 2]}
       gl={{ antialias: !light, alpha: false, preserveDrawingBuffer: false }}
       camera={{ fov: light ? 62 : 55, near: 0.1, far: 120, position: [0, EYE, FACADE_Z + 8] }}
       onCreated={(s) => {
@@ -849,7 +850,7 @@ export default function LabyrinthScene({
         <group name="interior">
           <Torches look={inside} />
           <WallTorches look={inside} />
-          {light ? null : <NicheSet look={inside} />}
+          <NicheSet look={inside} />
         </group>
         <Ready onReady={onReady} />
       </Suspense>
