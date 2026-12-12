@@ -201,18 +201,6 @@ export const experienceSteps: ExperienceStep[] = [
     ],
   },
   {
-    id: "education",
-    logos: ["westminster", "iit", "lyceum"],
-    title: "Education",
-    org: "University of Westminster, IIT, Lyceum International School",
-    dates: "2012 to 2029",
-    lines: [
-      { text: "BEng (Hons) Software Engineering, University of Westminster via IIT, Sep 2025 to May 2029 (expected): Dean's List, IIT Achiever's Award Scholarship." },
-      { text: "Foundation Certificate in Computing, IIT, Sep 2024 to Sep 2025: Distinction." },
-      { text: "Pearson Edexcel International GCSE, Lyceum International School, 2012 to 2024: 7 A*." },
-    ],
-  },
-  {
     id: "lyceum-6s",
     logos: ["lyceum"],
     title: "President of the 6S Committee",

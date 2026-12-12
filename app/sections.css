@@ -1077,28 +1077,6 @@
   .lab-other-pending {
     color: #a9acb6;
   }
-  /* Four prints for the other projects: a row under the grid here; in the
-     pinned scene they sit around it, or stay out on narrow screens. */
-  .lab-others-prints {
-    display: none;
-  }
-  @media (min-width: 700px) {
-    .lab-others-prints {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: clamp(16px, 2.4vw, 32px);
-      max-width: 1100px;
-      justify-items: center;
-      margin: clamp(28px, 4vw, 48px) auto 0;
-    }
-    .lab-others-prints .lab-shot:nth-child(odd) {
-      transform: rotate(-1.5deg);
-    }
-    .lab-others-prints .lab-shot:nth-child(even) {
-      transform: rotate(1.5deg);
-    }
-  }
-
   /* The way out (2D): light at the end of the corridor, settling into
      Experience's blue, so the two grounds meet without a seam. */
   .lab-daylight {
@@ -1519,71 +1497,10 @@
     html[data-js]:not([data-lab="2d"]) .lab[data-others] .lab-other a {
       pointer-events: auto;
     }
-    html[data-js]:not([data-lab="2d"]) .lab-others-prints {
-      display: none;
-    }
-    @media (min-width: 1240px) {
-      /* Four prints around the grid, tucked behind its edges. */
-      html[data-js]:not([data-lab="2d"]) .lab-others-prints {
-        display: block;
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot {
-        position: absolute;
-        max-width: calc((100vw - 1100px) / 2 + 60px);
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="0"] {
-        left: 2.5vw;
-        top: 12%;
-        transform: rotate(-4deg);
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="1"] {
-        right: 2.5vw;
-        top: 10%;
-        transform: rotate(3deg);
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="2"] {
-        left: 1.5vw;
-        bottom: 9%;
-        transform: rotate(3deg);
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-others-prints .lab-shot[data-slot="3"] {
-        right: 1.5vw;
-        bottom: 12%;
-        transform: rotate(-3deg);
-      }
-    }
-
-    /* The hand-over. The scene ends standing in the daylight for HAND_VH of
-       scroll (lib/labyrinth.ts) while the whole stage fades away. Experience
-       is drawn up under the scene's last screen and that hand-over, so where
-       its pin holds it (large screens) it is already in place, its top at the
-       top of the window, before the fade begins, and nothing moves while it
-       is revealed. The motion layer never lets the page rest half-faded
-       (handover-motion.ts). On smaller screens Experience is not pinned, so it
-       comes up into place during the fade. The section sits above Experience
-       while they overlap, and its own ground stops where the overlap begins
-       (globals.css). An anchor to Experience lands where the fade has ended. */
+    /* Clio's neutral ground comes up behind the labyrinth's daylight. */
     html[data-js]:not([data-lab="2d"]) .lab {
       z-index: 3;
     }
-    html[data-js]:not([data-lab="2d"]) .lab + .voyage {
-      margin-top: calc(-100svh - var(--lab-hand, 0px));
-      scroll-margin-top: calc(-80px - var(--lab-hand, 0px));
-    }
-    @media (min-width: 900px) and (min-height: 600px) {
-      html[data-js]:not([data-lab="2d"]) .lab + .voyage {
-        --lab-hand: 40svh; /* HAND_VH */
-        /* Then a dwell on the first role before the roles start to turn over:
-           visitors leave the maze scrolling fast and would skip it. Scroll is
-           not held here, so the sun keeps turning. */
-        --voy-dwell: 45svh;
-      }
-    }
-    /* The same by day and night: the daylight in the scene has already
-       settled into Experience's ground (paper, or obsidian) before it fades. */
     html[data-js]:not([data-lab="2d"]) .lab-stage {
       opacity: calc(1 - var(--lab-exit));
     }
@@ -1749,7 +1666,7 @@
     }
     html[data-js] .voy-pin {
       /* Plus the labyrinth's hand-over and the dwell after it, when Experience is held under it. */
-      height: calc((var(--steps) - 1) * 75svh + 100svh + var(--lab-hand, 0px) + var(--voy-dwell, 0px));
+      height: calc((var(--steps) - 1) * 75svh + 100svh + 45svh);
     }
     html[data-js] .voy-stage {
       position: sticky;
@@ -1863,6 +1780,14 @@
     padding-block: 0;
   }
 
+  .skills, .wings {
+    --panorama-height: clamp(240px, 40svh, 420px);
+    --panorama-rules: 20px;
+  }
+  /* Jump to the section beneath its panoramic divider. */
+  .skills { scroll-margin-top: calc(-1 * (var(--panorama-height) + var(--panorama-rules))); }
+  .wings { scroll-margin-top: calc(-1 * (var(--panorama-height) + var(--panorama-rules) + 7px)); }
+
   /* A band: a Piranesi view engraved full-bleed between two heavy rules
      (components/poster/Panorama.tsx). */
   .panorama {
@@ -1889,7 +1814,7 @@
   }
   .panorama-plate {
     position: relative;
-    height: clamp(240px, 40svh, 420px);
+    height: var(--panorama-height, clamp(240px, 40svh, 420px));
     overflow: hidden;
   }
   /* Wider than the screen, so it can pan sideways as it passes, but only as

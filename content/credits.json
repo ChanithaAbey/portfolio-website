@@ -1,6 +1,17 @@
 {
   "credits": [
     {
+      "key": "clio",
+      "source": "commons",
+      "id": "File:Clio Pio-Clementino Inv291.jpg",
+      "title": "Clio, Muse of History",
+      "artist": "Photograph by Marie-Lan Nguyen",
+      "date": "2nd century CE",
+      "url": "https://commons.wikimedia.org/wiki/File:Clio_Pio-Clementino_Inv291.jpg",
+      "credit": "Vatican Museums, Pio-Clementino Museum, Inv. 291",
+      "licence": "Public domain, released by the photographer"
+    },
+    {
       "key": "athena",
       "source": "commons",
       "id": "File:Louvre Athena, Marble Replica of Bronze by Cresilas, 430 BC (9811950735).jpg",

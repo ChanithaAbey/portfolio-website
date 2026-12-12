@@ -42,39 +42,40 @@ const LAG = 0.11;
  * property that changes on an element otherwise restyles everything inside
  * it, on every frame (that is what made the other projects lag).
  */
-function paint(root: HTMLElement, f: Frame, last: { current: number }) {
-  const q = <T extends HTMLElement>(sel: string) => root.querySelectorAll<T>(sel);
-  const one = (sel: string) => root.querySelector<HTMLElement>(sel);
-  const set = (el: HTMLElement | null | undefined, prop: string, value: string) => {
-    if (el && el.style.getPropertyValue(prop) !== value) el.style.setProperty(prop, value);
+function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement | null, grid: HTMLElement | null) {
+  const doors = root.querySelectorAll<HTMLElement>(".lab-door, .door-hint");
+  const projects = root.querySelectorAll<HTMLElement>(".lab-project");
+  const set = (el: HTMLElement | null, prop: string, value: number) => {
+    const cssValue = fmt(value);
+    if (el && el.style.getPropertyValue(prop) !== cssValue) el.style.setProperty(prop, cssValue);
   };
-  q(".lab-door, .door-hint").forEach((el) => set(el, "--lab-doors", fmt(f.doors)));
-  // The hand-over: the stage fades away to show Experience, already in place beneath it.
-  const stage = one(".lab-stage");
-  set(stage, "--lab-light", fmt(f.light));
-  set(stage, "--lab-exit", fmt(f.exit));
-  root.toggleAttribute("data-leaving", f.exit > 0);
-  root.toggleAttribute("data-out", f.exit >= 0.999);
-  // The other projects move as one panel, like a featured project.
-  const others = one(".lab-others");
-  set(others, "--lab-o", fmt(f.others.o));
-  set(others, "--lab-x", fmt(f.others.x));
-  set(others, "--lab-s", fmt(f.others.s));
-  // Where the grid is taller than the screen, it rolls up while it holds.
-  set(one(".lab-others-list"), "--lab-roll", fmt(clamp((f.others.t - OTHERS_IN[1]) / (OTHERS_OUT[0] - 0.04 - OTHERS_IN[1]))));
-  q(".lab-project").forEach((el, i) => {
-    const s = f.panels[i];
-    if (!s) return;
-    set(el, "--lab-o", fmt(s.o));
-    set(el, "--lab-x", fmt(s.x));
-    set(el, "--lab-s", fmt(s.s));
-  });
-  const on = f.current;
-  if (on !== last.current) {
-    last.current = on;
-    q(".lab-project").forEach((el, i) => el.toggleAttribute("data-on", i === on));
-  }
-  root.toggleAttribute("data-others", f.others.o > 0.5 && f.others.in > 0.5);
+
+  return function paint(frame: Frame, last: { current: number }) {
+    doors.forEach((door) => set(door, "--lab-doors", frame.doors));
+    set(stage, "--lab-light", frame.light);
+    set(stage, "--lab-exit", frame.exit);
+    root.toggleAttribute("data-leaving", frame.exit > 0);
+    root.toggleAttribute("data-out", frame.exit >= 0.999);
+
+    set(others, "--lab-o", frame.others.o);
+    set(others, "--lab-x", frame.others.x);
+    set(others, "--lab-s", frame.others.s);
+    // Where the grid is taller than the screen, it rolls up while it holds.
+    set(grid, "--lab-roll", clamp((frame.others.t - OTHERS_IN[1]) / (OTHERS_OUT[0] - 0.04 - OTHERS_IN[1])));
+
+    projects.forEach((project, i) => {
+      const panel = frame.panels[i];
+      if (!panel) return;
+      set(project, "--lab-o", panel.o);
+      set(project, "--lab-x", panel.x);
+      set(project, "--lab-s", panel.s);
+    });
+    if (frame.current !== last.current) {
+      last.current = frame.current;
+      projects.forEach((project, i) => project.toggleAttribute("data-on", i === frame.current));
+    }
+    root.toggleAttribute("data-others", frame.others.o > 0.5 && frame.others.in > 0.5);
+  };
 }
 
 /**
@@ -104,6 +105,8 @@ export function LabyrinthStage() {
     if (!stage || !section || !pin) return;
     const exitEl = section.querySelector<HTMLElement>(".lab-exit");
     const others = section.querySelector<HTMLElement>(".lab-others");
+    const grid = others?.querySelector<HTMLElement>(".lab-others-list") ?? null;
+    const paint = makePainter(section, stage, others, grid);
 
     const theme = () => {
       const l: LabLook = getTheme() === "night" ? "night" : "day";
@@ -120,9 +123,7 @@ export function LabyrinthStage() {
 
     // How far the other projects must roll on screens too short for the whole grid.
     const measure = () => {
-      if (!others) return;
-      const grid = others.querySelector<HTMLElement>(".lab-others-list");
-      if (!grid) return;
+      if (!others || !grid) return;
       // The grid's offsetParent is the pinned others layer, which fills the screen.
       const room = others.clientHeight - grid.offsetTop - 24;
       grid.style.setProperty("--others-shift", `${Math.max(0, Math.ceil(grid.offsetHeight - room))}px`);
@@ -146,6 +147,13 @@ export function LabyrinthStage() {
       return span > 0 ? clamp(-r.top / span) : 0;
     };
 
+    const syncFrame = (progress: number) => {
+      shown = progress;
+      drive.current.p = progress;
+      paint(frameAt(progress), last);
+      kick.current?.();
+    };
+
     const tick = (now: number) => {
       raf = 0;
       if (!running) return;
@@ -155,12 +163,7 @@ export function LabyrinthStage() {
       let p = drive.current.p;
       p += (goal - p) * (1 - Math.exp(-dt / LAG));
       if (Math.abs(goal - p) < 0.00005) p = goal;
-      if (p !== shown || last.current === -2) {
-        shown = p;
-        drive.current.p = p;
-        paint(section, frameAt(p), last);
-        kick.current?.();
-      }
+      if (p !== shown || last.current === -2) syncFrame(p);
       if (p !== goal) raf = requestAnimationFrame(tick);
     };
     const wake = () => {
@@ -219,6 +222,12 @@ export function LabyrinthStage() {
     farIo.observe(section);
     window.addEventListener("scroll", wake, { passive: true });
 
+    // A covered section jump must reveal the final frame immediately.
+    const onLand = () => {
+      if (check()) syncFrame(target());
+    };
+    window.addEventListener("site:land", onLand);
+
     // Re-check the mode if the viewport or the motion preference changes.
     const onResize = () => {
       measure();
@@ -250,14 +259,13 @@ export function LabyrinthStage() {
       const top = window.scrollY + r.top + (r.height - window.innerHeight) * p;
       window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
       // Show it at once rather than gliding there.
-      drive.current.p = p;
-      paint(section, frameAt(p), last);
-      kick.current?.();
+      syncFrame(p);
     };
     section.addEventListener("focusin", onFocus);
 
     return () => {
       window.removeEventListener("scroll", wake);
+      window.removeEventListener("site:land", onLand);
       stop();
       onScreen.disconnect();
       nearIo.disconnect();

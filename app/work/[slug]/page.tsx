@@ -99,7 +99,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
             <p className="t-body case-summary mt-8">{frontmatter.summary}</p>
           </header>
 
-          <CaseFigure image={project.cover} n={1} priority />
+          {project.slug !== "quantlib" && <CaseFigure image={project.cover} n={1} priority />}
 
           <div className="case-body">{content}</div>
 

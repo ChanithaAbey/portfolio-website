@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { navLinks, profile } from "@/content/profile";
@@ -44,36 +43,46 @@ function ViewSwitch({ pathname, className = "" }: { pathname: string; className?
   );
 }
 
-/**
- * The nav: one full-width bar in three parts. The wordmark in the left corner;
- * every section centred on the page, the one on screen marked by the sparkle
- * under its name (out of the flow, so nothing shifts); and in the right corner a
- * hairline plate holding the reading switch (Story, or the quick look at
- * the CV page) and the day/night and sound keys, then Download CV. Below
- * 1280 px the plate moves into the menu; below 1024 px the sections do too.
- */
 export function Nav() {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const { play } = useSound();
-  const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
-  const lastY = useRef(0);
+  const header = useRef<HTMLElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const menuBtn = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => {
+    const bar = header.current;
+    if (!bar) return;
+    let lastY = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
       const y = window.scrollY;
-      setScrolled(y > 24);
-      setHidden(y > 120 && y > lastY.current);
-      lastY.current = y;
+      if (Math.abs(y - lastY) < 6 && y > 120) return;
+      bar.classList.toggle("is-hidden", y > 120 && y > lastY);
+      lastY = y;
     };
-    onScroll();
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const onLand = (event: Event) => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      lastY = window.scrollY;
+      bar.classList.remove("is-hidden");
+      setActive((event as CustomEvent<string | null>).detail);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("site:land", onLand);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("site:land", onLand);
+    };
   }, []);
 
   // Current-section marker (the sparkle) on the home page.
@@ -119,7 +128,7 @@ export function Nav() {
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
-      btn?.focus();
+      btn?.focus({ preventScroll: true });
     };
   }, [open]);
 
@@ -131,14 +140,16 @@ export function Nav() {
   return (
     <>
       <header
-        className={`site-nav ${scrolled ? "is-scrolled" : ""} ${hidden && !open ? "is-hidden" : ""}`}
+        ref={header}
+        className="site-nav"
+        data-menu-open={open || undefined}
         data-testid="site-nav"
       >
         <div className="nav-bar">
-          <Link href="/" className="nav-mark tap">
+          <TransitionLink href={isHome ? "#top" : "/"} className="nav-mark tap">
             <Wordmark />
             <span className="sr-only">, home</span>
-          </Link>
+          </TransitionLink>
 
           <nav aria-label="Primary" className="nav-sections">
             <ul>
@@ -167,7 +178,7 @@ export function Nav() {
             <a
               href={profile.cv}
               download
-              className="btn btn-primary nav-cv"
+              className="nav-cv tap"
               onMouseEnter={() => play("hover", 6)}
               onClick={() => play("click")}
               data-testid="nav-cv"
@@ -210,7 +221,7 @@ export function Nav() {
             </button>
           </div>
           <nav aria-label="Mobile" className="wrap mt-8">
-            <ul className="flex flex-col gap-2">
+            <ul className="sheet-index">
               {navLinks.map((l) => (
                 <li key={l.id}>
                   <TransitionLink href={href(l.id)} className="sheet-link" onClick={() => setOpen(false)}>

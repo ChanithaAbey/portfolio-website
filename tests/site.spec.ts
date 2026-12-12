@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { audioCount, countAudio, quiet, slugs } from "./helpers";
 
 test.beforeEach(async ({ context }) => quiet(context));
@@ -8,7 +8,7 @@ test.describe("routes render", () => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
-    for (const id of ["about", "achievements", "projects", "experience", "skills", "contact"]) {
+    for (const id of ["about", "achievements", "projects", "education", "experience", "skills", "contact"]) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
   });
@@ -54,25 +54,57 @@ test.describe("routes render", () => {
   });
 });
 
-test("nav anchors scroll to their sections", async ({ page }) => {
+const landings = [
+  ["About", "about"],
+  ["Achievements", "achievements"],
+  ["Projects", "projects"],
+  ["Education", "education"],
+  ["Experience", "experience"],
+  ["Skills", "skills"],
+  ["Contact", "contact"],
+] as const;
+
+async function expectLanding(page: Page, id: string) {
+  await expect(page).toHaveURL(new RegExp(`#${id}$`));
+  await expect(page.locator(".transition-canvas")).toBeHidden();
+  await expect(page.locator(".transition-fade")).toBeHidden();
+  await expect(page.locator(`#${id}`)).toBeFocused();
+  await expect.poll(() => page.locator(`#${id}`).evaluate((section) => {
+    const start = section.querySelector(".skills-scene, .wings-body") ?? section;
+    const header = document.querySelector(".site-nav")?.getBoundingClientRect().bottom ?? 0;
+    return Math.abs(start.getBoundingClientRect().top - header);
+  })).toBeLessThanOrEqual(2);
+}
+
+test("every desktop nav link lands at the start of its scene", async ({ page }) => {
   test.setTimeout(60_000);
   await page.goto("/");
-  for (const [label, id] of [
-    ["About", "about"],
-    ["Achievements", "achievements"],
-    ["Experience", "experience"],
-    ["Contact", "contact"],
-    ["Projects", "projects"],
-  ] as const) {
-    // The nav hides while scrolling down; a short scroll up brings it back, as for a visitor.
-    await page.mouse.wheel(0, -120);
-    await expect(page.getByTestId("site-nav")).toBeInViewport();
-    await page.getByTestId("site-nav").getByRole("link", { name: label, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`#${id}$`));
-    await expect
-      .poll(async () => page.evaluate((i) => Math.round(document.getElementById(i)!.getBoundingClientRect().top), id), { timeout: 4000, message: `#${id} reaches the top` })
-      .toBeLessThan(120);
+  for (const [label, id] of landings) {
+    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: label, exact: true }).click();
+    await expectLanding(page, id);
+    if (id === "education" && await page.locator(".lab-stage").evaluate((stage) => getComputedStyle(stage).position === "sticky")) {
+      await expect(page.locator(".lab-stage")).toHaveCSS("opacity", "0");
+    }
   }
+});
+
+test("links from other routes and the compact menu land at the right scene @mobile", async ({ page }) => {
+  await page.goto("/cv");
+  const toggle = page.getByRole("button", { name: "Open menu" });
+  const navigate = async (label: string) => {
+    const compact = await toggle.isVisible();
+    if (compact) await toggle.click();
+    await page.getByRole("navigation", { name: compact ? "Mobile" : "Primary" }).getByRole("link", { name: label, exact: true }).click();
+  };
+
+  await navigate("Education");
+  await expectLanding(page, "education");
+  await navigate("Contact");
+  await expectLanding(page, "contact");
+  await page.locator("form.cf").getByRole("link", { name: "Privacy notice" }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await page.locator("main a[href='/#contact']").click();
+  await expectLanding(page, "contact");
 });
 
 test("theme toggle persists across reloads", async ({ page }) => {
@@ -131,7 +163,7 @@ test("hero and nav: Download CV first, LinkedIn second, and a switch to the quic
   await expect(page.getByTestId("hero-linkedin")).toHaveAttribute("target", "_blank");
   await expect(page.getByTestId("nav-cv")).toHaveAttribute("href", "/chanitha-cv.pdf");
   const nav = page.getByTestId("site-nav");
-  for (const label of ["About", "Achievements", "Projects", "Experience", "Skills", "Contact"]) {
+  for (const label of ["About", "Achievements", "Projects", "Education", "Experience", "Skills", "Contact"]) {
     await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   const view = nav.getByRole("group", { name: "How to read the site" });

@@ -14,7 +14,7 @@ export function TransitionLink({ href, onClick, ...rest }: ComponentProps<typeof
   const handle = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
     if (e.defaultPrevented || !t) return;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0 || e.currentTarget.target || e.currentTarget.hasAttribute("download")) return;
     e.preventDefault();
     t.navigate(href);
   };

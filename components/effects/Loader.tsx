@@ -52,6 +52,7 @@ export function Loader() {
             <div className="portico-title">
               <span lang="el">ΠΡΟΛΟΓΟΣ</span>
               <p>Prologue</p>
+              <div className="portico-progress" />
             </div>
           </div>
         </div>

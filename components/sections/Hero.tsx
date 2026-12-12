@@ -61,6 +61,7 @@ export function Hero() {
   const col = getArt("column");
   return (
     <section id="top" className="hero" aria-label="Introduction" data-hero>
+      <div className="hero-veil-marker" aria-hidden="true" />
       <div className="hero-stage">
         <div className="hero-layer hero-sky-layer" data-layer="sky" aria-hidden="true">
           <div className="hero-sky" />

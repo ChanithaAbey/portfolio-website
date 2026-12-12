@@ -36,6 +36,7 @@ import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
 import { setupSkills } from "./skills-motion";
 import { setupHandover } from "./handover-motion";
+import { setSectionScrollDriver } from "@/lib/section-scroll";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -43,53 +44,20 @@ gsap.registerPlugin(ScrollTrigger);
 const below = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
 const fmt = new Intl.NumberFormat("en-GB");
 
-let lenis: Lenis | null = null;
-/** For other client code (transitions, Nav) that needs to scroll programmatically. */
-export const getLenis = () => lenis;
-
 function setupLenis() {
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+  const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
+  setSectionScrollDriver(lenis);
   lenis.on("scroll", ScrollTrigger.update);
-  const raf = (t: number) => lenis?.raf(t * 1000);
+  const raf = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
   const stopHandover = setupHandover(lenis);
 
-  // In-page anchors: smooth scroll, then move focus to the target like a native jump.
-  const onClick = (e: MouseEvent) => {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
-    if (!a || a.target || a.classList.contains("skip-link")) return;
-    const url = new URL(a.href, location.href);
-    if (url.pathname !== location.pathname || !url.hash) return;
-    const target = url.hash === "#top" ? document.getElementById("top") : document.getElementById(decodeURIComponent(url.hash.slice(1)));
-    if (!target) return;
-    e.preventDefault();
-    history.pushState(null, "", url.hash);
-    lenis?.scrollTo(target, {
-      // Lenis already honours scroll-padding-top (80 px, globals.css) for the fixed nav.
-      duration: 1.2,
-      // Tagged so the labyrinth's hand-over lets it pass (handover-motion.ts).
-      userData: { jump: true },
-      onComplete: () => {
-        if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-        target.focus({ preventScroll: true });
-      },
-    });
-  };
-  document.addEventListener("click", onClick);
-
-  // A jump that started before this layer loaded (a native anchor scroll, which
-  // Lenis halts when it takes over) is finished here, so it never stops short.
-  const hashTarget = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  if (hashTarget && Math.abs(hashTarget.getBoundingClientRect().top - 80) > 40) lenis.scrollTo(hashTarget, { duration: 1, userData: { jump: true } });
-
   return () => {
-    document.removeEventListener("click", onClick);
     stopHandover();
     gsap.ticker.remove(raf);
-    lenis?.destroy();
-    lenis = null;
+    setSectionScrollDriver(null);
+    lenis.destroy();
   };
 }
 

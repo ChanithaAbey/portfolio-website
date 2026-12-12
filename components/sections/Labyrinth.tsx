@@ -85,7 +85,7 @@ function DoorFace() {
  * part on the entrance; the camera walks in and turns five corners, each
  * revealing one project with four prints on the walls, gathers the other
  * projects in the last corridor, and walks out into the light, which settles
- * into Experience's neutral ground (paper by day, obsidian by night). The 3D lives in components/three/LabyrinthScene.tsx
+ * into Education's neutral ground (paper by day, obsidian by night). The 3D lives in components/three/LabyrinthScene.tsx
  * and the choreography in lib/labyrinth.ts and LabyrinthStage.tsx. The HTML
  * here is the content: panels stay sharp and selectable over the canvas.
  *
@@ -167,11 +167,11 @@ export function Labyrinth() {
                     ))}
                   </div>
                 </article>
-                <div className="lab-shots">
+                {p.slug !== "quantlib" && <div className="lab-shots">
                   {wallOf(p).map((img, k) =>
                     img ? <Shot key={img.src} image={img} width={shotWidth(img, k)} slot={k} /> : <EmptyPrint key={`empty-${k}`} slot={k} />,
                   )}
-                </div>
+                </div>}
               </li>
             ))}
           </ol>
@@ -214,20 +214,16 @@ export function Labyrinth() {
                 </li>
               ))}
             </ul>
-            <div className="lab-others-prints">
-              {[0, 1, 2, 3].map((k) => (
-                <EmptyPrint key={k} slot={k} width={190} />
-              ))}
-            </div>
+
           </div>
 
-          {/* Experience's own ground: the colour the daylight settles into (read by the stage, not shown). */}
+          {/* Education's own ground: the colour the daylight settles into (read by the stage, not shown). */}
           <div className="lab-exit" data-ground="neutral" aria-hidden="true">
             <GroundContours />
           </div>
         </div>
       </div>
-      {/* The 2D version's way out: light at the end of the corridor, settling into Experience's ground. */}
+      {/* The 2D version's way out: light at the end of the corridor, settling into Education's ground. */}
       <div className="lab-daylight" aria-hidden="true">
         <div className="lab-daylight-sky" data-ground="neutral">
           <GroundContours />

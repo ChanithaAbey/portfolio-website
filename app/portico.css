@@ -100,7 +100,8 @@
     opacity: 0;
   }
   html[data-loading] .portico-leaf {
-    background-image: url("/images/art/portico-landscape.webp");
+    background-image: url("/images/art/portico-landscape.webp"),
+      url("data:image/webp;base64,UklGRgYCAABXRUJQVlA4IPoBAABQDACdASo8ACgAPu1osFGppaSiqBVaqTAdiWUAzU70deF2junuxkuFij/EJZRFr8K6c2xfI4FOiBt5OSXg/gj6vmf3gZjinkpGHZMe63WFiH7r0CcxcOTfMauZAGe0Q+kgZksyz0O2pDZz6AD+mBM5gYCB2Mql0av4HizbxDmBjfd/EOJQGeYmM1GNKHbTxbNQiUpN5kRrtOo0o+KaENhGdpg+lke+IqI+GLTiHJ6DhYnSGdJvKysUwD++olLUpEQOfy9c6CjLny5TofxZkLRX9jqzXAYcamV+knMundUjqcbLiL+iF6KoNNyQIuxIb63sgqS5NK6vtVlHVA6OuiaVsC+QyGglUPVKO07+zALUFU+ufR1YHXkHDVhXSDjym16CqpLxuTtq+n5FxXILlpjhTKHc7jY8D1RnRMPOlRjQ4C1OlukA6JYksOTmQKrvgIELDmcEhZrQPU8uKDoua+CeM0h64FEpyHm5mRradl+m1THNRdt5Ba9UJu1taToch1nCCSjIM9rdSd3IsHoQ8AqLdzTmB3yLCz8MlweBnh2q2XarMW+vts1NQfUaHEjGldRhh/uesP555jzrIXd3lpkf2lYJJkyR6VTlvanYWn10wUAmBFa2ojOIBRFgyVrtiWNie9qxsWiiiqNRKgGPW4bJR9+hzDDsqgAAAA==");
   }
   .portico-leaf-left { left: 0; background-position: left center; }
   .portico-leaf-right { right: 0; background-position: right center; }
@@ -131,6 +132,23 @@
     font: 400 clamp(42px, 7svh, 76px)/1 var(--font-display);
     letter-spacing: -.035em;
   }
+  .portico-progress {
+    width: min(106px, 34vw);
+    height: 2px;
+    margin: 12px auto 0;
+    background: var(--plate-rule);
+    overflow: hidden;
+  }
+  .portico-progress::after {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--plate-ink);
+    transform-origin: left;
+    animation: portico-progress 2700ms linear both;
+  }
+  @keyframes portico-progress { from { transform: scaleX(0); } }
+
   .portico-mast, .portico-foot {
     position: absolute;
     left: var(--plate-inset);
@@ -182,14 +200,11 @@
   .portico-skip span { font: 19px/1 Georgia, serif; }
   .portico-skip:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 4px; }
 
-  /* The tall hero mask only affects the far end of the scroll. Skip that
-     intermediate surface while the viewer is still at the top. */
-  html[data-loading] .hero { mask-image: none; }
   html[data-loading] :is(.grain, .contours) { visibility: hidden; }
 
   @media (prefers-reduced-motion: no-preference) {
     html[data-loading="in"] .portico-print::after {
-      animation: portico-impression 1000ms ease-out backwards;
+      animation: portico-impression 680ms ease-out backwards;
     }
     html[data-loading="in"] .portico-anthemion {
       stroke-dasharray: 95;
@@ -197,7 +212,7 @@
     }
     html[data-loading] .hero-center { will-change: opacity; }
     html[data-loading="out"] .hero-center {
-      animation: portico-name 1050ms ease both;
+      animation: portico-name 1500ms ease both;
     }
     html[data-loading="in"] .portico-elevation {
       animation: portico-register 720ms var(--ease) backwards;
@@ -206,15 +221,15 @@
       animation: portico-register 650ms var(--ease) 100ms backwards;
     }
     html[data-loading="out"] .portico-leaf {
-      transition: transform 760ms cubic-bezier(.5,0,.2,1);
+      transition: transform 1120ms cubic-bezier(.5,0,.2,1);
     }
     html[data-loading="out"] .portico-leaf-left { transform: translateX(-101%); }
     html[data-loading="out"] .portico-leaf-right { transform: translateX(101%); }
     html[data-loading="out"] .portico-camera {
-      animation: portico-through 1050ms cubic-bezier(.48,.02,.52,1) both;
+      animation: portico-through 1500ms cubic-bezier(.48,.02,.52,1) both;
     }
     html[data-loading="out"] :is(.portico-title, .portico-mast, .portico-foot) {
-      animation: portico-ink-away 280ms ease both;
+      animation: portico-ink-away 450ms ease both;
     }
     html[data-loading] :is(.hero-cloud, .bank-art, .bird, .bird-wing, .hero-line-item, .grain, .contours-field) {
       animation-play-state: paused;

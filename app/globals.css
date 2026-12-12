@@ -216,16 +216,12 @@
 .lab-panel[data-ground="neutral"] {
   background-color: var(--bg);
 }
-/* The pinned labyrinth's ground stops short of its end: Experience is drawn
-   up under the last screen and the hand-over (sections.css, "The hand-over":
-   100svh + 40svh at most), and a quarter screen more is left clear, as the
-   page shows through there while the stage fades. Here, not in sections.css,
-   because the ground rules above are outside its layer. */
+/* The pinned labyrinth's ground gives way to the paper behind its daylight. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-js]:not([data-lab="2d"]) .lab[data-ground] {
     background-color: transparent;
     background-image: linear-gradient(var(--bg), var(--bg));
-    background-size: 100% calc(100% - 165svh);
+    background-size: 100% calc(100% - 125svh);
     background-repeat: no-repeat;
   }
 }
@@ -263,7 +259,9 @@ html {
   transition: background-color 250ms var(--ease);
   color: var(--text);
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 80px;
+  --nav-height: 60px;
+  --nav-offset: calc(var(--nav-height) + 1px);
+  scroll-padding-top: var(--nav-offset);
 }
 body {
   font-family: var(--font-sans);

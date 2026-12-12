@@ -37,6 +37,20 @@ export function setupHero(): () => void {
     hero.classList.remove("is-away");
   });
 
+  // The tall mask matters only as its faded edge approaches the viewport.
+  const veil = hero.querySelector(".hero-veil-marker");
+  if (veil) {
+    const veilObserver = new IntersectionObserver(
+      ([entry]) => hero.classList.toggle("has-veil", entry.isIntersecting),
+      { rootMargin: "300px 0px" },
+    );
+    veilObserver.observe(veil);
+    off.push(() => {
+      veilObserver.disconnect();
+      hero.classList.remove("has-veil");
+    });
+  }
+
   off.push(setupDepth(hero));
 
   // The dive needs the sticky stage (CSS gives it only with motion allowed).

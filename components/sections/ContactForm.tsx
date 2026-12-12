@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { sendContact, type ContactState, type Field } from "@/app/actions/contact";
 import { useSound } from "@/components/sound/SoundProvider";
 import { ArrowRight } from "@/components/ui/icons";
@@ -143,9 +143,9 @@ export function ContactForm() {
       <div className="cf-foot">
         <p id="cf-privacy" className="cf-privacy">
           Your details are used only to reply to you, and are not kept on this site.{" "}
-          <Link href="/privacy" className="link">
+          <TransitionLink href="/privacy" className="link">
             Privacy notice
-          </Link>
+          </TransitionLink>
         </p>
         <button type="submit" className="cf-send" disabled={pending} aria-disabled={pending} aria-describedby="cf-privacy">
           {pending ? "Sending" : "Send message"}

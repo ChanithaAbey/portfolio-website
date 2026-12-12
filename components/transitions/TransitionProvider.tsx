@@ -1,44 +1,65 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSound } from "@/components/sound/SoundProvider";
 import { prefersReducedMotion } from "@/lib/motion";
+import { focusSection, jumpToSection, nextPaint, sectionFromHash, sectionScrollTop } from "@/lib/section-scroll";
 
-type Ctx = { navigate: (href: string) => void };
-const TransitionContext = createContext<Ctx | null>(null);
+type Context = { navigate: (href: string) => void };
+const TransitionContext = createContext<Context | null>(null);
 export const useTransition = () => useContext(TransitionContext);
 
 const CELL = 24;
-const HALF = 450; // cover + reveal ≈ 900 ms total
+const STEPS = 36;
+const HALF = 410;
 
-function sectionFromHash(hash: string): HTMLElement | null {
-  if (!hash || hash === "#") return document.getElementById("top");
-  if (hash === "#top") return document.getElementById("top");
-  return document.getElementById(decodeURIComponent(hash.slice(1)));
-}
+/** Paint only the squares that change on this frame, at layout pixel resolution. */
+function pixelWipe(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  const width = canvas.width = window.innerWidth;
+  const height = canvas.height = window.innerHeight;
+  const cols = Math.ceil(width / CELL);
+  const rows = Math.ceil(height / CELL);
+  const cells: Array<Array<[number, number]>> = Array.from({ length: STEPS }, () => []);
+  const ink = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3752be";
 
-async function jumpTo(target: HTMLElement) {
-  try {
-    const { getLenis } = await import("@/components/effects/MotionRoot");
-    const lenis = getLenis();
-    if (lenis) {
-      lenis.scrollTo(target, { immediate: true, userData: { jump: true } });
-      return;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const jitter = ((((x * 73856093) ^ (y * 19349663)) >>> 0) % 100) / 100;
+      const diagonal = (x + y) / (cols + rows);
+      const bucket = Math.floor((diagonal * .8 + jitter * .2) * STEPS);
+      cells[bucket].push([x * CELL, y * CELL]);
     }
-  } catch {
-    /* motion layer not loaded yet */
   }
-  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 80;
-  const y = target.getBoundingClientRect().top + window.scrollY - pad;
-  window.scrollTo(0, Math.max(0, y));
+
+  let cursor = 0;
+  const run = (reveal: boolean) => new Promise<void>((resolve) => {
+    if (!reveal) canvas.hidden = false;
+    const start = performance.now();
+    const paint = (now: number) => {
+      const progress = Math.min(STEPS, Math.floor((now - start) * STEPS / HALF));
+      ctx.fillStyle = ink;
+      while (cursor < progress) {
+        for (const [x, y] of cells[cursor]) {
+          if (reveal) ctx.clearRect(x, y, CELL, CELL);
+          else ctx.fillRect(x, y, CELL, CELL);
+        }
+        cursor++;
+      }
+      if (progress < STEPS) requestAnimationFrame(paint);
+      else {
+        cursor = 0;
+        if (reveal) canvas.hidden = true;
+        resolve();
+      }
+    };
+    requestAnimationFrame(paint);
+  });
+  return run;
 }
 
-/**
- * Cobalt pixel wipe: a grid of 24 px squares fills in a staggered diagonal, the
- * route (or in-page section) changes underneath, then the squares clear. Drawn
- * on one canvas so it stays cheap. Reduced motion gets a 200 ms crossfade instead.
- */
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -48,150 +69,87 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   const pending = useRef<null | (() => void)>(null);
   const busy = useRef(false);
 
-  const draw = useCallback((progress: number, reveal: boolean) => {
-    const c = canvasRef.current;
-    if (!c) return;
-    const ctx = c.getContext("2d");
-    if (!ctx) return;
-    const w = c.width;
-    const h = c.height;
-    const dpr = window.devicePixelRatio || 1;
-    const cell = CELL * dpr;
-    const cols = Math.ceil(w / cell);
-    const rows = Math.ceil(h / cell);
-    const maxD = cols + rows;
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3752BE";
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        // Diagonal threshold with a little deterministic jitter per cell.
-        const jitter = (((x * 73856093) ^ (y * 19349663)) >>> 0) % 100 / 100;
-        const t = ((x + y) / maxD) * 0.8 + jitter * 0.2;
-        const filled = reveal ? t >= progress : t < progress;
-        if (filled) ctx.fillRect(x * cell, y * cell, cell + 0.5, cell + 0.5);
-      }
+  useLayoutEffect(() => {
+    pending.current?.();
+  }, [pathname]);
+
+  const navigate = useCallback(async (href: string) => {
+    if (busy.current) return;
+    const url = new URL(href, location.href);
+    const samePage = url.pathname === location.pathname && url.search === location.search;
+    const target = samePage ? sectionFromHash(url.hash) : null;
+    const alreadyThere = target ? Math.abs(sectionScrollTop(target) - window.scrollY) <= 1 : window.scrollY <= 1;
+
+    if (samePage && url.hash === location.hash && alreadyThere) return;
+    if (samePage && !target && url.hash) {
+      location.hash = url.hash;
+      return;
     }
-  }, []);
 
-  const run = useCallback(
-    (reveal: boolean) =>
-      new Promise<void>((resolve) => {
-        const c = canvasRef.current;
-        if (!c) return resolve();
-        const dpr = window.devicePixelRatio || 1;
-        c.width = Math.ceil(window.innerWidth * dpr);
-        c.height = Math.ceil(window.innerHeight * dpr);
-        c.style.display = "block";
-        const start = performance.now();
-        const step = (now: number) => {
-          const p = Math.min(1, (now - start) / HALF);
-          draw(p, reveal);
-          if (p < 1) requestAnimationFrame(step);
-          else {
-            if (reveal) c.style.display = "none";
-            resolve();
-          }
-        };
-        requestAnimationFrame(step);
-      }),
-    [draw],
-  );
+    busy.current = true;
+    play("transition");
+    const wipe = !prefersReducedMotion() && canvasRef.current ? pixelWipe(canvasRef.current) : null;
+    const fade = fadeRef.current;
+    const preventScroll = (event: Event) => event.preventDefault();
+    window.addEventListener("wheel", preventScroll, { passive: false });
+    window.addEventListener("touchmove", preventScroll, { passive: false });
 
-  const cover = useCallback(
-    async (reduced: boolean) => {
-      play("transition");
-      if (reduced) {
-        const f = fadeRef.current;
-        if (f) {
-          f.style.display = "block";
-          f.style.opacity = "1";
-          await new Promise((r) => setTimeout(r, 100));
-        }
-      } else {
-        await run(false);
+    try {
+      if (wipe) await wipe(false);
+      else if (fade) {
+        fade.hidden = false;
+        await fade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 100, fill: "forwards" }).finished;
       }
-    },
-    [play, run],
-  );
 
-  const reveal = useCallback(
-    async (reduced: boolean) => {
-      if (reduced) {
-        const f = fadeRef.current;
-        if (f) {
-          f.style.opacity = "0";
-          setTimeout(() => (f.style.display = "none"), 100);
-        }
+      if (samePage) {
+        if (url.href !== location.href) history.pushState(null, "", url);
       } else {
-        await run(true);
-      }
-    },
-    [run],
-  );
-
-  const navigate = useCallback(
-    async (href: string) => {
-      if (busy.current) return;
-      const url = new URL(href, location.href);
-      const samePage = url.pathname === location.pathname;
-      const hashNav = samePage && (url.hash.length > 0 || href === "#top" || href.endsWith("#top"));
-
-      // Same-page section jump: wipe, move under cover, wipe clear. Pathname
-      // does not change, so this cannot wait on the route effect used below.
-      if (hashNav) {
-        const target = sectionFromHash(url.hash || "#top");
-        if (!target) return;
-        if (url.hash && url.hash === location.hash && Math.abs(target.getBoundingClientRect().top - 80) < 8) {
+        const committed = await new Promise<boolean>((resolve) => {
+          const timer = window.setTimeout(() => {
+            pending.current = null;
+            resolve(false);
+          }, 2500);
+          pending.current = () => {
+            pending.current = null;
+            clearTimeout(timer);
+            resolve(true);
+          };
+          router.push(href, { scroll: false });
+        });
+        // Let a slow server navigation finish through the browser's normal entry point.
+        if (!committed) {
+          location.assign(href);
           return;
         }
-        busy.current = true;
-        const reduced = prefersReducedMotion();
-        try {
-          await cover(reduced);
-          history.pushState(null, "", url.hash || "#top");
-          await jumpTo(target);
-          if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
-          target.focus({ preventScroll: true });
-          await reveal(reduced);
-        } finally {
-          busy.current = false;
-        }
-        return;
       }
 
-      busy.current = true;
-      const reduced = prefersReducedMotion();
-      await cover(reduced);
-      pending.current = async () => {
-        await reveal(reduced);
-        busy.current = false;
-      };
-      router.push(href);
-      // Safety net: never leave the overlay up.
-      setTimeout(() => {
-        if (pending.current) {
-          const fn = pending.current;
-          pending.current = null;
-          fn();
-        }
-      }, 2500);
-    },
-    [cover, reveal, router],
-  );
+      const destination = (url.hash || url.pathname === "/") ? sectionFromHash(url.hash) : null;
+      jumpToSection(destination);
+      await nextPaint();
+      await nextPaint();
+      if (destination && Math.abs(window.scrollY - sectionScrollTop(destination)) > 1) jumpToSection(destination);
+      focusSection(destination ?? document.getElementById("main"));
+      window.dispatchEvent(new CustomEvent("site:land", { detail: destination?.id ?? null }));
 
-  // When the new route has rendered, clear the overlay.
-  useEffect(() => {
-    if (!pending.current) return;
-    const fn = pending.current;
-    pending.current = null;
-    requestAnimationFrame(() => fn());
-  }, [pathname]);
+      if (wipe) await wipe(true);
+      else if (fade) await fade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" }).finished;
+    } finally {
+      if (canvasRef.current) canvasRef.current.hidden = true;
+      if (fade) {
+        fade.hidden = true;
+        fade.getAnimations().forEach((animation) => animation.cancel());
+      }
+      window.removeEventListener("wheel", preventScroll);
+      window.removeEventListener("touchmove", preventScroll);
+      busy.current = false;
+    }
+  }, [play, router]);
 
   return (
     <TransitionContext.Provider value={{ navigate }}>
       {children}
-      <canvas ref={canvasRef} className="transition-canvas" aria-hidden="true" />
-      <div ref={fadeRef} className="transition-fade" aria-hidden="true" />
+      <canvas ref={canvasRef} className="transition-canvas" aria-hidden="true" hidden />
+      <div ref={fadeRef} className="transition-fade" aria-hidden="true" hidden />
     </TransitionContext.Provider>
   );
 }

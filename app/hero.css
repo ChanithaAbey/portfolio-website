@@ -27,6 +27,8 @@
   @media (prefers-reduced-motion: no-preference) {
     html[data-js] .hero {
       height: calc(var(--stage-h) + 175svh);
+    }
+    html[data-js] .hero.has-veil {
       /* The solid ground behind the closing veil dissolves into the page's
          contour field, so About does not open on a slab of flat colour. */
       -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
@@ -47,6 +49,13 @@
     html[data-js] .hero + .about .about-stage {
       translate: 0 var(--dive-lag, 0px);
     }
+  }
+
+  .hero-veil-marker {
+    position: absolute;
+    inset: auto 0 0;
+    height: 80svh;
+    pointer-events: none;
   }
 
   .hero-layer {
@@ -521,7 +530,6 @@
     }
     .hero .hero-cloud {
       animation: hero-drift var(--drift, 70s) ease-in-out infinite alternate;
-      will-change: transform;
     }
     .cloud-far-l {
       --drift: 90s;
@@ -557,7 +565,6 @@
     .hero .bird {
       animation: bird-fly var(--fly, 60s) linear infinite;
       animation-delay: var(--late, 0s);
-      will-change: transform;
     }
     .bird-1 {
       --late: -18s;

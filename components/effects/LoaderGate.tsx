@@ -1,3 +1,5 @@
+export const porticoImage = "/images/art/portico-landscape.webp";
+
 /**
  * Portico controller. The browser must open the dialog before React hydrates,
  * including when JS chunks never load (see tests/loader.spec.ts). React 19 also
@@ -33,7 +35,7 @@ export const porticoScript = `(() => {
     function reveal() {
       if (root.dataset.loading !== "in") return;
       root.dataset.loading = "out";
-      exit = setTimeout(finish, 1100);
+      exit = setTimeout(finish, 1560);
     }
     try {
       if (!plate.open) plate.showModal();
@@ -42,11 +44,11 @@ export const porticoScript = `(() => {
       calm.addEventListener("change", finish);
       window.addEventListener("pagehide", finish);
       if (calm.matches) { finish(); return; }
-      const hold = new Promise(resolve => { minimum = setTimeout(resolve, 1550); });
+      const hold = new Promise(resolve => { minimum = setTimeout(resolve, 2700); });
       const print = new Image();
-      print.src = "/images/art/portico-landscape.webp";
+      print.src = "${porticoImage}";
       Promise.allSettled([hold, print.decode(), document.fonts.load("1em Ruigslay")]).then(reveal);
-      deadline = setTimeout(reveal, 2200);
+      deadline = setTimeout(reveal, 3300);
     } catch { finish(); }
   }
   if (document.readyState === "loading") {

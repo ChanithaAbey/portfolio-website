@@ -10,6 +10,7 @@ export const patrons: Record<string, string> = {
   about: "The story is kept by Athena in all her wisdom",
   achievements: "Every win crowned by the blessings of Nike",
   projects: "Every build mapped through the maze of Daedalus",
+  education: "The record of learning is kept by Clio",
   experience: "Every role lit by the rising sun of Apollo",
   skills: "Every skill forged at the anvil of Hephaestus",
   contact: "Messages handled directly by Hermes himself",

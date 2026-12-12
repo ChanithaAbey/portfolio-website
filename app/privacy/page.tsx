@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { contact, profile } from "@/content/profile";
 import { Colophon } from "@/components/sections/Colophon";
 import { LOADED_KEY, SOUND_ASKED_KEY, SOUND_KEY, THEME_KEY } from "@/lib/theme";
@@ -215,9 +215,9 @@ export default function PrivacyPage() {
               does not create any contractual rights or obligations.
             </p>
             <p>
-              <Link href="/#contact" className="link">
+              <TransitionLink href="/#contact" className="link">
                 Back to Contact
-              </Link>
+              </TransitionLink>
             </p>
           </section>
         </article>

@@ -2,6 +2,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Origin } from "@/components/sections/Origin";
 import { Feats } from "@/components/sections/Feats";
 import { Labyrinth } from "@/components/sections/Labyrinth";
+import { Education } from "@/components/sections/Education";
 import { Voyage } from "@/components/sections/Voyage";
 import { Instruments } from "@/components/sections/Instruments";
 import { Wings } from "@/components/sections/Wings";
@@ -19,6 +20,7 @@ export default function Home() {
         <Origin />
         <Feats />
         <Labyrinth />
+        <Education />
         <Voyage />
         <Instruments />
         <Wings />

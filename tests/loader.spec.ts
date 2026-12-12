@@ -7,6 +7,8 @@ test("the first visit opens through the portico and repeat visits go straight to
   const plate = page.getByRole("dialog", { name: "Opening the portfolio" });
   await expect(plate).toBeVisible();
   await expect(plate).toHaveJSProperty("open", true);
+  await expect(plate.locator(".portico-progress")).toBeVisible();
+  await expect(plate.locator(".portico-progress")).toHaveCSS("height", "2px");
   await expect(page.locator("html")).toHaveAttribute("data-loading", "out");
   await expect(plate).toBeHidden();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

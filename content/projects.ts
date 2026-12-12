@@ -220,13 +220,6 @@ const BANNERS: Record<string, ProjectImage> = {
     alt: "OptiLearn banner: the OptiLearn wordmark over photographs of refugee classrooms, with the student app and a Tamil lesson in front.",
     caption: "OptiLearn, the student space and a lesson",
   },
-  opticonvo: {
-    src: "/images/projects/opticonvo-800.webp",
-    width: 800,
-    height: 450,
-    alt: "OptiConvo banner reading Practise the conversations that scare you most, beside a live session with the avatar and the landing page.",
-    caption: "OptiConvo, practise the conversations that scare you most",
-  },
   medusa: {
     src: "/images/projects/medusa-800.webp",
     width: 800,

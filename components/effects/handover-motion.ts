@@ -1,18 +1,7 @@
 /**
- * The hand-over from the labyrinth to Experience. The scene's last HAND_VH of
- * scroll stands still in the daylight and fades away, with Experience already
- * in place beneath it, held by its own pin (lib/labyrinth.ts, sections.css).
- *
- * The page never rests part-way through that fade. A wheel that would enter
- * or cross it is taken over at once and carried to the far side in the
- * direction it was going: on to Experience going down, back into the light
- * going up. Wheel and touch are held only for the length of the crossing
- * (the page is moving all the while, so the sun keeps turning); after it,
- * scroll is never ignored. Visitors leave the maze scrolling fast, so the
- * first role is given a long stretch of scroll instead (sections.css,
- * --voy-dwell). A keyboard, scrollbar or touch
- * scroll that stops inside it is finished the same way once it settles.
- * Anchor jumps (the nav) pass straight through.
+ * Carry physical scrolling through the labyrinth's final fade so the page
+ * comes to rest either in the maze or at the next section. Section jumps
+ * pass straight through.
  */
 import type Lenis from "lenis";
 import type { VirtualScrollData } from "lenis";
@@ -31,7 +20,7 @@ export function setupHandover(lenis: Lenis): () => void {
   if (!pin || !stage) return () => {};
 
   /** The fade's span of scroll, or null when the scene is not pinned (2D, reduced motion). */
-  const zone = (): [number, number] | null => {
+  const measure = (): [number, number] | null => {
     if (getComputedStyle(stage).position !== "sticky") return null;
     const r = pin.getBoundingClientRect();
     const span = r.height - window.innerHeight;
@@ -39,6 +28,11 @@ export function setupHandover(lenis: Lenis): () => void {
     const end = window.scrollY + r.top + span;
     return [end - (span * HAND_VH) / SCRIPT_VH, end];
   };
+  let bounds = measure();
+  const resize = new ResizeObserver(() => { bounds = measure(); });
+  resize.observe(document.body);
+  resize.observe(pin);
+
   const inside = (y: number, z: [number, number]) => y > z[0] + 1 && y < z[1] - 1;
 
   let crossing = false;
@@ -79,7 +73,7 @@ export function setupHandover(lenis: Lenis): () => void {
   const onInput = ({ deltaY, event }: VirtualScrollData) => {
     if (crossing || !deltaY || event.ctrlKey) return;
     if (event.type.includes("touch") && !lenis.options.syncTouch) return; // native: see onScroll
-    const z = zone();
+    const z = bounds;
     if (!z) return;
     const from = lenis.targetScroll;
     const to = from + deltaY * lenis.options.wheelMultiplier;
@@ -91,12 +85,12 @@ export function setupHandover(lenis: Lenis): () => void {
     if (l.direction) heading = l.direction;
     if (crossing && l.userData?.jump) free();
     if (crossing || l.userData?.jump) return;
-    const z = zone();
+    const z = bounds;
     if (!z || !inside(l.animatedScroll, z)) return;
     // Anything else that stops inside (keyboard, scrollbar, a native touch pan): finish it once it is at rest.
     window.clearTimeout(settle);
     settle = window.setTimeout(() => {
-      const now = zone();
+      const now = bounds;
       if (!crossing && now && inside(window.scrollY, now)) cross(window.scrollY, heading > 0 ? now[1] : now[0]);
     }, 160);
   };
@@ -105,6 +99,7 @@ export function setupHandover(lenis: Lenis): () => void {
   const offScroll = lenis.on("scroll", onScroll);
 
   return () => {
+    resize.disconnect();
     offInput();
     offScroll();
     window.clearTimeout(settle);

@@ -21,7 +21,7 @@ const loaderScript = `try {
       if (plate) plate.close();
       document.documentElement.removeAttribute("data-loading");
       dispatchEvent(new Event("loader:done"));
-    }, 4200);
+    }, 5500);
   }
 } catch {}`;
 
