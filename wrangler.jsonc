@@ -12,6 +12,10 @@
   "images": {
     "binding": "IMAGES"
   },
+  // RESEND_API_KEY is a secret, set in the dashboard.
+  "vars": {
+    "CONTACT_FROM": "chanitha.com <hello@chanitha.com>"
+  },
   "observability": {
     "enabled": true
   }
