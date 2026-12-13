@@ -17,6 +17,13 @@
     hyphens: auto;
     hyphenate-limit-chars: 7 3 3;
   }
+  /* On a phone the column is already narrow: the measure would only leave a
+     gap down the right side (wider still where Safari's page zoom is below 100%). */
+  @media (max-width: 639px) {
+    .t-book {
+      max-width: none;
+    }
+  }
   .t-mono {
     font-family: var(--font-mono);
     font-weight: 500;

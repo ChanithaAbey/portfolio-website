@@ -295,8 +295,9 @@ body {
   position: absolute;
   top: -1200px;
   left: -1200px;
-  width: calc(100% + 2400px);
-  height: calc(100% + 2400px);
+  /* One tile larger than the screen each way: the drift travels one tile. */
+  width: calc(100% + 1200px);
+  height: calc(100% + 1200px);
   background-color: var(--contour);
   -webkit-mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
   mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
@@ -608,6 +609,11 @@ html[data-grain] .grain {
   75% { transform: translate3d(-67px, -179px, 0); }
   83.333% { transform: translate3d(181px, -61px, 0); }
   91.667% { transform: translate3d(-109px, 229px, 0); }
+}
+/* Low Power Mode or a device that cannot keep up (Chrome.tsx sets data-lite):
+   the ambient motion holds still where it is. */
+html[data-lite] :is(.grain, .contours-field, .hero-cloud, .bank-art, .skills-embers *) {
+  animation-play-state: paused;
 }
 /* Keep forms and the embed above the grain. */
 input,

@@ -71,12 +71,59 @@ function useGrain() {
   }, []);
 }
 
+/**
+ * Low Power Mode, and devices that cannot keep up: Safari caps animation
+ * frames at 30 a second in Low Power Mode. When frames keep arriving that
+ * slowly, data-lite pauses the ambient motion nobody scrolls through (the
+ * grain's flicker, the contour drift, the drifting clouds and embers), so the
+ * frame budget goes to what the visitor is doing. Checked again whenever the
+ * tab comes back, since the mode can change while the page is open.
+ */
+function useLowPower() {
+  useEffect(() => {
+    let raf = 0;
+    let timer = 0;
+    const measure = () => {
+      cancelAnimationFrame(raf);
+      if (document.visibilityState !== "visible") return;
+      const gaps: number[] = [];
+      let last = 0;
+      const step = (now: number) => {
+        // Gaps longer than a quarter second are pauses (a busy task, a hidden tab), not the frame rate.
+        if (last && now - last < 250) gaps.push(now - last);
+        last = now;
+        if (gaps.length < 40) {
+          raf = requestAnimationFrame(step);
+          return;
+        }
+        gaps.sort((a, b) => a - b);
+        const median = gaps[gaps.length >> 1];
+        document.documentElement.toggleAttribute("data-lite", median > 26);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const start = () => {
+      timer = window.setTimeout(measure, 1500);
+    };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    document.addEventListener("visibilitychange", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      window.removeEventListener("load", start);
+      document.removeEventListener("visibilitychange", measure);
+    };
+  }, []);
+}
+
 /** Route-aware global chrome. /cv gets no grain, no cursor and no sound prompt. */
 export function Chrome() {
   const pathname = usePathname();
   const isCv = pathname === "/cv";
   useLazyArt(pathname);
   useGrain();
+  useLowPower();
   useEffect(() => {
     if (pathname === "/") return warmNearbyPictures();
   }, [pathname]);

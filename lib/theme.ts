@@ -42,9 +42,10 @@ const loaderScript = `try {
 /**
  * Labyrinth (BRIEF-v2 section 8): devices that should get the 2D version are
  * marked before first paint, so the CSS never lays out the pinned 3D scene for
- * them: no WebGL at all, or a phone with four cores or fewer.
+ * them: only those without WebGL. Phones, slow ones and Low Power Mode
+ * included, get the 3D scene, which lowers its own resolution if frames run slow.
  */
-const labScript = `try{var c=(navigator.hardwareConcurrency||8)<=4&&matchMedia("(pointer: coarse)").matches;if(!window.WebGLRenderingContext||c)document.documentElement.setAttribute("data-lab","2d")}catch(e){}`;
+const labScript = `try{if(!window.WebGLRenderingContext)document.documentElement.setAttribute("data-lab","2d")}catch(e){}`;
 
 export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");${labScript}try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
 
@@ -139,7 +140,6 @@ export function restoreRootAttributes() {
     d.setAttribute("data-theme", localStorage.getItem(THEME_KEY) === "night" ? "night" : "day");
   } catch {}
   try {
-    const weak = (navigator.hardwareConcurrency || 8) <= 4 && matchMedia("(pointer: coarse)").matches;
-    if (!window.WebGLRenderingContext || weak) d.setAttribute("data-lab", "2d");
+    if (!window.WebGLRenderingContext) d.setAttribute("data-lab", "2d");
   } catch {}
 }

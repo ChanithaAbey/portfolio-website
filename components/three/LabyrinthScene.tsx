@@ -874,6 +874,38 @@ function Ready({ onReady, content }: { onReady?: () => void; content: RefObject<
 }
 
 /**
+ * Keeps the walk smooth on a slow or throttled device (Low Power Mode caps a
+ * phone at 30 frames a second and slows the GPU): while the scroll drives the
+ * scene, frames that keep arriving late step the pixel ratio down, at most
+ * twice. It never steps back up, so the picture does not flicker between sizes.
+ */
+function Quality({ floor }: { floor: number }) {
+  const setDpr = useThree((s) => s.setDpr);
+  const seen = useRef({ last: 0, slow: 0, fast: 0, steps: 0 });
+  useFrame((state) => {
+    const q = seen.current;
+    const now = performance.now();
+    const gap = now - q.last;
+    q.last = now;
+    // Only frames drawn back to back while scrolling say anything about speed.
+    if (gap > 250 || q.steps >= 2) return;
+    if (gap > 45) q.slow++;
+    else q.fast++;
+    if (q.slow + q.fast < 24) return;
+    if (q.slow > 12) {
+      const next = Math.max(floor, state.viewport.dpr * 0.8);
+      if (next < state.viewport.dpr - 0.01) {
+        setDpr(next);
+        q.steps++;
+      } else q.steps = 2;
+    }
+    q.slow = 0;
+    q.fast = 0;
+  });
+  return null;
+}
+
+/**
  * The 3D labyrinth (BRIEF-v2 section 8). Renders on demand: the stage asks
  * for a frame when the scroll moves, so an idle page draws nothing. Phones
  * get a lighter scene: a lower pixel ratio and no antialiasing. The niche
@@ -919,6 +951,7 @@ export default function LabyrinthScene({
       aria-hidden="true"
     >
       <hemisphereLight name="sky" args={m.hemi} />
+      <Quality floor={light ? 0.75 : 1} />
       <Rig drive={drive} look={inside} face={look} outside={outside} exit={exit} />
       <Daylight />
       <Suspense fallback={null}>
