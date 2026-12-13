@@ -51,3 +51,7 @@ review/
 
 # 3D scan originals (35-59 MB). Only the converted GLBs ship.
 assets-src/3d/*.stl
+
+# Local working notes, kept off the repo.
+BRIEF*.md
+AGENTS.md
