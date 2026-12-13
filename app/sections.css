@@ -2000,6 +2000,33 @@
     gap: 16px;
     margin-top: clamp(40px, 6svh, 64px);
   }
+  /* Two plates to a row, three rows, on twelve tracks: each row is split so
+     the fuller plate gets the wider share and the two come out about the same
+     height (Languages | Backend and Web, AI and ML | Data and Vision,
+     Storage | Infrastructure). Phones: one column. */
+  @media (min-width: 520px) {
+    .skills-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .skills-plate:nth-child(4n + 1) {
+      grid-column: span 5;
+    }
+    .skills-plate:nth-child(4n + 2),
+    .skills-plate:nth-child(4n + 3) {
+      grid-column: span 7;
+    }
+    .skills-plate:nth-child(4n + 4) {
+      grid-column: span 5;
+    }
+  }
+  @media (min-width: 700px) {
+    .skills-plate:nth-child(5) {
+      grid-column: span 4;
+    }
+    .skills-plate:nth-child(6) {
+      grid-column: span 8;
+    }
+  }
   .skills-plate {
     position: relative;
     padding: 20px 20px 22px;
@@ -2161,10 +2188,6 @@
     .skills-grid {
       grid-area: grid;
       align-self: start;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .skills-plate:last-child {
-      grid-column: 1 / -1;
     }
     .certs {
       grid-area: certs;
