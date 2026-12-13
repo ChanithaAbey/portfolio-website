@@ -37,7 +37,7 @@ test("reduced motion: no pinning, the labyrinth is a list, everything visible @m
     [...document.querySelectorAll("[data-reveal], [data-words], .port")].filter((e) => parseFloat(getComputedStyle(e).opacity) < 1).length,
   );
   expect(hidden).toBe(0);
-  await expect(page.locator(".feat-figure").first()).toContainText("22 / 1,600+");
+  await expect(page.getByText("22 projects selected from 1,600+ submissions", { exact: true })).toBeVisible();
   // Achievements are a plain list: every step and every print shows.
   const feats = await page.evaluate(() =>
     [...document.querySelectorAll(".feat-text, .feat-print")].filter((e) => parseFloat(getComputedStyle(e).opacity) < 1 || getComputedStyle(e).clipPath !== "none").length,

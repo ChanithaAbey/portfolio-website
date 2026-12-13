@@ -176,16 +176,22 @@ test("hero and nav: Download CV first, LinkedIn second, and a switch to the quic
   await expect(page.getByTestId("site-nav").getByRole("link", { name: "Story" })).toBeVisible();
 });
 
-test("CV download links exist @mobile", async ({ page }) => {
+test("the CV is downloadable and the award letters are removed @mobile", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("hero-cv")).toHaveAttribute("href", "/chanitha-cv.pdf");
+  await expect(page.locator("#achievements a[href$='.pdf'], #education a[href$='.pdf']")).toHaveCount(0);
   await page.goto("/cv");
   await expect(page.getByTestId("cv-download")).toHaveAttribute("href", "/chanitha-cv.pdf");
+  await expect(page.locator("main a[href$='.pdf']")).toHaveCount(1);
   const res = await page.request.get("/chanitha-cv.pdf");
   expect(res.status()).toBe(200);
-  for (const doc of ["/docs/deans-list.pdf", "/docs/scholarship-letter.pdf"]) {
-    await expect(page.locator(`a[href="${doc}"]`).first()).toBeAttached();
-    expect((await page.request.get(doc)).status()).toBe(200);
+  for (const doc of [
+    "/docs/deans-list.pdf",
+    "/docs/scholarship-letter.pdf",
+    "/images/Edited%20Deans%20List.pdf",
+    "/images/Edited%20Scholarship.pdf",
+  ]) {
+    expect((await page.request.get(doc)).status()).toBe(404);
   }
 });
 

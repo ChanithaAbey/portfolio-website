@@ -10,8 +10,8 @@ import { AthenaStage } from "./AthenaStage";
 /**
  * About: Athena (BRIEF-v2 section 6), built like the reference poster. Athena
  * stands on an Ionic pedestal in front of the title, with the portrait and the
- * owl coin in medallions beside her, the
- * lead on a cobalt panel, and four narrow columns whose chevrons point at her.
+ * owl coin in medallions beside her, the lead on a cobalt panel, and four
+ * narrow columns.
  * A neutral ground (BRIEF-v2.1 section 3): paper by day, black by night.
  */
 export function Origin() {
@@ -40,13 +40,13 @@ export function Origin() {
         </div>
 
         <div className="about-col about-col-studying" data-about-col>
-          <Callout heading={studying.heading} point="right">
+          <Callout heading={studying.heading}>
             <p>{studying.body}</p>
           </Callout>
         </div>
 
         <div className="about-col about-col-building" data-about-col>
-          <Callout heading={building.heading} point="left">
+          <Callout heading={building.heading}>
             <p>{building.body}</p>
           </Callout>
         </div>
@@ -56,13 +56,13 @@ export function Origin() {
         </div>
 
         <div className="about-col about-col-contributing" data-about-col>
-          <Callout heading={contributing.heading} point="right">
+          <Callout heading={contributing.heading}>
             <p>{contributing.body}</p>
           </Callout>
         </div>
 
         <div className="about-col about-col-leading" data-about-col>
-          <Callout heading={leading.heading} point="left">
+          <Callout heading={leading.heading}>
             <p>{leading.body}</p>
           </Callout>
         </div>

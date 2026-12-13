@@ -53,7 +53,7 @@ All copy lives in `content/` as typed data. Edit a file there, save it, and the 
 
 | File | What it holds |
 | --- | --- |
-| `profile.ts` | Name, tagline, intro, contact links, Cal.com link, reply note, and the proof PDF links (`proofDocs`) |
+| `profile.ts` | Name, tagline, intro, contact links and Cal.com link |
 | `feats.ts` | Achievements |
 | `projects.ts` | Every project: card text, links, cover and figure images, the CV line |
 | `case-studies/*.mdx` | The long-form case study for each featured project |
@@ -72,8 +72,6 @@ The house rules apply to all copy:
 - No phone number or referee details.
 
 After changing copy, run `pnpm build` and `pnpm test:e2e`. Nothing checks the house rules automatically, so search your change for en dashes (U+2013), em dashes (U+2014) and the banned words before committing.
-
-The two proof letters are served from `public/docs/deans-list.pdf` and `public/docs/scholarship-letter.pdf`. To replace one, put the new PDF at the same path.
 
 ## Add a project
 

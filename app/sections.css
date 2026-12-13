@@ -223,9 +223,8 @@
     line-height: 1.15;
     letter-spacing: -0.005em;
     max-width: 24ch;
-    /* The panel is book text, which is justified. At this size a short line
-       opens into a river, so the lead stays ragged. */
-    text-align: start;
+    margin-inline: auto;
+    text-align: center;
     hyphens: manual;
   }
   .about-portrait {
@@ -254,10 +253,6 @@
   }
   .about-col-leading {
     grid-area: leading;
-  }
-  /* On one column the statue is above, so the chevrons point up at her. */
-  .about-col .callout-chevron {
-    display: none;
   }
   .photo-medallion {
     margin: 0;
@@ -341,9 +336,6 @@
     }
     .about-coin .medallion {
       --size: 132px !important;
-    }
-    .about-col .callout-chevron {
-      display: inline-grid;
     }
     .about-col-studying,
     .about-col-contributing {
@@ -508,39 +500,20 @@
     letter-spacing: 0.12em;
     color: var(--meta);
   }
-  .feat-figure {
-    margin-top: 14px;
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(3rem, 7vw, 6.25rem);
-    line-height: 0.9;
-    letter-spacing: -0.01em;
-    color: var(--display);
-    white-space: nowrap;
-  }
   .feat-title {
     margin-top: 16px;
-    font-family: var(--font-sans);
-    font-weight: 500;
-    font-size: 1.3125rem;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
-    max-width: 30ch;
-    text-wrap: balance;
-  }
-  .feat-title-alone {
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(2.125rem, 3.8vw, 3.5rem);
-    line-height: 0.98;
+    font-size: clamp(1.625rem, 2.5vw, 2.375rem);
+    line-height: 1.06;
     letter-spacing: -0.01em;
-    max-width: 16ch;
+    text-wrap: balance;
   }
   .feat-title .nowrap {
     white-space: nowrap;
   }
-  /* A long award name (as on the CV) sets smaller and wider, so it stays within three or four lines. */
-  .feat-title-alone[data-long] {
+  /* Keep the two IIT Excellence Award headings at their original size and measure. */
+  .feat-title:not([data-compact]) {
     font-size: clamp(1.875rem, 2.9vw, 2.75rem);
     line-height: 1.02;
     max-width: 22ch;
@@ -551,7 +524,6 @@
     line-height: 1.5;
     letter-spacing: 0.04em;
     color: var(--meta);
-    max-width: 52ch;
   }
   .feats .feat-bullets {
     margin-top: 18px;
@@ -572,16 +544,6 @@
     width: 6px;
     height: 6px;
     background: currentColor;
-  }
-  .feat-letter {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    margin-top: 6px;
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   /* A small tag over the prints, in the prints' own white mat so it reads on the blue and on Nike alike.
      In the plain list it sits above each group; the pinned scene has one for all steps. */
@@ -628,8 +590,10 @@
     }
   }
 
-  /* The pinned scene. */
-  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 600px) {
+  /* Pin where there is room for three bullets per achievement. Keep in sync with feats-motion.ts. */
+  @media (prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 840px),
+    (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 750px),
+    (prefers-reduced-motion: no-preference) and (min-width: 1150px) and (min-height: 720px) {
     html[data-js] .feats {
       padding-block: 0;
     }
@@ -3000,8 +2964,7 @@
     .feats-list {
       gap: 48px;
     }
-    .feat-title,
-    .feat-title-alone {
+    .feat-title {
       line-height: 1.08;
     }
     .feat-meta {

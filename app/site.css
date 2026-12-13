@@ -816,9 +816,8 @@ html[data-rail]::-webkit-scrollbar {
     background: none !important;
     text-decoration: none;
   }
-  /* Links stay clickable in a saved PDF, so long external URLs are not
-     spelled out (they cost a page). Short site addresses (case studies, the
-     proof letters) are printed, so a paper copy still points somewhere. */
+  /* Print short links such as case study addresses on a paper copy. Long
+     external URLs stay clickable in a saved PDF. */
   .cv a[data-print-url]::after {
     content: " (" attr(data-print-url) ")";
     font-family: var(--font-mono);

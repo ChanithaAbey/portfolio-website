@@ -1,22 +1,15 @@
-import { letters } from "./profile";
-
 /**
  * Achievements (Nike), in display order. Shared by the home page and /cv.
  * Ranges use "to", never a dash.
  */
 export type Feat = {
   id: string;
-  /**
-   * Short display figure, only where it explains itself (a count, a grade).
-   * Ranks are not used: without one, the award name is the heading, worded as on the CV.
-   */
-  numeral?: string;
   title: string;
   /** Organisation and team line, set in mono. */
   meta: string;
-  date: string;
+  date?: string;
+  /** Supports inline bold and italics in the achievement card. */
   bullets: string[];
-  letter?: { href: string; label: string };
   /** One line for /cv Highlights. */
   cvLine: string;
 };
@@ -24,13 +17,12 @@ export type Feat = {
 export const feats: Feat[] = [
   {
     id: "seamo",
-    title: "Southeast Asian Mathematical Olympiad (SEAMO): Sri Lanka National Cohort",
-    meta: "Merit Award, SEAMO X Champions Division 2021 | Bronze Medal, SEAMO 2020",
-    date: "Oct 2020 to Jan 2021",
+    title: "Southeast Asian Mathematical Olympiad",
+    meta: "Bronze Medallist 2020 · Global Finalist and Merit Award 2021",
     bullets: [
-      "Selected for the Sri Lanka national cohort at SEAMO X 2021, ranking 4th in Sri Lanka and 121st internationally among 50,000+ competitors from 22 countries.",
-      "Won a bronze medal at SEAMO 2020 after school-level rounds and national heats, ranking 9th in Sri Lanka.",
-      "Trained at the University of Colombo (2019 to 2020) in an olympiad programme for SEAMO, TIMO and the IMO sponsored by SLOMF, and competed in the Thailand International Mathematical Olympiad.",
+      "Ranked **4th in Sri Lanka and 121st globally** out of 50,000+ entrants. Selected for Sri Lanka’s national cohort and earned a Merit Award at the SEAMO X Champions Division global finals.",
+      "Won bronze at SEAMO 2020, placing 9th in Sri Lanka. The competition drew entrants from countries including Australia, Brazil, China, India, the UK and the US.",
+      "Trained at the University of Colombo in a SLOMF-sponsored programme for the Southeast Asian Mathematical Olympiad and the Thailand International Mathematical Olympiad.",
     ],
     cvLine:
       "SEAMO X 2021, Sri Lanka national cohort: 4th in Sri Lanka and 121st of 50,000+ competitors from 22 countries; bronze medal at SEAMO 2020 (9th in Sri Lanka).",
@@ -41,80 +33,98 @@ export const feats: Feat[] = [
     meta: "Team CipherX | National Rank: 1 | Global Rank: 62",
     date: "Nov 2024",
     bullets: [
-      "Ranked 1st in Sri Lanka and 62nd globally among 19,500+ participants and 8,000+ teams in IEEE's 24-hour global programming competition, as one of a team of three.",
-      "The team was later ruled ineligible under the competition's minimum age rule; IIT presented its Excellence Award in recognition of the original performance.",
+      "Ranked **1st in Sri Lanka and 62nd globally** as Team CipherX, completing every challenge in IEEE’s 24-hour competition with 8,000+ teams and 19,500+ participants.",
+      "Received the **IIT Excellence Award 2025** in recognition of the team’s original performance.",
+      "Two months after the competition, the team was ruled ineligible under the minimum age requirement of 18. Chanitha was aged 15 and both teammates were 17.",
     ],
     cvLine:
       "IEEEXtreme 18.0: 1st in Sri Lanka and 62nd globally among 8,000+ teams (Team CipherX); IIT Excellence Award 2025.",
   },
   {
     id: "cursor",
-    title: "1st Place, Beyond Presence Track: Cursor Colombo 24-Hour Buildathon",
-    meta: "Cursor | Team: Opti5 Labs",
+    title: "1st Place in Track: Cursor Colombo Buildathon",
+    meta: "Beyond Presence Track Winner | Opti5 Labs",
     date: "May 2026",
     bullets: [
-      "Ranked 1st in the track among 500+ selected participants after pitching OptiConvo to 30+ judges, including executives from Microsoft, AWS, Oracle, BlackRock and NVIDIA; won gold medals and USD 5,000+ in credits and prizes.",
+      "Placed **1st in the Beyond Presence track** at the Cursor Colombo 24-Hour Buildathon, which drew 500+ selected participants. The team won gold medals and USD 5,000+ in credits and prizes.",
+      "Co-built OptiConvo in 24 hours, a multilingual AI simulator for practising interviews, pitches and other high-stakes conversations with lifelike avatars that speak and react in real time.",
+      "Pitched and demoed OptiConvo live to 30+ judges, including representatives from Microsoft, NVIDIA, AWS, Oracle and BlackRock.",
     ],
     cvLine:
       "1st, Beyond Presence Track, Cursor Colombo 24-Hour Buildathon, 500+ selected participants (May 2026).",
   },
   {
     id: "deepmind",
-    numeral: "22 / 1,600+",
-    title: "OptiLearn, featured by Google DeepMind",
+    title: "Google DeepMind Feature",
     meta: "Google DeepMind | Awesome Gemma",
-    date: "2026",
+    date: "Sep 2026",
     bullets: [
-      "Selected as one of 22 projects from 1,600+ submissions and featured in Google DeepMind's Awesome Gemma repository, after approval by Google AI researcher Maarten Grootendorst.",
+      "**Featured by Google DeepMind** in its Awesome Gemma repository as one of **22 projects selected from 1,600+ submissions**, following review by Google AI researcher Maarten Grootendorst.",
+      "Built OptiLearn for refugee classrooms and schools with unreliable internet, bringing AI tutoring and live translation to a single teacher laptop.",
+      "Field-tested the platform in a Sri Lankan school and designed it to cost under USD 200 per student, against a UNHCR baseline of USD 1,051.",
     ],
     cvLine:
       "OptiLearn featured by Google DeepMind in the Awesome Gemma repository, one of 22 projects from 1,600+ submissions (2026).",
   },
   {
     id: "scholarship",
-    title: "IIT Achiever's Award Scholarship",
-    meta: "Informatics Institute of Technology | University of Westminster",
+    title: "IIT Achiever's Scholarship",
+    meta: "Informatics Institute of Technology",
     date: "Sep 2025",
-    bullets: ["Awarded for outstanding academic performance in the Foundation Certificate in Computing."],
-    letter: { href: letters.scholarship.href, label: letters.scholarship.label },
-    cvLine: "IIT Achiever's Award Scholarship, for the Foundation Certificate in Computing (Sep 2025).",
+    bullets: [
+      "Awarded the **IIT Achiever’s Award and Scholarship** in recognition of prior achievements.",
+      "Joined the Informatics Institute of Technology (IIT) at age 15.",
+      "Completed IIT’s Foundation Certificate in Computing before progressing to the BEng (Hons) in Software Engineering.",
+    ],
+    cvLine: "IIT Achiever's Award and Scholarship, in recognition of prior achievements (Sep 2025).",
   },
   {
     id: "deans-list",
-    title: "Dean's List: School of Computing",
+    title: "Dean's List",
     meta: "Informatics Institute of Technology | University of Westminster",
     date: "2025/26",
-    bullets: ["Selected for academic performance in Level 4 of the BEng (Hons) Software Engineering programme."],
-    letter: { href: letters.deansList.href, label: letters.deansList.label },
+    bullets: [
+      "Named to the School of Computing Dean’s List for 2025/26.",
+      "Recognised for academic performance in Level 4 (**89%, first-class equivalent**).",
+      "Completed the first year of the University of Westminster’s BEng (Hons) Software Engineering programme at IIT.",
+    ],
     cvLine: "Dean's List, School of Computing, Level 4 (2025/26).",
   },
   {
     id: "iit-gold",
-    title: "IIT Excellence Award 2026: National Gold in Competitions",
+    title: "IIT Excellence Award 2026: National Gold",
     meta: "Informatics Institute of Technology",
     date: "2026",
-    bullets: ["Awarded National Gold in the Competitions category for OptiConvo, the winning Cursor Colombo Buildathon entry."],
+    bullets: [
+      "Received **National Gold** in the Student Competitions category at the 2026 IIT Excellence Awards.",
+      "Recognised for Opti5 Labs’ Beyond Presence track win at the Cursor Colombo 24-Hour Buildathon.",
+      "Earned a second consecutive IIT Excellence Award, following the 2025 award for IEEEXtreme 18.0.",
+    ],
     cvLine: "IIT Excellence Award 2026, National Gold in Competitions, for OptiConvo.",
   },
   {
     id: "edexcel",
-    numeral: "7 A*",
-    title: "Academic Distinction Awards | High Achiever Academic Scholarship",
+    title: "Academic Distinction and Scholarship",
     meta: "Pearson Edexcel | Lyceum International Schools",
     date: "Jun 2024",
     bullets: [
-      "Seven subject distinction awards for 7 A* in Pearson Edexcel International GCSE, and a scholarship for A-Level study.",
+      "Earned **7 A\\*** grades in Pearson Edexcel International GCSEs, with six Grade 9s and one Grade 8.",
+      "Received Academic Distinction Awards and the High Achiever Academic Scholarship from Lyceum International School.",
+      "Featured in *The Sunday Times* for Pearson Edexcel results.",
     ],
     cvLine:
       "Seven Pearson Edexcel subject distinction awards for 7 A* at International GCSE, and a High Achiever Academic Scholarship (Jun 2024).",
   },
   {
     id: "lyceum-gold",
-    numeral: "10",
     title: "Gold Award for Academic Excellence",
     meta: "Lyceum International Schools",
     date: "Jun 2024",
-    bullets: ["Awarded ten gold medals for consistent academic excellence."],
+    bullets: [
+      "Received **10 gold awards** for consistent academic excellence at Lyceum International School Wattala.",
+      "Subjects included Physics, Maths, Computer Science, Chemistry, Biology, Human Biology, Literature and English.",
+      "Earned the strongest marks in **Physics, Maths and Computer Science**.",
+    ],
     cvLine: "Lyceum Gold Award for Academic Excellence: ten gold medals (Jun 2024).",
   },
 ];

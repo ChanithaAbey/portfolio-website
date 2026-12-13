@@ -21,6 +21,14 @@ function keepHyphens(text: string) {
   );
 }
 
+function renderBullet(text: string) {
+  return text.split(/(\*\*(?:\\\*|[^*])+\*\*|\*[^*]+\*)/u).map((part, i) => {
+    if (i % 2 === 0) return part;
+    if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2).replaceAll("\\*", "*")}</strong>;
+    return <em key={i}>{part.slice(1, -1)}</em>;
+  });
+}
+
 /** Tall photos print narrower, so they keep to the slot's height. */
 function printScale(aspect: number) {
   return aspect < 0.65 ? 0.64 : aspect < 0.9 ? 0.74 : 1;
@@ -138,23 +146,17 @@ export function Feats() {
                     <p className="feat-step t-mono" aria-hidden="true">
                       {String(i + 1).padStart(2, "0")} / {String(feats.length).padStart(2, "0")}
                     </p>
-                    {f.numeral ? <p className="feat-figure">{f.numeral}</p> : null}
-                    <h3 className={`feat-title ${f.numeral ? "" : "feat-title-alone"}`} data-long={!f.numeral && f.title.length > 36 ? "" : undefined}>
+                    <h3 className="feat-title" data-compact={f.id !== "ieeextreme" && f.id !== "iit-gold" ? "" : undefined}>
                       {keepHyphens(f.title)}
                     </h3>
                     <p className="feat-meta t-mono">
-                      {f.meta} · {f.date}
+                      {f.meta}{f.date ? ` · ${f.date}` : ""}
                     </p>
                     <ul className="feat-bullets t-book">
                       {f.bullets.map((b) => (
-                        <li key={b}>{b}</li>
+                        <li key={b}>{renderBullet(b)}</li>
                       ))}
                     </ul>
-                    {f.letter ? (
-                      <a className="feat-letter t-mono" href={f.letter.href}>
-                        {f.letter.label}
-                      </a>
-                    ) : null}
                   </div>
                   <div className="feat-photos">
                     {photos.length ? (

@@ -149,12 +149,6 @@
     max-width: 31rem;
     line-height: 1.5;
   }
-  .education-letters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 22px;
-    margin-top: 12px;
-  }
   /* Edge to edge, out through the section's margins (the section clips the overhang). */
   .education-meander {
     display: block;
@@ -174,8 +168,7 @@
         "logo degree"
         ". school"
         ". dates"
-        ". details"
-        ". letters";
+        ". details";
       column-gap: clamp(24px, 3vw, 48px);
     }
     .education-logo {
@@ -197,9 +190,6 @@
     }
     .education-details {
       grid-area: details;
-    }
-    .education-letters {
-      grid-area: letters;
     }
   }
 

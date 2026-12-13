@@ -21,13 +21,22 @@ export const profile = {
   url: "https://chanitha.com",
 };
 
-/** The hero line types, deletes and types the next one. A static copy is given to screen readers. */
+/** The hero rotates through these phrases. A static copy is given to screen readers. */
 export const heroLines = [
-  "International Olympiad Medallist and IIT Achiever's Scholar",
+  "Mathematical Olympiad Medallist",
+  "IIT Achiever's Scholar",
+  "Engineering Undergraduate",
   "Co-founder of Opti5 Labs",
-  "Software Engineering Undergraduate",
-  "Open Source and Competitive Programming",
+  "Software Engineer",
+  "Open Source Contributor",
+  "Data Scientist",
+  "Competitive Programmer",
+  "Computer Engineer",
+  "Builder",
+  "Designer",
 ];
+
+export const undergraduateRole = "Software Engineering Undergraduate";
 
 export const intro =
   "Software engineering undergraduate at the University of Westminster (IIT), co-founder of Opti5 Labs, and open-source contributor to QuantLib, Kubernetes and Ollama.";
@@ -39,35 +48,31 @@ export const seo = {
 
 /** About (Athena). The lead sits on a cobalt panel; the columns sit around the statue. */
 export const about = {
-  lead: "International Olympiad Medallist, 1st in Sri Lanka at IEEEXtreme 18.0, and above all a builder: of AI systems, passionate communities and working robots.",
+  lead: "I’m a builder with a passion for problem-solving. I love figuring out how complex systems work, bringing together passionate communities, and proving doubters wrong.",
   columns: [
     {
       heading: "Studying",
-      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award Scholarship.",
+      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster affiliated with IIT Sri Lanka. Started the degree at sixteen on the IIT Achiever’s Award and Scholarship.",
     },
     {
       heading: "Building",
-      body: "Co-founder of Opti5 Labs (20+ international SME clients), building AI products: OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions; OptiConvo, Beyond Presence Track winner at the Cursor Colombo Buildathon and IIT National Gold 2026; and YarnOS, an AI quality-assurance platform for apparel factories, as product owner.",
+      body: "Co-founder of Opti5 Labs, building custom software for 20+ international SMEs and developing products in-house. Its flagship product, YarnOS, was shaped by discovery with MAS Holdings and Velona Group. Other in-house products earned a Google DeepMind feature and a Cursor Colombo Buildathon track win.",
     },
     {
       heading: "Contributing",
-      body: "Open-source contributor to QuantLib, Kubernetes and Ollama.",
+      body: "Open-source contributor to QuantLib, Kubernetes, Apache Arrow and Ollama. Authored a fix for two American option pricing bugs, including one at zero interest rates. The fix passed all 1,452 test cases and was merged into a major quantitative finance library.",
     },
     {
       heading: "Leading",
-      body: "Youngest Vice Chairperson in the history of IEEE at IIT; has led cross-functional teams of 100+ and secured industry partners for national IEEE events.",
+      body: "Youngest Vice Chairperson in the history of IEEE at IIT. Led cross-functional teams of 70+, secured industry partners and helped run national events that reached 2,500+ participants across robotics and computing. Previously led school fundraisers for Apeksha and Little Hearts.",
     },
   ],
 };
 
+export const cvTagline = `International Olympiad Medallist and IIT Achiever's Scholar · Co-founder of Opti5 Labs · ${undergraduateRole}`;
+
 export const cvSummary =
   "International Olympiad Medallist and 1st in Sri Lanka at IEEEXtreme 18.0. Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award Scholarship. Co-founder of Opti5 Labs (20+ international SME clients) and product owner of YarnOS. Built OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions, and OptiConvo, Beyond Presence Track winner at the Cursor Colombo Buildathon and IIT National Gold 2026. Open-source contributor to QuantLib, Kubernetes and Ollama.";
-
-/** The two PDF letters, linked from the Dean's List and scholarship achievements, education and /cv. */
-export const letters = {
-  deansList: { href: "/docs/deans-list.pdf", label: "Letter (PDF)", name: "Dean's List letter (PDF)" },
-  scholarship: { href: "/docs/scholarship-letter.pdf", label: "Letter (PDF)", name: "Scholarship letter (PDF)" },
-};
 
 /** Contact (Hermes): two columns of details, one form, and the inline calendar. */
 export const contact = {

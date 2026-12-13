@@ -6,6 +6,12 @@
    Static offsets use the individual `translate` and `scale` properties so
    they compose with the `transform` that GSAP writes.
    ------------------------------------------------------------------ */
+@property --hero-line-phase {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @layer components {
   .hero {
     --stage-h: max(100svh, 560px);
@@ -414,10 +420,11 @@
     filter: drop-shadow(0 1px 2px rgb(13 19 48 / 0.22));
   }
 
-  /* The line: four phrases that slide up in turn (CSS only, transform and
-     opacity). Screen readers get the static sentence in .sr-only instead. */
+  /* Each phrase slides up in its own slot. The slot length stays fixed as the
+     list grows. Screen readers get the static sentence in .sr-only. */
   .hero-line {
-    --cycle: calc(var(--lines) * 3.6s);
+    --slot: 3.6s;
+    --cycle: calc(var(--lines) * var(--slot));
     display: grid;
     margin-top: clamp(18px, 3svh, 30px);
     max-width: min(34rem, 100%);
@@ -441,24 +448,20 @@
       visibility: visible;
     }
     .hero-line-item {
-      animation: hero-line var(--cycle) var(--ease) infinite both;
-      animation-delay: calc(var(--i) * 3.6s - 0.4s);
+      --enter: clamp(0, calc(var(--hero-line-phase) / 0.14), 1);
+      --exit: clamp(0, calc((var(--hero-line-phase) - 0.88) / 0.12), 1);
+      animation: hero-line var(--cycle) linear infinite both;
+      animation-delay: calc(var(--i) * var(--slot) - 0.4s);
+      transform: translateY(calc((1 - var(--enter) - var(--exit)) * 100%));
+      opacity: calc(var(--enter) - var(--exit));
     }
   }
   @keyframes hero-line {
-    0% {
-      transform: translateY(100%);
-      opacity: 0;
+    from {
+      --hero-line-phase: 0;
     }
-    3.5%,
-    22% {
-      transform: translateY(0);
-      opacity: 1;
-    }
-    25.5%,
-    100% {
-      transform: translateY(-100%);
-      opacity: 0;
+    to {
+      --hero-line-phase: var(--lines);
     }
   }
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { cvSummary, heroLines, profile } from "@/content/profile";
+import { cvSummary, cvTagline, profile } from "@/content/profile";
 import { feats } from "@/content/feats";
 import { otherProjects, projects } from "@/content/projects";
 import { fellowships, work } from "@/content/experience";
@@ -38,7 +38,7 @@ export default function CvPage() {
             <h1>
               <Lockup className="text-[clamp(3rem,9vw,5.5rem)] leading-[0.9]" />
             </h1>
-            <p className="t-serif text-2xl mt-4">{heroLines.slice(0, 3).join(" · ")}</p>
+            <p className="t-serif text-2xl mt-4">{cvTagline}</p>
             <p className="t-body measure mt-6">{cvSummary}</p>
             <ul className="cv-contact flex flex-wrap gap-x-6 gap-y-2 mt-6 t-small" aria-label="Contact">
               <li>
@@ -69,17 +69,7 @@ export default function CvPage() {
             <h2 id="cv-highlights">Highlights</h2>
             <ul className="cv-list t-body">
               {feats.map((f) => (
-                <li key={f.id}>
-                  {f.cvLine}
-                  {f.letter ? (
-                    <>
-                      {" "}
-                      <a className="link t-small" href={f.letter.href} data-print-url={`chanitha.com${f.letter.href}`}>
-                        {f.letter.label}
-                      </a>
-                    </>
-                  ) : null}
-                </li>
+                <li key={f.id}>{f.cvLine}</li>
               ))}
             </ul>
           </section>
@@ -188,15 +178,6 @@ export default function CvPage() {
                   <span className="cv-date">{e.dates}</span>
                 </div>
                 <p className="t-small mt-1 measure">{e.body}</p>
-                {e.letters ? (
-                  <p className="t-small mt-1 flex flex-wrap gap-x-4">
-                    {e.letters.map((d) => (
-                      <a key={d.href} className="link" href={d.href} data-print-url={`chanitha.com${d.href}`}>
-                        {d.label}
-                      </a>
-                    ))}
-                  </p>
-                ) : null}
               </div>
             ))}
           </section>

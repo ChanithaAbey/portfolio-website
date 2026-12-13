@@ -79,7 +79,6 @@ These were unused in the first pass. With consent given for all photos, they wer
 | --- | --- | --- | --- |
 | `YARNOS.jpeg` | Same file as `projects/yarnos.jpg` (identical bytes) | Duplicate, deleted | high |
 | `projects/OptiLearn1.jpg` | OptiLearn promo graphic: product mock-ups over a collage of photographs of refugees, including children's faces | Contains photos of real people of unknown source and licence. Never shown or processed | high |
-| `Edited Deans List.pdf`, `Edited Scholarship.pdf` | Letters | Copied to `public/docs/deans-list.pdf` and `public/docs/scholarship-letter.pdf` and linked from there. The originals were left in place | high |
 
 ## Planned but not supplied
 

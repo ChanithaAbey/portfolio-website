@@ -26,10 +26,16 @@ const LEAVE = 0.22;
 const GAP = 0.05;
 const ARRIVE = 0.22;
 
+// Keep these breakpoints in sync with the pinned Achievements rules in sections.css.
+const PINNED_FEATS_QUERY = [
+  "(prefers-reduced-motion: no-preference) and (min-width: 900px) and (min-height: 840px)",
+  "(prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 750px)",
+  "(prefers-reduced-motion: no-preference) and (min-width: 1150px) and (min-height: 720px)",
+].join(", ");
+
 export function setupFeats(): () => void {
   const scene = document.querySelector<HTMLElement>(".feats");
   if (!scene) return () => {};
-  const cleanups: (() => void)[] = [];
 
   const wave = scene.querySelector<HTMLElement>(".feats-wave");
   if (wave) {
@@ -44,9 +50,15 @@ export function setupFeats(): () => void {
     );
   }
 
+  const media = gsap.matchMedia();
+  media.add(PINNED_FEATS_QUERY, () => setupPinnedFeats(scene));
+  return () => media.revert();
+}
+
+function setupPinnedFeats(scene: HTMLElement) {
   const pin = scene.querySelector<HTMLElement>(".feats-pin");
   const stage = scene.querySelector<HTMLElement>(".feats-stage");
-  if (!pin || !stage || getComputedStyle(stage).position !== "sticky") return () => {};
+  if (!pin || !stage) return;
 
   const steps = gsap.utils.toArray<HTMLElement>(".feat", stage);
   const romans = gsap.utils.toArray<HTMLElement>(".feats-roman", stage);
@@ -107,7 +119,7 @@ export function setupFeats(): () => void {
   };
   mark(0);
 
-  const st = ScrollTrigger.create({
+  ScrollTrigger.create({
     trigger: pin,
     start: "top top",
     end: "bottom bottom",
@@ -117,17 +129,8 @@ export function setupFeats(): () => void {
     onUpdate: (self) => mark(self.progress),
   });
 
-  // Keyboard: focusing a link in a step that is not on screen scrolls to that step.
-  const onFocus = (e: FocusEvent) => {
-    const step = (e.target as Element).closest?.<HTMLElement>(".feat");
-    if (!step) return;
-    const i = steps.indexOf(step);
-    if (i < 0 || i === current) return;
-    const p = Math.min(1, (i + 0.1) / tl.duration());
-    window.scrollTo({ top: st.start + (st.end - st.start) * p, behavior: "instant" as ScrollBehavior });
+  return () => {
+    steps.forEach((step) => step.classList.remove("is-active"));
+    notches.forEach((notch) => notch.classList.remove("is-on"));
   };
-  stage.addEventListener("focusin", onFocus);
-  cleanups.push(() => stage.removeEventListener("focusin", onFocus));
-
-  return () => cleanups.forEach((f) => f());
 }

@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import { education } from "@/content/education";
 import { sections } from "@/content/profile";
 import { Logo } from "@/components/poster/Logo";
-import { ArrowUpRight } from "@/components/ui/icons";
 import { MeanderBorder } from "@/components/meander/Meander";
 import { Art } from "@/components/effects/Art";
 import { GroundContours } from "@/components/poster/GroundContours";
@@ -68,19 +67,6 @@ export function Education() {
               <p className="education-school">{entry.org}</p>
               <p className="education-dates t-mono">{entry.dates}</p>
               <p className="education-details t-book">{entry.body}</p>
-              {entry.letters && (
-                <ul className="education-letters">
-                  {entry.letters.map(({ href, label }) => (
-                    <li key={href}>
-                      <a className="voy-link t-mono" href={href} target="_blank" rel="noopener">
-                        {label}
-                        <ArrowUpRight />
-                        <span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
             </li>
           ))}
         </ol>
