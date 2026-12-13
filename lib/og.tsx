@@ -2,7 +2,6 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseFont } from "opentype.js";
-import { decompress } from "wawoff2";
 import { SPARKLE_PATH } from "@/components/ui/Sparkle";
 
 /**
@@ -14,6 +13,9 @@ const COBALT = "#3752BE";
 const MARBLE = "#F6F5F1";
 
 async function sfnt(rel: string) {
+  // Loaded on use, and the decoder alone: the images are drawn at build time, and
+  // Cloudflare Workers refuse the Emscripten module if it is evaluated with the page.
+  const { default: decompress } = await import("wawoff2/decompress");
   const out = await decompress(fs.readFileSync(path.join(process.cwd(), "public", "fonts", rel)));
   return Buffer.from(out);
 }

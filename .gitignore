@@ -55,3 +55,8 @@ assets-src/3d/*.stl
 # Local working notes, kept off the repo.
 BRIEF*.md
 AGENTS.md
+
+# Cloudflare (OpenNext build output, Wrangler state, local secrets)
+.open-next/
+.wrangler/
+.dev.vars*
