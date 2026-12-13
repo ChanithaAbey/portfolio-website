@@ -90,8 +90,8 @@ export const sections = {
   about: { id: "about", title: "About" },
   achievements: { id: "achievements", title: "Achievements" },
   projects: { id: "projects", title: "Projects" },
-  education: { id: "education", title: "Education" },
   experience: { id: "experience", title: "Experience" },
+  education: { id: "education", title: "Education" },
   skills: { id: "skills", title: "Skills" },
   contact: { id: "contact", title: "Contact" },
 } as const;
@@ -100,8 +100,8 @@ export const navLinks = [
   { id: "about", label: "About" },
   { id: "achievements", label: "Achievements" },
   { id: "projects", label: "Projects" },
-  { id: "education", label: "Education" },
   { id: "experience", label: "Experience" },
+  { id: "education", label: "Education" },
   { id: "skills", label: "Skills" },
   { id: "contact", label: "Contact" },
 ] as const;

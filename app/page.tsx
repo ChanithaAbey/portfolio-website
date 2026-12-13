@@ -20,8 +20,8 @@ export default function Home() {
         <Origin />
         <Feats />
         <Labyrinth />
-        <Education />
         <Voyage />
+        <Education />
         <Instruments />
         <Wings />
       </main>

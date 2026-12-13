@@ -177,7 +177,13 @@ export function SectionRail() {
       onScroll();
     };
     window.addEventListener("themechange", onTheme);
+    // The labyrinth's hand-over lets Experience through only once its fade has
+    // finished, which can be a few frames after the last scroll: look again then.
+    const lab = document.querySelector(".lab");
+    const handover = new MutationObserver(onTheme);
+    if (lab) handover.observe(lab, { attributes: true, attributeFilter: ["data-out"] });
     return () => {
+      handover.disconnect();
       cancelAnimationFrame(raf);
       window.clearTimeout(probeTimer);
       ro.disconnect();

@@ -218,7 +218,7 @@ const runLength = (k: number) => {
  * The hand-over to Experience, in vh of scroll: the scene stands still in the
  * daylight and fades away, with Experience already in place beneath it (held
  * by its own pin). The motion layer never lets the page rest part-way through
- * it (handover-motion.ts).
+ * it (handover-motion.ts). sections.css matches it in --lab-hand.
  */
 export const HAND_VH = 40;
 

@@ -125,10 +125,4 @@
       border-block-start: 1px solid var(--hairline);
     }
   }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-js]:not([data-lab="2d"]) .lab + .education {
-      margin-block-start: calc(-100svh + var(--nav-offset));
-    }
-  }
 }

@@ -7,8 +7,10 @@ import { SunRays } from "@/components/poster/SunRays";
 import { ArrowUpRight } from "@/components/ui/icons";
 
 /**
- * Experience: Apollo rises into view on a neutral ground, with an engraved
- * sun behind him.
+ * Experience: Apollo (BRIEF-v2 section 10.2), on a neutral ground (paper by
+ * day, obsidian by night), so it carries straight on from the labyrinth's
+ * daylight exit with no change of colour. Apollo arrives in that light, his
+ * engraved sun rising behind his head.
  *
  * With JS and motion on a large screen, a pinned scene like Achievements: the
  * current role large on the left, a fade between roles that waits until the

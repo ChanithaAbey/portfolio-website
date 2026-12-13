@@ -6,7 +6,7 @@ test("JS disabled: home shows all content @mobile", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
   // Every section header, feat details, all leadership entries and every project are in the page and visible.
-  for (const t of ["About", "Achievements", "Projects", "Education", "Experience", "Skills", "Contact"]) {
+  for (const t of ["About", "Achievements", "Projects", "Experience", "Education", "Skills", "Contact"]) {
     await expect(page.getByRole("heading", { name: t, exact: true })).toBeVisible();
   }
   await expect(page.locator(".feat-meta").getByText("Team CipherX", { exact: false })).toBeVisible();

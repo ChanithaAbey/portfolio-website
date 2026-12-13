@@ -85,7 +85,7 @@ function DoorFace() {
  * part on the entrance; the camera walks in and turns five corners, each
  * revealing one project with four prints on the walls, gathers the other
  * projects in the last corridor, and walks out into the light, which settles
- * into Education's neutral ground (paper by day, obsidian by night). The 3D lives in components/three/LabyrinthScene.tsx
+ * into Experience's neutral ground (paper by day, obsidian by night). The 3D lives in components/three/LabyrinthScene.tsx
  * and the choreography in lib/labyrinth.ts and LabyrinthStage.tsx. The HTML
  * here is the content: panels stay sharp and selectable over the canvas.
  *
@@ -217,13 +217,13 @@ export function Labyrinth() {
 
           </div>
 
-          {/* Education's own ground: the colour the daylight settles into (read by the stage, not shown). */}
+          {/* Experience's own ground: the colour the daylight settles into (read by the stage, not shown). */}
           <div className="lab-exit" data-ground="neutral" aria-hidden="true">
             <GroundContours />
           </div>
         </div>
       </div>
-      {/* The 2D version's way out: light at the end of the corridor, settling into Education's ground. */}
+      {/* The 2D version's way out: light at the end of the corridor, settling into Experience's ground. */}
       <div className="lab-daylight" aria-hidden="true">
         <div className="lab-daylight-sky" data-ground="neutral">
           <GroundContours />

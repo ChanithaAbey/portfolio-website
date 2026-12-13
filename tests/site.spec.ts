@@ -8,7 +8,7 @@ test.describe("routes render", () => {
     await page.goto("/");
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("Chanitha Abeygunawardena");
-    for (const id of ["about", "achievements", "projects", "education", "experience", "skills", "contact"]) {
+    for (const id of ["about", "achievements", "projects", "experience", "education", "skills", "contact"]) {
       await expect(page.locator(`#${id}`)).toBeAttached();
     }
   });
@@ -58,8 +58,8 @@ const landings = [
   ["About", "about"],
   ["Achievements", "achievements"],
   ["Projects", "projects"],
-  ["Education", "education"],
   ["Experience", "experience"],
+  ["Education", "education"],
   ["Skills", "skills"],
   ["Contact", "contact"],
 ] as const;
@@ -72,7 +72,10 @@ async function expectLanding(page: Page, id: string) {
   await expect.poll(() => page.locator(`#${id}`).evaluate((section) => {
     const start = section.querySelector(".skills-scene, .wings-body") ?? section;
     const header = document.querySelector(".site-nav")?.getBoundingClientRect().bottom ?? 0;
-    return Math.abs(start.getBoundingClientRect().top - header);
+    // Experience, drawn up under the labyrinth's hand-over, lands where the fade has
+    // ended (its scroll-margin-top): its pinned stage at the top of the window.
+    const lead = section.matches(".lab + .voyage") ? -parseFloat(getComputedStyle(section).scrollMarginTop) : 0;
+    return Math.abs(start.getBoundingClientRect().top - header + lead);
   })).toBeLessThanOrEqual(2);
 }
 
@@ -82,7 +85,7 @@ test("every desktop nav link lands at the start of its scene", async ({ page }) 
   for (const [label, id] of landings) {
     await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: label, exact: true }).click();
     await expectLanding(page, id);
-    if (id === "education" && await page.locator(".lab-stage").evaluate((stage) => getComputedStyle(stage).position === "sticky")) {
+    if (id === "experience" && await page.locator(".lab-stage").evaluate((stage) => getComputedStyle(stage).position === "sticky")) {
       await expect(page.locator(".lab-stage")).toHaveCSS("opacity", "0");
     }
   }
@@ -163,7 +166,7 @@ test("hero and nav: Download CV first, LinkedIn second, and a switch to the quic
   await expect(page.getByTestId("hero-linkedin")).toHaveAttribute("target", "_blank");
   await expect(page.getByTestId("nav-cv")).toHaveAttribute("href", "/chanitha-cv.pdf");
   const nav = page.getByTestId("site-nav");
-  for (const label of ["About", "Achievements", "Projects", "Education", "Experience", "Skills", "Contact"]) {
+  for (const label of ["About", "Achievements", "Projects", "Experience", "Education", "Skills", "Contact"]) {
     await expect(nav.getByRole("link", { name: label, exact: true })).toBeVisible();
   }
   const view = nav.getByRole("group", { name: "How to read the site" });
