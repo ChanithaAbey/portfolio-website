@@ -9,19 +9,25 @@ export const SOUND_ASKED_KEY = "sound-asked"; // "1" once the prompt is answered
  */
 export const LOADED_KEY = "loaded"; // sessionStorage: the loader has shown this session
 
-/** Opt in before first paint. A partial HTML response must still release the page. */
+/**
+ * Opt in before first paint. A partial HTML response (the portico controller
+ * never ran) must still release the page: after the controller's own deadline
+ * (7 s) and its exit, with room to spare.
+ */
 const loaderScript = `try {
   if (location.pathname === "/" && !location.hash && !sessionStorage.getItem("${LOADED_KEY}") &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     sessionStorage.setItem("${LOADED_KEY}", "1");
     document.documentElement.dataset.loading = "in";
+    document.documentElement.setAttribute("data-portico-hold", "");
     setTimeout(function () {
       if (!document.documentElement.hasAttribute("data-loading")) return;
       var plate = document.querySelector("dialog.loader[open]");
       if (plate) plate.close();
       document.documentElement.removeAttribute("data-loading");
+      document.documentElement.removeAttribute("data-portico-hold");
       dispatchEvent(new Event("loader:done"));
-    }, 5500);
+    }, 10000);
   }
 } catch {}`;
 

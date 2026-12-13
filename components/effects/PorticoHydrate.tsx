@@ -9,7 +9,8 @@ import { useLayoutEffect } from "react";
 export function PorticoHydrate() {
   useLayoutEffect(() => {
     const root = document.documentElement;
-    if (root.dataset.loading !== "in" && root.dataset.loading !== "out") return;
+    // Only while the doors are shut: once they part the plate has left the top layer on purpose.
+    if (root.dataset.loading !== "in") return;
     const plate = document.querySelector<HTMLDialogElement>("dialog.loader");
     if (!plate) return;
     if (!plate.open) {

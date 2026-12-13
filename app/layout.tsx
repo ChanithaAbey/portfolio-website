@@ -13,7 +13,7 @@ import "./education.css";
 import { fontVars } from "@/lib/fonts";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import { themeScript } from "@/lib/theme";
-import { porticoImage, porticoScript } from "@/components/effects/LoaderGate";
+import { porticoCss, porticoScript } from "@/components/effects/LoaderGate";
 import { baseMetadata, personJsonLd } from "@/lib/seo";
 import { SoundProvider } from "@/components/sound/SoundProvider";
 import { TransitionProvider } from "@/components/transitions/TransitionProvider";
@@ -36,7 +36,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" data-theme="day" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        <script dangerouslySetInnerHTML={{ __html: `if(document.documentElement.dataset.loading==="in"){const print=document.createElement("link");print.rel="preload";print.as="image";print.href="${porticoImage}";print.fetchPriority="high";document.head.append(print)}` }} />
+        {/* The portico plate's own CSS: inline, so its first frame needs nothing from the network. */}
+        <style dangerouslySetInnerHTML={{ __html: porticoCss }} />
         <script dangerouslySetInnerHTML={{ __html: porticoScript }} />
         <script
           type="application/ld+json"

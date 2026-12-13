@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Art } from "@/components/effects/Art";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
 import type { Drive, Look, Pose } from "@/components/three/StatueModel";
+import { opening, reportLoad } from "@/lib/loader";
 import { getTheme } from "@/lib/theme";
 
 const StatueModel = dynamic(() => import("@/components/three/StatueModel"), { ssr: false });
@@ -24,7 +25,8 @@ const SLOW_MS = 9000;
  * shows first, and stays on phones, under reduced motion, without WebGL, and
  * if the model is slow. The canvas mounts when the scene is within a screen of
  * the viewport and is removed again when it is far away, so it never overlaps
- * another WebGL scene (the one-canvas rule).
+ * another WebGL scene (the one-canvas rule). On a first visit it is all done
+ * behind the portico instead, which waits for it (components/effects/LoaderGate.tsx).
  */
 export function AthenaStage() {
   const box = useRef<HTMLDivElement>(null);
@@ -41,6 +43,8 @@ export function AthenaStage() {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
     const check = () => setAllowed(fine.matches && !calm.matches);
     check();
+    // Where she stays flat the portico has nothing to wait for here.
+    if (!fine.matches || calm.matches) reportLoad("athena", 1);
     fine.addEventListener("change", check);
     calm.addEventListener("change", check);
     const theme = () => setLook(getTheme() === "night" ? "night" : "day");
@@ -81,6 +85,35 @@ export function AthenaStage() {
             .catch(() => done(false));
         }),
       ));
+    // On a first visit the portico is up: do it all now, behind it, as fast as
+    // it goes, so nothing is left to do once the hero shows. The model is
+    // streamed once here for real progress; the loader then reads it from the
+    // HTTP cache.
+    if (opening()) {
+      void (async () => {
+        try {
+          const res = await fetch(MODEL);
+          const size = Number(res.headers.get("content-length")) || 0;
+          const reader = size ? res.body?.getReader() : undefined;
+          if (reader) {
+            let got = 0;
+            for (;;) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              got += value.byteLength;
+              reportLoad("athena", 0.6 * (got / size));
+            }
+          } else await res.arrayBuffer();
+          const m = await import("@/components/three/StatueModel");
+          m.preloadStatue(MODEL);
+          fetched = Promise.resolve(true);
+          reportLoad("athena", 0.65);
+          setNear(true);
+        } catch {
+          setSlow(true);
+        }
+      })();
+    }
     let nearby = false;
     const nearIo = new IntersectionObserver(([e]) => {
       cancelIdle(idle);
@@ -147,9 +180,15 @@ export function AthenaStage() {
     return () => window.clearTimeout(t);
   }, [near, ready, slow]);
 
-  const onReady = useCallback(() => setReady(true), []);
+  const onReady = useCallback(() => {
+    setReady(true);
+    reportLoad("athena", 1);
+  }, []);
   // A model that fails to load is treated as a slow one: the flat statue stays.
   const onFail = useCallback(() => setSlow(true), []);
+  useEffect(() => {
+    if (slow) reportLoad("athena", 1);
+  }, [slow]);
   const live = allowed && near && !slow;
 
   return (

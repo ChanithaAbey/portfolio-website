@@ -53,7 +53,25 @@ function setupLenis() {
   gsap.ticker.lagSmoothing(0);
   const stopHandover = setupHandover(lenis);
 
+  // Set up behind the portico (MotionLoader): hold the page still until it has gone.
+  // If the page's width changed meanwhile (a scrollbar came back), measure again.
+  const root = document.documentElement;
+  let held = false;
+  const width = root.clientWidth;
+  const release = () => {
+    if (!held) return;
+    held = false;
+    lenis.start();
+    if (root.clientWidth !== width) ScrollTrigger.refresh();
+  };
+  if (root.hasAttribute("data-loading")) {
+    held = true;
+    lenis.stop();
+    window.addEventListener("loader:done", release, { once: true });
+  }
+
   return () => {
+    window.removeEventListener("loader:done", release);
     stopHandover();
     gsap.ticker.remove(raf);
     setSectionScrollDriver(null);

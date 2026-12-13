@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { bootMotion, haltMotion } from "@/lib/boot-motion";
+import { opening, reportLoad } from "@/lib/loader";
 
 /** The first sign of a visitor: any of these starts the motion layer. */
 const INTENT = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
@@ -49,7 +50,17 @@ export function MotionLoader() {
         cancelIdle = () => window.clearTimeout(id);
       }
     };
-    if (root.hasAttribute("data-loading")) window.addEventListener("loader:done", afterOpening, { once: true });
+    // On a first visit the portico is up: set the layer up now, behind it, so
+    // its long first task never lands on the visitor's first scroll. The
+    // portico waits for it (lib/loader.ts).
+    if (opening() && !mq.matches) {
+      started = true;
+      detach();
+      void bootMotion().then(
+        () => reportLoad("motion", 1),
+        () => reportLoad("motion", 1),
+      );
+    } else if (root.hasAttribute("data-loading")) window.addEventListener("loader:done", afterOpening, { once: true });
     else if (window.scrollY > 0) start();
 
     return () => {
