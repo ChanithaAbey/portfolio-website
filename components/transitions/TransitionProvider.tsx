@@ -1,64 +1,15 @@
 "use client";
 
-import { createContext, useCallback, useContext, useLayoutEffect, useRef, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useSound } from "@/components/sound/SoundProvider";
 import { prefersReducedMotion } from "@/lib/motion";
+import { pixelWipe, registerWipeCanvas } from "@/lib/pixel-wipe";
 import { focusSection, jumpToSection, nextPaint, sectionFromHash, sectionScrollTop } from "@/lib/section-scroll";
 
 type Context = { navigate: (href: string) => void };
 const TransitionContext = createContext<Context | null>(null);
 export const useTransition = () => useContext(TransitionContext);
-
-const CELL = 24;
-const STEPS = 36;
-const HALF = 410;
-
-/** Paint only the squares that change on this frame, at layout pixel resolution. */
-function pixelWipe(canvas: HTMLCanvasElement) {
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return null;
-  const width = canvas.width = window.innerWidth;
-  const height = canvas.height = window.innerHeight;
-  const cols = Math.ceil(width / CELL);
-  const rows = Math.ceil(height / CELL);
-  const cells: Array<Array<[number, number]>> = Array.from({ length: STEPS }, () => []);
-  const ink = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#3752be";
-
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const jitter = ((((x * 73856093) ^ (y * 19349663)) >>> 0) % 100) / 100;
-      const diagonal = (x + y) / (cols + rows);
-      const bucket = Math.floor((diagonal * .8 + jitter * .2) * STEPS);
-      cells[bucket].push([x * CELL, y * CELL]);
-    }
-  }
-
-  let cursor = 0;
-  const run = (reveal: boolean) => new Promise<void>((resolve) => {
-    if (!reveal) canvas.hidden = false;
-    const start = performance.now();
-    const paint = (now: number) => {
-      const progress = Math.min(STEPS, Math.floor((now - start) * STEPS / HALF));
-      ctx.fillStyle = ink;
-      while (cursor < progress) {
-        for (const [x, y] of cells[cursor]) {
-          if (reveal) ctx.clearRect(x, y, CELL, CELL);
-          else ctx.fillRect(x, y, CELL, CELL);
-        }
-        cursor++;
-      }
-      if (progress < STEPS) requestAnimationFrame(paint);
-      else {
-        cursor = 0;
-        if (reveal) canvas.hidden = true;
-        resolve();
-      }
-    };
-    requestAnimationFrame(paint);
-  });
-  return run;
-}
 
 export function TransitionProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -72,6 +23,12 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     pending.current?.();
   }, [pathname]);
+
+  // The wipe's canvas, for the theme switch too (lib/theme.ts).
+  useEffect(() => {
+    registerWipeCanvas(canvasRef.current);
+    return () => registerWipeCanvas(null);
+  }, []);
 
   const navigate = useCallback(async (href: string) => {
     if (busy.current) return;

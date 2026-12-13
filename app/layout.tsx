@@ -13,7 +13,7 @@ import "./education.css";
 import { fontVars } from "@/lib/fonts";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import { themeScript } from "@/lib/theme";
-import { porticoCss, porticoScript } from "@/components/effects/LoaderGate";
+import { imagesScript, porticoCss, porticoScript } from "@/components/effects/LoaderGate";
 import { baseMetadata, personJsonLd } from "@/lib/seo";
 import { SoundProvider } from "@/components/sound/SoundProvider";
 import { TransitionProvider } from "@/components/transitions/TransitionProvider";
@@ -39,6 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* The portico plate's own CSS: inline, so its first frame needs nothing from the network. */}
         <style dangerouslySetInnerHTML={{ __html: porticoCss }} />
         <script dangerouslySetInnerHTML={{ __html: porticoScript }} />
+        <script dangerouslySetInnerHTML={{ __html: imagesScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}

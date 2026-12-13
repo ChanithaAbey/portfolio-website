@@ -35,6 +35,52 @@ const EXIT = 1560;
 const AVIF =
   "data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAAB0AAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgSACAAAAABRpc3BlAAAAAAAAAAEAAAABAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAlbWRhdBIACgc4AAaQENBpMhAZQmMEwAA0AACQQMkcYIpq";
 
+/**
+ * Finding the images a part of the page paints: CSS backgrounds and masks
+ * (with their ::before and ::after), at the image-set() candidate the browser
+ * picks. Shared by the portico, the settle on a repeat visit and the theme
+ * switch (imagesScript).
+ */
+const scanFns = `
+  /* Comma-separated parts of a CSS value, ignoring commas inside brackets. */
+  function parts(v) {
+    const out = [];
+    let depth = 0, from = 0;
+    for (let i = 0; i < v.length; i++) {
+      const c = v[i];
+      if (c === "(") depth++;
+      else if (c === ")") depth--;
+      else if (c === "," && !depth) { out.push(v.slice(from, i).trim()); from = i + 1; }
+    }
+    out.push(v.slice(from).trim());
+    return out;
+  }
+  const URL_RE = /url\\(\\s*["']?([^"')]+)["']?\\s*\\)/;
+  /* The image-set() candidate the browser uses: a supported type, the smallest density at or above the screen's, else the largest. */
+  function collect(v, avif, urls) {
+    if (!v || v.indexOf("url(") < 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    for (const layer of parts(v)) {
+      if (/^(-webkit-)?image-set\\(/.test(layer)) {
+        let best = null;
+        for (const c of parts(layer.slice(layer.indexOf("(") + 1, -1))) {
+          const u = URL_RE.exec(c);
+          if (!u) continue;
+          const t = /type\\(\\s*["']([^"']+)["']\\s*\\)/.exec(c);
+          if (t && !(t[1] === "image/webp" || t[1] === "image/png" || t[1] === "image/jpeg" || (t[1] === "image/avif" && avif))) continue;
+          const r = /([\\d.]+)(x|dppx)\\b/.exec(c.replace(URL_RE, "").replace(/type\\([^)]*\\)/, ""));
+          const x = r ? +r[1] : 1;
+          if (!best || (best.x < dpr ? x > best.x : x >= dpr && x < best.x)) best = { u: u[1], x };
+        }
+        if (best) urls.add(best.u);
+      } else {
+        const u = URL_RE.exec(layer);
+        if (u && u[1].indexOf("data:") !== 0) urls.add(u[1]);
+      }
+    }
+  }
+`;
+
 export const porticoScript = `(() => {
   const root = document.documentElement;
   if (root.dataset.loading !== "in") return;
@@ -94,43 +140,7 @@ export const porticoScript = `(() => {
     exit = setTimeout(finish, ${EXIT});
   }
 
-  /* Comma-separated parts of a CSS value, ignoring commas inside brackets. */
-  function parts(v) {
-    const out = [];
-    let depth = 0, from = 0;
-    for (let i = 0; i < v.length; i++) {
-      const c = v[i];
-      if (c === "(") depth++;
-      else if (c === ")") depth--;
-      else if (c === "," && !depth) { out.push(v.slice(from, i).trim()); from = i + 1; }
-    }
-    out.push(v.slice(from).trim());
-    return out;
-  }
-  const URL_RE = /url\\(\\s*["']?([^"')]+)["']?\\s*\\)/;
-  /* The image-set() candidate the browser uses: a supported type, the smallest density at or above the screen's, else the largest. */
-  function collect(v, avif, urls) {
-    if (!v || v.indexOf("url(") < 0) return;
-    const dpr = window.devicePixelRatio || 1;
-    for (const layer of parts(v)) {
-      if (/^(-webkit-)?image-set\\(/.test(layer)) {
-        let best = null;
-        for (const c of parts(layer.slice(layer.indexOf("(") + 1, -1))) {
-          const u = URL_RE.exec(c);
-          if (!u) continue;
-          const t = /type\\(\\s*["']([^"']+)["']\\s*\\)/.exec(c);
-          if (t && !(t[1] === "image/webp" || t[1] === "image/png" || t[1] === "image/jpeg" || (t[1] === "image/avif" && avif))) continue;
-          const r = /([\\d.]+)(x|dppx)\\b/.exec(c.replace(URL_RE, "").replace(/type\\([^)]*\\)/, ""));
-          const x = r ? +r[1] : 1;
-          if (!best || (best.x < dpr ? x > best.x : x >= dpr && x < best.x)) best = { u: u[1], x };
-        }
-        if (best) urls.add(best.u);
-      } else {
-        const u = URL_RE.exec(layer);
-        if (u && u[1].indexOf("data:") !== 0) urls.add(u[1]);
-      }
-    }
-  }
+${scanFns}
   function art(avif) {
     // About comes into view on the first scroll: load its artwork now, and the grain.
     // Flags on <html> only (app/sections.css): React hydrates the rest, and must find it as served.
@@ -240,10 +250,158 @@ export const porticoScript = `(() => {
 })();`;
 
 /**
+ * Images ready before they are shown, outside the portico:
+ *   window.__images.ready(scopes, { inView, timeout }) fetches and decodes
+ *   what those parts of the page paint (only what is on screen, with inView),
+ *   resolving when all are decoded or at the timeout. The theme switch waits
+ *   on it under the pixel wipe (lib/theme.ts).
+ *
+ *   The entrance on a repeat visit: on the home page without the portico
+ *   (data-settle, set in lib/theme.ts), the first frame is the open sky alone.
+ *   The name writes itself from the start, as always. Once the hero's images
+ *   and the grain are decoded, and the page's load work has passed (frames are
+ *   smooth again), the scene assembles around it as one (data-settle="out"):
+ *   the columns close in from the edges, the clouds and the engraving rise
+ *   from back to front and the grain settles over them, so nothing arrives
+ *   on its own and the motion never starts in a stalled frame. Only opacity
+ *   and the individual translate and scale properties animate, on the
+ *   .hero-depth wrappers, so the scroll dive and pointer (transform) compose.
+ */
+const SETTLE_WAIT = 1200;
+const CALM_WAIT = 800;
+const ENTRANCE = 1800; /* the longest entrance, with its delay */
+export const imagesScript = `(() => {
+  const root = document.documentElement;
+  ${scanFns}
+  const probe = new Image();
+  probe.src = "${AVIF}";
+  const avifOk = probe.decode().then(() => true, () => false);
+  function decode(list, timeout) {
+    const all = Promise.all(list.map((img) => img.decode().catch(() => {})));
+    return Promise.race([all, new Promise((done) => setTimeout(done, timeout))]);
+  }
+  // The other theme's file for a themed asset (art and grounds are named -day / -night).
+  const other = (u) => u.replace(/-(day|night)(?=[-.])/g, (m, t) => (t === "day" ? "-night" : "-day"));
+  let held = [];
+  function ready(scopes, opts) {
+    const o = opts || {};
+    const map = o.other ? other : (u) => u;
+    return avifOk.then((avif) => {
+      const urls = new Set(o.urls || []);
+      const imgs = [];
+      const h = window.innerHeight;
+      scopes.forEach((scope) => {
+        [scope, ...scope.querySelectorAll("*")].forEach((el) => {
+          if (!el.getClientRects().length && el !== scope) return;
+          if (o.inView) {
+            const r = el.getBoundingClientRect();
+            if (r.bottom < 0 || r.top > h) return;
+          }
+          if (el.tagName === "IMG") {
+            if (el.complete && !o.other) return;
+            const twin = new Image();
+            twin.decoding = "async";
+            if (el.srcset) { twin.sizes = el.sizes; twin.srcset = map(el.srcset); }
+            twin.src = map(el.getAttribute("src") || "");
+            imgs.push(twin);
+            return;
+          }
+          for (const p of [null, "::before", "::after"]) {
+            const cs = getComputedStyle(el, p);
+            collect(cs.backgroundImage, avif, urls);
+            collect(cs.maskImage || cs.webkitMaskImage, avif, urls);
+          }
+        });
+      });
+      const list = imgs.concat([...urls].map((u) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.src = map(u);
+        return img;
+      }));
+      // Warmed images are kept, so their decoded frames are still there at the switch.
+      if (o.other) held = list;
+      return decode(list, o.timeout || 1000);
+    });
+  }
+  // Ready the other theme's images for what is on screen, ahead of a switch.
+  function warm() {
+    return ready([document.body], { inView: true, other: true, timeout: 3000 });
+  }
+  window.__images = { ready, warm };
+
+  if (!root.hasAttribute("data-settle")) return;
+  let done = false;
+  function out() {
+    if (done || !root.hasAttribute("data-settle")) return;
+    done = true;
+    clearTimeout(cap);
+    root.setAttribute("data-settle", "out");
+    setTimeout(() => root.removeAttribute("data-settle"), ${ENTRANCE + 100});
+  }
+  // Never held for long, whatever the network does.
+  const cap = setTimeout(out, ${SETTLE_WAIT + CALM_WAIT});
+  // Two smooth frames in a row (or at most CALM_WAIT): start on a quiet frame.
+  function calm() {
+    return new Promise((done) => {
+      const from = performance.now();
+      let last = from, smooth = 0;
+      const tick = (t) => {
+        smooth = t - last < 24 ? smooth + 1 : 0;
+        last = t;
+        if (smooth >= 2 || t - from > ${CALM_WAIT}) done();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  function go() {
+    root.setAttribute("data-grain", "");
+    const pending = [...document.querySelectorAll('link[rel="stylesheet"]')]
+      .filter((l) => !l.sheet)
+      .map((l) => new Promise((ok) => { l.addEventListener("load", ok, { once: true }); l.addEventListener("error", ok, { once: true }); }));
+    Promise.all(pending)
+      .then(() => new Promise((ok) => requestAnimationFrame(ok)))
+      .then(() => ready([...document.querySelectorAll(".hero")], { urls: ["${GRAIN}"], timeout: ${SETTLE_WAIT} }))
+      .then(calm)
+      .then(out);
+  }
+  // Once the hero has been parsed (what follows it exists), not at DOMContentLoaded.
+  let started = false;
+  function check() {
+    if (started || !(document.querySelector(".hero ~ *") || document.readyState !== "loading")) return;
+    started = true;
+    if (watch) watch.disconnect();
+    go();
+  }
+  const watch = document.readyState === "loading" ? new MutationObserver(check) : null;
+  if (watch) {
+    watch.observe(root, { childList: true, subtree: true });
+    document.addEventListener("DOMContentLoaded", check, { once: true });
+  }
+  check();
+})();`;
+
+/**
  * The plate's own CSS, inline in <head>. The page-side half of the entrance
  * (the hero held until the doors part) stays in app/portico.css.
  */
 export const porticoCss = `
+html[data-settle="in"] :is(.hero .hero-depth,.grain){opacity:.001}
+html[data-settle="in"] .hero-col::before{opacity:.001}
+html[data-settle] .grain{transition:opacity 1s ease .25s}
+html[data-settle="out"] .hero .hero-depth{animation:hero-enter var(--en-t,1500ms) cubic-bezier(.25,.75,.3,1) var(--en-d,0ms) both}
+html[data-settle="out"] .hero :is(.hero-far,.hero-mid) .hero-depth{--en-y:3svh}
+html[data-settle="out"] .hero-birds .hero-depth{--en-y:2svh;--en-d:250ms}
+html[data-settle="out"] .hero-bank-1 .hero-depth{--en-y:9svh;--en-d:60ms}
+html[data-settle="out"] .hero-ground .hero-depth{--en-y:11svh;--en-d:120ms}
+html[data-settle="out"] .hero-bank-2 .hero-depth{--en-y:14svh;--en-d:180ms}
+html[data-settle="out"] .hero-bank-3 .hero-depth{--en-y:18svh;--en-d:240ms}
+html[data-settle="out"] .hero-col .hero-depth{animation-name:hero-enter-col;--en-t:1600ms}
+html[data-settle="out"] .hero-col::before{animation:hero-enter 1600ms cubic-bezier(.25,.75,.3,1) both;--en-y:0px}
+html[data-settle="out"] .hero-col-r .hero-depth{--en-x:5vw}
+@keyframes hero-enter{from{opacity:.001;translate:0 var(--en-y,4svh)}}
+@keyframes hero-enter-col{from{opacity:.001;translate:var(--en-x,-5vw) 0;scale:1.04}}
 html[data-loading]{overflow:hidden}
 html[data-portico-hold] :is(.home > :not(.hero),.colophon){content-visibility:hidden}
 .loader{display:none}

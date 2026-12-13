@@ -1,3 +1,5 @@
+import { pixelWipe, wipeCanvas } from "@/lib/pixel-wipe";
+
 export type Theme = "day" | "night";
 export const THEME_KEY = "theme";
 export const SOUND_KEY = "sound"; // "on" | "off"
@@ -28,6 +30,12 @@ const loaderScript = `try {
       document.documentElement.removeAttribute("data-portico-hold");
       dispatchEvent(new Event("loader:done"));
     }, 10000);
+  } else if (location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // A visit without the portico: the hero assembles once its images are
+    // decoded (imagesScript in components/effects/LoaderGate.tsx). Released
+    // here too, in case that never runs.
+    document.documentElement.setAttribute("data-settle", "in");
+    setTimeout(function () { document.documentElement.removeAttribute("data-settle"); }, 4000);
   }
 } catch {}`;
 
@@ -50,6 +58,64 @@ export const THEME_COLOUR: Record<Theme, string> = { day: "#5068C6", night: "#0D
 
 export function syncThemeColour(theme: Theme) {
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOUR[theme]);
+}
+
+type ImagesReady = {
+  ready: (scopes: Element[], o: { inView?: boolean; timeout?: number }) => Promise<void>;
+  warm: () => Promise<void>;
+};
+
+/**
+ * Decode the other theme's images for what is on screen before the toggle is
+ * pressed: once the page is idle after load, and again whenever a pointer or
+ * focus reaches the toggle. A switch then has almost nothing left to wait for.
+ */
+let warmWired = false;
+export function warmThemeSwitch() {
+  if (warmWired || typeof window === "undefined") return;
+  warmWired = true;
+  const images = () => (window as Window & { __images?: ImagesReady }).__images;
+  let last = -Infinity;
+  const warm = () => {
+    const now = performance.now();
+    if (now - last < 1500) return;
+    last = now;
+    images()?.warm();
+  };
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 1200 }) : setTimeout(warm, 1500));
+  if (document.readyState === "complete") idle();
+  else window.addEventListener("load", idle, { once: true });
+  const near = (e: Event) => {
+    if ((e.target as Element | null)?.closest?.('[data-testid="switch-theme"]')) warm();
+  };
+  document.addEventListener("pointerover", near, { passive: true });
+  document.addEventListener("focusin", near);
+}
+
+/**
+ * The switch from the toggle: the blue pixel wipe covers the page, the new
+ * theme is applied and the images it shows on screen are decoded (at most a
+ * second), then the wipe clears, so nothing arrives late. Under reduced
+ * motion, or before the wipe's canvas is mounted, the theme simply changes.
+ */
+let switching = false;
+export async function switchTheme(theme: Theme) {
+  const canvas = wipeCanvas();
+  const wipe = canvas && !matchMedia("(prefers-reduced-motion: reduce)").matches ? pixelWipe(canvas) : null;
+  if (!canvas || !wipe) return setTheme(theme);
+  if (switching) return;
+  switching = true;
+  try {
+    await wipe(false);
+    setTheme(theme);
+    await (window as Window & { __images?: ImagesReady }).__images?.ready([document.body], { inView: true, timeout: 1000 });
+    // Let the new theme paint once while still covered, then clear.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    await wipe(true);
+  } finally {
+    canvas.hidden = true;
+    switching = false;
+  }
 }
 
 export function setTheme(theme: Theme) {
