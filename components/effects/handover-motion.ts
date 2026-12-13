@@ -23,7 +23,7 @@ export function setupHandover(lenis: Lenis): () => void {
   const measure = (): [number, number] | null => {
     if (getComputedStyle(stage).position !== "sticky") return null;
     const r = pin.getBoundingClientRect();
-    const span = r.height - window.innerHeight;
+    const span = r.height - stage.offsetHeight;
     if (span <= 0) return null;
     const end = window.scrollY + r.top + span;
     return [end - (span * HAND_VH) / SCRIPT_VH, end];

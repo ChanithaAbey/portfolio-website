@@ -41,6 +41,7 @@ export function MotionLoader() {
     INTENT.forEach((t) => window.addEventListener(t, start, { passive: true }));
     // Let the camera finish before measuring the scroll scenes.
     let cancelIdle: (() => void) | undefined;
+    let unwatch = () => {};
     const afterOpening = () => {
       if (window.requestIdleCallback) {
         const id = window.requestIdleCallback(start, { timeout: 800 });
@@ -62,8 +63,29 @@ export function MotionLoader() {
       );
     } else if (root.hasAttribute("data-loading")) window.addEventListener("loader:done", afterOpening, { once: true });
     else if (window.scrollY > 0) start();
+    else {
+      // A repeat visit at the top (no portico): set the layer up in idle time
+      // once the hero's entrance has played, not on the first scroll, where
+      // its set-up was a long task in the first frames of the dive.
+      const settled = () => {
+        if (!root.hasAttribute("data-settle")) return afterOpening();
+        const mo = new MutationObserver(() => {
+          if (root.hasAttribute("data-settle")) return;
+          mo.disconnect();
+          afterOpening();
+        });
+        mo.observe(root, { attributes: true, attributeFilter: ["data-settle"] });
+        unwatch = () => mo.disconnect();
+      };
+      if (document.readyState === "complete") settled();
+      else {
+        window.addEventListener("load", settled, { once: true });
+        unwatch = () => window.removeEventListener("load", settled);
+      }
+    }
 
     return () => {
+      unwatch();
       window.removeEventListener("loader:done", afterOpening);
       cancelIdle?.();
       detach();

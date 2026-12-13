@@ -1121,11 +1121,16 @@
   @media (prefers-reduced-motion: no-preference) {
     html[data-js]:not([data-lab="2d"]) .lab-pin {
       height: calc((var(--lab-vh) + 100) * 1svh);
+      height: calc(var(--lab-vh) * 1svh + 100lvh);
     }
+    /* As tall as the screen with the browser's bars hidden (lvh): on a phone
+       they slide away as the page scrolls, and a stage only as tall as the
+       screen with them shown left the next section showing beneath it. */
     html[data-js]:not([data-lab="2d"]) .lab-stage {
       position: sticky;
       top: 0;
       height: 100svh;
+      height: 100lvh;
       overflow: hidden;
     }
     html[data-js]:not([data-lab="2d"]) .lab-backdrop {
@@ -1411,11 +1416,11 @@
         place-items: center;
         padding: 0 var(--margin);
       }
+      /* The whole card always shows: no inner scroll, which also fought the
+         page's own scroll under a finger. */
       html[data-js]:not([data-lab="2d"]) .lab-panel {
         box-sizing: border-box;
         width: 100%;
-        max-height: 46svh;
-        overflow: auto;
         padding: 16px 18px 14px;
       }
       html[data-js]:not([data-lab="2d"]) .lab-panel .t-book {
@@ -1526,6 +1531,7 @@
     }
     html[data-js]:not([data-lab="2d"]) .lab + .voyage {
       margin-top: calc(-100svh - var(--lab-hand, 0px));
+      margin-top: calc(-100lvh - var(--lab-hand, 0px));
       scroll-margin-top: calc(-1 * var(--nav-offset) - var(--lab-hand, 0px));
     }
     @media (min-width: 900px) and (min-height: 600px) {
@@ -1864,6 +1870,15 @@
     top: 0;
     width: max(150vw, 1500px);
     height: 100%;
+  }
+  /* Phones and tablets: the band holds still, centred. Panning a layer this
+     wide at a phone's pixel density cost more than the scroll could spare
+     (skills-motion.ts skips the pan to match). */
+  @media (max-width: 899px), (pointer: coarse) {
+    .panorama-pan {
+      left: 50%;
+      translate: -50% 0;
+    }
   }
   .panorama-art {
     position: absolute;

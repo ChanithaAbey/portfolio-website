@@ -218,7 +218,7 @@
 }
 /* The pinned labyrinth's ground stops short of its end: Experience is drawn
    up under the last screen and the hand-over (sections.css, "The hand-over":
-   100svh + 40svh at most), and a quarter screen more is left clear, as the
+   100lvh + 40svh at most), and a quarter screen more is left clear, as the
    page shows through there while the stage fades. Here, not in sections.css,
    because the ground rules above are outside its layer. */
 @media (prefers-reduced-motion: no-preference) {
@@ -226,6 +226,7 @@
     background-color: transparent;
     background-image: linear-gradient(var(--bg), var(--bg));
     background-size: 100% calc(100% - 165svh);
+    background-size: 100% calc(100% - 100lvh - 65svh);
     background-repeat: no-repeat;
   }
 }
@@ -283,9 +284,16 @@ body {
    topographic map, drifting behind everything. One 1200 px seamless tile used as
    a mask, so the colour follows the theme. The drift is a transform on its own
    layer, so it never repaints. */
+/* Sized to the screen with the browser's bars hidden (lvh), not to the window:
+   on a phone the window grows as they slide away, and every fixed layer sized
+   to it was drawn again on the first scroll. */
 .contours {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -297,7 +305,8 @@ body {
   left: -1200px;
   /* One tile larger than the screen each way: the drift travels one tile. */
   width: calc(100% + 1200px);
-  height: calc(100% + 1200px);
+  height: calc(100vh + 1200px);
+  height: calc(100lvh + 1200px);
   background-color: var(--contour);
   -webkit-mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
   mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
@@ -574,7 +583,11 @@ svg {
    ------------------------------------------------------------------ */
 .grain {
   position: fixed;
-  inset: -256px;
+  top: -256px;
+  left: -256px;
+  right: -256px;
+  height: calc(100vh + 512px);
+  height: calc(100lvh + 512px);
   z-index: 90;
   pointer-events: none;
   opacity: var(--grain-opacity);
@@ -609,6 +622,12 @@ html[data-grain] .grain {
   75% { transform: translate3d(-67px, -179px, 0); }
   83.333% { transform: translate3d(181px, -61px, 0); }
   91.667% { transform: translate3d(-109px, 229px, 0); }
+}
+/* Each blue ground's copy of the field is drawn only while its section is
+   near the screen (Chrome.tsx): every copy is a fixed, moving, screen-sized
+   layer, and five of them composited on every frame wherever the page was. */
+html[data-js] .ground-contours:not(.is-near) .contours-field {
+  display: none;
 }
 /* Low Power Mode or a device that cannot keep up (Chrome.tsx sets data-lite):
    the ambient motion holds still where it is. */

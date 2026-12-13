@@ -67,9 +67,14 @@
       z-index: 1;
       margin-top: calc(-40svh - min(38svh, 340px) + 200px);
     }
-    /* Held under the rising clouds while the dive runs (hero-motion.ts). */
+    /* Held under the rising clouds while the dive runs (hero-motion.ts). Its
+       own layer while the hero is near, so the hold moves it without
+       repainting About on every frame. */
     html[data-js] .hero + .about .about-stage {
       translate: 0 var(--dive-lag, 0px);
+    }
+    html[data-js] .hero:not(.is-away) + .about .about-stage {
+      will-change: transform;
     }
   }
 

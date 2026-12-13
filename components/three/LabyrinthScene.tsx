@@ -327,7 +327,8 @@ function prepared(src: Texture, aniso: number, repeat?: [number, number]) {
  */
 function useMaterials(look: LabLook, floorDepth: number, glow = 0) {
   const [wallSrc, floorSrc] = useTexture(["/textures/lab-wall.webp", "/textures/lab-floor.webp"]);
-  const aniso = useThree((s) => Math.min(8, s.gl.capabilities.getMaxAnisotropy()));
+  // Phones: 4x is plenty at their size, and lighter on a mobile GPU.
+  const aniso = useThree((s) => Math.min(window.matchMedia("(max-width: 899px), (pointer: coarse)").matches ? 4 : 8, s.gl.capabilities.getMaxAnisotropy()));
   const m = LOOK[look];
   const mats = useMemo(() => {
     // Floor cells are 3 m, like the walls.

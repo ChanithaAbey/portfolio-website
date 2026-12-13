@@ -142,9 +142,11 @@ export function LabyrinthStage() {
       setPinned(isPinned);
       return isPinned;
     };
+    // Measured against the stage, not the window: the stage is as tall as the
+    // screen with a phone's browser bars hidden, the window changes with them.
     const target = () => {
       const r = pin.getBoundingClientRect();
-      const span = r.height - window.innerHeight;
+      const span = r.height - stage.offsetHeight;
       return span > 0 ? clamp(-r.top / span) : 0;
     };
 
@@ -200,6 +202,12 @@ export function LabyrinthStage() {
     // idle time (prepareLabyrinth), so mounting it is cheap; the mount itself
     // waits for an idle moment too. Done in one go, the set-up was a long task
     // of several hundred milliseconds in the middle of the Achievements scroll.
+    // When the page last scrolled: long tasks below wait for a pause in it.
+    let scrolled = 0;
+    const onScrolled = () => {
+      scrolled = performance.now();
+    };
+    window.addEventListener("scroll", onScrolled, { passive: true });
     let preparing = false;
     const mount = () => {
       if (!check()) return;
@@ -215,7 +223,18 @@ export function LabyrinthStage() {
           .then(() => {
             preparing = false;
             if (!nearby) return;
-            const go = () => nearby && setNear(true);
+            // Mounting the canvas is one React task of a tenth of a second or
+            // so: done in a pause in the scrolling where there is one, and
+            // five screens ahead at the latest, still in time for the doors.
+            const go = () => {
+              if (!nearby) return;
+              const ahead = section.getBoundingClientRect().top / window.innerHeight;
+              if (performance.now() - scrolled < 300 && ahead > 5) {
+                window.setTimeout(go, 250);
+                return;
+              }
+              setNear(true);
+            };
             if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 600 });
             else window.setTimeout(go, 50);
           });
@@ -241,11 +260,17 @@ export function LabyrinthStage() {
       { rootMargin: "800% 0px" },
     );
     // The scene's code and textures (no WebGL) are fetched and prepared in
-    // idle time a few seconds after load, wherever the visitor is.
+    // idle time a few seconds after load, wherever the visitor is, but in a
+    // pause in the scrolling: evaluating the code is one long task, and on a
+    // phone an idle callback can fire mid-scroll, in the middle of the dive.
     let early = 0;
     const prepareEarly = () => {
       early = window.setTimeout(() => {
         const go = () => {
+          if (performance.now() - scrolled < 500) {
+            early = window.setTimeout(go, 500);
+            return;
+          }
           if (!check() || document.documentElement.dataset.lab === "2d") return;
           void import("@/components/three/LabyrinthScene").then((m) => m.prepareLabyrinth()).catch(() => {});
         };
@@ -293,7 +318,7 @@ export function LabyrinthStage() {
       }
       if (p < 0) return;
       const r = pin.getBoundingClientRect();
-      const top = window.scrollY + r.top + (r.height - window.innerHeight) * p;
+      const top = window.scrollY + r.top + (r.height - stage.offsetHeight) * p;
       window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
       // Show it at once rather than gliding there.
       syncFrame(p);
@@ -303,6 +328,7 @@ export function LabyrinthStage() {
     return () => {
       window.clearTimeout(early);
       window.removeEventListener("load", prepareEarly);
+      window.removeEventListener("scroll", onScrolled);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("site:land", onLand);
       stop();

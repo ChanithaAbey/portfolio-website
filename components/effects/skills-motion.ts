@@ -8,7 +8,10 @@
 import gsap from "gsap";
 
 export function setupSkills(): () => void {
+  // Phones and tablets keep the bands still (sections.css): the pan cost more than the scroll could spare.
+  const still = window.matchMedia("(max-width: 899px), (pointer: coarse)").matches;
   document.querySelectorAll<HTMLElement>(".panorama").forEach((band) => {
+    if (still) return;
     const pan = band.querySelector<HTMLElement>(".panorama-pan");
     if (!pan) return;
     gsap.fromTo(

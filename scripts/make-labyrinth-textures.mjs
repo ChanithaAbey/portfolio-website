@@ -91,8 +91,16 @@ async function wall(name, W, H, seed) {
   const top = band[0] + Math.round(((band[1] - band[0]) - unit * 8) / 2);
   const d = meanderPath(periods, unit, 0, top);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><path d="${d}" fill="none" stroke="#333" stroke-opacity="0.58" stroke-width="${(unit * 0.95).toFixed(2)}" stroke-linecap="square"/></svg>`;
-  await sharp(Buffer.from(px), { raw: { width: W, height: H, channels: 1 } })
+  const panel = await sharp(Buffer.from(px), { raw: { width: W, height: H, channels: 1 } })
     .composite([{ input: Buffer.from(svg) }])
+    .greyscale()
+    .png()
+    .toBuffer();
+  // Stretched to a power of two tall: the wall's UVs span the panel, so it
+  // looks the same, and mobile GPUs (Safari on iPhone) build its mipmaps
+  // reliably, where a 768 px side left coloured specks in the bright exit.
+  await sharp(panel)
+    .resize(W, 2 ** Math.ceil(Math.log2(H)), { fit: "fill", kernel: "lanczos3" })
     .greyscale()
     .webp({ quality: 80 })
     .toFile(fileURLToPath(new URL(name, OUT)));

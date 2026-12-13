@@ -117,6 +117,42 @@ function useLowPower() {
   }, []);
 }
 
+/**
+ * Each blue ground repeats the page's fixed contour field (GroundContours).
+ * A copy is drawn only while its section is near the screen (globals.css),
+ * and set to the same point of the drift as the page's own field when it
+ * comes back, so the lines still run on across the boundary.
+ */
+function useGroundContours(pathname: string) {
+  useEffect(() => {
+    const grounds = [...document.querySelectorAll<HTMLElement>(".ground-contours")];
+    if (!grounds.length || !("IntersectionObserver" in window)) {
+      grounds.forEach((g) => g.classList.add("is-near"));
+      return;
+    }
+    const main = document.querySelector<HTMLElement>(".contours > .contours-field");
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const g = e.target as HTMLElement;
+          g.classList.toggle("is-near", e.isIntersecting);
+          if (!e.isIntersecting) continue;
+          const field = g.querySelector<HTMLElement>(".contours-field");
+          const lead = main?.getAnimations?.()[0];
+          const copy = field?.getAnimations?.()[0];
+          if (lead && copy && lead.currentTime != null) copy.currentTime = lead.currentTime;
+        }
+      },
+      { rootMargin: "50% 0px" },
+    );
+    grounds.forEach((g) => io.observe(g));
+    return () => {
+      io.disconnect();
+      grounds.forEach((g) => g.classList.remove("is-near"));
+    };
+  }, [pathname]);
+}
+
 /** Route-aware global chrome. /cv gets no grain, no cursor and no sound prompt. */
 export function Chrome() {
   const pathname = usePathname();
@@ -124,6 +160,7 @@ export function Chrome() {
   useLazyArt(pathname);
   useGrain();
   useLowPower();
+  useGroundContours(pathname);
   useEffect(() => {
     if (pathname === "/") return warmNearbyPictures();
   }, [pathname]);
