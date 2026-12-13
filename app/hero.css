@@ -28,11 +28,25 @@
     html[data-js] .hero {
       height: calc(var(--stage-h) + 175svh);
     }
-    html[data-js] .hero.has-veil {
+    html[data-js] .hero {
       /* The solid ground behind the closing veil dissolves into the page's
-         contour field, so About does not open on a slab of flat colour. */
+         contour field, so About does not open on a slab of flat colour. Always
+         on: switching a mask on this tall section mid-scroll re-layered and
+         repainted the whole hero, which flashed the sky and the name. */
       -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
       mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
+    }
+    /* The name's letters, the line, the buttons and the cue each get one
+       composited layer for the whole of their part in the dive. GSAP gave them
+       a layer only while a tween was moving them and took it away between
+       tweens and at the ends (its 3D/2D switch), so the text was re-rasterised
+       mid-scroll and showed empty for a frame: the flash. The layer goes on
+       with the first wheel, touch or key, before the page moves (.is-diving,
+       hero-motion.ts), and comes off once each has faded out (.is-gone), when
+       dropping it shows nothing. At rest at the top the hero is painted
+       exactly as before. */
+    html[data-js] .hero.is-diving:not(.is-away) :is(.hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
+      will-change: transform, opacity;
     }
     html[data-js] .hero-stage {
       position: sticky;
@@ -49,13 +63,6 @@
     html[data-js] .hero + .about .about-stage {
       translate: 0 var(--dive-lag, 0px);
     }
-  }
-
-  .hero-veil-marker {
-    position: absolute;
-    inset: auto 0 0;
-    height: 80svh;
-    pointer-events: none;
   }
 
   .hero-layer {
@@ -327,9 +334,19 @@
   .hero .bird {
     position: absolute;
     left: 0;
+    display: block;
     width: 34px;
+    aspect-ratio: 60 / 24; /* the viewBox, as the single <svg> had */
     fill: var(--obsidian);
     opacity: 0.8;
+    overflow: visible;
+  }
+  /* Wings and body: three boxes on the same viewBox, stacked (Bird.tsx). */
+  .hero .bird > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     overflow: visible;
   }
   [data-theme="night"] .hero .bird {
@@ -346,9 +363,10 @@
     top: 16%;
     width: 18px;
   }
+  /* The flap pivots on the body: the viewBox origin, 30 of 60 units across
+     and 14 of 24 down. */
   .bird-wing {
-    transform-box: view-box;
-    transform-origin: 0 0;
+    transform-origin: 50% 58.3333%;
   }
   /* Still birds (reduced motion) hold a place in the sky; moving ones fly from the left edge. */
   @media (prefers-reduced-motion: reduce) {

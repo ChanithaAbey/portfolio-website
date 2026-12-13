@@ -769,12 +769,14 @@ textarea,
    system cursor comes back (its own frame shows it anyway) and the arrow
    steps aside, so the backdrop never has no cursor at all. */
 @media (hover: hover) and (pointer: fine) {
-  html[data-cursor-active]:has(cal-modal-box:not([state="closed"])) body,
-  html[data-cursor-active]:has(cal-modal-box:not([state="closed"])) body * {
+  /* data-cal-open is mirrored from the popup's state by BookCallButton. (A
+     :has() test here restyled the whole page on every scroll frame.) */
+  html[data-cursor-active][data-cal-open] body,
+  html[data-cursor-active][data-cal-open] body * {
     cursor: auto !important;
   }
 
-  html[data-cursor-active]:has(cal-modal-box:not([state="closed"])) .figma-cursor {
+  html[data-cursor-active][data-cal-open] .figma-cursor {
     opacity: 0;
   }
 }

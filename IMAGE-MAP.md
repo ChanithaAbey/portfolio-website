@@ -24,13 +24,10 @@ These are the places a picture is allowed and nothing is there yet.
 | Where                                      | What to add                                                     | Where to put it                            | Then wire it in                                          |
 | ------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------- |
 | Achievements, press scraps                 | Real press clippings only. Leave empty if you have none         | `public/images/press/`                     | `content/press.ts`                                       |
-| Projects, YarnOS, wall prints 2, 3 and 4   | Up to three more shots beside the stand photo                   | `public/images/projects/`                  | `figures` on the YarnOS entry in `content/projects.ts`   |
 | Projects, QuantLib, wall prints 2, 3 and 4 | Up to three more shots beside the pull-request screenshot       | `public/images/projects/`                  | `figures` on the QuantLib entry in `content/projects.ts` |
 | Projects, YarnOS, wide banner              | A wide 800×450 banner, like the other three projects have       | `public/images/projects/yarnos-800.webp`   | `BANNERS.yarnos` in `content/projects.ts`                |
 | Projects, QuantLib, wide banner            | A wide 800×450 banner                                           | `public/images/projects/quantlib-800.webp` | `BANNERS.quantlib` in `content/projects.ts`              |
 | YarnOS case study                          | A product screenshot would replace the stand photo as the cover | `public/images/projects/yarnos.jpg`        | Already the cover. Overwrite that file                   |
-
-`public/images/projects/medusa-4.jpg` exists and is not used. It can fill a Medusa slot if you add it to `figures`.
 
 ---
 
@@ -111,9 +108,9 @@ Wall shots. File names are under `public/images/projects/` unless noted. Edit `c
 | Project   | 1                      | 2                       | 3                 | 4                                |
 | --------- | ---------------------- | ----------------------- | ----------------- | -------------------------------- |
 | OptiLearn | `optilearn-800.webp`   | `optilearn.jpg` (cover) | `optilearn-2.jpg` | `optilearn-3.jpg`                |
-| OptiConvo | `opticonvo-800.webp`   | `opticonvo.jpg` (cover) | `opticonvo-2.jpg` | `public/images/cursor-pitch.jpg` |
-| YarnOS    | `yarnos.jpg` (cover)   | empty                   | empty             | empty                            |
-| Medusa    | `medusa-800.webp`      | `medusa.jpg` (cover)    | `medusa-2.jpg`    | `medusa-3.jpg`                   |
+| OptiConvo | `opticonvo.jpg` (cover) | `opticonvo-2.jpg`       | `opticonvo-3.png` | `opticonvo-4.png`                |
+| YarnOS    | `yarnos.jpg` (cover)   | `yarnos-2.png`          | `yarnos-3.png`    | `yarnos-4.png`                   |
+| Medusa    | `medusa-800.webp`      | `medusa-4.png` (cover)  | `medusa-2.jpg`    | `medusa-3.jpg`                   |
 | QuantLib  | `quantlib.png` (cover) | empty                   | empty             | empty                            |
 
 ### Experience
@@ -159,11 +156,14 @@ The cover is always figure 1, from `cover` in `content/projects.ts`.
 | OptiConvo | 1, cover | `opticonvo.jpg`                  | `public/images/projects/opticonvo.jpg`       |
 | OptiConvo | 2        | photo `cursor-pitch`             | `public/images/cursor-pitch.jpg`             |
 | OptiConvo | 4        | `figures[0]`                     | `public/images/projects/opticonvo-2.jpg`     |
+| OptiConvo | —        | `figures[1]`                     | `public/images/projects/opticonvo-3.png`     |
+| OptiConvo | —        | `figures[2]`                     | `public/images/projects/opticonvo-4.png`     |
 | OptiConvo | 5        | photo `iit-excellence-2026-team` | `public/images/iit-excellence-2026-team.jpg` |
 | YarnOS    | 1, cover | `yarnos.jpg`                     | `public/images/projects/yarnos.jpg`          |
 | YarnOS    | 2        | photo `yarnos-mas`               | `public/images/yarnos-mas.jpg`               |
+| YarnOS    | —        | `figures[0]`–`[2]`               | `yarnos-2.png`, `yarnos-3.png`, `yarnos-4.png` |
 | YarnOS    | 4        | photo `yarnos-velona`            | `public/images/yarnos-velona.jpg`            |
-| Medusa    | 1, cover | `medusa.jpg`                     | `public/images/projects/medusa.jpg`          |
+| Medusa    | 1, cover | `medusa-4.png`                   | `public/images/projects/medusa-4.png`        |
 | Medusa    | 3        | `figures[0]`                     | `public/images/projects/medusa-2.jpg`        |
 | Medusa    | 4        | `figures[1]`                     | `public/images/projects/medusa-3.jpg`        |
 | QuantLib  | 1, cover | `quantlib.png`                   | `public/images/projects/quantlib.png`        |

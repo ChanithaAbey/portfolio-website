@@ -106,6 +106,21 @@ export const projects: Project[] = [
         caption: "OptiConvo, landing page",
         hasFace: true,
       },
+      {
+        src: "/images/projects/opticonvo-3.png",
+        width: 2037,
+        height: 1320,
+        alt: "OptiConvo live session with The VC avatar on the left, an empty conversation pane in the middle and personality sliders with a context box on the right.",
+        caption: "A live session with The VC",
+        hasFace: true,
+      },
+      {
+        src: "/images/projects/opticonvo-4.png",
+        width: 2015,
+        height: 1320,
+        alt: "OptiConvo dashboard grid of personas to practise with, each card with a Start session button.",
+        caption: "Choose a persona",
+      },
     ],
     cvLine:
       "Real-time conversation simulator with 14 personas on a live avatar in 30+ languages; 1st, Beyond Presence Track, Cursor Colombo Buildathon.",
@@ -133,7 +148,29 @@ export const projects: Project[] = [
       caption: "YarnOS on display",
       hasFace: true,
     },
-    figures: [],
+    figures: [
+      {
+        src: "/images/projects/yarnos-2.png",
+        width: 2559,
+        height: 1438,
+        alt: "YarnOS factory overview for Nilmani Apparel: KPI cards, a floor map of knitting, garment and finishing areas, and an open alerts panel.",
+        caption: "Factory floor overview",
+      },
+      {
+        src: "/images/projects/yarnos-3.png",
+        width: 2559,
+        height: 1438,
+        alt: "YarnOS rules and capabilities screen in Sinhala, with feature cards and toggles for what the system can do.",
+        caption: "Factory rules, in Sinhala",
+      },
+      {
+        src: "/images/projects/yarnos-4.png",
+        width: 2559,
+        height: 1438,
+        alt: "YarnOS 3D stations view in Tamil, showing a circular knitting machine with labelled vision head, control box and site server.",
+        caption: "3D knitting station, in Tamil",
+      },
+    ],
     cvLine:
       "AI quality assurance for apparel factories; discovery with MAS Holdings (Unichela), Velona Group and Threadworks; pilot targeted for April 2027.",
   },
@@ -155,11 +192,11 @@ export const projects: Project[] = [
       { label: "Demo", href: "https://lablab.build/ai-hackathons/ibm-bob-2-hackathon/opti5-labs/medusa" },
     ],
     cover: {
-      src: "/images/projects/medusa.jpg",
-      width: 1280,
-      height: 641,
-      alt: "Medusa landing page reading Clarity for your code, confidence in every fix, beside light and dark mock-ups of the app.",
-      caption: "Medusa, landing page",
+      src: "/images/projects/medusa-4.png",
+      width: 2559,
+      height: 1438,
+      alt: "Medusa home page: Clarity for your code, confidence in every fix, with a repository field, Link a repository and Upload a zip, and a Try the OptiLearn demo card.",
+      caption: "Home page",
     },
     figures: [
       {

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
 import { OTHERS_IN, OTHERS_OUT, frameAt, holdProgress, othersProgress, type Frame } from "@/lib/labyrinth";
+import { SceneBoundary } from "@/components/three/SceneBoundary";
 import { getTheme } from "@/lib/theme";
 
 const LabyrinthScene = dynamic(() => import("@/components/three/LabyrinthScene"), { ssr: false });
@@ -195,13 +196,30 @@ export function LabyrinthStage() {
     );
     onScreen.observe(section);
     // Compile ahead of arrival, keeping the opening and distant sections free of WebGL work.
+    // The scene's module, textures and canvas textures are prepared first, in
+    // idle time (prepareLabyrinth), so mounting it is cheap; the mount itself
+    // waits for an idle moment too. Done in one go, the set-up was a long task
+    // of several hundred milliseconds in the middle of the Achievements scroll.
+    let preparing = false;
     const mount = () => {
       if (!check()) return;
       if (document.documentElement.dataset.lab === "2d") return;
       section.setAttribute("data-near", "");
       if (glOk === null) glOk = webgl();
-      if (glOk) setNear(true);
-      else {
+      if (glOk) {
+        if (preparing) return;
+        preparing = true;
+        void import("@/components/three/LabyrinthScene")
+          .then((m) => m.prepareLabyrinth())
+          .catch(() => {})
+          .then(() => {
+            preparing = false;
+            if (!nearby) return;
+            const go = () => nearby && setNear(true);
+            if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 600 });
+            else window.setTimeout(go, 50);
+          });
+      } else {
         document.documentElement.setAttribute("data-lab", "2d");
         window.dispatchEvent(new Event("resize"));
       }
@@ -279,6 +297,12 @@ export function LabyrinthStage() {
 
   const section = () => anchor.current?.closest<HTMLElement>(".lab");
   const onReady = useCallback(() => section()?.setAttribute("data-3d", ""), []);
+  // A scene that fails to load falls back to the flat labyrinth, as without WebGL.
+  const onFail = useCallback(() => {
+    setNear(false);
+    document.documentElement.setAttribute("data-lab", "2d");
+    window.dispatchEvent(new Event("resize"));
+  }, []);
   useEffect(() => {
     if (!near) section()?.removeAttribute("data-3d");
   }, [near]);
@@ -287,7 +311,9 @@ export function LabyrinthStage() {
   return (
     <div ref={anchor} className="lab-canvas-wrap" aria-hidden="true">
       {live ? (
-        <LabyrinthScene drive={drive} look={look} outside={outside} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
+        <SceneBoundary onError={onFail}>
+          <LabyrinthScene drive={drive} look={look} outside={outside} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
+        </SceneBoundary>
       ) : null}
     </div>
   );

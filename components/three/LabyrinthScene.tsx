@@ -25,6 +25,7 @@ import {
   type Sprite,
   type Texture,
   type Camera,
+  type Group,
   type Scene,
   type WebGLRenderer,
 } from "three";
@@ -146,7 +147,27 @@ function cssFont(name: string, fallback: string) {
  * reads as incised stone rather than print. Drawn again once the web fonts
  * have loaded.
  */
+/**
+ * Canvas textures are drawn once per visit and kept here. Unmounting the scene
+ * still disposes them (that frees the GPU copy); a later mount re-uploads the
+ * same canvas instead of drawing it again, which made the scene's set-up a
+ * long task in the middle of the scroll.
+ */
+const CANVASES = new Map<string, CanvasTexture>();
+function kept(key: string, make: () => CanvasTexture) {
+  let t = CANVASES.get(key);
+  if (!t) {
+    t = make();
+    CANVASES.set(key, t);
+  }
+  return t;
+}
+
 function inscription(look: LabLook, w: number, title: string, text: string) {
+  return kept(`cut|${look}|${w}|${title}`, () => drawInscription(look, w, title, text));
+}
+
+function drawInscription(look: LabLook, w: number, title: string, text: string) {
   const c = document.createElement("canvas");
   c.width = Math.round(w * CUT_RES);
   c.height = Math.round(PODIUM_H * CUT_RES);
@@ -215,7 +236,11 @@ function tiledBox(w: number, h: number, d: number, vFrom = 0) {
  * A flame: a teardrop with its colours drawn in (a pale core, the body, a
  * darker tip), so it reads against a bright wall as well as in the dark.
  */
-function flameTexture([core, body, tip]: [string, string, string]) {
+function flameTexture(colours: [string, string, string]) {
+  return kept(`flame|${colours.join()}`, () => drawFlame(colours));
+}
+
+function drawFlame([core, body, tip]: [string, string, string]) {
   const c = document.createElement("canvas");
   c.width = 64;
   c.height = 128;
@@ -257,7 +282,12 @@ function flameTexture([core, body, tip]: [string, string, string]) {
   return t;
 }
 
+/** One glow canvas, shared by every sprite that uses it. */
 function glowTexture() {
+  return kept("glow", drawGlow);
+}
+
+function drawGlow() {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d")!;
@@ -644,28 +674,66 @@ function Daylight() {
   );
 }
 
+const idle = () =>
+  new Promise<void>((resolve) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 400 });
+    else window.setTimeout(resolve, 16);
+  });
+
 /**
- * Compiles every material, uploads every texture and draws one frame with
- * everything shown and nothing culled, while the scene is still off screen
- * (the canvas is faded out until ready), so nothing stalls the first time it
- * comes into view. The draw matters on Windows, where ANGLE finishes some
- * shaders only at their first real use.
+ * Gets everything ready while the scene is still off screen (the canvas is
+ * faded out until ready), so nothing stalls the first time it comes into
+ * view, in small steps with idle time between them rather than one long
+ * frame: each texture is uploaded in its own idle task, then every program is
+ * compiled in parallel (KHR_parallel_shader_compile) without blocking, then
+ * one frame is drawn with everything shown and nothing culled. The draw
+ * matters on Windows, where ANGLE finishes some shaders only at their first
+ * real use. The scene's meshes stay hidden until then, so R3F's own first
+ * frames cannot compile them synchronously; the lights are never hidden, so
+ * the programs compiled here are the ones the real frames use.
  */
-function warm(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+async function warm(gl: WebGLRenderer, scene: Scene, camera: Camera, content: Object3D, live: () => boolean) {
+  const textures = new Set<Texture>();
+  scene.traverse((o) => {
+    const m = (o as Mesh).material as (MeshStandardMaterial & { map?: Texture | null; emissiveMap?: Texture | null }) | undefined;
+    if (!m || Array.isArray(m)) return;
+    if (m.map) textures.add(m.map);
+    if (m.emissiveMap) textures.add(m.emissiveMap);
+  });
+  for (const t of textures) {
+    await idle();
+    if (!live()) return false;
+    gl.initTexture(t);
+  }
   const shown: Object3D[] = [];
   const culled: Object3D[] = [];
-  scene.traverse((o) => {
-    if (!o.visible) shown.push(o);
-    if (o.frustumCulled) culled.push(o);
-    const m = (o as Mesh).material as (MeshStandardMaterial & { map?: Texture | null }) | undefined;
-    if (m && !Array.isArray(m) && m.map) gl.initTexture(m.map);
-  });
-  for (const o of shown) o.visible = true;
-  for (const o of culled) o.frustumCulled = false;
-  gl.compile(scene, camera);
+  const expose = () => {
+    scene.traverse((o) => {
+      if (!o.visible) shown.push(o);
+      if (o.frustumCulled) culled.push(o);
+    });
+    for (const o of shown) o.visible = true;
+    for (const o of culled) o.frustumCulled = false;
+  };
+  const restore = () => {
+    for (const o of shown) o.visible = false;
+    for (const o of culled) o.frustumCulled = true;
+    shown.length = 0;
+    culled.length = 0;
+  };
+  await idle();
+  if (!live()) return false;
+  expose();
+  const compiling = gl.compileAsync(scene, camera);
+  restore();
+  await compiling.catch(() => {});
+  await idle();
+  if (!live()) return false;
+  expose();
   gl.render(scene, camera);
-  for (const o of shown) o.visible = false;
-  for (const o of culled) o.frustumCulled = true;
+  restore();
+  content.visible = true;
+  return true;
 }
 
 /* Scratch colours for the frame loop. */
@@ -782,19 +850,26 @@ function Rig({ drive, look, face, outside, exit }: { drive: RefObject<LabDrive>;
   );
 }
 
-function Ready({ onReady }: { onReady?: () => void }) {
+function Ready({ onReady, content }: { onReady?: () => void; content: RefObject<Group | null> }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    let id = requestAnimationFrame(() => {
-      warm(gl, scene, camera);
+    let alive = true;
+    let id = 0;
+    const group = content.current;
+    if (!group) return;
+    void warm(gl, scene, camera, group, () => alive).then((done) => {
+      if (!done || !alive) return;
       invalidate();
       id = requestAnimationFrame(() => onReady?.());
     });
-    return () => cancelAnimationFrame(id);
-  }, [gl, scene, camera, invalidate, onReady]);
+    return () => {
+      alive = false;
+      cancelAnimationFrame(id);
+    };
+  }, [gl, scene, camera, invalidate, onReady, content]);
   return null;
 }
 
@@ -829,6 +904,7 @@ export default function LabyrinthScene({
   // The labyrinth is always lit as at night; the page's theme dresses only the outside.
   const inside: LabLook = "night";
   const m = LOOK[look];
+  const content = useRef<Group>(null);
   return (
     <Canvas
       className={className}
@@ -846,13 +922,16 @@ export default function LabyrinthScene({
       <Rig drive={drive} look={inside} face={look} outside={outside} exit={exit} />
       <Daylight />
       <Suspense fallback={null}>
-        <Walls look={inside} face={look} />
-        <group name="interior">
-          <Torches look={inside} />
-          <WallTorches look={inside} />
-          <NicheSet look={inside} />
+        {/* Hidden until warm() has it ready (see Ready). */}
+        <group ref={content} visible={false}>
+          <Walls look={inside} face={look} />
+          <group name="interior">
+            <Torches look={inside} />
+            <WallTorches look={inside} />
+            <NicheSet look={inside} />
+          </group>
         </group>
-        <Ready onReady={onReady} />
+        <Ready onReady={onReady} content={content} />
       </Suspense>
     </Canvas>
   );
@@ -865,3 +944,24 @@ function NicheSet({ look }: { look: LabLook }) {
 }
 
 export const CORNER_COUNT = CORNERS.length;
+
+/**
+ * Work the scene needs before it can mount, done ahead in idle time, one
+ * piece per idle task: its textures fetched and decoded, and its canvas
+ * textures (the inscriptions, the flame and the glow) drawn. The labyrinth is
+ * always lit as at night inside.
+ */
+export async function prepareLabyrinth() {
+  const inside: LabLook = "night";
+  useTexture.preload(["/textures/lab-wall.webp", "/textures/lab-floor.webp"]);
+  useTexture.preload(NICHE_ART.map((a) => `/images/art/${a.id}-${inside}-1x.webp`));
+  const steps: Array<() => unknown> = [
+    () => glowTexture(),
+    () => flameTexture(LOOK[inside].flame),
+    ...NICHE_ART.map((a) => () => inscription(inside, a.w, a.title, a.text)),
+  ];
+  for (const step of steps) {
+    await idle();
+    step();
+  }
+}

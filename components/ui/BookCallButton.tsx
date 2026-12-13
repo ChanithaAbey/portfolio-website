@@ -11,9 +11,39 @@ type CalFn = (action: string, payload?: unknown) => void;
 
 let api: Promise<CalFn> | null = null;
 
+/**
+ * Mirrors "the booking popup is open" onto <html> as data-cal-open, so the
+ * cursor CSS can give the system cursor back while it shows. This replaces a
+ * `html:has(cal-modal-box:not([state=closed]))` selector: with a :not() inside
+ * :has(), Chrome could not tell which changes mattered and restyled the whole
+ * page on every inline style write, which made scroll animation stutter.
+ * Only the popup's own `state` attribute is watched.
+ */
+function watchCalModal() {
+  const root = document.documentElement;
+  const watched = new WeakSet<Element>();
+  const sync = () => {
+    const open = [...document.querySelectorAll("cal-modal-box")].some((b) => b.getAttribute("state") !== "closed");
+    root.toggleAttribute("data-cal-open", open);
+  };
+  const states = new MutationObserver(sync);
+  const adopt = () => {
+    document.querySelectorAll("cal-modal-box").forEach((box) => {
+      if (watched.has(box)) return;
+      watched.add(box);
+      states.observe(box, { attributes: true, attributeFilter: ["state"] });
+    });
+    sync();
+  };
+  // The embed appends its popup to <body>; watch only body's own children.
+  new MutationObserver(adopt).observe(document.body, { childList: true });
+  adopt();
+}
+
 /** Loads cal.com's embed script once, on first intent, and styles its popup. */
 function loadCal(): Promise<CalFn> {
   api ??= getCalApi({ namespace: NS }).then((c) => {
+    watchCalModal();
     const cal = c as unknown as CalFn;
     cal("ui", {
       hideEventTypeDetails: false,

@@ -6,10 +6,24 @@ import { hasFinePointer } from "@/lib/motion";
 
 type Tone = "ink" | "light";
 
+/**
+ * What is under a point, topmost first: the same list as elementsFromPoint, but
+ * the topmost element alone comes from elementFromPoint, which stops at the
+ * first hit and costs a twentieth as much. The full list is only worked out
+ * when the caller reads past the first entry.
+ */
+function* stackAt(x: number, y: number): Generator<Element> {
+  const top = document.elementFromPoint(x, y);
+  if (!top) return;
+  yield top;
+  const all = document.elementsFromPoint(x, y);
+  for (let i = all[0] === top ? 1 : 0; i < all.length; i++) yield all[i];
+}
+
 /** The ground under a point at the right edge: its colour decides the rail's. */
 function toneAt(x: number, y: number, skip: Element | null): Tone {
   const night = document.documentElement.dataset.theme === "night";
-  for (const el of document.elementsFromPoint(x, y)) {
+  for (const el of stackAt(x, y)) {
     if (skip?.contains(el)) continue;
     if (el.closest("[data-paper]")) return "ink";
     const g = el.closest<HTMLElement>("[data-ground]")?.dataset.ground;
@@ -33,7 +47,7 @@ function parseColour(c: string): [number, number, number, number] | null {
  * have no colour to read, so past them it falls back to the ground's rule.
  */
 function backgroundTone(x: number, y: number, skip: Element[]): Tone {
-  for (const el of document.elementsFromPoint(x, y)) {
+  for (const el of stackAt(x, y)) {
     if (skip.some((s) => s.contains(el))) continue;
     const cs = getComputedStyle(el);
     // An image or the 3D scene is on top here: what lies under it is hidden,
@@ -58,7 +72,7 @@ const SECTIONS = "main > section[id], footer.colophon";
  * this test, through).
  */
 function sectionAt(x: number, y: number, skip: Element | null): string | null {
-  for (const el of document.elementsFromPoint(x, y)) {
+  for (const el of stackAt(x, y)) {
     if (skip?.contains(el)) continue;
     const s = el.closest<HTMLElement>(SECTIONS);
     if (s) return s.id || "colophon";
@@ -116,8 +130,14 @@ export function SectionRail() {
     };
     // The thumb follows every frame. The hit test (what is under the rail)
     // only runs when the page has moved a short way, so a scroll does not
-    // restyle the document on every pixel.
+    // restyle the document on every pixel. It runs as a task straight after
+    // the frame has rendered, never inside it: a hit test inside the frame,
+    // after the scroll animation has written its styles, forced a whole style
+    // and layout pass there and then (about 10 ms a time at 6x throttling).
+    // Its result reaches the screen on the same frame as before, as React
+    // applies state on the next frame either way.
     let lastBucket = -1;
+    let probeTimer = 0;
     const paint = () => {
       raf = 0;
       const { doc, view, h } = geo.current;
@@ -127,6 +147,11 @@ export function SectionRail() {
       const bucket = Math.round(window.scrollY / 64);
       if (bucket === lastBucket) return;
       lastBucket = bucket;
+      if (!probeTimer) probeTimer = window.setTimeout(probe, 0);
+    };
+    const probe = () => {
+      probeTimer = 0;
+      const view = window.innerHeight;
       setRailTone(toneAt(window.innerWidth - 6, view / 2, rail.current));
       const at = sectionAt(window.innerWidth / 2, view / 2, rail.current);
       const key = at === "top" && window.scrollY < 8 ? null : at;
@@ -154,6 +179,7 @@ export function SectionRail() {
     window.addEventListener("themechange", onTheme);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(probeTimer);
       ro.disconnect();
       root.removeAttribute("data-rail");
       window.removeEventListener("scroll", onScroll);

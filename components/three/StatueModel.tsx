@@ -1,8 +1,9 @@
 "use client";
 
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, useGLTF } from "@react-three/drei";
+import { useGLTF } from "@react-three/drei";
+import { ContactShadows, type ShadowGate } from "./ContactShadows";
 import { Color, MathUtils, MeshStandardMaterial, type Group, type Mesh } from "three";
 
 export type Look = "day" | "night" | "blue";
@@ -36,11 +37,43 @@ export type Pose = {
 
 const FOV = 16;
 
-function Statue({ url, look, drive, pose, onReady }: { url: string; look: Look; drive: RefObject<Drive>; pose: Pose; onReady?: () => void }) {
+/** The statue and its shadow's meeting point: shadow shaders ready, statue shown. */
+function makeGate(): [ShadowGate, Promise<void>] {
+  const box: { resolve?: () => void } = {};
+  const warmed = new Promise<void>((resolve) => {
+    box.resolve = resolve;
+  });
+  return [{ shown: false, warmed: () => box.resolve?.() }, warmed];
+}
+
+/** Fetch and parse a model ahead of its canvas, so the parse is its own task. */
+export function preloadStatue(url: string) {
+  useGLTF.preload(url);
+}
+
+function Statue({
+  url,
+  look,
+  drive,
+  pose,
+  gate,
+  warmed,
+}: {
+  url: string;
+  look: Look;
+  drive: RefObject<Drive>;
+  pose: Pose;
+  gate: ShadowGate;
+  /** Resolves once the contact shadow's shaders have compiled. */
+  warmed: Promise<void>;
+}) {
   const { scene } = useGLTF(url);
   const group = useRef<Group>(null);
   const placed = useRef(false);
   const invalidate = useThree((s) => s.invalidate);
+  const gl = useThree((s) => s.gl);
+  const camera = useThree((s) => s.camera);
+  const root = useThree((s) => s.scene);
   const material = useMemo(() => new MeshStandardMaterial({ color: new Color(MARBLE[look].color), roughness: 0.78, metalness: 0 }), [look]);
   // The quantised mesh keeps its scale and offset on its node, so render the
   // whole scene with the marble material swapped in.
@@ -52,17 +85,37 @@ function Statue({ url, look, drive, pose, onReady }: { url: string; look: Look; 
     return () => material.dispose();
   }, [scene, material, invalidate]);
 
-  useEffect(() => {
-    // Report readiness after the first frame with the model has been drawn.
-    const id = requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()));
-    return () => cancelAnimationFrame(id);
-  }, [onReady]);
+  // Compile the shaders off the main thread (KHR_parallel_shader_compile)
+  // before the statue is first drawn, its own and the contact shadow's. Drawn
+  // straight away, the first frame compiled them synchronously: a long task in
+  // the middle of the hero scroll. Only the first appearance waits; a theme
+  // change swaps the material in place as before, so the statue never blinks.
+  const shownOnce = useRef(false);
+  useLayoutEffect(() => {
+    const g = group.current;
+    if (!g || shownOnce.current) return;
+    let live = true;
+    g.visible = false;
+    // The lights live in the root scene: compile against it, so the program
+    // matches the one the first real frame will ask for.
+    void Promise.all([gl.compileAsync(g, camera, root).catch(() => {}), warmed]).then(() => {
+      if (!live) return;
+      shownOnce.current = true;
+      g.visible = true;
+      // The shadow bakes in the same frame, with the statue in its first pose.
+      gate.shown = true;
+      invalidate();
+    });
+    return () => {
+      live = false;
+    };
+  }, [gl, camera, root, invalidate, gate, warmed]);
 
   // Ease towards the target pose; keep asking for frames until it settles.
   useFrame((_, dt) => {
     const g = group.current;
     const d = drive.current;
-    if (!g || !d) return;
+    if (!g || !d || !shownOnce.current) return;
     const yaw = MathUtils.degToRad(MathUtils.lerp(pose.from, pose.to, d.progress) + d.px * pose.follow);
     const pitch = MathUtils.degToRad(d.py * pose.follow * 0.35);
     // The first frame matches the flat render (the pose at `from`, facing
@@ -138,6 +191,16 @@ export default function StatueModel({
   kickRef?: RefObject<(() => void) | null>;
 }) {
   const m = MARBLE[look];
+  // The statue appears, and its contact shadow is baked, once both have their
+  // shaders compiled; readiness is reported after that frame is drawn.
+  const [shown, setShown] = useState(false);
+  const onBaked = useCallback(() => setShown(true), []);
+  const [gate, warmed] = useMemo(() => makeGate(), []);
+  useEffect(() => {
+    if (!shown) return;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => onReady?.()));
+    return () => cancelAnimationFrame(id);
+  }, [shown, onReady]);
   return (
     <Canvas
       className={className}
@@ -154,8 +217,8 @@ export default function StatueModel({
       <Framing margin={margin} />
       <Lights look={look} />
       <Suspense fallback={null}>
-        <Statue url={url} look={look} drive={drive} pose={pose} onReady={onReady} />
-        <ContactShadows position={[0, 0.001, 0]} scale={0.9} far={0.35} blur={2.6} resolution={256} opacity={m.shadowOpacity} color={m.shadow} frames={1} />
+        <Statue url={url} look={look} drive={drive} pose={pose} gate={gate} warmed={warmed} />
+        <ContactShadows position={[0, 0.001, 0]} scale={0.9} far={0.35} blur={2.6} resolution={256} opacity={m.shadowOpacity} color={m.shadow} gate={gate} onBaked={onBaked} />
       </Suspense>
     </Canvas>
   );

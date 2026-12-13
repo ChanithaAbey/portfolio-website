@@ -417,6 +417,15 @@ export function watchHome(): () => void {
   let raf = 0;
   let lastY = -1;
   let lastSceneY = -1e9;
+  // The hit test runs as a task just after the frame has rendered: inside the
+  // frame, after the scroll animation's style writes, it forced a full style
+  // and layout pass.
+  let probe = 0;
+  const probeScene = () => {
+    probe = 0;
+    const scene = sceneAt();
+    if (scene !== prev) arrive(scene);
+  };
   const tick = () => {
     raf = requestAnimationFrame(tick);
     const y = window.scrollY;
@@ -424,8 +433,7 @@ export function watchHome(): () => void {
     lastY = y;
     if (Math.abs(y - lastSceneY) >= 32) {
       lastSceneY = y;
-      const scene = sceneAt();
-      if (scene !== prev) arrive(scene);
+      if (!probe) probe = window.setTimeout(probeScene, 0);
     }
     if (prev === "projects") onProgress((y - projectsTop) / projectsSpan, DOORS_OPEN, door);
   };
@@ -438,6 +446,7 @@ export function watchHome(): () => void {
   observed.observe(document.body);
   return () => {
     cancelAnimationFrame(raf);
+    window.clearTimeout(probe);
     window.removeEventListener("resize", measure);
     observed.disconnect();
     stopCrackle();

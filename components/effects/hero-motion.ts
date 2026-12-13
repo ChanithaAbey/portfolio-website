@@ -17,6 +17,7 @@
  *   Away ............. ambient CSS animation pauses when the hero is off screen.
  */
 import gsap from "gsap";
+import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { hasFinePointer } from "@/lib/motion";
 
 const clamp = gsap.utils.clamp(-1, 1);
@@ -29,34 +30,74 @@ export function setupHero(): () => void {
   if (!hero || !stage) return () => {};
   const off: Array<() => void> = [];
 
-  // Pause ambient animation while the hero is off screen.
-  const io = new IntersectionObserver(([e]) => hero.classList.toggle("is-away", !e.isIntersecting));
+  // Pause ambient animation, and release the hero's layers (hero.css), once
+  // the hero is a full screen out of view. Measured with that margin so the
+  // layers are already back in place before any of it scrolls into view again.
+  const io = new IntersectionObserver(([e]) => hero.classList.toggle("is-away", !e.isIntersecting), { rootMargin: "100% 0px" });
   io.observe(hero);
   off.push(() => {
     io.disconnect();
     hero.classList.remove("is-away");
   });
 
-  // The tall mask matters only as its faded edge approaches the viewport.
-  const veil = hero.querySelector(".hero-veil-marker");
-  if (veil) {
-    const veilObserver = new IntersectionObserver(
-      ([entry]) => hero.classList.toggle("has-veil", entry.isIntersecting),
-      { rootMargin: "300px 0px" },
-    );
-    veilObserver.observe(veil);
-    off.push(() => {
-      veilObserver.disconnect();
-      hero.classList.remove("has-veil");
-    });
-  }
+  // The hero's faded foot (a mask, hero.css) is on for the whole visit. It used
+  // to be switched on only near the end of the dive, but switching a mask on a
+  // 275svh section re-layered and repainted the whole hero mid-scroll: the sky
+  // and the name flashed.
 
+  off.push(setupDiving(hero));
   off.push(setupDepth(hero));
 
   // The dive needs the sticky stage (CSS gives it only with motion allowed).
-  if (getComputedStyle(stage).position === "sticky") setupDive(hero, stage);
+  if (getComputedStyle(stage).position === "sticky") {
+    setupDive(hero, stage);
+    off.push(() => hero.querySelectorAll(".is-gone").forEach((el) => el.classList.remove("is-gone")));
+  }
 
   return () => off.forEach((f) => f());
+}
+
+/**
+ * `.is-diving` gives the text the dive moves its composited layer (hero.css)
+ * for as long as the page is away from the very top. It goes on with the
+ * first sign of a scroll (wheel, touch, key), before the page has moved, so
+ * the layers exist before the dive moves them; and it comes off once the page
+ * has rested at the top, where the text is painted with the page again.
+ */
+function setupDiving(hero: HTMLElement) {
+  let rest = 0;
+  const on = () => {
+    window.clearTimeout(rest);
+    hero.classList.add("is-diving");
+  };
+  const settle = () => {
+    window.clearTimeout(rest);
+    rest = window.setTimeout(() => {
+      if (window.scrollY < 1) hero.classList.remove("is-diving");
+    }, 600);
+  };
+  const onIntent = () => {
+    on();
+    settle();
+  };
+  const onScroll = () => {
+    if (window.scrollY >= 1) on();
+    settle();
+  };
+  if (window.scrollY >= 1) on();
+  const opts = { passive: true } as const;
+  window.addEventListener("wheel", onIntent, opts);
+  window.addEventListener("touchstart", onIntent, opts);
+  window.addEventListener("keydown", onIntent, opts);
+  window.addEventListener("scroll", onScroll, opts);
+  return () => {
+    window.clearTimeout(rest);
+    window.removeEventListener("wheel", onIntent);
+    window.removeEventListener("touchstart", onIntent);
+    window.removeEventListener("keydown", onIntent);
+    window.removeEventListener("scroll", onScroll);
+    hero.classList.remove("is-diving");
+  };
 }
 
 function setupDepth(hero: HTMLElement) {
@@ -163,19 +204,57 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   const about = hero.nextElementSibling instanceof HTMLElement && hero.nextElementSibling.matches(".about") ? hero.nextElementSibling : null;
   const held = about?.querySelector<HTMLElement>(".about-stage") ?? null;
   const title = about?.querySelector<HTMLElement>(".about-title") ?? null;
+  const veil = q(".hero-veil")[0] as HTMLElement | undefined;
   const veilArt = q(".hero-veil .bank-art")[0] as HTMLElement | undefined;
   let lag = 0;
-  const follow = () => {
+  // Geometry that only changes on a refresh (resize, fonts, images): measured
+  // then, so the per-frame hold below never reads layout. Reading it each
+  // frame, straight after GSAP's writes, forced a style and layout pass.
+  const geo = { heroTop: 0, heroH: 0, stageH: 0, veilBase: 0, veilH: 0, titleTop: 0 };
+  const veilY = () => (veil ? (gsap.getProperty(veil, "y") as number) : 0);
+  const measure = () => {
     if (!held || !title || !veilArt) return;
+    const y = window.scrollY;
     const v = veilArt.getBoundingClientRect();
-    // Where the title would be without the hold, and where the clouds thin out.
+    geo.heroTop = hero.getBoundingClientRect().top + y;
+    geo.heroH = hero.offsetHeight;
+    geo.stageH = stage.offsetHeight;
+    geo.veilBase = v.top - stage.getBoundingClientRect().top - veilY();
+    geo.veilH = v.height;
+    geo.titleTop = title.getBoundingClientRect().top + y - lag;
+  };
+  const follow = (self: ScrollTrigger) => {
+    if (!held || !title || !veilArt) return;
+    // Where the veil's clouds are (the sticky stage, plus the veil's own rise),
+    // and where the title would be without the hold.
+    const y = self.scroll();
+    const stageTop = geo.heroTop - y + Math.min(Math.max(y - geo.heroTop, 0), geo.heroH - geo.stageH);
+    const vTop = stageTop + geo.veilBase + veilY();
+    const natural = geo.titleTop - y;
     // The shift is written on the stage itself, not as a custom property on
     // the section: an inherited property restyles everything inside About.
-    const natural = title.getBoundingClientRect().top - lag;
-    const next = Math.max(0, Math.round(v.top + v.height * CLOUD_FOOT + CLOUD_GAP - natural));
+    const next = Math.max(0, Math.round(vTop + geo.veilH * CLOUD_FOOT + CLOUD_GAP - natural));
     if (next === lag) return;
     lag = next;
     held.style.translate = next ? `0 ${next}px` : "";
+  };
+
+  // The text the dive fades out keeps its composited layer (hero.css) until it
+  // has gone, then gives it up (.is-gone): dropping an invisible layer shows
+  // nothing. GSAP's cached opacity is read, not the computed style.
+  const faders = q(".hero-cue, .hero-line, .hero-ctas, .hero-name [data-letter]") as HTMLElement[];
+  const gone = faders.map(() => false);
+  const fade = () => {
+    faders.forEach((el, i) => {
+      const now = (gsap.getProperty(el, "opacity") as number) === 0;
+      if (now === gone[i]) return;
+      gone[i] = now;
+      el.classList.toggle("is-gone", now);
+    });
+  };
+  const update = (self: ScrollTrigger) => {
+    follow(self);
+    fade();
   };
 
   const tl = gsap.timeline({
@@ -186,9 +265,12 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
       end: "bottom bottom",
       scrub: true,
       invalidateOnRefresh: true,
-      onUpdate: follow,
-      onLeave: follow,
-      onRefresh: follow,
+      onUpdate: update,
+      onLeave: update,
+      onRefresh: (self) => {
+        measure();
+        update(self);
+      },
     },
   });
 
