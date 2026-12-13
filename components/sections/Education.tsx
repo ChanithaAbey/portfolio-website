@@ -84,7 +84,7 @@ export function Education() {
             </li>
           ))}
         </ol>
-        <MeanderBorder periods={100} className="education-meander" />
+        <MeanderBorder periods={100} className="education-meander" still />
       </div>
     </section>
   );

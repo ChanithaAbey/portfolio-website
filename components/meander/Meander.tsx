@@ -3,15 +3,16 @@ import { meanderBorder, wingOutline } from "@/lib/meander";
 /**
  * The thread. Each segment is one SVG path drawn with stroke-dashoffset bound to
  * scroll (see MotionRoot). Rendered fully drawn by default, so it is complete
- * without JS and under reduced motion.
+ * without JS and under reduced motion; `still` keeps a border always drawn.
  */
-export function MeanderBorder({ periods = 48, className = "" }: { periods?: number; className?: string }) {
+export function MeanderBorder({ periods = 48, className = "", still = false }: { periods?: number; className?: string; still?: boolean }) {
   const { d, width, height } = meanderBorder(periods, 3, 1, 1);
   return (
     <svg
       className={`meander meander-border ${className}`}
       viewBox={`0 0 ${width + 2} ${height + 2}`}
       preserveAspectRatio="xMinYMid slice"
+      data-still={still ? "" : undefined}
       aria-hidden="true"
       focusable="false"
     >

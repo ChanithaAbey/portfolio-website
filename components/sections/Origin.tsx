@@ -16,7 +16,7 @@ import { AthenaStage } from "./AthenaStage";
  */
 export function Origin() {
   const s = sections.about;
-  const portrait = getPhoto("portrait");
+  const portrait = getPhoto("portrait-suit");
   const [studying, building, contributing, leading] = about.columns;
   return (
     <section id={s.id} className="section about" data-ground="neutral" aria-labelledby={`${s.id}-title`} tabIndex={-1}>

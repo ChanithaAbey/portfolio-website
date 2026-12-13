@@ -117,9 +117,9 @@ function setupParallax() {
 function setupMeander() {
   gsap.utils.toArray<SVGPathElement>("[data-meander]").forEach((path) => {
     const svg = path.ownerSVGElement ?? path;
-    // The hero border draws in with CSS on load (site.css); anything already
-    // on screen when motion starts stays drawn.
-    if (svg.closest(".hero") || !below(svg)) return;
+    // The hero border draws in with CSS on load (site.css); a still border
+    // (data-still) and anything already on screen when motion starts stay drawn.
+    if (svg.closest(".hero") || svg.hasAttribute("data-still") || !below(svg)) return;
     gsap.fromTo(
       path,
       { strokeDasharray: 1, strokeDashoffset: 1 },

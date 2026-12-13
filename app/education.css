@@ -159,6 +159,7 @@
   .education-meander {
     display: block;
     width: 100vw;
+    max-width: none; /* past the global svg cap of 100%, out to both edges */
     margin-inline-start: calc(50% - 50vw);
     height: 15px;
     margin-top: clamp(40px, 6svh, 64px);

@@ -158,7 +158,8 @@
   .about {
     overflow: clip;
     padding-top: 72px;
-    padding-bottom: 40px;
+    /* Clear of the waves that rise into its foot (.wave-edge, 60px tall here). */
+    padding-bottom: 112px;
   }
   @media (min-width: 900px) {
     .about {
@@ -597,10 +598,11 @@
     background: #ffffff;
     box-shadow: 0 1px 2px rgb(10 20 60 / 0.18);
   }
+  /* Clear of the tilted prints' raised corners below it. */
   .feat-gallery-inline {
     flex-basis: 100%;
     text-align: center;
-    margin-bottom: -4px;
+    margin-bottom: 14px;
   }
   .feats-gallery {
     display: none;

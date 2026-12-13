@@ -505,6 +505,10 @@
     .hero {
       --name-size: calc((100vw - 2 * var(--margin)) / 4.9);
     }
+    /* Phones keep the open sky: no portico columns (their art is not fetched). */
+    .hero-cols {
+      display: none;
+    }
     .hero-ctas {
       flex-direction: column;
       align-items: stretch;

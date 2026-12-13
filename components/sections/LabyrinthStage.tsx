@@ -85,8 +85,8 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
  * lib/theme.ts), scroll progress through the pin drives the HTML layers
  * (doors, project panels, other projects, the daylight hand-over) and the 3D
  * scene from one script, lib/labyrinth.ts. The canvas mounts when the scene
- * is within a screen of the viewport and is removed when it is far away (the
- * one-canvas rule). Without WebGL the section falls back to the 2D list.
+ * is within five and a half screens of the viewport and is removed when it is far away
+ * (the one-canvas rule). Without WebGL the section falls back to the 2D list.
  */
 export function LabyrinthStage() {
   const anchor = useRef<HTMLDivElement>(null);
@@ -224,18 +224,37 @@ export function LabyrinthStage() {
         window.dispatchEvent(new Event("resize"));
       }
     };
+    // Mounted five and a half screens ahead (building and compiling it takes about a
+    // second and a quarter), clear of About's Athena canvas (gone three
+    // screens past About; Achievements is nine), so the scene is ready before
+    // the doors open, even on a quick scroll through Achievements.
     const nearIo = new IntersectionObserver(([e]) => {
       nearby = e.isIntersecting;
       if (nearby) mount();
-    }, { rootMargin: "125% 0px" });
+    }, { rootMargin: "550% 0px" });
     const farIo = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) return;
         setNear(false);
         section.removeAttribute("data-near");
       },
-      { rootMargin: "250% 0px" },
+      { rootMargin: "800% 0px" },
     );
+    // The scene's code and textures (no WebGL) are fetched and prepared in
+    // idle time a few seconds after load, wherever the visitor is.
+    let early = 0;
+    const prepareEarly = () => {
+      early = window.setTimeout(() => {
+        const go = () => {
+          if (!check() || document.documentElement.dataset.lab === "2d") return;
+          void import("@/components/three/LabyrinthScene").then((m) => m.prepareLabyrinth()).catch(() => {});
+        };
+        if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2000 });
+        else go();
+      }, 3000);
+    };
+    if (document.readyState === "complete") prepareEarly();
+    else window.addEventListener("load", prepareEarly, { once: true });
     nearIo.observe(section);
     farIo.observe(section);
     window.addEventListener("scroll", wake, { passive: true });
@@ -282,6 +301,8 @@ export function LabyrinthStage() {
     section.addEventListener("focusin", onFocus);
 
     return () => {
+      window.clearTimeout(early);
+      window.removeEventListener("load", prepareEarly);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("site:land", onLand);
       stop();
