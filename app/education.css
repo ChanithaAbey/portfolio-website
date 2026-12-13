@@ -1,128 +1,237 @@
 @layer components {
+  /* ------------------------------------------------------------------
+     Education: Hestia, on a full blue ground between Experience and Skills
+     (both neutral). Built like Skills: the title top left, Hestia the full
+     height of the entries on the right with Aristotle's line on the central
+     fire under her, the entries in Experience's type. Nothing here is pinned.
+     ------------------------------------------------------------------ */
   .education {
+    --arch-h: clamp(48px, 7vw, 120px);
+    --arch-sy: 1;
     position: relative;
     z-index: 2;
-    padding-block: clamp(38px, 7svh, 84px) clamp(52px, 9svh, 108px);
-    background: var(--bg);
+    isolation: isolate;
+    padding: clamp(96px, 13svh, 140px) var(--margin) clamp(72px, 10svh, 112px);
+    overflow-x: clip;
+  }
+  /* The arch carries no contour lines, so the field fades in below it rather
+     than starting on a straight line. */
+  .education > .ground-contours {
+    -webkit-mask: linear-gradient(transparent, #000 clamp(120px, 16svh, 200px));
+    mask: linear-gradient(transparent, #000 clamp(120px, 16svh, 200px));
   }
 
-  .education-head {
-    display: grid;
-    grid-template-columns: 1fr minmax(0, .55fr);
-    align-items: end;
-    min-height: clamp(208px, 25vw, 308px);
+  /* The blue rises out of Experience as a shallow arch, like the mouth of a
+     hearth: a box above the section in its colour, cut to half an ellipse.
+     The motion layer lifts it from a low curve as it arrives (transform). */
+  .edu-arch {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: var(--arch-h);
+    top: calc(1px - var(--arch-h));
+    background-color: var(--bg);
+    /* An image mask, as the waves over Achievements: a gradient mask here cost a
+       long first frame (a GPU program of its own). */
+    -webkit-mask: url("/images/hearth-arch.svg") 0 0 / 100% 100% no-repeat;
+    mask: url("/images/hearth-arch.svg") 0 0 / 100% 100% no-repeat;
+    transform: scaleY(var(--arch-sy));
+    transform-origin: 50% 100%;
+    pointer-events: none;
   }
 
-  .education-heading {
+  .education-body {
     position: relative;
     z-index: 1;
-    padding-bottom: clamp(18px, 3vw, 38px);
+    max-width: var(--maxw);
+    margin-inline: auto;
+  }
+  .education-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(3.25rem, 11vw, 9rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
     color: var(--display);
   }
 
-  .education-heading h2 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(3.15rem, 11vw, 9rem);
-    line-height: .88;
-    letter-spacing: -.023em;
+  /* Hestia, whole, and under her Aristotle's line on the central fire. */
+  .education-monument {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 40px;
   }
-
-  .education-patron {
-    position: relative;
-    isolation: isolate;
-    justify-self: center;
-    align-self: end;
-    width: min(100%, 258px);
-    height: clamp(208px, 25vw, 308px);
-    margin: 0;
-    overflow: hidden;
+  .education-hestia {
+    width: min(56vw, 280px);
+    pointer-events: none;
   }
-
-  .education-patron .sun {
-    position: absolute;
-    z-index: -1;
-    width: 100%;
-    top: 7%;
-    color: var(--accent);
-    opacity: .42;
-  }
-
-  .education-patron picture {
-    display: block;
-    height: 100%;
-    padding: 18px 4% 0;
-  }
-
-  .education-patron img {
-    display: block;
-    width: 100%;
-    height: auto;
-    mask-image: linear-gradient(#000 0 58%, transparent 91%);
-  }
-
-  .education-patron figcaption {
-    position: absolute;
-    bottom: 11px;
-    left: 0;
-    right: 0;
-    color: var(--text);
+  .education-fire {
+    max-width: 30ch;
+    margin: 20px 0 0;
     text-align: center;
-    font-size: .62rem;
   }
-  .education-patron figcaption span { color: var(--accent); }
+  .education-fire p {
+    font-family: var(--font-book);
+    font-style: italic;
+    font-size: 1.25rem;
+    line-height: 1.3;
+    color: var(--display);
+  }
+  .education-fire footer {
+    margin-top: 10px;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    color: var(--meta);
+  }
+  .education-fire cite {
+    font-style: normal;
+    color: var(--text);
+  }
 
   .education-list {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding: 0;
-    list-style: none;
-    border-block: 1px solid var(--hairline);
+    margin-top: clamp(40px, 6svh, 64px);
+    border-top: 1px solid var(--hairline);
   }
-
   .education-entry {
     display: grid;
     align-content: start;
-    gap: 8px;
     min-width: 0;
-    padding: clamp(18px, 2.75vw, 42px);
+    padding-block: clamp(24px, 4svh, 36px);
+    border-bottom: 1px solid var(--hairline);
   }
-  .education-entry + .education-entry { border-inline-start: 1px solid var(--hairline); }
   .education-logo {
     display: flex;
     align-items: center;
     height: 42px;
-    margin-bottom: 14px;
+    color: var(--text);
   }
-  .education-logo > img { width: 116px; height: auto; }
-  .education-dates { color: var(--meta); font-size: .69rem; }
-  .education-entry h3 {
-    font: 400 clamp(1.85rem, 3vw, 3rem)/.98 var(--font-instrument), Georgia, serif;
+  .edu-mark {
+    display: block;
+    background-color: currentColor;
+    -webkit-mask: var(--mask) left center / contain no-repeat;
+    mask: var(--mask) left center / contain no-repeat;
+  }
+  /* Experience's type: the course as its roles, the school as its
+     organisations, the dates on a black label tab. */
+  .education-degree {
+    margin-top: 18px;
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2rem, 3.3vw, 3.125rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
     color: var(--display);
+    max-width: 18ch;
     text-wrap: balance;
   }
-
-  .education-school { font-size: .875rem; line-height: 1.4; }
-  .education-details { color: var(--meta); line-height: 1.48; }
-  .education-letters { font-size: .78rem; }
-  .education-letters a { display: inline-flex; align-items: center; gap: 5px; }
+  .education-school {
+    margin-top: 12px;
+    font-weight: 500;
+    font-size: 1.0625rem;
+    line-height: 1.35;
+    max-width: 40ch;
+  }
+  .education-dates {
+    justify-self: start;
+    margin-top: 12px;
+    padding: 5px 10px;
+    background: var(--tab-bg);
+    color: var(--tab-text);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .education-details {
+    margin-top: 16px;
+    max-width: 31rem;
+    line-height: 1.5;
+  }
+  .education-letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 12px;
+  }
+  /* Edge to edge, out through the section's margins (the section clips the overhang). */
   .education-meander {
-    width: 100%;
+    display: block;
+    width: 100vw;
+    margin-inline-start: calc(50% - 50vw);
     height: 15px;
-    margin-block-start: 18px;
+    margin-top: clamp(40px, 6svh, 64px);
     color: var(--accent);
   }
 
-  @media (max-width: 759px) {
-    .education-head { grid-template-columns: 1fr minmax(0, .44fr); }
-    .education-patron { width: min(100%, 175px); height: 208px; }
-    .education-patron picture { padding-top: 37px; }
-    .education-patron figcaption { font-size: .52rem; }
-    .education-list { grid-template-columns: 1fr; }
-    .education-entry { padding-inline: 0; }
-    .education-entry + .education-entry {
-      border-inline-start: 0;
-      border-block-start: 1px solid var(--hairline);
+  @media (min-width: 900px) {
+    /* Each entry a record: the mark in a narrow column, the rest beside it. */
+    .education-entry {
+      grid-template-columns: 172px minmax(0, 1fr);
+      grid-template-areas:
+        "logo degree"
+        ". school"
+        ". dates"
+        ". details"
+        ". letters";
+      column-gap: clamp(24px, 3vw, 48px);
+    }
+    .education-logo {
+      grid-area: logo;
+      height: auto;
+      min-height: 42px;
+      align-items: flex-start;
+      padding-top: 4px;
+    }
+    .education-degree {
+      grid-area: degree;
+      margin-top: 0;
+    }
+    .education-school {
+      grid-area: school;
+    }
+    .education-dates {
+      grid-area: dates;
+    }
+    .education-details {
+      grid-area: details;
+    }
+    .education-letters {
+      grid-area: letters;
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .education-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
+      grid-template-areas:
+        "title monument"
+        "list monument"
+        "meander meander";
+      grid-template-rows: auto 1fr auto;
+      column-gap: clamp(40px, 5vw, 96px);
+    }
+    .education-title {
+      grid-area: title;
+    }
+    .education-monument {
+      grid-area: monument;
+      align-self: end;
+      align-items: flex-end;
+      margin-top: 0;
+    }
+    .education-hestia,
+    .education-fire {
+      width: min(80%, 340px);
+    }
+    .education-list {
+      grid-area: list;
+      align-self: start;
+    }
+    .education-meander {
+      grid-area: meander;
     }
   }
 }

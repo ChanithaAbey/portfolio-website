@@ -35,6 +35,7 @@ import { setupHero } from "./hero-motion";
 import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
 import { setupSkills } from "./skills-motion";
+import { setupEducation } from "./education-motion";
 import { setupHandover } from "./handover-motion";
 import { setSectionScrollDriver } from "@/lib/section-scroll";
 
@@ -278,11 +279,13 @@ export function startMotion() {
   let stopFeats = () => {};
   let stopVoyage = () => {};
   let stopSkills = () => {};
+  let stopEducation = () => {};
   const ctx = gsap.context(() => {
     stopHero = setupHero();
     stopAbout = setupAbout();
     stopFeats = setupFeats();
     stopVoyage = setupVoyage();
+    stopEducation = setupEducation();
     stopSkills = setupSkills();
     setupParallax();
     setupMeander();
@@ -304,6 +307,7 @@ export function startMotion() {
       stopAbout();
       stopFeats();
       stopVoyage();
+      stopEducation();
       stopSkills();
       ctx.revert();
       stopLenis();
@@ -317,6 +321,7 @@ export function startMotion() {
     stopAbout();
     stopFeats();
     stopVoyage();
+    stopEducation();
     stopSkills();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);

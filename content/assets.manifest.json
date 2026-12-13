@@ -464,6 +464,21 @@
       },
       "width": 460,
       "height": 550
+    },
+    "hestia": {
+      "key": "hestia",
+      "kind": "statue",
+      "alt": "The Hestia Giustiniani: marble, veiled and robed in a long pleated peplos, one hand raised.",
+      "day": {
+        "1x": "images/art/hestia-day-1x",
+        "2x": "images/art/hestia-day-2x"
+      },
+      "night": {
+        "1x": "images/art/hestia-night-1x",
+        "2x": "images/art/hestia-night-2x"
+      },
+      "width": 440,
+      "height": 1106
     }
   }
 }

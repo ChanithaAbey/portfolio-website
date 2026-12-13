@@ -1,17 +1,6 @@
 {
   "credits": [
     {
-      "key": "clio",
-      "source": "commons",
-      "id": "File:Clio Pio-Clementino Inv291.jpg",
-      "title": "Clio, Muse of History",
-      "artist": "Photograph by Marie-Lan Nguyen",
-      "date": "2nd century CE",
-      "url": "https://commons.wikimedia.org/wiki/File:Clio_Pio-Clementino_Inv291.jpg",
-      "credit": "Vatican Museums, Pio-Clementino Museum, Inv. 291",
-      "licence": "Public domain, released by the photographer"
-    },
-    {
       "key": "athena",
       "source": "commons",
       "id": "File:Louvre Athena, Marble Replica of Bronze by Cresilas, 430 BC (9811950735).jpg",
@@ -65,6 +54,17 @@
       "url": "https://commons.wikimedia.org/wiki/File:Vulcan_by_Bertel_Thorvaldsen.jpg",
       "credit": "https://www.thorvaldsensmuseum.dk/en/collections/work/A8",
       "licence": "CC0 (Wikimedia Commons)"
+    },
+    {
+      "key": "hestia",
+      "source": "commons",
+      "id": "File:Hestia Giustiniani Torlonia Collection MT490.jpg",
+      "title": "Hestia Giustiniani",
+      "artist": "Photograph by Jastrow",
+      "date": "Roman, 2nd century CE, after a Greek original of ca. 470 BCE",
+      "url": "https://commons.wikimedia.org/wiki/File:Hestia_Giustiniani_Torlonia_Collection_MT490.jpg",
+      "credit": "Torlonia Collection, Inv. MT 490",
+      "licence": "Public domain (Wikimedia Commons)"
     },
     {
       "key": "hermes",
