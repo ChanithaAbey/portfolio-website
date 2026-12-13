@@ -158,8 +158,8 @@ export function Feats() {
                   </div>
                   <div className="feat-photos">
                     {photos.length ? (
-                      <p className="feat-gallery feat-gallery-inline t-mono" aria-hidden="true">
-                        Gallery
+                      <p className="feat-gallery-inline" aria-hidden="true">
+                        <span className="feat-gallery t-mono">Gallery</span>
                       </p>
                     ) : null}
                     {photos.map((p, k) => {

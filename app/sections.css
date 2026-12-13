@@ -52,7 +52,9 @@
   }
   /* Lazy artwork: no image until LazyArt marks it near the viewport.
      Without JS, data-js is absent and everything loads normally. */
-  html[data-js] [data-lazy]:not(.is-near) .art-layer {
+  /* The portico loads About's artwork itself (data-about-art, LoaderGate.tsx). */
+  html[data-js]:not([data-about-art]) [data-lazy]:not(.is-near) .art-layer,
+  html[data-js][data-about-art] [data-lazy]:not(.is-near):not(#about [data-lazy]) .art-layer {
     background-image: none !important;
     -webkit-mask: none !important;
     mask: none !important;
@@ -580,25 +582,25 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
-  /* A small tag over the prints. In the plain list it sits above each group; the pinned scene has one for all steps. */
+  /* A small tag over the prints, in the prints' own white mat so it reads on the blue and on Nike alike.
+     In the plain list it sits above each group; the pinned scene has one for all steps. */
   .feat-gallery {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: inline-block;
+    justify-self: start;
+    align-self: start;
+    padding: 5px 9px 4px;
     font-size: 0.6875rem;
-    letter-spacing: 0.12em;
+    line-height: 1.2;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--meta);
-  }
-  .feat-gallery::before {
-    content: "";
-    width: 18px;
-    height: 1px;
-    background: currentColor;
+    color: var(--cobalt);
+    background: #ffffff;
+    box-shadow: 0 1px 2px rgb(10 20 60 / 0.18);
   }
   .feat-gallery-inline {
     flex-basis: 100%;
-    margin-bottom: -6px;
+    text-align: center;
+    margin-bottom: -4px;
   }
   .feats-gallery {
     display: none;
@@ -759,7 +761,7 @@
     html[data-js] .feat-gallery-inline {
       display: none;
     }
-    /* Same grid and padding as a step, so the tag sits at the left edge of the photo column, just above the prints. */
+    /* Same grid and padding as a step, so the tag sits centred over the prints, just above them. */
     html[data-js] .feats-gallery {
       display: grid;
       position: absolute;
@@ -773,6 +775,10 @@
     }
     html[data-js] .feats-gallery .feat-gallery {
       grid-column: 2;
+      /* The prints fill about the left 84% of the column: centre over them, not the column. */
+      justify-self: start;
+      margin-left: 42%;
+      translate: -50% 0;
     }
     html[data-js] .feat-photos {
       display: block;
