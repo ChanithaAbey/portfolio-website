@@ -114,7 +114,7 @@ pnpm assets            # everything, in order
 pnpm assets:fetch      # download the public-domain and CC0 art in scripts/asset-picks.json (The Met, Wikimedia Commons, CMA, AIC)
 pnpm assets:process    # cutouts, engravings, clouds, silhouettes, photos, logos; optional argument: art [keys] | photos | logos | texture
 pnpm assets:icons      # app/icon.svg, app/apple-icon.png, app/favicon.ico from the display face
-pnpm assets:textures   # public/images/grain.png and paper.png, the pre-rendered noise tiles
+pnpm assets:textures   # public/images/textures/grain.webp, the pre-rendered noise tiles
 ```
 
 - **Photos.** `pnpm assets:process photos` treats every entry with `consent: true` (muted colour, grain, lifted blacks) and removes outputs for any that are dropped.

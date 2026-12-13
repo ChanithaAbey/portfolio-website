@@ -968,7 +968,7 @@ async function processTexture() {
       const ink = L[i] < B4[(y % 4) * 4 + (x % 4)] * 0.9;
       buf[i * 4 + 3] = ink ? 255 : 0;
     }
-  await sharp(buf, { raw: { width: r.w, height: r.h, channels: 4 } }).png({ palette: true, colours: 2 }).toFile(path.join(OUT_TEX, "dither-temple.png"));
+  await sharp(buf, { raw: { width: r.w, height: r.h, channels: 4 } }).webp({ lossless: true, effort: 6 }).toFile(path.join(OUT_TEX, "dither-temple.webp"));
   console.log("texture dither-temple");
 }
 
@@ -1122,9 +1122,9 @@ async function processLogos() {
       }
     }
     const raw4 = { raw: { width: info.width, height: info.height, channels: 4 as const } };
-    await sharp(colour, raw4).png({ compressionLevel: 9 }).toFile(path.join(OUT_LOGO, `${l.key}.png`));
-    await sharp(mono, raw4).png({ compressionLevel: 9 }).toFile(path.join(OUT_LOGO, `${l.key}-mono.png`));
-    out[l.key] = { name: l.name, colour: `/images/logos/${l.key}.png`, mono: `/images/logos/${l.key}-mono.png`, w: info.width, h: info.height };
+    await sharp(colour, raw4).webp({ lossless: true, effort: 6 }).toFile(path.join(OUT_LOGO, `${l.key}.webp`));
+    await sharp(mono, raw4).webp({ lossless: true, effort: 6 }).toFile(path.join(OUT_LOGO, `${l.key}-mono.webp`));
+    out[l.key] = { name: l.name, colour: `/images/logos/${l.key}.webp`, mono: `/images/logos/${l.key}-mono.webp`, w: info.width, h: info.height };
     console.log(`logo ${l.key} (${info.width}x${info.height})`);
   }
   fs.writeFileSync(LOGO_MANIFEST, JSON.stringify(out, null, 2) + "\n");

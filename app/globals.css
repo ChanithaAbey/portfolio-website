@@ -577,7 +577,7 @@ svg {
   will-change: transform;
 }
 html[data-grain] .grain {
-  background: url("/images/textures/grain.png") 0 0 / 768px 512px repeat;
+  background: url("/images/textures/grain.webp") 0 0 / 768px 512px repeat;
 }
 :root,
 [data-theme="day"] {

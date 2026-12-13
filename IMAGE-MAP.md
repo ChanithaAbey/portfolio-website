@@ -9,7 +9,7 @@ Three kinds of picture. They are swapped in different places.
 | Your photos (About, Achievements, case studies) | Keep the same name and overwrite the file in the **Source file** column                             | `pnpm assets:process photos`                                                                             |
 | Project screenshots (the maze and `/work`)      | Keep the same name and overwrite the file in `public/images/projects/`                              | Nothing else, unless the width or height changed. Then update those two numbers in `content/projects.ts` |
 | Museum statues, clouds, engravings              | `assets-src/art/{key}.jpg`, and for a statue also `assets-src/mattes/{key}.png`                     | `pnpm assets:process art {key}`                                                                          |
-| Logos                                           | `public/images/logos/{key}.png` and `{key}-mono.png`, or the `.svg` if that is what the table lists | `pnpm assets:process logos`                                                                              |
+| Logos                                           | `public/images/logos/{key}.webp` and `{key}-mono.webp`, or the `.svg` if that is what the table lists | `pnpm assets:process logos`                                                                              |
 
 To **switch** which existing photo sits in a slot, change the id in the file named in **Change the slot in**. You do not have to rename the picture.
 
@@ -108,10 +108,10 @@ Wall shots. File names are under `public/images/projects/` unless noted. Edit `c
 | Project   | 1                      | 2                       | 3                 | 4                                |
 | --------- | ---------------------- | ----------------------- | ----------------- | -------------------------------- |
 | OptiLearn | `optilearn-800.webp`   | `optilearn.jpg` (cover) | `optilearn-2.jpg` | `optilearn-3.jpg`                |
-| OptiConvo | `opticonvo.jpg` (cover) | `opticonvo-2.jpg`       | `opticonvo-3.png` | `opticonvo-4.png`                |
-| YarnOS    | `yarnos.jpg` (cover)   | `yarnos-2.png`          | `yarnos-3.png`    | `yarnos-4.png`                   |
-| Medusa    | `medusa-800.webp`      | `medusa-4.png` (cover)  | `medusa-2.jpg`    | `medusa-3.jpg`                   |
-| QuantLib  | `quantlib.png` (cover) | empty                   | empty             | empty                            |
+| OptiConvo | `opticonvo.jpg` (cover) | `opticonvo-2.jpg`       | `opticonvo-3.webp` | `opticonvo-4.webp`                |
+| YarnOS    | `yarnos.jpg` (cover)   | `yarnos-2.webp`          | `yarnos-3.webp`    | `yarnos-4.webp`                   |
+| Medusa    | `medusa-800.webp`      | `medusa-4.webp` (cover)  | `medusa-2.jpg`    | `medusa-3.jpg`                   |
+| QuantLib  | `quantlib.webp` (cover) | empty                   | empty             | empty                            |
 
 ### Experience
 
@@ -156,17 +156,17 @@ The cover is always figure 1, from `cover` in `content/projects.ts`.
 | OptiConvo | 1, cover | `opticonvo.jpg`                  | `public/images/projects/opticonvo.jpg`       |
 | OptiConvo | 2        | photo `cursor-pitch`             | `public/images/cursor-pitch.jpg`             |
 | OptiConvo | 4        | `figures[0]`                     | `public/images/projects/opticonvo-2.jpg`     |
-| OptiConvo | —        | `figures[1]`                     | `public/images/projects/opticonvo-3.png`     |
-| OptiConvo | —        | `figures[2]`                     | `public/images/projects/opticonvo-4.png`     |
+| OptiConvo | —        | `figures[1]`                     | `public/images/projects/opticonvo-3.webp`     |
+| OptiConvo | —        | `figures[2]`                     | `public/images/projects/opticonvo-4.webp`     |
 | OptiConvo | 5        | photo `iit-excellence-2026-team` | `public/images/iit-excellence-2026-team.jpg` |
 | YarnOS    | 1, cover | `yarnos.jpg`                     | `public/images/projects/yarnos.jpg`          |
 | YarnOS    | 2        | photo `yarnos-mas`               | `public/images/yarnos-mas.jpg`               |
-| YarnOS    | —        | `figures[0]`–`[2]`               | `yarnos-2.png`, `yarnos-3.png`, `yarnos-4.png` |
+| YarnOS    | —        | `figures[0]`–`[2]`               | `yarnos-2.webp`, `yarnos-3.webp`, `yarnos-4.webp` |
 | YarnOS    | 4        | photo `yarnos-velona`            | `public/images/yarnos-velona.jpg`            |
-| Medusa    | 1, cover | `medusa-4.png`                   | `public/images/projects/medusa-4.png`        |
+| Medusa    | 1, cover | `medusa-4.webp`                   | `public/images/projects/medusa-4.webp`        |
 | Medusa    | 3        | `figures[0]`                     | `public/images/projects/medusa-2.jpg`        |
 | Medusa    | 4        | `figures[1]`                     | `public/images/projects/medusa-3.jpg`        |
-| QuantLib  | 1, cover | `quantlib.png`                   | `public/images/projects/quantlib.png`        |
+| QuantLib  | 1, cover | `quantlib.webp`                   | `public/images/projects/quantlib.webp`        |
 
 `<Photo id="...">` in the case study reads the processed photo. `<Figure i={0}>` reads `figures[0]` in `content/projects.ts`.
 
@@ -178,26 +178,26 @@ Shown on Experience (beside the role) and on Skills (beside the certificate). Re
 
 | Key           | Where                                                                      | Files                                   |
 | ------------- | -------------------------------------------------------------------------- | --------------------------------------- |
-| `opti5`       | Experience, Co-Founder                                                     | `opti5.png`, `opti5-mono.png`           |
-| `quantlib`    | Experience, Open source                                                    | `quantlib.png`, `quantlib-mono.png`     |
+| `opti5`       | Experience, Co-Founder                                                     | `opti5.webp`, `opti5-mono.webp`           |
+| `quantlib`    | Experience, Open source                                                    | `quantlib.webp`, `quantlib-mono.webp`     |
 | `ollama`      | Experience, Open source                                                    | `ollama.svg`                            |
 | `kubernetes`  | Experience, Open source                                                    | `kubernetes.svg`                        |
 | `arrow`       | Experience, Open source                                                    | `arrow.svg`                             |
-| `anphaema`    | Experience, Senior Examiner                                                | `anphaema.png`, `anphaema-mono.png`     |
-| `lyceum`      | Experience, Tutor, Education, and 6S                                       | `lyceum.png`, `lyceum-mono.png`         |
+| `anphaema`    | Experience, Senior Examiner                                                | `anphaema.webp`, `anphaema-mono.webp`     |
+| `lyceum`      | Experience, Tutor, Education, and 6S                                       | `lyceum.webp`, `lyceum-mono.webp`         |
 | `ieee`        | Experience, Vice Chair and Industry Outreach                               | `ieee.svg`                              |
 | `ieee-ras`    | Experience, Vice Chair                                                     | `ieee-ras.svg`                          |
-| `iit`         | Experience, Industry Outreach and Education. Skills, English Communication | `iit.png`, `iit-mono.png`               |
+| `iit`         | Experience, Industry Outreach and Education. Skills, English Communication | `iit.webp`, `iit-mono.webp`               |
 | `westminster` | Experience, Education                                                      | `westminster.svg`                       |
-| `scarlet`     | Experience, Fellowships                                                    | `scarlet.png`, `scarlet-mono.png`       |
+| `scarlet`     | Experience, Fellowships                                                    | `scarlet.webp`, `scarlet-mono.webp`       |
 | `handshake`   | Experience, Fellowships                                                    | `handshake.svg`                         |
-| `bcs`         | Experience, Fellowships. Skills, BCS certificate                           | `bcs.png`, `bcs-mono.png`               |
+| `bcs`         | Experience, Fellowships. Skills, BCS certificate                           | `bcs.webp`, `bcs-mono.webp`               |
 | `google`      | Skills, Google Cloud                                                       | `google.svg`                            |
 | `microsoft`   | Skills, Microsoft                                                          | `microsoft.svg`                         |
 | `upenn`       | Skills, University of Pennsylvania                                         | `upenn.svg`                             |
-| `vanderbilt`  | Skills, Vanderbilt                                                         | `vanderbilt.png`, `vanderbilt-mono.png` |
+| `vanderbilt`  | Skills, Vanderbilt                                                         | `vanderbilt.webp`, `vanderbilt-mono.webp` |
 | `duke`        | Skills, Duke                                                               | `duke.svg`                              |
-| `jhu`         | Skills, Johns Hopkins                                                      | `jhu.png`, `jhu-mono.png`               |
+| `jhu`         | Skills, Johns Hopkins                                                      | `jhu.webp`, `jhu-mono.webp`               |
 
 All of those live in `public/images/logos/`.
 
@@ -218,7 +218,7 @@ They are drawn by scripts. Replacing the file by hand gets overwritten the next 
 | What you see                            | File                                                              |
 | --------------------------------------- | ----------------------------------------------------------------- |
 | The wavy lines behind the page          | `public/images/textures/contours.svg`                             |
-| The moving grain                        | `public/images/textures/grain.png`                                |
+| The moving grain                        | `public/images/textures/grain.webp`                                |
 | The wave between About and Achievements | `public/images/wave-edge.svg`                                     |
 | The labyrinth stone                     | `public/textures/lab-wall.webp`, `public/textures/lab-floor.webp` |
 | The grain on the labyrinth doors        | `public/images/textures/door-grain.webp`                          |

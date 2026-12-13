@@ -4,8 +4,8 @@ Logos for the Experience section, and for the certification issuers in Skills. A
 
 Originals are kept in `assets-src/logos/`. `pnpm assets:process logos` writes the files here and `content/logos.json`:
 
-- `{key}.svg` or `{key}.png` is the colour version, shown on hover.
-- `{key}-mono.png` is the mask used for the monochrome state (raster logos only). Its alpha follows the ink, so details inside a logo stay visible. SVG logos are their own mask.
+- `{key}.svg` or `{key}.webp` is the colour version, shown on hover.
+- `{key}-mono.webp` is the mask used for the monochrome state (raster logos only). Its alpha follows the ink, so details inside a logo stay visible. SVG logos are their own mask.
 
 | Key | Organisation | Source | Notes |
 | --- | --- | --- | --- |

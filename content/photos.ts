@@ -128,7 +128,7 @@ export const photos: Photo[] = [
   },
   {
     id: "ieeextreme-ranking",
-    file: "/images/ieeextreme-ranking.png",
+    file: "/images/ieeextreme-ranking.webp",
     width: 1280,
     height: 480,
     section: "feats",

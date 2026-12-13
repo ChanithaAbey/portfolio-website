@@ -107,7 +107,7 @@ export const projects: Project[] = [
         hasFace: true,
       },
       {
-        src: "/images/projects/opticonvo-3.png",
+        src: "/images/projects/opticonvo-3.webp",
         width: 2037,
         height: 1320,
         alt: "OptiConvo live session with The VC avatar on the left, an empty conversation pane in the middle and personality sliders with a context box on the right.",
@@ -115,7 +115,7 @@ export const projects: Project[] = [
         hasFace: true,
       },
       {
-        src: "/images/projects/opticonvo-4.png",
+        src: "/images/projects/opticonvo-4.webp",
         width: 2015,
         height: 1320,
         alt: "OptiConvo dashboard grid of personas to practise with, each card with a Start session button.",
@@ -150,21 +150,21 @@ export const projects: Project[] = [
     },
     figures: [
       {
-        src: "/images/projects/yarnos-2.png",
+        src: "/images/projects/yarnos-2.webp",
         width: 2559,
         height: 1438,
         alt: "YarnOS factory overview for Nilmani Apparel: KPI cards, a floor map of knitting, garment and finishing areas, and an open alerts panel.",
         caption: "Factory floor overview",
       },
       {
-        src: "/images/projects/yarnos-3.png",
+        src: "/images/projects/yarnos-3.webp",
         width: 2559,
         height: 1438,
         alt: "YarnOS rules and capabilities screen in Sinhala, with feature cards and toggles for what the system can do.",
         caption: "Factory rules, in Sinhala",
       },
       {
-        src: "/images/projects/yarnos-4.png",
+        src: "/images/projects/yarnos-4.webp",
         width: 2559,
         height: 1438,
         alt: "YarnOS 3D stations view in Tamil, showing a circular knitting machine with labelled vision head, control box and site server.",
@@ -192,7 +192,7 @@ export const projects: Project[] = [
       { label: "Demo", href: "https://lablab.build/ai-hackathons/ibm-bob-2-hackathon/opti5-labs/medusa" },
     ],
     cover: {
-      src: "/images/projects/medusa-4.png",
+      src: "/images/projects/medusa-4.webp",
       width: 2559,
       height: 1438,
       alt: "Medusa home page: Clarity for your code, confidence in every fix, with a repository field, Link a repository and Upload a zip, and a Try the OptiLearn demo card.",
@@ -232,7 +232,7 @@ export const projects: Project[] = [
     stack: ["C++"],
     links: [{ label: "PR", href: "https://github.com/lballabio/QuantLib/pull/2739" }],
     cover: {
-      src: "/images/projects/quantlib.png",
+      src: "/images/projects/quantlib.webp",
       width: 2559,
       height: 1357,
       alt: "The merged GitHub pull request #2739, Fix NaN from JuQuadraticApproximationEngine at zero risk-free rate, in the QuantLib repository.",

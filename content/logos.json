@@ -1,15 +1,15 @@
 {
   "opti5": {
     "name": "Opti5 Labs",
-    "colour": "/images/logos/opti5.png",
-    "mono": "/images/logos/opti5-mono.png",
+    "colour": "/images/logos/opti5.webp",
+    "mono": "/images/logos/opti5-mono.webp",
     "w": 176,
     "h": 192
   },
   "quantlib": {
     "name": "QuantLib",
-    "colour": "/images/logos/quantlib.png",
-    "mono": "/images/logos/quantlib-mono.png",
+    "colour": "/images/logos/quantlib.webp",
+    "mono": "/images/logos/quantlib-mono.webp",
     "w": 185,
     "h": 46
   },
@@ -36,8 +36,8 @@
   },
   "lyceum": {
     "name": "Lyceum International School",
-    "colour": "/images/logos/lyceum.png",
-    "mono": "/images/logos/lyceum-mono.png",
+    "colour": "/images/logos/lyceum.webp",
+    "mono": "/images/logos/lyceum-mono.webp",
     "w": 775,
     "h": 155
   },
@@ -57,8 +57,8 @@
   },
   "iit": {
     "name": "Informatics Institute of Technology",
-    "colour": "/images/logos/iit.png",
-    "mono": "/images/logos/iit-mono.png",
+    "colour": "/images/logos/iit.webp",
+    "mono": "/images/logos/iit-mono.webp",
     "w": 468,
     "h": 192
   },
@@ -78,22 +78,22 @@
   },
   "bcs": {
     "name": "BCS, The Chartered Institute for IT",
-    "colour": "/images/logos/bcs.png",
-    "mono": "/images/logos/bcs-mono.png",
+    "colour": "/images/logos/bcs.webp",
+    "mono": "/images/logos/bcs-mono.webp",
     "w": 151,
     "h": 192
   },
   "anphaema": {
     "name": "Anphaema International",
-    "colour": "/images/logos/anphaema.png",
-    "mono": "/images/logos/anphaema-mono.png",
+    "colour": "/images/logos/anphaema.webp",
+    "mono": "/images/logos/anphaema-mono.webp",
     "w": 156,
     "h": 192
   },
   "scarlet": {
     "name": "Scarlet Fellows",
-    "colour": "/images/logos/scarlet.png",
-    "mono": "/images/logos/scarlet-mono.png",
+    "colour": "/images/logos/scarlet.webp",
+    "mono": "/images/logos/scarlet-mono.webp",
     "w": 175,
     "h": 192
   },
@@ -120,8 +120,8 @@
   },
   "vanderbilt": {
     "name": "Vanderbilt University",
-    "colour": "/images/logos/vanderbilt.png",
-    "mono": "/images/logos/vanderbilt-mono.png",
+    "colour": "/images/logos/vanderbilt.webp",
+    "mono": "/images/logos/vanderbilt-mono.webp",
     "w": 884,
     "h": 192
   },
@@ -134,8 +134,8 @@
   },
   "jhu": {
     "name": "Johns Hopkins University",
-    "colour": "/images/logos/jhu.png",
-    "mono": "/images/logos/jhu-mono.png",
+    "colour": "/images/logos/jhu.webp",
+    "mono": "/images/logos/jhu-mono.webp",
     "w": 786,
     "h": 191
   }

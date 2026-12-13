@@ -3,7 +3,7 @@
  *
  *   pnpm assets:textures [grain] [clouds] [contours]   (no argument: all three)
  *
- * grain     public/images/textures/grain.png: the site-wide moving grain
+ * grain     public/images/textures/grain.webp: the site-wide moving grain
  *           (BRIEF-v2.1 1A). Six 256 px tiles of one-pixel monochrome specks in
  *           a 3 x 2 sprite. Specks are black or white on transparent, so the
  *           same layer reads alike on paper, blue and black (overlay and
@@ -223,12 +223,12 @@ async function grain() {
       px[o + 3] = 255;
     }
   }
-  const out = path.join(OUT, "textures", "grain.png");
+  const out = path.join(OUT, "textures", "grain.webp");
   fs.mkdirSync(path.dirname(out), { recursive: true });
   const info = await sharp(px, { raw: { width: W, height: H, channels: 4 } })
-    .png({ palette: true, colours: 3, compressionLevel: 9, effort: 10, dither: 0 })
+    .webp({ lossless: true, effort: 6 })
     .toFile(out);
-  console.log(`textures/grain.png: ${W}x${H}, ${(info.size / 1024).toFixed(1)} KB`);
+  console.log(`textures/grain.webp: ${W}x${H}, ${(info.size / 1024).toFixed(1)} KB`);
 }
 
 // ---------------------------------------------------------------- cloud bank
