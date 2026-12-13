@@ -36,16 +36,18 @@
       -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
       mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
     }
-    /* The name's letters, the line, the buttons and the cue each get one
-       composited layer for the whole of their part in the dive. GSAP gave them
-       a layer only while a tween was moving them and took it away between
-       tweens and at the ends (its 3D/2D switch), so the text was re-rasterised
-       mid-scroll and showed empty for a frame: the flash. The layer goes on
-       with the first wheel, touch or key, before the page moves (.is-diving,
-       hero-motion.ts), and comes off once each has faded out (.is-gone), when
-       dropping it shows nothing. At rest at the top the hero is painted
-       exactly as before. */
-    html[data-js] .hero.is-diving:not(.is-away) :is(.hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
+    /* Everything the dive or the drift moves keeps one composited layer, drawn
+       once, for as long as the hero is near the screen (.is-away releases
+       them). Without it the layers came and went: pausing the cloud drift when
+       a scroll began dropped the clouds' layers and the next frame redrew
+       them; GSAP's 3D/2D switch did the same to the letters; and the layers
+       the dive scales were re-rasterised at each new size, so the picture
+       flickered between stretched and sharp tiles. A fixed raster means the
+       growing clouds, columns and coast are a touch softer at their largest,
+       which is the trade taken for a steady dive. Text that has faded out
+       gives its layer up (.is-gone, hero-motion.ts): dropping an invisible
+       layer shows nothing. */
+    html[data-js] .hero:not(.is-away) :is(.hero-layer, .hero-depth, .hero-col, .bank-art, .hero-cloud, .bird, .hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
       will-change: transform, opacity;
     }
     html[data-js] .hero-stage {

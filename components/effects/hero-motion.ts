@@ -45,7 +45,6 @@ export function setupHero(): () => void {
   // 275svh section re-layered and repainted the whole hero mid-scroll: the sky
   // and the name flashed.
 
-  off.push(setupDiving(hero));
   off.push(setupDepth(hero));
 
   // The dive needs the sticky stage (CSS gives it only with motion allowed).
@@ -55,49 +54,6 @@ export function setupHero(): () => void {
   }
 
   return () => off.forEach((f) => f());
-}
-
-/**
- * `.is-diving` gives the text the dive moves its composited layer (hero.css)
- * for as long as the page is away from the very top. It goes on with the
- * first sign of a scroll (wheel, touch, key), before the page has moved, so
- * the layers exist before the dive moves them; and it comes off once the page
- * has rested at the top, where the text is painted with the page again.
- */
-function setupDiving(hero: HTMLElement) {
-  let rest = 0;
-  const on = () => {
-    window.clearTimeout(rest);
-    hero.classList.add("is-diving");
-  };
-  const settle = () => {
-    window.clearTimeout(rest);
-    rest = window.setTimeout(() => {
-      if (window.scrollY < 1) hero.classList.remove("is-diving");
-    }, 600);
-  };
-  const onIntent = () => {
-    on();
-    settle();
-  };
-  const onScroll = () => {
-    if (window.scrollY >= 1) on();
-    settle();
-  };
-  if (window.scrollY >= 1) on();
-  const opts = { passive: true } as const;
-  window.addEventListener("wheel", onIntent, opts);
-  window.addEventListener("touchstart", onIntent, opts);
-  window.addEventListener("keydown", onIntent, opts);
-  window.addEventListener("scroll", onScroll, opts);
-  return () => {
-    window.clearTimeout(rest);
-    window.removeEventListener("wheel", onIntent);
-    window.removeEventListener("touchstart", onIntent);
-    window.removeEventListener("keydown", onIntent);
-    window.removeEventListener("scroll", onScroll);
-    hero.classList.remove("is-diving");
-  };
 }
 
 function setupDepth(hero: HTMLElement) {
@@ -241,7 +197,8 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
 
   // The text the dive fades out keeps its composited layer (hero.css) until it
   // has gone, then gives it up (.is-gone): dropping an invisible layer shows
-  // nothing. GSAP's cached opacity is read, not the computed style.
+  // nothing, and an invisible layer still costs the compositor. GSAP's cached
+  // opacity is read, not the computed style.
   const faders = q(".hero-cue, .hero-line, .hero-ctas, .hero-name [data-letter]") as HTMLElement[];
   const gone = faders.map(() => false);
   const fade = () => {

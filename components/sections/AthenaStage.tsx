@@ -57,14 +57,14 @@ export function AthenaStage() {
     if (!allowed || !box.current) return;
     const el = box.current;
     const scene = el.closest("section") ?? el;
-    // About sits just under the hero. On arrival the scene's module is loaded
-    // and the model fetched and parsed, each in idle time, so none of that
-    // lands in the dive. The canvas waits until the scene is within a screen,
-    // as before: a WebGL context created while the hero is at rest changed how
-    // Chrome drew the hero's coast engraving. It mounts in an idle moment, and
-    // goes when the scene is more than three screens away. There is no
-    // separate WebGL test (a throwaway context cost 80 ms mid-dive): a canvas
-    // that cannot start falls back to the flat statue (SceneBoundary).
+    // About sits just under the hero, so everything is done on arrival, in
+    // idle time, before the first scroll: the module is loaded, the model
+    // fetched and parsed, then the canvas mounted (a WebGL context, the
+    // renderer and the shaders compiled in parallel). Done when the scene came
+    // within a screen, that set-up landed in the middle of the hero dive as
+    // long tasks. The canvas goes when the scene is more than three screens
+    // away. There is no separate WebGL test (a throwaway context cost 80 ms):
+    // a canvas that cannot start falls back to the flat statue (SceneBoundary).
     let idle = 0;
     let fetched: Promise<boolean> | null = null;
     const whenIdle = (f: () => void) =>
@@ -81,9 +81,6 @@ export function AthenaStage() {
             .catch(() => done(false));
         }),
       ));
-    const prefetchIo = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) void fetchModel();
-    }, { rootMargin: "200% 0px" });
     let nearby = false;
     const nearIo = new IntersectionObserver(([e]) => {
       cancelIdle(idle);
@@ -98,7 +95,7 @@ export function AthenaStage() {
         cancelIdle(idle);
         idle = whenIdle(() => nearby && setNear(true));
       });
-    }, { rootMargin: "100% 0px" });
+    }, { rootMargin: "200% 0px" });
     const farIo = new IntersectionObserver(
       ([e]) => {
         if (!e.isIntersecting) {
@@ -109,7 +106,6 @@ export function AthenaStage() {
       },
       { rootMargin: "300% 0px" },
     );
-    prefetchIo.observe(el);
     nearIo.observe(el);
     farIo.observe(el);
 
@@ -136,7 +132,6 @@ export function AthenaStage() {
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelIdle(idle);
-      prefetchIo.disconnect();
       nearIo.disconnect();
       farIo.disconnect();
       viewIo.disconnect();
