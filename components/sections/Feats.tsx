@@ -116,6 +116,11 @@ export function Feats() {
             {s.title}
           </h2>
 
+          {/* One label over the prints for the whole pinned scene: the photos are a gallery, not tied to the text. */}
+          <div className="feats-gallery" aria-hidden="true">
+            <p className="feat-gallery t-mono">Gallery</p>
+          </div>
+
           <div className="feats-progress" aria-hidden="true">
             <span className="feats-progress-fill" />
             {feats.map((f, i) => (
@@ -152,6 +157,11 @@ export function Feats() {
                     ) : null}
                   </div>
                   <div className="feat-photos">
+                    {photos.length ? (
+                      <p className="feat-gallery feat-gallery-inline t-mono" aria-hidden="true">
+                        Gallery
+                      </p>
+                    ) : null}
                     {photos.map((p, k) => {
                       const imgW = placedWidth(slots[k].w, p.width / p.height, photos.length >= 3 && k === photos.length - 1);
                       return (

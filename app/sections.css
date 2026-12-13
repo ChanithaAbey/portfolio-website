@@ -580,6 +580,29 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
+  /* A small tag over the prints. In the plain list it sits above each group; the pinned scene has one for all steps. */
+  .feat-gallery {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--meta);
+  }
+  .feat-gallery::before {
+    content: "";
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+  }
+  .feat-gallery-inline {
+    flex-basis: 100%;
+    margin-bottom: -6px;
+  }
+  .feats-gallery {
+    display: none;
+  }
   .feat-photos {
     display: flex;
     flex-wrap: wrap;
@@ -732,6 +755,24 @@
     }
     html[data-js] .feat:not([data-feat="0"]) .feat-print {
       opacity: 0;
+    }
+    html[data-js] .feat-gallery-inline {
+      display: none;
+    }
+    /* Same grid and padding as a step, so the tag sits at the left edge of the photo column, just above the prints. */
+    html[data-js] .feats-gallery {
+      display: grid;
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      column-gap: 4vw;
+      align-content: start;
+      padding: calc(clamp(230px, 31svh, 300px) - 72px) var(--margin) 0 calc(var(--margin) + 56px);
+      pointer-events: none;
+    }
+    html[data-js] .feats-gallery .feat-gallery {
+      grid-column: 2;
     }
     html[data-js] .feat-photos {
       display: block;
