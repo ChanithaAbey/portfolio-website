@@ -26,10 +26,7 @@ let buffer: AudioBuffer | null = null;
 let loading: Promise<AudioBuffer | null> | null = null;
 let noise: AudioBuffer | null = null;
 
-let wanted = false;
 let running = false;
-let onCv = false;
-let route = "/";
 let gen = 0;
 let current: Scene = "hero";
 let prev: Scene | null = null;
@@ -225,7 +222,7 @@ function stopCrackle() {
 }
 
 function crackle() {
-  if (!running || current !== "skills" || onCv) return;
+  if (!running || current !== "skills") return;
   burst({ dur: 0.045, gain: 0.035, from: 1800, to: 900, q: 0.8, type: "bandpass" });
   crackleTimer = window.setTimeout(crackle, 260 + Math.random() * 620);
 }
@@ -315,7 +312,7 @@ function horn() {
 
 function fadeTo(scene: Scene) {
   current = scene;
-  if (!graph || onCv) return;
+  if (!graph) return;
   const mix = MIX[scene];
   const t = graph.ctx.currentTime;
   graph.bed.gain.setTargetAtTime(mix.gain, t, 0.5);
@@ -460,42 +457,21 @@ export function watchHome(): () => void {
   };
 }
 
-/** /cv is silent. Everywhere else the bed may play, plainly, away from the home scenes. */
-export function setRoute(path: string) {
-  route = path;
-  onCv = path === "/cv";
-  if (!wanted) return;
-  if (onCv) {
-    stopCrackle();
-    if (graph) {
-      const t = graph.ctx.currentTime;
-      graph.bed.gain.setTargetAtTime(0.0001, t, 0.15);
-      graph.wind.gain.setTargetAtTime(0.0001, t, 0.1);
-      graph.hum.gain.setTargetAtTime(0.0001, t, 0.1);
-    }
-    return;
-  }
-  if (!running) startBed();
-  else if (path !== "/") fadeTo("other");
-}
-
-/** Begin the bed. No-op until the context exists, and silent on /cv. */
+/** Begin the bed once the home page has an unlocked audio context. */
 export function startBed() {
-  wanted = true;
-  if (!ctx || !master || onCv || running) return;
+  if (!ctx || !master || running) return;
   running = true;
   const id = ++gen;
   ensureGraph();
   void loadBuffer().then((decoded) => {
     if (id !== gen || !running || !decoded || !graph) return;
     scheduleLoop(graph.ctx.currentTime + 0.08);
-    fadeTo(route === "/" ? current : "other");
+    fadeTo(current);
   });
 }
 
 /** Stop at once. The switch off must not leave the bed fading for a second. */
 export function stopBed() {
-  wanted = false;
   running = false;
   gen++;
   prev = null;

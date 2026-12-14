@@ -18,5 +18,6 @@ export function TransitionLink({ href, onClick, ...rest }: ComponentProps<typeof
     e.preventDefault();
     t.navigate(href);
   };
-  return <Link href={href} onClick={handle} {...rest} />;
+  const home = href === "/" || href.startsWith("/#");
+  return <Link href={href} onClick={handle} {...rest} prefetch={home ? false : rest.prefetch} />;
 }

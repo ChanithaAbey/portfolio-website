@@ -25,19 +25,49 @@ export const useSound = () => useContext(SoundContext);
 
 // The engine is only imported once sound is switched on.
 type Engine = typeof import("@/lib/sound");
+type Music = typeof import("@/lib/music");
 let enginePromise: Promise<Engine> | null = null;
+let musicPromise: Promise<Music | null> | null = null;
 const loadEngine = () => (enginePromise ??= import("@/lib/sound"));
 
 export function SoundProvider({ children, silent = false }: { children: ReactNode; silent?: boolean }) {
   const [enabled, setEnabledState] = useState(false);
   const [asked, setAsked] = useState(true);
   const engine = useRef<Engine | null>(null);
+  const music = useRef<Music | null>(null);
+  const unwatchHome = useRef<(() => void) | null>(null);
   const enabledRef = useRef(false);
   const pathname = usePathname();
   const pathRef = useRef(pathname);
+
+  const stopMusic = useCallback(() => {
+    unwatchHome.current?.();
+    unwatchHome.current = null;
+    music.current?.stopBed();
+    music.current = null;
+  }, []);
+
+  const startMusic = useCallback(async () => {
+    const audio = engine.current?.audioContext();
+    if (!audio || !enabledRef.current || pathRef.current !== "/" || music.current) return;
+    const score = await (musicPromise ??= import("@/lib/music").catch(() => {
+      musicPromise = null;
+      return null;
+    }));
+    if (!score || !enabledRef.current || pathRef.current !== "/" || music.current) return;
+    music.current = score;
+    score.bindContext(audio.context, audio.master);
+    score.startBed();
+    unwatchHome.current = score.watchHome();
+  }, []);
+
   useEffect(() => {
     pathRef.current = pathname;
-  }, [pathname]);
+    if (pathname === "/") void startMusic();
+    else stopMusic();
+  }, [pathname, startMusic, stopMusic]);
+
+  useEffect(() => stopMusic, [stopMusic]);
 
   useEffect(() => {
     try {
@@ -53,16 +83,15 @@ export function SoundProvider({ children, silent = false }: { children: ReactNod
           loadEngine().then(async (e) => {
             engine.current = e;
             if (!enabledRef.current) return;
-            e.setRoute(pathRef.current);
             await e.unlockAudio();
-            e.startBed();
+            void startMusic();
           });
         };
         window.addEventListener("pointerdown", unlock, { once: true });
         window.addEventListener("keydown", unlock, { once: true });
       }
     } catch {}
-  }, []);
+  }, [startMusic]);
 
   // All sound stops when the tab is hidden.
   useEffect(() => {
@@ -87,17 +116,18 @@ export function SoundProvider({ children, silent = false }: { children: ReactNod
     loadEngine().then(async (e) => {
       engine.current = e;
       if (on) {
-        e.setRoute(pathRef.current);
         await e.unlockAudio();
-        e.startBed();
-        e.playSound("toggleOn");
+        if (enabledRef.current) {
+          void startMusic();
+          e.playSound("toggleOn");
+        }
       } else {
-        e.stopBed();
+        stopMusic();
         e.playSound("toggleOff");
         setTimeout(() => !enabledRef.current && e.silence(), 180);
       }
     });
-  }, []);
+  }, [startMusic, stopMusic]);
 
   const play = useCallback((name: SoundName, index = 0) => {
     if (!enabledRef.current || silent) return;
@@ -117,32 +147,6 @@ export function SoundProvider({ children, silent = false }: { children: ReactNod
   return (
     <SoundContext.Provider value={value}>
       {children}
-      <SceneBed enabled={enabled} />
     </SoundContext.Provider>
   );
-}
-
-/**
- * Points the bed at the page. /cv stays silent. The home page gets the scene
- * cues; any other route keeps the bed, without them. Runs only while sound is on,
- * but the route is always known, so turning sound on while reading the CV does
- * not start the music.
- */
-function SceneBed({ enabled }: { enabled: boolean }) {
-  const pathname = usePathname();
-  useEffect(() => {
-    if (!enabled) return;
-    let dead = false;
-    let unwatch = () => {};
-    void loadEngine().then((m) => {
-      if (dead) return;
-      m.setRoute(pathname);
-      if (pathname === "/") unwatch = m.watchHome();
-    });
-    return () => {
-      dead = true;
-      unwatch();
-    };
-  }, [enabled, pathname]);
-  return null;
 }

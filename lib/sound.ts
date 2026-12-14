@@ -2,10 +2,6 @@
 // the visitor turns it on. These never play on scroll or on autoplay. The music
 // bed and the scene cues live in lib/music.ts and share this context.
 
-import { bindContext } from "@/lib/music";
-
-export { setRoute, startBed, stopBed, watchHome } from "@/lib/music";
-
 export type SoundName = "click" | "hover" | "toggleOn" | "toggleOff" | "transition";
 
 // A-minor pentatonic (A3 C4 D4 E4 G4 A4 C5), one note per nav item.
@@ -25,7 +21,6 @@ function ensureContext(): AudioContext | null {
     master = ctx.createGain();
     master.gain.value = 1;
     master.connect(ctx.destination);
-    bindContext(ctx, master);
     // One second of white noise, reused for every burst.
     noiseBuffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const data = noiseBuffer.getChannelData(0);
@@ -38,6 +33,10 @@ function ensureContext(): AudioContext | null {
 export async function unlockAudio() {
   const c = ensureContext();
   if (c && c.state === "suspended") await c.resume();
+}
+
+export function audioContext() {
+  return ctx && master ? { context: ctx, master } : null;
 }
 
 /** Stop everything immediately (tab hidden, or sound switched off). */
