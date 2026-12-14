@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import { education } from "@/content/education";
 import { sections } from "@/content/profile";
 import { Logo } from "@/components/poster/Logo";
-import { MeanderBorder } from "@/components/meander/Meander";
 import { Art } from "@/components/effects/Art";
 import { GroundContours } from "@/components/poster/GroundContours";
 
@@ -70,7 +69,6 @@ export function Education() {
             </li>
           ))}
         </ol>
-        <MeanderBorder periods={100} className="education-meander" still />
       </div>
     </section>
   );

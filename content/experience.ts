@@ -8,6 +8,7 @@ export type LogoKey =
   | "anphaema"
   | "lyceum"
   | "ieee"
+  | "ieee-sb"
   | "ieee-ras"
   | "iit"
   | "westminster"
@@ -68,8 +69,9 @@ export const work: Entry[] = [
         linkLabel: "PR #57081",
       },
       {
-        // TODO(chanitha): confirm the Apache Arrow PR status and link.
         text: "Apache Arrow: GH-20395, [R] Allow all cast options to be specified (PR #55839).",
+        href: "https://github.com/apache/arrow/pull/55839",
+        linkLabel: "PR #55839",
       },
     ],
   },
@@ -108,9 +110,9 @@ export const fellowships: Entry[] = [
 ];
 
 /**
- * Experience (Apollo): the pinned scene, one step per screen, in this order.
- * Each step shows its logos above the role title, then the organisation,
- * the dates and one or two short lines. Role dates only, never placement dates.
+ * Experience (Apollo): the pinned scene, in display order.
+ * Each step shows the role title, organisation, dates and logos,
+ * the dates and supporting bullets. Role dates only, never placement dates.
  */
 export type ExperienceLine = { text: string; href?: string; linkLabel?: string };
 export type ExperienceStep = {
@@ -124,88 +126,164 @@ export type ExperienceStep = {
 
 export const experienceSteps: ExperienceStep[] = [
   {
-    id: "opti5",
-    logos: ["opti5"],
-    title: "Co-Founder",
-    org: "Opti5 Labs, Colombo",
-    dates: "Oct 2024 to present",
-    lines: [
-      { text: "Custom software for 20+ SME clients across marketing, hospitality, automotive, finance and education, from requirements to deployment." },
-      { text: "Building the company's own products: YarnOS, OptiLearn and OptiConvo.", href: "https://opti5labs.com", linkLabel: "opti5labs.com" },
+    "id": "opti5",
+    "logos": [
+      "opti5"
     ],
+    "title": "Co-Founder",
+    "org": "Opti5 Labs",
+    "dates": "Oct 2024 to present",
+    "lines": [
+      {
+        "text": "Co-founded a software consultancy serving **20+ international SME clients** across marketing, hospitality, automotive, finance and education. Managed projects from understanding the problem and agreeing requirements through to building and deployment."
+      },
+      {
+        "text": "Delivered software for clients including **Organic Marketing, Lindy Stays Resorts and Pro Futsal League**, while building Opti5 Labs’ own products alongside the client work."
+      },
+      {
+        "text": "Lead the team behind **YarnOS**, our flagship product. Other in-house products earned a **Google DeepMind feature** and a **track award from Cursor**."
+      }
+    ]
   },
   {
-    id: "open-source",
-    logos: ["quantlib", "ollama", "kubernetes", "arrow"],
-    title: "Open Source Contributor",
-    org: "QuantLib, Ollama, Kubernetes, Apache Arrow",
-    dates: "Aug 2026 to present",
-    lines: [
-      { text: "QuantLib: fixed the Ju quadratic American option engine returning NaN at a zero risk-free rate.", href: "https://github.com/lballabio/QuantLib/pull/2739", linkLabel: "PR #2739" },
-      { text: "Ollama: fixed the app UI discarding settings the client did not send.", href: "https://github.com/ollama/ollama/pull/17880", linkLabel: "PR #17880" },
-      { text: "Kubernetes: fixed a misspelled topology.kubernetes.io/zone label in the docs.", href: "https://github.com/kubernetes/website/pull/57081", linkLabel: "PR #57081" },
-      // TODO(chanitha): confirm the Apache Arrow PR status and link.
-      { text: "Apache Arrow: GH-20395, [R] Allow all cast options to be specified (PR #55839)." },
+    "id": "open-source",
+    "logos": [
+      "quantlib",
+      "ollama",
+      "kubernetes",
+      "arrow"
     ],
+    "title": "Open Source Contributor",
+    "org": "QuantLib, Ollama, Kubernetes, Apache Arrow",
+    "dates": "Aug 2026 to present",
+    "lines": [
+      {
+        "text": "**QuantLib:** Resolved a numerical failure in the **Ju quadratic American option pricing engine** by reformulating four simultaneous 0/0 divisions around their finite limiting ratio. Also uncovered and fixed an unreported put-option failure, preserving bit-identical reference results elsewhere. Added 20 regression cases and passed **1,452 tests and 13,505 assertions**. Merged after maintainer review and independent verification by the original issue reporter.",
+        "href": "https://github.com/lballabio/QuantLib/pull/2739",
+        "linkLabel": "PR #2739"
+      },
+      {
+        "text": "**Ollama:** Fixed a settings-persistence bug in the app, ensuring partial updates preserve saved preferences the client leaves out.",
+        "href": "https://github.com/ollama/ollama/pull/17880",
+        "linkLabel": "PR #17880"
+      },
+      {
+        "text": "**Kubernetes:** Corrected a misspelt `topology.kubernetes.io/zone` label in the documentation, fixing an incorrect configuration example.",
+        "href": "https://github.com/kubernetes/website/pull/57081",
+        "linkLabel": "PR #57081"
+      },
+      {
+        "text": "**Apache Arrow:** Submitted a fix for the R-to-C++ casting interface, enabling three previously ignored options and correctly forwarding all six. Added regression tests for decimal truncation, invalid UTF-8, time overflow and explicit safety overrides.",
+        "href": "https://github.com/apache/arrow/pull/55839",
+        "linkLabel": "PR #55839"
+      }
+    ]
   },
   {
-    id: "anphaema",
-    logos: ["anphaema"],
-    title: "Senior Examiner, Chemistry and Physics",
-    org: "Anphaema International, Wattala",
-    dates: "Nov 2024 to Jun 2026",
-    lines: [{ text: "Marked 400+ Pearson Edexcel IGCSE Chemistry and Physics assessments and supported exam supervision." }],
-  },
-  {
-    id: "lyceum-tutor",
-    logos: ["lyceum"],
-    title: "Computer Science Tutor",
-    org: "Lyceum International Schools, Colombo",
-    dates: "Sep 2020 to Sep 2021",
-    lines: [{ text: "Taught junior students programming fundamentals and problem solving in weekly sessions, lifting grades from about 50% to 75%+." }],
-  },
-  {
-    id: "ieee-lead",
-    logos: ["ieee", "ieee-ras"],
-    title: "Vice Chairperson",
-    org: "IEEE Robotics and Automation Society of IIT",
-    dates: "Nov 2025 to Nov 2026",
-    lines: [
-      { text: "The youngest Vice Chairperson in the history of IEEE at IIT, across four events reaching 2,500+ participants." },
-      { text: "HackSphere'26, Vice Chairperson of Program (Sep to Nov 2026): a month-long series building up to IEEEXtreme 20.0 with a committee of 70+; 200+ participants in under 5 days and 120+ new IEEE memberships." },
+    "id": "ieee-lead",
+    "logos": [
+      "ieee-ras",
+      "ieee-sb"
     ],
+    "title": "Vice Chairperson",
+    "org": "IEEE Robotics and Automation Society of IIT, IEEE Student Branch of IIT",
+    "dates": "Oct 2025 to Nov 2026",
+    "lines": [
+      {
+        "text": "**Youngest Event Vice Chairperson in IEEE IIT’s history.** Reached **2,500+ participants** through IIT’s IEEE RAS chapter, South Asia’s largest, and its IEEE Student Branch, Sri Lanka’s largest with **1,000+ members**."
+      },
+      {
+        "text": "**Vice Chairperson of Program, HackSphere’26.** Co-led IEEE Day and IEEEXtreme 20.0 preparations with the Branch Chairperson. Led 70+ organisers and fixed registration, bringing in **200+ participants in under five days and 120+ new IEEE memberships**. Spoke to 100+ as a past national champion and organised a DSA workshop with Google SWE Damika Gamlath."
+      },
+      {
+        "text": "**Vice Chairperson of Industry Outreach, MicroMaze 3.0 and TechTrek 3.0.** Led outreach teams securing **14 MicroMaze partners** and **11 TechTrek partnerships and visits**, including IFS, WSO2 and Virtusa."
+      },
+      {
+        "text": "**Vice Chairperson of Logistics, RobotNexus.** Led 25+ managing venues, equipment and operations for robotics workshops and charity events."
+      },
+      {
+        "text": "**Standing Committee and Industry Outreach Member, Vertex 25.** Contacted 150+ companies, onboarded three partners and moderated the event."
+      }
+    ]
   },
   {
-    id: "ieee-events",
-    logos: ["ieee", "iit"],
-    title: "Industry Outreach and Logistics",
-    org: "IEEE Student Branch of IIT",
-    dates: "Oct 2025 to Nov 2026",
-    lines: [
-      { text: "MicroMaze 3.0 (May to Sep 2026): secured 14 partners for a 600+ participant robotics competition." },
-      { text: "TechTrek 3.0 (Jan to May 2026): led a team of 22, closing 11 partnerships with firms including IFS, WSO2 and Virtusa." },
-      { text: "RobotNexus (Feb to Jun 2026): led a team of 26 running venues, equipment and on-the-day operations." },
-      { text: "Vertex 25 (Oct 2025 to Nov 2026): reached 150+ companies including Microsoft, Unilever and Cinnamon Hotels." },
+    "id": "fellowships",
+    "logos": [
+      "scarlet",
+      "handshake",
+      "bcs",
+      "ieee"
     ],
+    "title": "Fellowships and memberships",
+    "org": "Scarlet Fellows, Handshake, BCS, IEEE, Build Club",
+    "dates": "Apr 2026 to present",
+    "lines": [
+      {
+        "text": "**Cardinal Member, Scarlet Fellows** since April 2026."
+      },
+      {
+        "text": "**AI Fellow, Handshake** since June 2026."
+      },
+      {
+        "text": "**Professional Member, BCS** since November 2026."
+      },
+      {
+        "text": "**Student Member, IEEE**, including the Computer Society, Robotics and Automation Society, and Computational Intelligence Society."
+      },
+      {
+        "text": "**Member, Build Club Australia**"
+      }
+    ]
   },
   {
-    id: "fellowships",
-    logos: ["scarlet", "handshake", "bcs"],
-    title: "Fellowships and memberships",
-    org: "Scarlet Fellows, Handshake, BCS",
-    dates: "Apr 2026 to present",
-    lines: [
-      { text: "Cardinal Member, Scarlet Fellows (Stanford Venture Fellowship 2026), from Apr 2026." },
-      { text: "AI Fellow, Handshake, from Jun 2026." },
-      { text: "Honorary Professional Member, BCS, The Chartered Institute for IT, from Nov 2026." },
+    "id": "lyceum-tutor",
+    "logos": [
+      "lyceum"
     ],
+    "title": "Computer Science Tutor",
+    "org": "Lyceum International Schools",
+    "dates": "Sep 2020 to Sep 2021",
+    "lines": [
+      {
+        "text": "Selected to teach junior students **Python, HTML, CSS and basic computer science principles** through weekly sessions."
+      },
+      {
+        "text": "Helped students improve their grades from **below 40% to 70%+ within one year**, building their programming skills and confidence in solving problems."
+      }
+    ]
   },
   {
-    id: "lyceum-6s",
-    logos: ["lyceum"],
-    title: "President of the 6S Committee",
-    org: "Lyceum International School",
-    dates: "Sep 2022 to Sep 2024",
-    lines: [{ text: "House Prefect and Student Leader; chaired community projects and fundraisers for Apeksha and Little Hearts." }],
+    "id": "lyceum-6s",
+    "logos": [
+      "lyceum"
+    ],
+    "title": "Student Leader",
+    "org": "Lyceum International Schools",
+    "dates": "Sep 2022 to Sep 2024",
+    "lines": [
+      {
+        "text": "Served as **House Prefect, Student Leader, and President of Community Projects**, leading charity drives and fundraisers for Apeksha and Little Hearts."
+      },
+      {
+        "text": "Organised inter-house competitions, assemblies and student activities."
+      }
+    ]
   },
+  {
+    "id": "anphaema",
+    "logos": [
+      "anphaema"
+    ],
+    "title": "Senior Examiner, Chemistry and Physics",
+    "org": "Anphaema International",
+    "dates": "Nov 2024 to Jun 2026",
+    "lines": [
+      {
+        "text": "Marked and graded **400+ Pearson Edexcel IGCSE assessments** in Chemistry and Physics for multiple nation-wide classes."
+      },
+      {
+        "text": "Kept marking consistent across assessments and supported exam supervision as an invigilator."
+      }
+    ]
+  }
 ];

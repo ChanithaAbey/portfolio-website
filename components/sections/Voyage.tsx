@@ -5,6 +5,7 @@ import { Art } from "@/components/effects/Art";
 import { Logo } from "@/components/poster/Logo";
 import { SunRays } from "@/components/poster/SunRays";
 import { ArrowUpRight } from "@/components/ui/icons";
+import { InlineText } from "@/components/ui/InlineText";
 
 /**
  * Experience: Apollo (BRIEF-v2 section 10.2), on a neutral ground (paper by
@@ -49,38 +50,40 @@ export function Voyage() {
 
           <ol className="voy-list">
             {experienceSteps.map((e, i) => (
-              <li key={e.id} className="voy-step" data-step={i}>
-                <div className="voy-text">
-                  <p className="voy-count t-mono" aria-hidden="true">
-                    {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
-                  </p>
-                  <ul className="voy-logos" aria-label="Organisations">
-                    {e.logos.map((l) => (
-                      <li key={l}>
-                        <Logo id={l} />
-                      </li>
-                    ))}
-                  </ul>
-                  <h3 className="voy-role">{e.title}</h3>
-                  <p className="voy-org">{e.org}</p>
-                  <p className="voy-dates t-mono">{e.dates}</p>
-                  <ul className="voy-lines t-book">
-                    {e.lines.map((l) => (
-                      <li key={l.text}>
-                        {l.text}
-                        {l.href ? (
-                          <>
-                            {" "}
-                            <a className="voy-link t-mono" href={l.href} rel="noopener" target="_blank">
-                              {l.linkLabel}
-                              <ArrowUpRight />
-                              <span className="sr-only"> (opens in a new tab)</span>
-                            </a>
-                          </>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
+              <li key={e.id} className="voy-step" data-step={i} data-entry={e.id}>
+                <div className="voy-copy">
+                  <div className="voy-text">
+                    <p className="voy-count t-mono" aria-hidden="true">
+                      {String(i + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
+                    </p>
+                    <h3 className="voy-role">{e.title}</h3>
+                    <p className="voy-org">{e.org}</p>
+                    <p className="voy-dates t-mono">{e.dates}</p>
+                    <ul className="voy-logos" aria-label="Organisations">
+                      {e.logos.map((l) => (
+                        <li key={l}>
+                          <Logo id={l} height={26} />
+                        </li>
+                      ))}
+                    </ul>
+                    <ul className="voy-lines t-book">
+                      {e.lines.map((l) => (
+                        <li key={l.text}>
+                          <InlineText text={l.text} />
+                          {l.href ? (
+                            <>
+                              {" "}
+                              <a className="voy-link t-mono" href={l.href} rel="noopener" target="_blank">
+                                {l.linkLabel}
+                                <ArrowUpRight />
+                                <span className="sr-only"> (opens in a new tab)</span>
+                              </a>
+                            </>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </li>
             ))}

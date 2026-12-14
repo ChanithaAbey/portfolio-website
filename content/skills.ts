@@ -40,7 +40,7 @@ export const skills: { label: string; items: string[] }[] = [
   },
   {
     label: "Data and Vision",
-    items: ["Pandas", "NumPy", "scikit-learn", "XGBoost", "Matplotlib", "OpenCV", "YOLOv8 Pose"],
+    items: ["Pandas", "NumPy", "scikit-learn", "XGBoost", "Matplotlib", "OpenCV", "PyTorch", "YOLOv8 Pose", "YOLOX", "PatchCore"],
   },
   {
     label: "Storage",

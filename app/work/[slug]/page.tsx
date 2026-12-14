@@ -10,7 +10,11 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Colophon } from "@/components/sections/Colophon";
 import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 
-type Front = { summary: string; description: string };
+type Front = {
+  summary: string;
+  description: string;
+  resources?: { label: string; href: string }[];
+};
 
 export const dynamicParams = false;
 
@@ -55,6 +59,14 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
   const { project, content, frontmatter } = data;
   const i = projects.findIndex((p) => p.slug === slug);
   const next = projects[(i + 1) % projects.length];
+  const resources = frontmatter.resources;
+  const links = (resources ?? project.links).map(({ href, label }) => (
+    <a key={href} href={href} className="link tap gap-1" rel="noopener" target="_blank">
+      {label}
+      <ArrowUpRight />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  ));
 
   return (
     <>
@@ -83,23 +95,23 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
                 <dt className="text-meta">Team</dt>
                 <dd>{project.team}</dd>
               </div>
-              <div>
-                <dt className="text-meta">Links</dt>
-                <dd className="flex flex-wrap gap-x-4">
-                  {project.links.map((l) => (
-                    <a key={l.href} href={l.href} className="link tap gap-1" rel="noopener" target="_blank">
-                      {l.label}
-                      <ArrowUpRight />
-                      <span className="sr-only">(opens in a new tab)</span>
-                    </a>
-                  ))}
-                </dd>
-              </div>
+              {!resources && (
+                <div>
+                  <dt className="text-meta">Links</dt>
+                  <dd className="flex flex-wrap gap-x-4">{links}</dd>
+                </div>
+              )}
             </dl>
             <p className="t-body case-summary mt-8">{frontmatter.summary}</p>
+            {resources && (
+              <nav aria-label="Resources" className="t-label mt-6">
+                <p className="text-meta">Resources</p>
+                <div className="flex flex-wrap gap-x-4">{links}</div>
+              </nav>
+            )}
           </header>
 
-          {project.slug !== "quantlib" && <CaseFigure image={project.cover} n={1} priority />}
+          <CaseFigure image={project.cover} n={1} priority />
 
           <div className="case-body">{content}</div>
 

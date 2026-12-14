@@ -149,16 +149,6 @@
     max-width: 31rem;
     line-height: 1.5;
   }
-  /* Edge to edge, out through the section's margins (the section clips the overhang). */
-  .education-meander {
-    display: block;
-    width: 100vw;
-    max-width: none; /* past the global svg cap of 100%, out to both edges */
-    margin-inline-start: calc(50% - 50vw);
-    height: 15px;
-    margin-top: clamp(40px, 6svh, 64px);
-    color: var(--accent);
-  }
 
   @media (min-width: 900px) {
     /* Each entry a record: the mark in a narrow column, the rest beside it. */
@@ -199,9 +189,8 @@
       grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
       grid-template-areas:
         "title monument"
-        "list monument"
-        "meander meander";
-      grid-template-rows: auto 1fr auto;
+        "list monument";
+      grid-template-rows: auto 1fr;
       column-gap: clamp(40px, 5vw, 96px);
     }
     .education-title {
@@ -220,9 +209,6 @@
     .education-list {
       grid-area: list;
       align-self: start;
-    }
-    .education-meander {
-      grid-area: meander;
     }
   }
 }

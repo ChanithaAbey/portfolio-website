@@ -10,7 +10,7 @@ test("JS disabled: home shows all content @mobile", async ({ page }) => {
     await expect(page.getByRole("heading", { name: t, exact: true })).toBeVisible();
   }
   await expect(page.locator(".feat-meta").getByText("Team CipherX", { exact: false })).toBeVisible();
-  await expect(page.getByText("President of the 6S Committee", { exact: false })).toBeVisible();
+  await expect(page.locator("#experience").getByRole("heading", { name: "Student Leader", exact: true })).toBeVisible();
   for (const name of ["OptiLearn", "Medusa", "OptiConvo", "YarnOS"]) {
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }

@@ -23,10 +23,13 @@ export type Project = {
   result: string;
   stack: string[];
   links: ProjectLink[];
+  cardLinks?: ProjectLink[];
   cover: ProjectImage;
   figures: ProjectImage[];
   cvLine: string;
 };
+
+const optilearnCode: ProjectLink = { label: "Code", href: "https://github.com/Ilakiancs/OptiLearn" };
 
 /** In the order the labyrinth reveals them (BRIEF-v2 section 8), also used by /cv. */
 export const projects: Project[] = [
@@ -39,17 +42,18 @@ export const projects: Project[] = [
     dates: "Apr 2026 to present",
     team: "Team of 3 · Opti5 Labs · non-profit",
     description:
-      "Offline-first, multilingual adaptive learning platform for refugee and struggling classrooms, running on one teacher laptop.",
+      "One teacher laptop runs AI tutoring, live translation and quizzes offline for refugee and low-connectivity classrooms.",
     result:
-      "Featured by Google DeepMind; under $200 per student against a UNHCR baseline of $1,051.",
-    stack: ["Python", "FastAPI", "SQLite", "FAISS", "Gemma 4", "Ollama", "Whisper", "React", "Electron", "Unsloth"],
+      "Featured by Google DeepMind as one of 22 projects selected from 1,600+ submissions.",
+    stack: ["Python", "FastAPI", "SQLite", "FAISS", "Gemma 4", "Ollama", "Whisper", "PaddleOCR", "zeroconf", "dnslib", "cryptography", "langdetect", "React 18", "Vite", "Workbox PWA", "TanStack Query v5", "Electron", "Unsloth QLoRA"],
     links: [
-      { label: "Code", href: "https://github.com/Ilakiancs/OptiLearn" },
+      optilearnCode,
       {
         label: "Write-up",
         href: "https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776974818404",
       },
     ],
+    cardLinks: [optilearnCode, { label: "Live", href: "https://opti-learn.com/" }],
     cover: {
       src: "/images/projects/optilearn.jpg",
       width: 1280,
@@ -77,6 +81,67 @@ export const projects: Project[] = [
       "Offline-first multilingual learning platform for refugee classrooms; featured by Google DeepMind; under $200 per student against a UNHCR baseline of $1,051.",
   },
   {
+    slug: "yarnos",
+    name: "YarnOS",
+    meta: "Co-founder, team leader and product owner · 2026 to present · Team of 5",
+    role: "Co-founder, team leader and product owner",
+    year: "2026",
+    dates: "Sep 2026 to present (ongoing)",
+    team: "Team of 5 · Opti5 Labs",
+    description:
+      "Quality assurance and operating system for the apparel manufacturing industry, powered by physical AI and computer vision.",
+    result:
+      "Ongoing project. Discovery with MAS Holdings (Unichela), Velona Group and Threadworks; single-machine pilot targeted for April 2027.",
+    stack: [
+      "Raspberry Pi 5",
+      "Hailo-8L AI HAT+ (13 TOPS)",
+      "ESP32 (ESP-IDF)",
+      "HailoRT",
+      "ONNX Runtime",
+      "PyTorch",
+      "YOLOX-Nano",
+      "PatchCore",
+      "FastAPI",
+      "PostgreSQL",
+      "Next.js 16",
+    ],
+    links: [{ label: "Live", href: "https://yarn-os.com" }],
+    cover: {
+      // TODO(chanitha): a clean product screenshot would make a better cover than the stand photo.
+      src: "/images/projects/yarnos.jpg",
+      width: 1280,
+      height: 720,
+      alt: "A YarnOS exhibition stand: two screens showing the YarnOS dashboard and a roll-up banner with a QR code.",
+      caption: "YarnOS on display",
+      hasFace: true,
+    },
+    figures: [
+      {
+        src: "/images/projects/yarnos-2.webp",
+        width: 2559,
+        height: 1438,
+        alt: "YarnOS factory overview for Nilmani Apparel: KPI cards, a floor map of knitting, garment and finishing areas, and an open alerts panel.",
+        caption: "Factory floor overview",
+      },
+      {
+        src: "/images/projects/yarnos-3.webp",
+        width: 2559,
+        height: 1438,
+        alt: "YarnOS rules and capabilities screen in Sinhala, with feature cards and toggles for what the system can do.",
+        caption: "Factory rules, in Sinhala",
+      },
+      {
+        src: "/images/projects/yarnos-4.webp",
+        width: 2559,
+        height: 1438,
+        alt: "YarnOS 3D stations view in Tamil, showing a circular knitting machine with labelled vision head, control box and site server.",
+        caption: "3D knitting station, in Tamil",
+      },
+    ],
+    cvLine:
+      "AI quality assurance for apparel factories; discovery with MAS Holdings (Unichela), Velona Group and Threadworks; pilot targeted for April 2027.",
+  },
+  {
     slug: "opticonvo",
     name: "OptiConvo",
     meta: "Co-builder · 2026 · Team of 3 · Opti5 Labs",
@@ -85,9 +150,9 @@ export const projects: Project[] = [
     dates: "May 2026",
     team: "Team of 3 · Opti5 Labs",
     description:
-      "Real-time conversation simulator: practise interviews, pitches and sales calls against 14 personas on a live photorealistic avatar.",
-    result: "1st, Beyond Presence Track, Cursor Colombo Buildathon (500+ participants); 30+ languages.",
-    stack: ["Next.js", "TypeScript", "Fastify", "Supabase", "Gemini 2.5 Flash", "ElevenLabs", "LiveKit"],
+      "Practise interviews, pitches and difficult conversations with 14 lifelike AI personas that speak and react in real time.",
+    result: "Built in 24 hours. Beyond Presence track winner at Cursor Colombo (500+ participants); voice and text in 30+ languages.",
+    stack: ["Next.js 14", "React", "TypeScript", "Tailwind CSS", "Zustand", "Fastify", "Supabase", "Gemini 2.5 Flash", "ElevenLabs", "Beyond Presence", "LiveKit", "Vercel", "Railway"],
     links: [{ label: "Code", href: "https://github.com/Ilakiancs/OptiConvo" }],
     cover: {
       src: "/images/projects/opticonvo.jpg",
@@ -126,55 +191,6 @@ export const projects: Project[] = [
       "Real-time conversation simulator with 14 personas on a live avatar in 30+ languages; 1st, Beyond Presence Track, Cursor Colombo Buildathon.",
   },
   {
-    slug: "yarnos",
-    name: "YarnOS",
-    meta: "Co-founder & product owner · 2026 · Team of 5",
-    role: "Co-founder and product owner",
-    year: "2026",
-    dates: "Sep 2026 to present",
-    team: "Team of 5 · Opti5 Labs",
-    description:
-      "AI quality assurance for textile and apparel factories that closes the loop from defect to confirmed fix.",
-    result:
-      "Discovery with MAS Holdings (Unichela), Velona Group and Threadworks; single-machine pilot targeted for April 2027.",
-    stack: ["Computer vision", "Offline-first", "Multilingual alerts (English, Sinhala, Tamil)"],
-    links: [{ label: "Live", href: "https://yarn-os.com" }],
-    cover: {
-      // TODO(chanitha): a clean product screenshot would make a better cover than the stand photo.
-      src: "/images/projects/yarnos.jpg",
-      width: 1280,
-      height: 720,
-      alt: "A YarnOS exhibition stand: two screens showing the YarnOS dashboard and a roll-up banner with a QR code.",
-      caption: "YarnOS on display",
-      hasFace: true,
-    },
-    figures: [
-      {
-        src: "/images/projects/yarnos-2.webp",
-        width: 2559,
-        height: 1438,
-        alt: "YarnOS factory overview for Nilmani Apparel: KPI cards, a floor map of knitting, garment and finishing areas, and an open alerts panel.",
-        caption: "Factory floor overview",
-      },
-      {
-        src: "/images/projects/yarnos-3.webp",
-        width: 2559,
-        height: 1438,
-        alt: "YarnOS rules and capabilities screen in Sinhala, with feature cards and toggles for what the system can do.",
-        caption: "Factory rules, in Sinhala",
-      },
-      {
-        src: "/images/projects/yarnos-4.webp",
-        width: 2559,
-        height: 1438,
-        alt: "YarnOS 3D stations view in Tamil, showing a circular knitting machine with labelled vision head, control box and site server.",
-        caption: "3D knitting station, in Tamil",
-      },
-    ],
-    cvLine:
-      "AI quality assurance for apparel factories; discovery with MAS Holdings (Unichela), Velona Group and Threadworks; pilot targeted for April 2027.",
-  },
-  {
     slug: "medusa",
     name: "Medusa",
     meta: "Co-builder · 2026 · Team of 3 · IBM Bob 2.0 Hackathon",
@@ -183,10 +199,10 @@ export const projects: Project[] = [
     dates: "Sep 2026 · 48 hours",
     team: "Team of 3 · IBM Bob 2.0 Hackathon",
     description:
-      "Multi-agent debugging platform that reproduces bugs in a sandbox and races AI fixes against the repo's own tests.",
+      "Upload a repo, reproduce its bugs in a sandbox and compare AI fixes against the project's own tests.",
     result:
-      "A deterministic verifier picks the winning fix, not model confidence; about 480 pytest tests.",
-    stack: ["Python", "FastAPI", "Docker", "gVisor", "IBM Granite", "Next.js", "TypeScript", "AWS EC2"],
+      "Built in 48 hours at the IBM Bob 2.0 Hackathon. Deployed on AWS, with about 480 tests across 30 modules.",
+    stack: ["Python", "FastAPI", "Docker", "gVisor", "IBM Bob", "IBM Granite", "Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "AWS EC2", "nginx", "GitHub Actions"],
     links: [
       { label: "Code", href: "https://github.com/Opti5-Labs/medusa" },
       { label: "Demo", href: "https://lablab.build/ai-hackathons/ibm-bob-2-hackathon/opti5-labs/medusa" },
@@ -219,16 +235,16 @@ export const projects: Project[] = [
   },
   {
     slug: "quantlib",
-    name: "QuantLib fix",
+    name: "QuantLib Fix",
     meta: "Open source · 2026 · C++",
     role: "Contributor",
     year: "2026",
     dates: "Aug 2026",
     team: "Open source · C++ · PR #2739",
     description:
-      "Fixed the Ju quadratic American option engine returning NaN at a zero risk-free rate.",
+      "Fixed two bugs in QuantLib's American option pricing engine, including a failure at zero interest rates.",
     result:
-      "Four simultaneous 0/0 divisions rewritten as their finite limit; all 1,452 test cases pass and other results stay bit-identical.",
+      "Merged as PR #2739 after maintainer review. All 1,452 test cases and 13,505 assertions passed.",
     stack: ["C++"],
     links: [{ label: "PR", href: "https://github.com/lballabio/QuantLib/pull/2739" }],
     cover: {
@@ -325,19 +341,8 @@ export const otherProjects: OtherProject[] = [
     links: [
       { label: "Ollama PR", href: "https://github.com/ollama/ollama/pull/17880" },
       { label: "Kubernetes PR", href: "https://github.com/kubernetes/website/pull/57081" },
-      // TODO(chanitha): confirm the Apache Arrow PR status and link.
-      { label: "Arrow PR #55839", todo: "link to confirm" },
+      { label: "Arrow PR #55839", href: "https://github.com/apache/arrow/pull/55839" },
     ],
-  },
-  {
-    name: "EcoLoop",
-    meta: "Team leader · SDG 12",
-    line: "A student platform for responsible consumption at IIT and Westminster: guides, campus events and an action impact simulator.",
-  },
-  {
-    name: "CryoSync",
-    meta: "2025 · AI and IoT prototype",
-    line: "Smart supermarket refrigeration: food classification, expiry prediction, zoned climate control and self-diagnostics.",
   },
   {
     name: "Breast Cancer Detection",
@@ -346,15 +351,25 @@ export const otherProjects: OtherProject[] = [
     href: "https://github.com/ChanithaAbey/Breast_Cancer_Detection_ML",
   },
   {
-    name: "Enterprise Food Delivery App",
-    meta: "Java · Spring Boot",
-    line: "A REST API for orders and courier dispatch: polymorphic delivery fees, enforced order rules, Swagger docs and JUnit tests.",
-  },
-  {
     name: "TopGun Infinite",
     meta: "2025 · Python · Pygame",
     line: "A retro aerial shooter: dodge the missiles, three difficulty levels, sound effects and a saved high score.",
     href: "https://github.com/ChanithaAbey/TopGun-Infinite-Game",
+  },
+  {
+    name: "EcoLoop",
+    meta: "Team leader · SDG 12",
+    line: "A student platform for responsible consumption at IIT and Westminster: guides, campus events and an action impact simulator.",
+  },
+  {
+    name: "CryoSync",
+    meta: "Team leader · 2025 · AI and IoT prototype",
+    line: "Smart supermarket refrigeration: food classification, expiry prediction, zoned climate control and self-diagnostics.",
+  },
+  {
+    name: "Enterprise Food Delivery App",
+    meta: "Java · Spring Boot",
+    line: "A REST API for orders and courier dispatch: polymorphic delivery fees, enforced order rules, Swagger docs and JUnit tests.",
   },
   {
     name: "Flight Data Analysis and Visualisation",

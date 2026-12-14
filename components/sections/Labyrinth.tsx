@@ -158,7 +158,7 @@ export function Labyrinth() {
                       Case study
                       <ArrowRight />
                     </CaseLink>
-                    {p.links.map((l) => (
+                    {(p.cardLinks ?? p.links).map((l) => (
                       <a key={l.href} href={l.href} className="link tap gap-1" rel="noopener" target="_blank">
                         {l.label}
                         <ArrowUpRight />

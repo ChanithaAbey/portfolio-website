@@ -48,12 +48,19 @@
     "w": 100,
     "h": 100
   },
+  "ieee-sb": {
+    "name": "IEEE Student Branch of IIT",
+    "colour": "/images/logos/SB.webp",
+    "mono": "/images/logos/SB.webp",
+    "w": 384,
+    "h": 58
+  },
   "ieee-ras": {
-    "name": "IEEE Robotics and Automation Society",
-    "colour": "/images/logos/ieee-ras.svg",
-    "mono": "/images/logos/ieee-ras.svg",
-    "w": 850,
-    "h": 346
+    "name": "IEEE Robotics and Automation Society of IIT",
+    "colour": "/images/logos/RAS.webp",
+    "mono": "/images/logos/RAS.webp",
+    "w": 1600,
+    "h": 377
   },
   "iit": {
     "name": "Informatics Institute of Technology",

@@ -1,49 +1,63 @@
 ---
-summary: "OptiLearn is an offline-first, multilingual learning platform for refugee and struggling classrooms. It runs on one teacher laptop with no internet, costs under $200 per student against a UNHCR baseline of $1,051, and was featured by Google DeepMind in the Awesome Gemma repository."
-description: "How OptiLearn runs an AI tutor, live class translation and offline speech on one $100 laptop for classrooms with no reliable internet."
+summary: "One teacher laptop runs OptiLearn's AI tutor, live translation and quizzes offline for refugee and low-connectivity classrooms. I led a team of three at Opti5 Labs, and Google DeepMind featured the project as one of 22 selected from 1,600+ submissions."
+description: "How OptiLearn runs AI tutoring, live class translation and quizzes on one refurbished laptop, and what it would take to prove full support for 110 languages."
+resources:
+  - label: OptiLearn website
+    href: "https://opti-learn.com/"
+  - label: GitHub repository
+    href: "https://github.com/Ilakiancs/OptiLearn"
+  - label: Launch video
+    href: "https://www.youtube.com/watch?v=xBmYVeZDUVs"
+  - label: Demo video
+    href: "https://www.youtube.com/watch?v=9Bj8oELbPkk"
+  - label: Architecture diagram
+    href: "https://miro.com/app/board/uXjVHSbGyBQ=/?share_link_id=956511615714"
+  - label: Kaggle write-up
+    href: "https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776974818404"
 ---
 
 ## The problem
 
-Some classrooms have up to 130 students per teacher, no reliable internet, and a teacher who may not speak their students' home language.
+A teacher may have dozens of pupils in one room, unreliable internet and textbooks that lag behind their English editions in Sinhala or Tamil. In refugee classrooms, pupils may also speak several home languages that the teacher does not. We wanted students to follow the same lesson and get individual help without asking the school to buy a device for every pupil.
 
 ## Constraints
 
-- **Cost.** The UNHCR baseline is $1,051 per student. OptiLearn had to come in far below that, and does: under $200 per student.
-- **Offline.** All core AI features had to run offline on a $100 laptop, served from a single uvicorn process with no external runtime dependencies.
-- **The classroom itself.** A visit to Mahara Janadipathi Vidyalaya in Sri Lanka shaped a trauma-aware design: forbidden-word filtering, a calm mode, and private mastery levels instead of grades.
+- **One inexpensive laptop.** We designed for a refurbished machine costing about USD 150. The teacher hosts the classroom, and pupils join in their phone browsers from a QR code on the local network.
+- **An internet outage cannot stop the lesson.** The tutor, live translation and quizzes had to keep working with the internet unplugged. The laptop and phones still communicate over the classroom network.
+- **Students need room to get things wrong.** A visit to Mahara Janadhipathi Vidyalaya in Sri Lanka shaped our trauma-aware prompts and the decision to keep mastery levels private.
 
 ## What I built
 
-I led a team of three at Opti5 Labs, with Ilakian Puvanendra and Sasiru Virajith. The platform has four main parts:
+I led a team of three at Opti5 Labs with Ilakian Puvanendra and Sasiru Virajith. I built the backend and worked on how students join, follow a lesson and practise on their own.
 
-- An agentic tutor with four tools: language detection, FAISS retrieval, quiz generation and EMA mastery scoring. Tool calls stream over SSE alongside the token output.
-- Live Class Translation on offline Whisper speech recognition. It transcribes the teacher, streams a translation to each student, and produces notes and a downloadable PDF at the end of class.
-- Offline speech with Piper and MMS-TTS across 60+ languages. I fixed a sentence-synthesis race condition so audio always plays in order.
-- LAN-first networking, so devices in the room reach the teacher laptop without the internet.
+- **AI tutor.** The tutor detects the pupil's language, retrieves relevant lesson material, generates quizzes and updates a private mastery score. Its four tools stream progress alongside the answer.
+- **Live class translation.** Students see the lesson in their chosen language while the teacher speaks. A University of Moratuwa model transcribes Sinhala, an IIT Madras model handles Tamil, and Whisper covers other spoken languages. At the end, students get notes and a downloadable PDF. Offline read-aloud uses the Dialog and Moratuwa Sinhala voice and Meta MMS for Tamil.
+- **Quizzes and teacher dashboard.** Quizzes match the student's level and save each answer on the laptop before revealing the answer key. A heatmap shows who may be stuck or has dropped out of the lesson.
 
 <Figure i={0} n={2} />
 
 ## How it works
 
-The backend is FastAPI with 17 route modules, SQLite in WAL mode across 11 tables, and a FAISS curriculum index on MiniLM-L12-v2 embeddings.
+A single FastAPI process serves 17 route modules. SQLite in write-ahead logging mode stores classroom data across 11 tables, and a local FAISS index with multilingual-e5-small embeddings retrieves lesson material.
 
-Inference runs in two lanes. The tutor always runs locally on Gemma 4 through Ollama. Translation uses Gemma 4 26B through the Gemini API when latency is under 200 ms, behind a circuit breaker that falls back to local models.
+The tutor always runs Gemma 4 E2B locally through Ollama. Translation, lesson notes and teacher tasks can use Gemma 4 31B through the Gemini API when configured and reachable. The laptop handles those tasks when the connection drops. Students stay in the same session either way.
 
-<Flow n={3} caption="Two-lane inference: the tutor never leaves the laptop" steps={["Student asks a question", "Tutor: Gemma 4 on Ollama, always local", "Translation: Gemma 4 26B via Gemini API, if under 200 ms", "Circuit breaker falls back to local models"]} />
+<Flow n={3} caption="The tutor runs locally, and teacher tools fall back to the laptop when the internet drops" steps={["Student joins by QR code", "Tutor runs on local Gemma 4", "Teacher tools can use Gemini", "Teacher tools fall back offline"]} />
 
-On the network side, mDNS (zeroconf) and captive-portal DNS (dnslib) let devices find the laptop. TLS certificates are generated at startup for every LAN IP, so browsers allow microphone access. Students enrol with a QR code.
+For Sinhala and Tamil, prompts specify the full language name, code and script and draw on 322 official glossary entries. We held back 25 entries for human review. The system discards responses in the wrong script and retries when required terminology is missing.
+
+The local network uses mDNS and a captive portal to help phones find the teacher's laptop. Local TLS certificates let browsers grant microphone access over the classroom network.
 
 <Figure i={1} n={4} />
 
-We also fine-tuned Gemma 4 with Unsloth QLoRA on 11,500+ trauma-aware examples. We then kept the base model, because it scored higher on teaching quality.
-
-**Stack:** Python, FastAPI, SQLite (aiosqlite, WAL), FAISS, MiniLM-L12-v2, Gemma 4 (Ollama, Gemini API), Whisper (whisper.cpp), Piper TTS, MMS-TTS, PaddleOCR, zeroconf, dnslib, React 18, Vite, Workbox PWA, TanStack Query v5, Electron, Unsloth QLoRA.
+We tried a QLoRA fine-tune with Unsloth on 11,500+ synthetic examples. The base model scored better in our comparison on Socratic teaching, language compliance and trauma-aware tone, so we shipped the base model and kept the experiment in the repository.
 
 ## What happened
 
-Google DeepMind featured OptiLearn in the Awesome Gemma repository after approval by Google AI researcher Maarten Grootendorst. It was one of 22 projects selected from 1,600+ submissions. The [architecture board](https://miro.com/app/board/uXjVHSbGyBQ=/) and the [Kaggle write-up](https://www.kaggle.com/competitions/gemma-4-good-hackathon/writeups/new-writeup-1776974818404) go into more detail.
+Google DeepMind featured OptiLearn in Awesome Gemma as one of 22 projects selected from 1,600+ submissions, following review by Google AI researcher Maarten Grootendorst. We ran the tutor, live lesson and quizzes with the internet unplugged. Our design target was under USD 200 per pupil against a UNHCR benchmark of USD 1,051 per pupil.
 
 ## What I'd change
 
-<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>
+**Make the results easier to verify.** I'd publish an offline test that someone else can repeat, with the laptop specs, the number of phones connected and a recording of a full lesson with the internet disconnected. I'd measure caption delay, test whether pupils can rejoin after losing Wi-Fi, and check whether saved answers survive a laptop restart. I'd also ask teachers and pupils to compare comprehension with and without live translation. That would tell us where it helped in class.
+
+**Test all 110 languages feature by feature.** A language would count as fully supported once a pupil can follow captions, ask the tutor a question, take a quiz, and read or listen to the lesson notes offline. I'd start with the Sinhala and Tamil checks we already have and build a test set with native speakers for each language, covering accents, classroom vocabulary and students switching languages mid-sentence. I'd publish a coverage table showing which features passed and where work remains, then use it to prioritise the languages schools need most.

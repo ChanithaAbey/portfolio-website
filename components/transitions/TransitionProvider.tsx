@@ -6,6 +6,7 @@ import { useSound } from "@/components/sound/SoundProvider";
 import { prefersReducedMotion } from "@/lib/motion";
 import { pixelWipe, registerWipeCanvas } from "@/lib/pixel-wipe";
 import { focusSection, jumpToSection, nextPaint, sectionFromHash, sectionScrollTop } from "@/lib/section-scroll";
+import { bootMotion } from "@/lib/boot-motion";
 
 type Context = { navigate: (href: string) => void };
 const TransitionContext = createContext<Context | null>(null);
@@ -80,6 +81,10 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         }
       }
 
+      if (url.pathname === "/" && url.hash) {
+        await document.fonts.ready;
+        if (!prefersReducedMotion()) await bootMotion();
+      }
       const destination = (url.hash || url.pathname === "/") ? sectionFromHash(url.hash) : null;
       jumpToSection(destination);
       await nextPaint();

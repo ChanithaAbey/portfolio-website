@@ -1,47 +1,46 @@
 ---
-summary: "OptiConvo is a real-time conversation simulator. You practise job interviews, investor pitches, medical consultations and sales calls against 14 personas on a live photorealistic avatar. It won the Beyond Presence Track at the Cursor Colombo 24-hour Buildathon among 500+ participants."
-description: "How a team of three built OptiConvo, a live avatar conversation simulator with personality sliders, in 24 hours at the Cursor Colombo Buildathon."
+summary: "OptiConvo lets you rehearse a conversation before it matters. We built it in 24 hours with a team of three at Opti5 Labs, giving users 14 lifelike AI personas to practise with in 30+ languages. It won the Beyond Presence Track Award at the Cursor Colombo Buildathon, which drew 500+ selected participants."
+description: "Building a conversation practice platform in 24 hours, with live AI avatars, adjustable personalities and voice in 30+ languages."
 ---
 
 ## The problem
 
-OptiConvo lets you rehearse a conversation before it matters: a job interview, an investor pitch, a medical consultation or a sales call, against a live avatar whose personality you set.
+Before an interview or a pitch, most people have already rehearsed the conversation in their heads. We wanted to give them someone to practise with who could ask an awkward follow-up, challenge an answer and respond as the conversation changed.
+
+OptiConvo covers job interviews, investor pitches, sales calls and practising what to say at a medical appointment. You choose a persona, set the context and start speaking.
 
 ## Constraints
 
-- **24 hours,** at the Cursor Colombo Buildathon, as a team of three.
-- **Real time.** A live avatar with voice, lip-sync and sentiment-driven expressions.
-- **Many languages.** Text and speech in 30+ languages, with the choice remembered between sessions.
+- **One day to build.** Our team of three had 24 hours at the Cursor Colombo Buildathon to turn the idea into a working demo.
+- **Keep the conversation moving.** Voice, lip-sync and facial expressions had to feel connected to what the avatar was saying.
+- **Let people practise in their own language.** Both chat and spoken responses support 30+ languages, with the language choice remembered between sessions.
 
 ## What I built
 
-Working as one of three builders, we shipped:
+I worked on the platform and designed its Fastify backend. Each session starts with one of 14 built-in personas, from an interviewer to an investor or a difficult customer. Five sliders adjust mood, formality, hostility, empathy and sassiness during the conversation.
 
-- 14 built-in personas on a live photorealistic avatar, with voice, lip-sync and sentiment-driven expressions.
-- Five real-time personality sliders: mood, formality, hostility, empathy and sassiness.
-- A persona builder. You describe a character in plain English; Gemini generates the name, role and system prompt, and a live Beyond Presence WebRTC avatar agent is created automatically.
-- Context injection from PDF, DOCX and plain-text uploads.
+<Figure i={2} n={2} />
 
-<Photo id="cursor-pitch" n={2} />
+Users can also describe a character in plain English. Gemini turns that description into a name, role and system prompt, then the backend creates a Beyond Presence avatar agent and adds it to the dashboard.
+
+To make practice specific to the person, we added PDF, DOCX and plain-text uploads. An interview can draw on a CV, or a pitch rehearsal can use the user's own material.
+
+<Figure i={1} n={3} />
 
 ## How it works
 
-The Fastify backend builds a system prompt from the persona definition and the slider values. It streams Gemini 2.5 Flash over SSE and pipes sentence-level output to ElevenLabs TTS (`eleven_multilingual_v2`).
+Fastify builds the system prompt from the persona definition, the five slider values and the uploaded context. Gemini 2.5 Flash streams its response over server-sent events. As each sentence is ready, it goes to ElevenLabs for speech, so playback can start while the rest of the answer is still being generated.
 
-<Flow n={3} caption="One turn of a conversation" steps={["Persona and five sliders", "Fastify builds the system prompt", "Gemini 2.5 Flash streams over SSE", "Each sentence goes to ElevenLabs TTS", "Beyond Presence avatar speaks"]} />
+<Flow n={4} caption="From the user's context to a spoken response" steps={["Persona, sliders and context", "Fastify builds the prompt", "Gemini streams the answer", "ElevenLabs voices each sentence", "Beyond Presence avatar responds"]} />
 
-It is a pnpm monorepo: Next.js 14 on Vercel, the Fastify API on Railway via Docker, and Supabase for auth, sessions and personas with row-level security.
+Beyond Presence delivers the live avatar over WebRTC with LiveKit, including lip-sync and sentiment-driven expressions. ElevenLabs' multilingual model generates speech in the selected language.
 
-<Figure i={0} n={4} />
+We deployed the Next.js 14 frontend on Vercel and the Fastify API in Docker on Railway. Supabase stores accounts, sessions and personas, with row-level security controlling access. Both apps live in a pnpm workspace.
 
-**Stack:** Next.js, TypeScript, Fastify, Supabase, Gemini 2.5 Flash, ElevenLabs, LiveKit, Beyond Presence.
+**Stack** includes Next.js 14, React, Tailwind CSS, Zustand, TypeScript, Node.js 22, Fastify, Supabase, Gemini 2.5 Flash, ElevenLabs (eleven_multilingual_v2), Beyond Presence, LiveKit, Vercel and Railway.
 
 ## What happened
 
-OptiConvo won the Beyond Presence Track among 500+ participants. It was judged by 30+ representatives from Microsoft, NVIDIA, AWS, Oracle, BlackRock and others. It later earned the IIT Excellence Award 2026 (National Gold). The [code is on GitHub](https://github.com/Ilakiancs/OptiConvo).
+We pitched and demonstrated OptiConvo to 30+ judges, including representatives from Microsoft, NVIDIA, Amazon, Oracle and BlackRock. It won the Beyond Presence Track Award at the buildathon and later received National Gold at the IIT Excellence Awards 2026.
 
-<Photo id="iit-excellence-2026-team" n={5} />
-
-## What I'd change
-
-<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>
+<Photo id="cursor-pitch" n={5} />

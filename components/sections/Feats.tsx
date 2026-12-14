@@ -7,6 +7,7 @@ import { GroundContours } from "@/components/poster/GroundContours";
 import { Laurel } from "@/components/poster/Laurel";
 import { Print } from "@/components/poster/Print";
 import { WaveEdge } from "@/components/poster/WaveEdge";
+import { InlineText } from "@/components/ui/InlineText";
 
 /** Keeps hyphenated words such as "24-Hour" whole: a display title never breaks at its hyphen. */
 function keepHyphens(text: string) {
@@ -19,14 +20,6 @@ function keepHyphens(text: string) {
       part
     ),
   );
-}
-
-function renderBullet(text: string) {
-  return text.split(/(\*\*(?:\\\*|[^*])+\*\*|\*[^*]+\*)/u).map((part, i) => {
-    if (i % 2 === 0) return part;
-    if (part.startsWith("**")) return <strong key={i}>{part.slice(2, -2).replaceAll("\\*", "*")}</strong>;
-    return <em key={i}>{part.slice(1, -1)}</em>;
-  });
 }
 
 /** Tall photos print narrower, so they keep to the slot's height. */
@@ -154,7 +147,7 @@ export function Feats() {
                     </p>
                     <ul className="feat-bullets t-book">
                       {f.bullets.map((b) => (
-                        <li key={b}>{renderBullet(b)}</li>
+                        <li key={b}><InlineText text={b} /></li>
                       ))}
                     </ul>
                   </div>

@@ -418,11 +418,11 @@
   }
   .logo-mono {
     background-color: currentColor;
-    -webkit-mask: var(--logo-mono) center / contain no-repeat;
-    mask: var(--logo-mono) center / contain no-repeat;
+    -webkit-mask: var(--logo-mono) center / var(--logo-fit, contain) no-repeat;
+    mask: var(--logo-mono) center / var(--logo-fit, contain) no-repeat;
   }
   .logo-colour {
-    object-fit: contain;
+    object-fit: var(--logo-fit, contain);
     opacity: 0;
   }
   @media (hover: hover) {

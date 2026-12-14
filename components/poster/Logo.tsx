@@ -23,7 +23,7 @@ export function Logo({ id, height = 34 }: { id: LogoKey; height?: number }) {
   const h = ratio > 3.2 ? Math.round(height * 0.72) : ratio < 1.25 ? Math.round(height * 1.4) : height;
   const w = Math.min(Math.round(h * ratio), 150);
   return (
-    <span className="logo" style={{ "--logo-mono": `url("${logo.mono}")`, width: w, height: h } as CSSProperties} title={logo.name}>
+    <span className="logo" data-logo={id} style={{ "--logo-mono": `url("${logo.mono}")`, width: `var(--logo-width, ${w}px)`, height: `var(--logo-height, ${h}px)` } as CSSProperties} title={logo.name}>
       <span className="logo-mono" aria-hidden="true" />
       {/* eslint-disable-next-line @next/next/no-img-element -- a tiny mark shown on hover; next/image would add a wrapper and a loader for nothing */}
       <img className="logo-colour" src={logo.colour} alt="" width={w} height={h} loading="lazy" decoding="async" />

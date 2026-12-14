@@ -307,7 +307,7 @@ export const photos: Photo[] = [
     width: 1280,
     height: 960,
     section: "work",
-    caption: "YarnOS meeting with a manufacturing team",
+    caption: "YarnOS meeting with Velona Chairman",
     alt: "Seven people standing behind a meeting-room table set with coffee cups and notebooks.",
     consent: true,
   },

@@ -26,10 +26,11 @@ test.describe("routes render", () => {
       const res = await page.goto(`/work/${slug}`);
       expect(res?.status()).toBe(200);
       await expect(page.locator("h1")).toBeVisible();
-      for (const h of ["The problem", "Constraints", "What I built", "How it works", "What happened", "What I'd change"]) {
+      for (const h of ["The problem", "Constraints", "What I built", slug === "quantlib" ? "Testing and review" : "How it works", "What happened"]) {
         await expect(page.getByRole("heading", { name: h, exact: true })).toBeVisible();
       }
-      await expect(page.getByText("TODO(chanitha)")).toBeVisible();
+      await expect(page.getByText("TODO(chanitha)")).toHaveCount(0);
+      await expect(page.getByRole("heading", { name: "What I'd change", exact: true })).toHaveCount(slug === "optilearn" ? 1 : 0);
       await expect(page.getByRole("link", { name: /Next project/ })).toBeVisible();
     });
   }

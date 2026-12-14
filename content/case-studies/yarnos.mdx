@@ -1,11 +1,11 @@
 ---
-summary: "YarnOS is AI quality assurance for textile and apparel factories. It closes the loop from defect to confirmed fix: see, decide, alert, confirm, learn. It is in development with a team of five, after discovery with MAS Holdings (Unichela), Velona Group and Threadworks. A single-machine pilot is targeted for April 2027."
+summary: "YarnOS is a quality assurance and operating system for apparel factories, powered by physical AI and computer vision. It closes the loop from defect to confirmed fix: see, decide, alert, confirm, learn. Quality assurance comes first, and the wider operating system is planned to grow from it. The project is ongoing and in development with a team of five, after discovery with MAS Holdings (Unichela), Velona Group and Threadworks. A single-machine pilot is targeted for April 2027."
 description: "How discovery visits to MAS Holdings, Velona Group and Threadworks shaped YarnOS, an offline, alert-first quality system for factory floors."
 ---
 
 ## The problem
 
-On a factory floor, finding a defect is only the start. Someone has to decide the cause, fix it, and check that the fix worked. YarnOS closes that loop, with camera-verified confirmation that each fix worked.
+On a factory floor, finding a defect is only the start. Someone has to decide the cause, fix it, and check that the fix worked. YarnOS closes that loop, with camera-verified confirmation that each fix worked. The AI works in the physical world: it watches moving fabric, speaks to the person who can act, then looks again to check the result.
 
 ## Constraints
 
@@ -18,7 +18,7 @@ Factories set hard limits, and the design follows them:
 
 ## What I built
 
-I co-founded YarnOS and act as product owner for a team of five at Opti5 Labs. It is also an Agile team project at IIT and the University of Westminster.
+I co-founded YarnOS, lead the team of five at Opti5 Labs and act as product owner. It is also an Agile team project at IIT and the University of Westminster.
 
 Discovery came first. Visits with the engineering team at MAS Holdings (Unichela), and with the leadership of Velona Group and Threadworks, shaped the first build around three jobs: fabric inspection, garment measurement and cause capture.
 
@@ -26,16 +26,12 @@ Discovery came first. Visits with the engineering team at MAS Holdings (Unichela
 
 ## How it works
 
-I specified a computer-vision pipeline that tags every frame with its position on the roll, so each defect traces back to its metre. The first prototype runs on public datasets, with a target of at most one false alert per 100 metres.
+A camera and encoder read the fabric as it is made. I specified a computer vision pipeline that tags every frame with its position on the roll, so each defect traces back to its metre. The first prototype is being tested on public fabric datasets, with a target of at most one false alert per 100 metres, to be measured on real footage before any pilot.
 
 <Flow n={3} caption="The defect-to-fix loop" steps={["See: camera frame tagged with roll position", "Decide: defect and likely cause", "Alert: spoken, in three languages", "Confirm: camera checks the fix", "Learn: cause captured for next time"]} />
 
 ## What happened
 
-Discovery with MAS Holdings (Unichela), Velona Group and Threadworks set the scope of the first build. A single-machine pilot is targeted for April 2027. See [yarn-os.com](https://yarn-os.com).
+Discovery with MAS Holdings (Unichela), Velona Group and Threadworks set the scope of the first build. YarnOS is still in build and testing, and the project is ongoing. A single-machine pilot is targeted for April 2027. See [yarn-os.com](https://yarn-os.com).
 
 <Photo id="yarnos-velona" n={4} />
-
-## What I'd change
-
-<Todo>Two or three honest reflections on what you would do differently, in your own words.</Todo>
