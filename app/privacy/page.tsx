@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { contact, profile } from "@/content/profile";
+import { privacyUpdated } from "@/content/privacy";
 import { Colophon } from "@/components/sections/Colophon";
 import { LOADED_KEY, SOUND_ASKED_KEY, SOUND_KEY, THEME_KEY } from "@/lib/theme";
 import { pageMetadata, webPageGraph } from "@/lib/seo";
@@ -12,8 +13,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/privacy",
 });
 
-/** Change this date whenever the notice changes. */
-const UPDATED = "9 December 2026";
+const UPDATED = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" }).format(new Date(privacyUpdated));
 
 const SECTIONS = [
   ["who", "Who is responsible"],
