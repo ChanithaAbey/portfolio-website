@@ -298,7 +298,15 @@
         "2x": "images/art/coastline-ink-2x"
       },
       "width": 1400,
-      "height": 953
+      "height": 953,
+      "phone": {
+        "1x": "images/art/coastline-ink-phone-1x",
+        "2x": "images/art/coastline-ink-phone-2x",
+        "band": [
+          0.04,
+          0.62
+        ]
+      }
     },
     "harbour": {
       "key": "harbour",

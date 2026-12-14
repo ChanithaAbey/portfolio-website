@@ -542,6 +542,18 @@
     .hero .hero-coast {
       translate: -32% 0;
     }
+    /* With that framing a phone only ever shows the band from 5.7% to 60% of the
+       engraving's width, at rest and through the dive, at any phone width. Mask with
+       the band cut at full resolution (assets.manifest.json "phone"), placed exactly
+       where those pixels sit in the full image: about a quarter of the bytes. */
+    .hero .hero-coast.art-engraving .art-top {
+      -webkit-mask-image: var(--art-phone, var(--art-day));
+      mask-image: var(--art-phone, var(--art-day));
+      -webkit-mask-size: var(--art-phone-size, contain);
+      mask-size: var(--art-phone-size, contain);
+      -webkit-mask-position: var(--art-phone-position, center bottom);
+      mask-position: var(--art-phone-position, center bottom);
+    }
   }
 
   /* Ambient motion: entrance, drift, birds, the cue. All transform and opacity. */

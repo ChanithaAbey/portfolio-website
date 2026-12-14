@@ -105,6 +105,11 @@ type Pick = {
   shadow?: boolean;
   alt: string;
   figures?: Figure[];
+  /**
+   * Engravings only: the horizontal band [left, right], as fractions of the width, that a
+   * phone ever shows. Written as a separate full-resolution crop (`phone` in the manifest).
+   */
+  phone?: [number, number];
 };
 
 // ---------------------------------------------------------------- helpers
@@ -593,14 +598,25 @@ function tone(full: Raw, alpha: Float32Array, gamma = 1, grain = 0.022, seed = 1
   });
 }
 
-/** "2x" is `top` times the CSS width: 2 for foreground art, 1.5 for background layers. */
-async function writeVariants(base: string, rgba: Buffer, w: number, h: number, cssW: number, top = 2, alphaQuality = 90) {
+/**
+ * "2x" is `top` times the CSS width: 2 for foreground art, 1.5 for background layers.
+ * `band` keeps only that horizontal slice of the resized image, at the same scale.
+ */
+async function writeVariants(
+  base: string, rgba: Buffer, w: number, h: number, cssW: number, top = 2, alphaQuality = 90,
+  { band, avifQuality = 58 }: { band?: [number, number]; avifQuality?: number } = {},
+) {
   const files: Record<string, string> = {};
   for (const [tag, scale] of [["1x", 1], ["2x", top]] as const) {
     const tw = Math.min(w, Math.round(cssW * scale));
-    const img = sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).resize({ width: tw, kernel: "lanczos3" });
+    let img = sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).resize({ width: tw, kernel: "lanczos3" });
+    if (band) {
+      const { data, info } = await img.raw().toBuffer({ resolveWithObject: true });
+      const left = Math.round(band[0] * tw);
+      img = sharp(data, { raw: info }).extract({ left, top: 0, width: Math.round(band[1] * tw) - left, height: info.height });
+    }
     await img.clone().webp({ quality: 82, alphaQuality, effort: 5 }).toFile(`${base}-${tag}.webp`);
-    await img.clone().avif({ quality: 58, effort: 5 }).toFile(`${base}-${tag}.avif`);
+    await img.clone().avif({ quality: avifQuality, effort: 5 }).toFile(`${base}-${tag}.avif`);
     files[tag] = path.relative(PUB, `${base}-${tag}`).split(path.sep).join("/");
   }
   return files;
@@ -693,6 +709,15 @@ async function processEngraving(p: Pick, manifest: Manifest) {
   setFiles(manifest, p, "day", files);
   setFiles(manifest, p, "night", files);
   setSize(manifest, p, p.width ?? 1200, Math.round(((p.width ?? 1200) * r.h) / r.w));
+  // Phones see only a band of a wide engraving: send that band at full resolution, encoded a
+  // little harder (the ink lines survive; only the paper grain loses a trace of noise).
+  if (p.phone) {
+    const phone = await writeVariants(path.join(OUT_ART, `${p.key}-ink-phone`), buf, r.w, r.h, p.width ?? 1200, 1.5, 55, {
+      band: p.phone,
+      avifQuality: 34,
+    });
+    manifest.assets[p.key].phone = { ...phone, band: p.phone };
+  }
 }
 
 /** Sky paintings: blue sky → transparent, clouds kept with their real light and shade. */

@@ -19,6 +19,8 @@ export type ArtEntry = {
   height: number;
   day: Variant;
   night: Variant;
+  /** Engravings: the horizontal band a phone ever shows, cut at full resolution. */
+  phone?: Variant & { band: [number, number] };
 };
 
 export type Credit = {
