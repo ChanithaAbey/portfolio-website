@@ -6,6 +6,7 @@ import { ArrowUpRight, DownloadIcon } from "@/components/ui/icons";
 import { getArt } from "@/lib/assets";
 import { CtaLink } from "@/components/ui/CtaLink";
 import { Bird } from "@/components/hero/Bird";
+import { TypedLine } from "@/components/hero/TypedLine";
 
 /**
  * Hero: the open sky (BRIEF-v2 5).
@@ -86,12 +87,8 @@ export function Hero() {
           <Lockup as="h1" className="hero-name t-display" split />
 
           <p className="sr-only">{heroLines.join(". ")}.</p>
-          <p className="hero-line" aria-hidden="true" style={{ "--lines": heroLines.length } as Depth}>
-            {heroLines.map((line, i) => (
-              <span key={line} className="hero-line-item" style={{ "--i": i } as Depth}>
-                {line}
-              </span>
-            ))}
+          <p className="hero-line" aria-hidden="true">
+            <TypedLine words={heroLines} />
           </p>
 
           <div className="hero-ctas">

@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { SoundPrompt } from "@/components/sound/SoundPrompt";
 import { warmNearbyPictures } from "@/lib/warm";
 
 const SectionRail = dynamic(() => import("./SectionRail").then((m) => m.SectionRail));
@@ -175,7 +174,6 @@ export function Chrome() {
   return (
     <>
       <div className="grain" aria-hidden="true" />
-      <SoundPrompt />
       <SectionRail />
     </>
   );

@@ -140,23 +140,6 @@ test("sound is silent by default and the switch persists", async ({ page, contex
   await expect(page.getByTestId("switch-sound")).toHaveAttribute("aria-pressed", "true");
 });
 
-test("sound prompt asks once", async ({ browser }) => {
-  const context = await browser.newContext();
-  await context.addInitScript(() => sessionStorage.setItem("loaded", "1"));
-  await countAudio(context);
-  const page = await context.newPage();
-  await page.goto("/");
-  const prompt = page.getByTestId("sound-prompt");
-  await expect(prompt).toBeVisible({ timeout: 4000 });
-  await prompt.getByRole("button", { name: /No thanks/ }).click();
-  await expect(prompt).toBeHidden();
-  expect(await audioCount(page)).toBe(0);
-  await page.reload();
-  await page.waitForTimeout(2200);
-  await expect(prompt).toBeHidden();
-  await context.close();
-});
-
 test("hero and nav: Download CV first, LinkedIn second, and a switch to the quick look", async ({ page }) => {
   await page.goto("/");
   // Book a Call lives in Contact and the footer only.

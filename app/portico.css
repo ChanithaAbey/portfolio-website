@@ -13,7 +13,7 @@
     html[data-loading="out"] .hero-center {
       animation: portico-name 1500ms ease both;
     }
-    html[data-loading] :is(.hero-cloud, .bank-art, .bird, .bird-wing, .hero-line-item, .grain, .contours-field) {
+    html[data-loading] :is(.hero-cloud, .bank-art, .bird, .bird-wing, .grain, .contours-field) {
       animation-play-state: paused;
     }
   }

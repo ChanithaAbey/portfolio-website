@@ -358,31 +358,6 @@
 }
 
 /* ------------------------------------------------------------------
-   Sound prompt (BRIEF 4.3)
-   ------------------------------------------------------------------ */
-.sound-prompt {
-  position: fixed;
-  right: var(--margin);
-  bottom: 24px;
-  z-index: 120;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  animation: prompt-in 400ms var(--ease) both;
-}
-@keyframes prompt-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sound-prompt {
-    animation: none;
-  }
-}
-
-/* ------------------------------------------------------------------
    Cursor (BRIEF 4.4)
    ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------
@@ -746,7 +721,6 @@ html[data-rail]::-webkit-scrollbar {
   .site-nav,
   .grain,
   .figma-cursor,
-  .sound-prompt,
   .no-print,
   .skip-link,
   .transition-canvas,

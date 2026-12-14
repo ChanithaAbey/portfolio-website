@@ -6,12 +6,6 @@
    Static offsets use the individual `translate` and `scale` properties so
    they compose with the `transform` that GSAP writes.
    ------------------------------------------------------------------ */
-@property --hero-line-phase {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 0;
-}
-
 @layer components {
   .hero {
     --stage-h: max(100svh, 560px);
@@ -425,48 +419,55 @@
     filter: drop-shadow(0 1px 2px rgb(13 19 48 / 0.22));
   }
 
-  /* Each phrase slides up in its own slot. The slot length stays fixed as the
-     list grows. Screen readers get the static sentence in .sr-only. */
+  /* The titles type in and delete one letter at a time (components/hero/
+     TypedLine.tsx). Screen readers get the static sentence in .sr-only. */
   .hero-line {
-    --slot: 3.6s;
-    --cycle: calc(var(--lines) * var(--slot));
-    display: grid;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
     margin-top: clamp(18px, 3svh, 30px);
     max-width: min(34rem, 100%);
-    overflow: hidden;
+    padding: 0 4px;
     font-family: var(--font-sans);
     font-weight: 500;
     font-size: 0.9375rem;
     line-height: 1.35;
     color: var(--text);
+    text-align: center;
+    white-space: nowrap;
     text-shadow: 0 0 10px var(--bg), 0 0 2px var(--bg);
   }
-  .hero-line-item {
-    grid-area: 1 / 1;
-    padding: 0 4px;
+  .typed-slot {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    min-width: 0;
+    text-align: center;
   }
-  .hero-line-item:not(:first-child) {
-    visibility: hidden;
+  .typed-word {
+    display: inline-block;
+    white-space: pre;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-line-item:not(:first-child) {
-      visibility: visible;
-    }
-    .hero-line-item {
-      --enter: clamp(0, calc(var(--hero-line-phase) / 0.14), 1);
-      --exit: clamp(0, calc((var(--hero-line-phase) - 0.88) / 0.12), 1);
-      animation: hero-line var(--cycle) linear infinite both;
-      animation-delay: calc(var(--i) * var(--slot) - 0.4s);
-      transform: translateY(calc((1 - var(--enter) - var(--exit)) * 100%));
-      opacity: calc(var(--enter) - var(--exit));
-    }
+  .typed-caret {
+    display: inline-block;
+    margin-left: 0.04em;
+    color: var(--text);
+    opacity: 0.86;
+    font-weight: 700;
+    animation: typed-caret-blink 1s step-end infinite;
   }
-  @keyframes hero-line {
-    from {
-      --hero-line-phase: 0;
-    }
+  @keyframes typed-caret-blink {
+    from,
     to {
-      --hero-line-phase: var(--lines);
+      opacity: 0;
+    }
+    50% {
+      opacity: 0.86;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .typed-caret {
+      animation: none;
     }
   }
 
