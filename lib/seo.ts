@@ -29,7 +29,7 @@ const pngCard = { width: 1200, height: 630, type: "image/png" };
 const siteCard = {
   ...pngCard,
   url: `${SITE_URL}/opengraph-image`,
-  alt: `${profile.name}, software engineer. The name in marble lettering on cobalt with a four-point sparkle.`,
+  alt: `${profile.name}: portrait and name in marble lettering on cobalt.`,
 };
 
 export function projectCard(slug: string, name: string) {

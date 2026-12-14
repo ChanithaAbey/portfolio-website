@@ -42,30 +42,56 @@ function sparkleX(display: Buffer, size: number) {
   return before + i / 2;
 }
 
-/** The lockup in marble on cobalt, with the sparkle and an optional second line. */
-export function OgCard({ display, kicker, sub }: { display: Buffer; kicker: string; sub?: string }) {
-  const size = 206;
+function OgLockup({ display, size, centred = false }: { display: Buffer; size: number; centred?: boolean }) {
   const sx = sparkleX(display, size);
   const spark = size * 0.27;
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: COBALT, color: MARBLE, padding: "64px 72px" }}>
-      <div style={{ display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", position: "relative", fontFamily: "Ruigslay", fontSize: size, lineHeight: 0.9 }}>
-          <span>Chanıtha</span>
-          <svg
-            width={spark}
-            height={spark}
-            viewBox="0 0 100 100"
-            style={{ position: "absolute", left: sx - spark / 2, top: size * 0.9 - size * 0.78 - spark }}
-          >
-            <path d={SPARKLE_PATH} fill={MARBLE} />
-          </svg>
-        </div>
-        <div style={{ display: "flex", fontFamily: "Ruigslay", fontSize: size * 0.4772, lineHeight: 1, marginTop: 6 }}>Abeygunawardena</div>
+    <div style={{ display: "flex", flexDirection: "column", alignItems: centred ? "center" : "stretch" }}>
+      <div style={{ display: "flex", position: "relative", fontFamily: "Ruigslay", fontSize: size, lineHeight: 0.9 }}>
+        <span>Chanıtha</span>
+        <svg
+          width={spark}
+          height={spark}
+          viewBox="0 0 100 100"
+          style={{ position: "absolute", left: sx - spark / 2, top: size * 0.9 - size * 0.78 - spark }}
+        >
+          <path d={SPARKLE_PATH} fill={MARBLE} />
+        </svg>
       </div>
+      <div style={{ display: "flex", fontFamily: "Ruigslay", fontSize: size * 0.4772, lineHeight: 1, marginTop: 6 }}>Abeygunawardena</div>
+    </div>
+  );
+}
+
+/** The case-study card, with its project name and result. */
+export function OgCard({ display, kicker, sub }: { display: Buffer; kicker: string; sub?: string }) {
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: COBALT, color: MARBLE, padding: "64px 72px" }}>
+      <OgLockup display={display} size={206} />
       <div style={{ display: "flex", flexDirection: "column", fontFamily: "Switzer", fontSize: 30 }}>
         <span>{kicker}</span>
         {sub ? <span style={{ fontSize: 24, opacity: 0.8, marginTop: 8 }}>{sub}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+export function SiteOgCard({ display, portrait }: { display: Buffer; portrait: string }) {
+  return (
+    <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: COBALT, color: MARBLE }}>
+      <div style={{ position: "absolute", top: 45, display: "flex", padding: "8px 8px 16px", background: MARBLE, boxShadow: "3px 8px 15px #172B79" }}>
+        {/* Satori renders the treated portrait from the local asset pipeline. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={portrait} alt="" width={248} height={244} />
+      </div>
+      <div style={{ position: "absolute", top: 351, display: "flex" }}>
+        <OgLockup display={display} size={122} centred />
+      </div>
+      <div style={{ position: "absolute", bottom: 38, display: "flex", fontFamily: "Switzer", fontSize: 23 }}>
+        Software Engineer · Co-founder, Opti5 Labs · Mathematical Olympiad Medallist
+      </div>
+      <div style={{ position: "absolute", right: 28, top: 28, display: "flex", fontFamily: "Switzer", fontSize: 18 }}>
+        chanitha.com
       </div>
     </div>
   );
