@@ -218,14 +218,9 @@
     padding: 22px 26px 26px;
   }
   .about-lead-text {
-    font-style: italic;
-    font-size: clamp(1.5rem, 2.1vw, 1.875rem);
-    line-height: 1.15;
-    letter-spacing: -0.005em;
-    max-width: 24ch;
+    max-width: 20.75rem;
     margin-inline: auto;
     text-align: center;
-    hyphens: manual;
   }
   .about-portrait {
     grid-area: portrait;

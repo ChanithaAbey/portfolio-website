@@ -31,7 +31,7 @@ export function Origin() {
 
         <div className="about-lead" data-about-col>
           <Panel className="about-panel">
-            <p className="t-serif about-lead-text">{about.lead}</p>
+            <p className="t-body about-lead-text">{about.lead}</p>
           </Panel>
         </div>
 

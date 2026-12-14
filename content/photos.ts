@@ -31,7 +31,7 @@ export const photos: Photo[] = [
     height: 1301,
     section: "about",
     caption: "Chanitha Abeygunawardena",
-    alt: "Chanitha, smiling, head and shoulders, in a dark shirt against a white wall.",
+    alt: "Chanitha Abeygunawardena, smiling, head and shoulders, in a dark shirt against a white wall.",
     consent: true,
   },
   {

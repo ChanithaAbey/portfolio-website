@@ -58,7 +58,7 @@ export const profileFacts = {
 
 /** About (Athena). The lead sits on a cobalt panel; the columns sit around the statue. */
 export const about = {
-  lead: "I’m a builder with a passion for problem-solving. I love figuring out how complex systems work, bringing together passionate communities, and proving doubters wrong.",
+  lead: "Chanitha Abeygunawardena is a Sri Lankan software engineer and second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT). He started at sixteen on the IIT Achiever’s Scholarship, co-founded Opti5 Labs, earned a Mathematical Olympiad medal and became the youngest Vice Chairperson in the history of IEEE at IIT.",
   columns: [
     {
       heading: "Studying",
