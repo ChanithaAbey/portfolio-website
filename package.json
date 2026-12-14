@@ -14,6 +14,7 @@
     "assets:process": "tsx scripts/process-images.ts",
     "assets": "pnpm assets:fetch && pnpm assets:process && pnpm assets:icons && pnpm assets:textures",
     "assets:icons": "tsx scripts/make-icons.ts",
+    "assets:og": "node --conditions=react-server --import tsx scripts/make-og.mts",
     "test:e2e": "playwright test",
     "assets:textures": "tsx scripts/make-textures.ts",
     "assets:music": "node scripts/make-music.mjs",

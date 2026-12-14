@@ -26,9 +26,12 @@ export const baseMetadata: Metadata = {
 
 const pngCard = { width: 1200, height: 630, type: "image/png" };
 
+/** Drawn once by scripts/make-og.mts: a JPEG keeps the portrait card under WhatsApp's size limit. */
 const siteCard = {
-  ...pngCard,
-  url: `${SITE_URL}/opengraph-image`,
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  url: `${SITE_URL}/og/chanitha-abeygunawardena.jpg`,
   alt: `${profile.name}: portrait and name in marble lettering on cobalt.`,
 };
 
