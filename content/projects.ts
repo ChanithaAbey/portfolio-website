@@ -45,7 +45,7 @@ export const projects: Project[] = [
       "One teacher laptop runs AI tutoring, live translation and quizzes offline for refugee and low-connectivity classrooms.",
     result:
       "Featured by Google DeepMind as one of 22 projects selected from 1,600+ submissions.",
-    stack: ["Python", "FastAPI", "SQLite", "FAISS", "Gemma 4", "Ollama", "Whisper", "PaddleOCR", "zeroconf", "dnslib", "cryptography", "langdetect", "React 18", "Vite", "Workbox PWA", "TanStack Query v5", "Electron", "Unsloth QLoRA"],
+    stack: ["Python", "FastAPI", "SQLite", "FAISS", "Gemma 4", "Ollama", "Whisper", "PaddleOCR", "zeroconf", "dnslib", "React 18", "Vite", "Workbox PWA", "TanStack Query v5", "Electron", "Unsloth QLoRA"],
     links: [
       optilearnCode,
       {

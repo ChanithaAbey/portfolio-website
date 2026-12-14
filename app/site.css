@@ -362,7 +362,7 @@
    ------------------------------------------------------------------ */
 .sound-prompt {
   position: fixed;
-  left: var(--margin);
+  right: var(--margin);
   bottom: 24px;
   z-index: 120;
   padding: 16px;
