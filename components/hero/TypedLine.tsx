@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const WORD_HOLD_MS = 2200;
 const WORD_DELETE_MS = 84;
@@ -28,19 +28,17 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** False until the pre-loader has finished (the `loader:done` event). */
+/** The pre-loader clears `data-loading` and then fires `loader:done` (LoaderGate.tsx, lib/theme.ts). */
+function subscribeLoaderDone(onChange: () => void) {
+  window.addEventListener("loader:done", onChange);
+  return () => window.removeEventListener("loader:done", onChange);
+}
+const loaderDoneNow = () => !document.documentElement.hasAttribute("data-loading");
+const loaderDoneOnServer = () => false;
+
+/** False until the pre-loader has finished; false during SSR and hydration. */
 function useLoaderDone() {
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (!document.documentElement.hasAttribute("data-loading")) {
-      setDone(true);
-      return;
-    }
-    const onDone = () => setDone(true);
-    window.addEventListener("loader:done", onDone, { once: true });
-    return () => window.removeEventListener("loader:done", onDone);
-  }, []);
-  return done;
+  return useSyncExternalStore(subscribeLoaderDone, loaderDoneNow, loaderDoneOnServer);
 }
 
 export function useTypedWord(words: readonly string[]) {
