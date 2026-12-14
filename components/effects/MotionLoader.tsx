@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 import { bootMotion, haltMotion } from "@/lib/boot-motion";
-import { opening, reportLoad } from "@/lib/loader";
 
 /** The first sign of a visitor: any of these starts the motion layer. */
 const INTENT = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
@@ -22,9 +21,12 @@ export function MotionLoader() {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let started = false;
 
+    // Not while the portico's doors are shut, or while it still holds sections
+    // back (the scroll scenes would measure a page that is not all there).
+    const ready = () => root.dataset.loading !== "in" && !root.hasAttribute("data-portico-hold");
     const detach = () => INTENT.forEach((t) => window.removeEventListener(t, start));
     function start() {
-      if (started || mq.matches || root.hasAttribute("data-loading")) return;
+      if (started || mq.matches || !ready()) return;
       started = true;
       detach();
       void bootMotion();
@@ -51,18 +53,20 @@ export function MotionLoader() {
         cancelIdle = () => window.clearTimeout(id);
       }
     };
-    // On a first visit the portico is up: set the layer up now, behind it, so
-    // its long first task never lands on the visitor's first scroll. The
-    // portico waits for it (lib/loader.ts).
-    if (opening() && !mq.matches) {
-      started = true;
-      detach();
-      void bootMotion().then(
-        () => reportLoad("motion", 1),
-        () => reportLoad("motion", 1),
-      );
-    } else if (root.hasAttribute("data-loading")) window.addEventListener("loader:done", afterOpening, { once: true });
-    else if (window.scrollY > 0) start();
+    // On a first visit the portico is up. The layer is set up as the doors
+    // part, once the held sections are back, in idle time: not behind the
+    // shut plate, where its long first task held up the hero's own loading,
+    // and not on the first scroll. The page cannot scroll until the doors
+    // have gone, and they run on the compositor, so this task never shows.
+    if (root.hasAttribute("data-loading")) {
+      const mo = new MutationObserver(() => {
+        if (!ready()) return;
+        mo.disconnect();
+        afterOpening();
+      });
+      mo.observe(root, { attributes: true, attributeFilter: ["data-loading", "data-portico-hold"] });
+      unwatch = () => mo.disconnect();
+    } else if (window.scrollY > 0) start();
     else {
       // A repeat visit at the top (no portico): set the layer up in idle time
       // once the hero's entrance has played, not on the first scroll, where
@@ -86,7 +90,6 @@ export function MotionLoader() {
 
     return () => {
       unwatch();
-      window.removeEventListener("loader:done", afterOpening);
       cancelIdle?.();
       detach();
       mq.removeEventListener("change", onPreference);

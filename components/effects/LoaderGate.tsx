@@ -6,26 +6,39 @@
  *
  * The plate has nothing of its own to load: its CSS is inline, its drawing and
  * its title are inline SVG (the title is Ruigslay cut to outlines), and the
- * skip control uses the system monospace. Its first frame waits only for the
- * page's stylesheets and the hero: everything below the hero is held out of
- * style and layout (data-portico-hold, set with data-loading in lib/theme.ts)
- * until that frame is on screen.
+ * skip control uses the system monospace. Everything below the hero is held
+ * out of style, layout and the network (data-portico-hold, set with
+ * data-loading in lib/theme.ts), so the plate's first frame and the hero's
+ * fonts and images have the phone to themselves.
  *
- * It opens only once what the hero and the first scroll need is ready, and the
- * progress line follows that work, by weight:
- *   fonts   15  every face the page lays out, each FontFace as it loads
- *   art     35  each image the hero, About and the overlays paint (CSS
- *                backgrounds and masks, at the candidate the browser picks,
- *                and <img>), fetched and decoded
- *   athena  30  the 3D Athena: the model streamed (bytes), then the canvas
- *                mounted, shaders compiled and the contact shadow baked
- *                (reported by AthenaStage; at once where she stays flat)
- *   motion  20  the scroll layer loaded and set up (reported by MotionLoader)
- * React parts report through window.__portico.report(name, fraction).
- * If that has not finished within DEADLINE the plate opens anyway, and the
- * visitor can skip it at any time.
+ * It opens as soon as what the hero shows is ready, and the progress line
+ * follows that work, by weight:
+ *   fonts   30  every face the hero lays out, each FontFace as it loads
+ *   art     70  each image the hero and the overlays paint (CSS backgrounds
+ *                and masks, at the candidate the browser picks, and <img>),
+ *                fetched and decoded
+ * Nothing below the fold is waited for: not About's art, the 3D Athena (she
+ * crossfades from the flat statue when ready), the labyrinth, the music or
+ * the scroll layer (MotionLoader starts it once the doors have parted).
+ * If the hero is not ready CAP ms after navigation the plate opens anyway,
+ * and an image still on its way fades in where it is painted when it lands.
+ * The visitor can skip the plate at any time.
+ *
+ * As the doors part the held sections come back one at a time, a frame apart,
+ * each in two halves (its lists from the fifth item on follow a frame later),
+ * so the page's style and layout is a run of short tasks behind the plate,
+ * not one long one; all of it is back before the page can scroll.
  */
-const DEADLINE = 7000;
+/** Doors open by 3 s after navigation: on a busy phone the timer fires up to ~300 ms late (hydration). */
+const CAP = 2600;
+/**
+ * The most sections the hold covers. data-portico-hold="n" shows the first n
+ * sections below the hero; "n+" also shows the next one, but for its list
+ * items from the fifth on.
+ */
+const HOLD_STEPS = 16;
+/** List items in a half-released section that wait for the next step. */
+const HOLD_SPLIT = 5;
 /** The grain overlay's texture (app/globals.css). Its element comes last in the page, so it may not be parsed yet when the plate measures. */
 const GRAIN = "/images/textures/grain.webp";
 /** The doors and the camera (portico.css): the plate is closed after this. */
@@ -84,8 +97,8 @@ const scanFns = `
 export const porticoScript = `(() => {
   const root = document.documentElement;
   if (root.dataset.loading !== "in") return;
-  const WEIGHT = { fonts: 15, art: 35, athena: 30, motion: 20 };
-  const got = { fonts: 0, art: 0, athena: 0, motion: 0 };
+  const WEIGHT = { fonts: 30, art: 70 };
+  const got = { fonts: 0, art: 0 };
   let plate = null, opened = false, queued = 0, measured = false;
   function share() {
     let s = 0, w = 0;
@@ -103,14 +116,24 @@ export const porticoScript = `(() => {
     if (share() > 0.999 && !queued) queued = setTimeout(reveal, 340);
   }
   window.__portico = { report };
-  // Bring the rest of the page back as soon as the plate's first frame is out,
-  // before any script can measure it (data-portico-hold, below).
-  requestAnimationFrame(() => setTimeout(() => root.removeAttribute("data-portico-hold"), 0));
 
   let exit, calm;
-  // Counted from the start of the page, not from when the plate is wired up:
-  // on a slow phone the document can take seconds to finish parsing.
-  const deadline = setTimeout(reveal, ${DEADLINE});
+  // Counted from navigation, not from when this script runs: on a slow phone
+  // the document can take a second or more to arrive.
+  const deadline = setTimeout(reveal, Math.max(0, ${CAP} - performance.now()));
+
+  // The held sections, a half at a time: each step's style and layout is forced
+  // in its own task, a frame after the last, then the colophon with the last step.
+  let step = 0;
+  function release() {
+    if (!root.hasAttribute("data-portico-hold")) return;
+    const total = Math.min(document.querySelectorAll(".home > .section").length, ${HOLD_STEPS});
+    const n = ++step >> 1;
+    if (n >= total) return root.removeAttribute("data-portico-hold");
+    root.setAttribute("data-portico-hold", step & 1 ? n + "+" : String(n));
+    void document.body.offsetHeight;
+    requestAnimationFrame(() => setTimeout(release, 0));
+  }
   function finish() {
     clearTimeout(deadline);
     clearTimeout(exit);
@@ -124,6 +147,7 @@ export const porticoScript = `(() => {
       if (plate.open) plate.close();
     }
     root.removeAttribute("data-portico-hold");
+    root.removeAttribute("data-hero-parsed");
     root.removeAttribute("data-loading");
     window.dispatchEvent(new Event("loader:done"));
   }
@@ -131,6 +155,10 @@ export const porticoScript = `(() => {
     if (opened || root.dataset.loading !== "in") return;
     opened = true;
     clearTimeout(deadline);
+    // About comes into view on the first scroll: load its artwork now.
+    // Flags on <html> only (app/sections.css): React hydrates the rest, and must find it as served.
+    root.setAttribute("data-about-art", "");
+    requestAnimationFrame(() => setTimeout(release, 0));
     // Leave the top layer now, while nothing moves and the page is still held:
     // closing a modal changes the inertness of the whole document, a full
     // style pass that would otherwise land as the visitor starts to scroll.
@@ -142,13 +170,16 @@ export const porticoScript = `(() => {
 
 ${scanFns}
   function art(avif) {
-    // About comes into view on the first scroll: load its artwork now, and the grain.
-    // Flags on <html> only (app/sections.css): React hydrates the rest, and must find it as served.
-    root.setAttribute("data-about-art", "");
+    // The grain is over the hero from the first frame after the doors.
     root.setAttribute("data-grain", "");
     const urls = new Set(["${GRAIN}"]);
     const imgs = [];
-    document.querySelectorAll(".hero, #about, .grain, .contours").forEach((scope) => {
+    // Only what is on screen as the doors part. The rest of the page is held
+    // (display: none), so this walk lays out and styles the hero alone.
+    // Which elements paint each file, so one that lands after the doors fades in there.
+    const owners = new Map();
+    const own = (u, el) => (owners.get(u) || owners.set(u, []).get(u)).push(el);
+    document.querySelectorAll(".hero, .grain, .contours").forEach((scope) => {
       [scope, ...scope.querySelectorAll("*")].forEach((el) => {
         if (!el.getClientRects().length && el !== scope) return;
         if (el.tagName === "IMG") {
@@ -158,47 +189,62 @@ ${scanFns}
           twin.decoding = "async";
           if (el.srcset) { twin.sizes = el.sizes; twin.srcset = el.srcset; }
           twin.src = el.getAttribute("src") || "";
+          twin.owners = [el];
           imgs.push(twin);
           return;
         }
+        const mine = new Set();
         for (const p of [null, "::before", "::after"]) {
           const cs = getComputedStyle(el, p);
-          collect(cs.backgroundImage, avif, urls);
-          collect(cs.maskImage || cs.webkitMaskImage, avif, urls);
+          collect(cs.backgroundImage, avif, mine);
+          collect(cs.maskImage || cs.webkitMaskImage, avif, mine);
         }
+        mine.forEach((u) => { urls.add(u); own(u, el); });
       });
     });
     const list = imgs.concat([...urls].map((u) => {
       const img = new Image();
       img.decoding = "async";
       img.src = u;
+      img.owners = owners.get(u) || [];
       return img;
     }));
     let n = 0;
-    const tick = () => window.__portico.report("art", ++n / list.length);
+    const tick = (img) => () => {
+      window.__portico.report("art", ++n / list.length);
+      // After the cap: the doors did not wait, so it fades in rather than appearing.
+      // Web Animations, not a class: React hydrates these elements and must find them as served.
+      if (opened) img.owners.forEach((el) => {
+        if (el.animate) el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 700, easing: "cubic-bezier(.25,.75,.3,1)" });
+      });
+    };
     if (!list.length) window.__portico.report("art", 1);
-    list.forEach((img) => img.decode().then(tick, tick));
+    list.forEach((img) => img.decode().then(tick(img), tick(img)));
   }
   function fonts() {
     if (!document.fonts) return report("fonts", 1);
-    void document.body.offsetWidth; // lay the page out, so every face in use starts loading
+    // Lay the hero out (the rest is held), so every face it uses starts loading.
+    // Not document.fonts.ready: that would also wait for faces only the held sections use.
+    void document.body.offsetWidth;
     const faces = [];
     document.fonts.forEach((f) => { if (f.status !== "unloaded") faces.push(f); });
     let n = 0;
-    const tick = () => window.__portico.report("fonts", ++n / (faces.length + 1));
+    const tick = () => window.__portico.report("fonts", ++n / faces.length);
+    if (!faces.length) report("fonts", 1);
     faces.forEach((f) => f.loaded.then(tick, tick));
-    document.fonts.ready.then(() => window.__portico.report("fonts", 1));
+  }
+  /* The page's stylesheets, once loaded (they are all in <head>, so all known by now). */
+  function sheets() {
+    return Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')]
+      .filter((l) => !l.sheet)
+      .map((l) => new Promise((done) => { l.addEventListener("load", done, { once: true }); l.addEventListener("error", done, { once: true }); })));
   }
   function measure() {
     if (opened) return;
-    root.removeAttribute("data-portico-hold");
-    const pending = [...document.querySelectorAll('link[rel="stylesheet"]')]
-      .filter((l) => !l.sheet)
-      .map((l) => new Promise((done) => { l.addEventListener("load", done, { once: true }); l.addEventListener("error", done, { once: true }); }));
     const probe = new Image();
     probe.src = "${AVIF}";
     const avif = probe.decode().then(() => true, () => false);
-    Promise.all(pending).then(() => requestAnimationFrame(() => {
+    sheets().then(() => requestAnimationFrame(() => {
       fonts();
       avif.then(art);
     }));
@@ -229,15 +275,16 @@ ${scanFns}
     } catch { finish(); }
   }
   // Wire the plate up as soon as the parser has inserted it, and start
-  // measuring once About (what the first scroll reaches) is in the document,
-  // without waiting for the rest of the page to parse.
+  // measuring once the hero is in the document, without waiting for the rest
+  // of the page to parse.
   function check() {
     if (!plate) start();
-    if (plate && !measured && (document.querySelector("#about ~ *") || document.readyState !== "loading")) {
+    if (plate && !measured && (document.querySelector(".hero ~ *") || document.readyState !== "loading")) {
       measured = true;
+      // The hero is whole: it may be painted now (behind the plate). Before,
+      // a frame could catch it half parsed and its centre grow on the next.
+      root.setAttribute("data-hero-parsed", "");
       if (watch) watch.disconnect();
-      // The plate's first frame lays out only the hero; the rest of the page
-      // follows straight after (data-portico-hold, below).
       requestAnimationFrame(() => setTimeout(measure, 0));
     }
   }
@@ -383,7 +430,10 @@ export const imagesScript = `(() => {
 })();`;
 
 /**
- * The plate's own CSS, inline in <head>. The page-side half of the entrance
+ * The plate's own CSS, inline in <head>. The hold names .section (every part
+ * of the home page below the hero is one) and li: a selector ending in a bare
+ * :nth-child() has nothing for the browser to key on, so each step of the
+ * release restyled the whole page rather than the part coming back. The page-side half of the entrance
  * (the hero held until the doors part) stays in app/portico.css.
  */
 export const porticoCss = `
@@ -403,7 +453,12 @@ html[data-settle="out"] .hero-col-r .hero-depth{--en-x:5vw}
 @keyframes hero-enter{from{opacity:.001;translate:0 var(--en-y,4svh)}}
 @keyframes hero-enter-col{from{opacity:.001;translate:var(--en-x,-5vw) 0;scale:1.04}}
 html[data-loading]{overflow:hidden}
-html[data-portico-hold] :is(.home > :not(.hero),.colophon){content-visibility:hidden}
+html[data-loading="in"]:not([data-hero-parsed]) .hero{visibility:hidden}
+html[data-portico-hold] .colophon,${Array.from({ length: HOLD_STEPS }, (_, n) => [
+  `html[data-portico-hold="${n}"] .home>.section:nth-child(n+${n + 2})`,
+  `html[data-portico-hold="${n}+"] .home>.section:nth-child(n+${n + 3})`,
+  `html[data-portico-hold="${n}+"] .home>.section:nth-child(${n + 2}) li:nth-child(n+${HOLD_SPLIT})`,
+].join(",")).join(",")}{display:none}
 .loader{display:none}
 html[data-loading] .loader{
   --plate-paper:#f4f1e9;--plate-ink:#253e80;

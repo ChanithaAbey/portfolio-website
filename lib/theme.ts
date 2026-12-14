@@ -13,15 +13,16 @@ export const LOADED_KEY = "loaded"; // sessionStorage: the loader has shown this
 
 /**
  * Opt in before first paint. A partial HTML response (the portico controller
- * never ran) must still release the page: after the controller's own deadline
- * (7 s) and its exit, with room to spare.
+ * never ran) must still release the page: after the controller's own cap
+ * (3 s) and its exit (1.56 s), with room to spare. The hold starts at step 0:
+ * every section below the hero (components/effects/LoaderGate.tsx).
  */
 const loaderScript = `try {
   if (location.pathname === "/" && !location.hash && !sessionStorage.getItem("${LOADED_KEY}") &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     sessionStorage.setItem("${LOADED_KEY}", "1");
     document.documentElement.dataset.loading = "in";
-    document.documentElement.setAttribute("data-portico-hold", "");
+    document.documentElement.setAttribute("data-portico-hold", "0");
     setTimeout(function () {
       if (!document.documentElement.hasAttribute("data-loading")) return;
       var plate = document.querySelector("dialog.loader[open]");
@@ -29,7 +30,7 @@ const loaderScript = `try {
       document.documentElement.removeAttribute("data-loading");
       document.documentElement.removeAttribute("data-portico-hold");
       dispatchEvent(new Event("loader:done"));
-    }, 10000);
+    }, 6000);
   } else if (location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     // A visit without the portico: the hero assembles once its images are
     // decoded (imagesScript in components/effects/LoaderGate.tsx). Released
@@ -84,8 +85,13 @@ export function warmThemeSwitch() {
     images()?.warm();
   };
   const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 1200 }) : setTimeout(warm, 1500));
-  if (document.readyState === "complete") idle();
-  else window.addEventListener("load", idle, { once: true });
+  // Not while the portico is up: the other theme's art would share the line with the hero's.
+  const afterLoad = () => {
+    if (document.documentElement.hasAttribute("data-loading")) window.addEventListener("loader:done", idle, { once: true });
+    else idle();
+  };
+  if (document.readyState === "complete") afterLoad();
+  else window.addEventListener("load", afterLoad, { once: true });
   const near = (e: Event) => {
     if ((e.target as Element | null)?.closest?.('[data-testid="switch-theme"]')) warm();
   };
