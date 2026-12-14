@@ -22,18 +22,26 @@ export type Photo = {
   screenshot?: boolean;
 };
 
+export const portrait: Photo = {
+  id: "portrait",
+  file: "/images/portrait.jpg",
+  width: 1320,
+  height: 1301,
+  section: "about",
+  caption: "Chanitha Abeygunawardena",
+  alt: "Chanitha Abeygunawardena, smiling, head and shoulders, in a dark shirt against a white wall.",
+  consent: true,
+};
+
+export const portraitCrops = [
+  { path: "/images/chanitha-abeygunawardena.jpg", width: 1280, height: 1280 },
+  { path: "/images/chanitha-abeygunawardena-4x3.jpg", width: 1280, height: 960 },
+  { path: "/images/chanitha-abeygunawardena-16x9.jpg", width: 1280, height: 720 },
+] as const;
+
 export const photos: Photo[] = [
   // About
-  {
-    id: "portrait",
-    file: "/images/portrait.jpg",
-    width: 1320,
-    height: 1301,
-    section: "about",
-    caption: "Chanitha Abeygunawardena",
-    alt: "Chanitha Abeygunawardena, smiling, head and shoulders, in a dark shirt against a white wall.",
-    consent: true,
-  },
+  portrait,
   {
     id: "portrait-suit",
     file: "/images/portrait-suit.jpg",
@@ -41,7 +49,7 @@ export const photos: Photo[] = [
     height: 516,
     section: "about",
     caption: "Chanitha Abeygunawardena",
-    alt: "Chanitha, smiling, head and shoulders, in a dark suit and red tie.",
+    alt: "Chanitha Abeygunawardena, smiling, head and shoulders, in a dark suit and red tie.",
     consent: true,
   },
 
@@ -133,7 +141,7 @@ export const photos: Photo[] = [
     height: 480,
     section: "feats",
     caption: "IEEEXtreme 18.0 ranking, Sri Lanka",
-    alt: "Ranking table with team CipherX of the Informatics Institute of Technology in first place.",
+    alt: "IEEEXtreme 18.0 ranking screenshot showing team CipherX of the Informatics Institute of Technology.",
     consent: true,
     screenshot: true,
   },
@@ -184,7 +192,7 @@ export const photos: Photo[] = [
     height: 1200,
     section: "feats",
     caption: "National Gold Award",
-    alt: "Chanitha in a suit holding an IIT Excellence Awards certificate and a glass trophy in a hotel corridor.",
+    alt: "Chanitha Abeygunawardena holding his 2026 IIT Excellence Awards certificate and trophy.",
     consent: true,
   },
   {
@@ -224,7 +232,7 @@ export const photos: Photo[] = [
     height: 1066,
     section: "work",
     caption: "Team",
-    alt: "Three students in suits holding Excellence Awards certificates and a trophy.",
+    alt: "Three students holding certificates and a trophy at the 2026 IIT Excellence Awards.",
     consent: true,
   },
   {
@@ -234,7 +242,7 @@ export const photos: Photo[] = [
     height: 929,
     section: "feats",
     caption: "Academic distinction award ceremony",
-    alt: "Chanitha on stage receiving a certificate from a presenter in a red academic gown.",
+    alt: "Chanitha Abeygunawardena receiving an academic distinction certificate from a presenter in a red gown.",
     consent: true,
   },
   {
@@ -298,7 +306,7 @@ export const photos: Photo[] = [
     height: 960,
     section: "work",
     caption: "Discovery visit, MAS Holdings (Unichela)",
-    alt: "Five team members standing in front of a Unichela, MAS Intimates sign.",
+    alt: "The YarnOS team on a discovery visit to MAS Holdings, standing in front of the Unichela sign.",
     consent: true,
   },
   {
@@ -308,7 +316,7 @@ export const photos: Photo[] = [
     height: 960,
     section: "work",
     caption: "YarnOS meeting with Velona Chairman",
-    alt: "Seven people standing behind a meeting-room table set with coffee cups and notebooks.",
+    alt: "The YarnOS team and Velona Group standing together in a meeting room.",
     consent: true,
   },
   {
@@ -318,7 +326,7 @@ export const photos: Photo[] = [
     height: 854,
     section: "work",
     caption: "INFOTEL 2026",
-    alt: "Five people in black shirts with exhibitor lanyards at an IIT stand.",
+    alt: "Five exhibitors in black shirts at the IIT stand at INFOTEL 2026.",
     consent: true,
   },
   {
@@ -340,7 +348,7 @@ export const photos: Photo[] = [
     height: 959,
     section: "experience",
     caption: "HackSphere'26",
-    alt: "Four organisers in front of a backdrop with Sysco LABS, IIT and IEEEXtreme logos.",
+    alt: "Four HackSphere organisers in front of a backdrop with Sysco LABS, IIT and IEEEXtreme logos.",
     consent: true,
   },
   {
@@ -350,7 +358,7 @@ export const photos: Photo[] = [
     height: 1157,
     section: "experience",
     caption: "MicroMaze 3.0, competition robots",
-    alt: "Small maze-solving robots lined up on a table in front of a maze.",
+    alt: "MicroMaze 3.0 competition robots lined up next to the maze.",
     consent: true,
   },
   {
@@ -370,7 +378,7 @@ export const photos: Photo[] = [
     height: 800,
     section: "experience",
     caption: "Speaking at Vertex'25",
-    alt: "Chanitha speaking at a lectern microphone in front of an Informatics Institute of Technology backdrop.",
+    alt: "Chanitha Abeygunawardena speaking at Vertex 25 in front of an Informatics Institute of Technology backdrop.",
     consent: true,
   },
   {
@@ -380,7 +388,7 @@ export const photos: Photo[] = [
     height: 884,
     section: "experience",
     caption: "Vertex'25 Organizers",
-    alt: "Large group photo in a hotel ballroom in front of IIT banners.",
+    alt: "Vertex 25 organisers gathered in a ballroom in front of IIT banners.",
     consent: true,
   },
   {
@@ -390,7 +398,7 @@ export const photos: Photo[] = [
     height: 1047,
     section: "experience",
     caption: "MicroMaze 3.0 IO team",
-    alt: "Nine people in front of a sponsor wall.",
+    alt: "The MicroMaze 3.0 industry outreach team in front of the sponsor wall.",
     consent: true,
   },
   {
@@ -400,7 +408,7 @@ export const photos: Photo[] = [
     height: 800,
     section: "experience",
     caption: "Remora Showcase",
-    alt: "A wheeled robot with an arm and ultrasonic sensors on a wooden floor.",
+    alt: "The Remora showcase robot with a mechanical arm and ultrasonic sensors.",
     consent: true,
   },
   {

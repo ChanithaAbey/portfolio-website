@@ -31,9 +31,10 @@ export function PhotoPlate({
           <Image
             src={photo.src}
             alt={photo.alt}
-            fill
+            width={photo.width}
+            height={photo.height}
             sizes={sizes}
-            className="object-cover"
+            className="absolute inset-0 h-full w-full object-cover"
             placeholder={photo.blur ? "blur" : "empty"}
             blurDataURL={photo.blur}
           />

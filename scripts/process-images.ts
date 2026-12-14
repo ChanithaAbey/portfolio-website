@@ -5,6 +5,7 @@
  *   pnpm assets:process art [keys...]   museum art only (optionally just some keys)
  *   pnpm assets:process photos          personal photos only
  *   pnpm assets:process logos           Experience logos (colour and mono mask)
+ *   pnpm assets:process portrait        search and social portrait crops
  *
  * Museum art (assets-src/art/{key}.jpg, settings in scripts/asset-picks.json):
  *   statue, artefact  realistic cutout. A colour-model segmentation (seeded from the
@@ -26,7 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import sharp, { type Sharp } from "sharp";
-import { photos } from "../content/photos";
+import { photos, portrait, portraitCrops } from "../content/photos";
 
 const ROOT = process.cwd();
 const PUB = path.join(ROOT, "public");
@@ -874,6 +875,20 @@ async function processSilhouettes(p: Pick, out: Record<string, { w: number; h: n
 
 // ---------------------------------------------------------------- photos
 
+async function processPortraitCrops() {
+  if (!portrait.consent) return;
+
+  const source = sharp(path.join(PUB, portrait.file));
+  const { width: originalWidth, height: originalHeight } = await source.metadata();
+  for (const { path: output, width, height } of portraitCrops) {
+    await source.clone()
+      .extract({ left: Math.floor((originalWidth - width) / 2), top: Math.floor((originalHeight - height) / 2), width, height })
+      .jpeg({ quality: 87, mozjpeg: true })
+      .toFile(path.join(PUB, output));
+    console.log(`portrait ${width}x${height}`);
+  }
+}
+
 async function colourPhoto(file: string, out: string, maxW = 1000) {
   const base = sharp(file).rotate().resize({ width: maxW, withoutEnlargement: true });
   const r = await raw(base);
@@ -1135,6 +1150,7 @@ const [only, ...rest] = process.argv.slice(2);
 (async () => {
   if (!only || only === "art") await processArt(rest);
   if (!only || only === "photos") await processPhotos();
+  if (!only || only === "photos" || only === "portrait") await processPortraitCrops();
   if (!only || only === "texture") await processTexture();
   if (!only || only === "logos") await processLogos();
 })();

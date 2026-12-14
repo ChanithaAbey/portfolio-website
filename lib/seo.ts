@@ -5,7 +5,7 @@ import { schools } from "@/content/education";
 import { opti5Name } from "@/content/experience";
 import { feats } from "@/content/feats";
 import { ieeeStudentBranch } from "@/content/leadership";
-import { photos } from "@/content/photos";
+import { portrait, portraitCrops } from "@/content/photos";
 import type { Project } from "@/content/projects";
 import { profileSkills } from "@/content/skills";
 
@@ -48,6 +48,13 @@ function socialMetadata(title: string, description: string, url: string, image: 
 }
 
 const homeSocial = socialMetadata(seo.title, seo.description, SITE_URL, siteCard);
+const portraitSocial = portraitCrops.map(({ path, width, height }) => ({
+  url: `${SITE_URL}${path}`,
+  width,
+  height,
+  type: "image/jpeg",
+  alt: portrait.alt,
+}));
 
 export const homeMetadata: Metadata = {
   description: seo.description,
@@ -55,6 +62,7 @@ export const homeMetadata: Metadata = {
   ...homeSocial,
   openGraph: {
     ...homeSocial.openGraph,
+    images: portrait.consent ? [siteCard, ...portraitSocial] : [siteCard],
     type: "profile",
     firstName: profile.firstName,
     lastName: profile.lastName,
@@ -98,7 +106,6 @@ function graph(...nodes: SeoGraph["@graph"]): SeoGraph {
 }
 
 export function profileGraph() {
-  const portrait = photos.find(({ id, consent }) => id === "portrait" && consent);
   const westminster = { "@type": "CollegeOrUniversity", ...schools.westminster };
   const iit = { "@type": "CollegeOrUniversity", ...schools.iit };
   const { middleName, nationality, description, dateCreated, dateModified } = profileFacts;
@@ -134,12 +141,12 @@ export function profileGraph() {
       description,
       jobTitle: undergraduateRole,
       worksFor: opti5,
-      image: portrait && {
+      image: portrait.consent ? portraitSocial.map(({ url, width, height }) => ({
         "@type": "ImageObject",
-        contentUrl: `${SITE_URL}${portrait.file}`,
-        width: portrait.width,
-        height: portrait.height,
-      },
+        contentUrl: url,
+        width,
+        height,
+      })) : undefined,
       url: SITE_URL,
       email: `mailto:${profile.email}`,
       nationality: { "@type": "Country", name: nationality },
