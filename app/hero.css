@@ -241,18 +241,37 @@
     top: calc(100% - var(--coast-h) * var(--coast-peek));
     height: var(--coast-h);
   }
+  /* The engraving's top edge cuts straight through its dense storm hatching, and nothing
+     in front covers it late in the dive. A linear fade left that cut as a visible line, so
+     the fade is eased (smoothstep stops, no corner where it starts or ends) and four soft
+     hollows, dimming to half at most, break its edge into billows. All the layers multiply. */
   .hero .hero-coast {
+    --coast-hollow: rgb(0 0 0 / 0.5), rgb(0 0 0 / 0.6) 35%, rgb(0 0 0 / 0.8) 65%, rgb(0 0 0 / 0.95) 88%, #000;
+    --coast-mask:
+      radial-gradient(14% 16% at 16% 0%, var(--coast-hollow)),
+      radial-gradient(17% 13% at 39% 0%, var(--coast-hollow)),
+      radial-gradient(13% 17% at 66% 0%, var(--coast-hollow)),
+      radial-gradient(14% 14% at 87% 0%, var(--coast-hollow)),
+      linear-gradient(
+        to bottom,
+        transparent,
+        rgb(0 0 0 / 0.03) 1.9%,
+        rgb(0 0 0 / 0.12) 3.75%,
+        rgb(0 0 0 / 0.26) 5.6%,
+        rgb(0 0 0 / 0.43) 7.5%,
+        rgb(0 0 0 / 0.61) 9.4%,
+        rgb(0 0 0 / 0.78) 11.25%,
+        rgb(0 0 0 / 0.92) 13.1%,
+        #000 15%
+      ),
+      linear-gradient(to right, transparent 4%, #000 24%, #000 76%, transparent 96%);
     width: var(--coast-w);
     margin-left: 50%;
     translate: -50% 0;
     opacity: 0.9;
-    -webkit-mask-image:
-      linear-gradient(to bottom, transparent, #000 13%),
-      linear-gradient(to right, transparent 4%, #000 24%, #000 76%, transparent 96%);
+    -webkit-mask-image: var(--coast-mask);
     -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to bottom, transparent, #000 13%),
-      linear-gradient(to right, transparent 4%, #000 24%, #000 76%, transparent 96%);
+    mask-image: var(--coast-mask);
     mask-composite: intersect;
   }
   .hero-ground .hero-depth {
