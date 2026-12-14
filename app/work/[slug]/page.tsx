@@ -4,7 +4,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { compileMDX } from "next-mdx-remote/rsc";
 import { getProject, projects } from "@/content/projects";
-import { pageMetadata } from "@/lib/seo";
+import { caseStudyGraph, pageMetadata } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { CaseFigure, caseComponents } from "@/components/case/CaseMdx";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { Colophon } from "@/components/sections/Colophon";
@@ -13,6 +14,8 @@ import { ArrowRight, ArrowUpRight } from "@/components/ui/icons";
 type Front = {
   summary: string;
   description: string;
+  datePublished: string;
+  dateModified: string;
   resources?: { label: string; href: string }[];
 };
 
@@ -70,6 +73,7 @@ export default async function CaseStudy({ params }: PageProps<"/work/[slug]">) {
 
   return (
     <>
+      <JsonLd data={caseStudyGraph(project, frontmatter)} />
       <main id="main" className="case">
         <article className="wrap case-wrap" aria-labelledby="case-title">
           <header className="case-head">

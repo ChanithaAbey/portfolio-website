@@ -10,7 +10,8 @@ import { certifications, memberships } from "@/content/certifications";
 import { Lockup } from "@/components/ui/Wordmark";
 import { DownloadIcon } from "@/components/ui/icons";
 import { PrintButton } from "@/components/ui/PrintButton";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageGraph } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = pageMetadata({
   title: "CV",
@@ -24,6 +25,7 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/
 export default function CvPage() {
   return (
     <main id="main" className="cv">
+      <JsonLd data={webPageGraph("CV", "/cv")} />
       <div className="wrap">
         <article className="cv-sheet">
           <div className="no-print flex flex-wrap gap-3 mb-10">

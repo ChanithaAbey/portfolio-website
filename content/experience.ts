@@ -36,11 +36,13 @@ export type Entry = {
   photo?: string;
 };
 
+export const opti5Name = "Opti5 Labs";
+
 export const work: Entry[] = [
   {
     id: "opti5",
     title: "Co-Founder",
-    org: "Opti5 Labs",
+    org: opti5Name,
     place: "Colombo",
     dates: "Oct 2024 to present",
     body: "Co-founded a technology consultancy that has delivered custom software for 20+ SME clients across marketing, hospitality, automotive, finance and education, from requirements to deployment. Clients include Organic, Lindy Stays and Pro Futsal League. Building the company's own products: YarnOS, OptiLearn and OptiConvo.",

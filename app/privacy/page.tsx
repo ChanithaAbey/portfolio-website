@@ -3,7 +3,8 @@ import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { contact, profile } from "@/content/profile";
 import { Colophon } from "@/components/sections/Colophon";
 import { LOADED_KEY, SOUND_ASKED_KEY, SOUND_KEY, THEME_KEY } from "@/lib/theme";
-import { pageMetadata } from "@/lib/seo";
+import { pageMetadata, webPageGraph } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata: Metadata = pageMetadata({
   title: "Privacy notice",
@@ -47,6 +48,7 @@ export default function PrivacyPage() {
   return (
     <>
       <main id="main" className="legal">
+        <JsonLd data={webPageGraph("Privacy notice", "/privacy")} />
         <article className="wrap legal-sheet">
           <header className="legal-head">
             <h1 className="t-display legal-title">Privacy notice</h1>

@@ -44,6 +44,18 @@ export const seo = {
     "Sri Lankan software engineer who began university at sixteen. Opti5 Labs co-founder, Mathematical Olympiad medallist, and builder of DeepMind-featured OptiLearn.",
 };
 
+export const sameAs: string[] = [profile.links.linkedin, profile.links.github];
+
+export const profileFacts = {
+  middleName: "Disas",
+  nationality: "Sri Lanka",
+  description:
+    "Chanitha Abeygunawardena is a Sri Lankan software engineer who began university at sixteen, co-founded Opti5 Labs, earned a Mathematical Olympiad medal and built DeepMind-featured OptiLearn.",
+  dateCreated: "2026-12-13",
+  // Update by hand when the profile content changes.
+  dateModified: "2026-12-14",
+};
+
 /** About (Athena). The lead sits on a cobalt panel; the columns sit around the statue. */
 export const about = {
   lead: "I’m a builder with a passion for problem-solving. I love figuring out how complex systems work, bringing together passionate communities, and proving doubters wrong.",

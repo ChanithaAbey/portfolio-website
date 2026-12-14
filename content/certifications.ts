@@ -22,9 +22,15 @@ export const certifications: { name: string; issuer: string; title: string; logo
   { name: "IIT English Communication Skills for IT", issuer: "Informatics Institute of Technology", title: "English Communication Skills for IT", logo: "iit" },
 ];
 
+export const memberOrganisations = {
+  scarlet: "Scarlet Fellows",
+  bcs: "BCS, The Chartered Institute for IT",
+  ieee: "IEEE",
+};
+
 export const memberships = [
-  "Scarlet Fellows, Cardinal Member (Stanford Venture Fellowship 2026)",
+  `${memberOrganisations.scarlet}, Cardinal Member (Stanford Venture Fellowship 2026)`,
   "Handshake AI Fellow",
-  "BCS, The Chartered Institute for IT, Honorary Professional Member",
-  "IEEE",
+  `${memberOrganisations.bcs}, Honorary Professional Member`,
+  memberOrganisations.ieee,
 ];

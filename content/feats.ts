@@ -12,12 +12,15 @@ export type Feat = {
   bullets: string[];
   /** One line for /cv Highlights. */
   cvLine: string;
+  /** Award or recognition names for structured data. */
+  awards?: string[];
 };
 
 export const feats: Feat[] = [
   {
     id: "seamo",
     title: "Southeast Asian Mathematical Olympiad",
+    awards: ["Southeast Asian Mathematical Olympiad bronze medal (2020)", "SEAMO X Merit Award, global finals (2021)"],
     meta: "Bronze Medallist 2020 · Global Finalist and Merit Award 2021",
     bullets: [
       "Ranked **4th in Sri Lanka and 121st globally** out of 50,000+ entrants. Selected for Sri Lanka’s national cohort and earned a Merit Award at the SEAMO X Champions Division global finals.",
@@ -30,6 +33,7 @@ export const feats: Feat[] = [
   {
     id: "ieeextreme",
     title: "IIT Excellence Award 2025: IEEEXtreme 18.0",
+    awards: ["IIT Excellence Award 2025"],
     meta: "Team CipherX | National Rank: 1 | Global Rank: 62",
     date: "Nov 2024",
     bullets: [
@@ -43,6 +47,7 @@ export const feats: Feat[] = [
   {
     id: "cursor",
     title: "1st Place in Track: Cursor Colombo Buildathon",
+    awards: ["1st place, Beyond Presence track, Cursor Colombo Buildathon (2026)"],
     meta: "Beyond Presence Track Winner | Opti5 Labs",
     date: "May 2026",
     bullets: [
@@ -56,6 +61,7 @@ export const feats: Feat[] = [
   {
     id: "deepmind",
     title: "Google DeepMind Feature",
+    awards: ["OptiLearn featured by Google DeepMind in Awesome Gemma (2026)"],
     meta: "Google DeepMind | Awesome Gemma",
     date: "Sep 2026",
     bullets: [
@@ -69,6 +75,7 @@ export const feats: Feat[] = [
   {
     id: "scholarship",
     title: "IIT Achiever's Scholarship",
+    awards: ["IIT Achiever's Award and Scholarship (2025)"],
     meta: "Informatics Institute of Technology",
     date: "Sep 2025",
     bullets: [
@@ -81,6 +88,7 @@ export const feats: Feat[] = [
   {
     id: "deans-list",
     title: "Dean's List",
+    awards: ["Dean's List, School of Computing, University of Westminster at IIT (2025/26)"],
     meta: "Informatics Institute of Technology | University of Westminster",
     date: "2025/26",
     bullets: [
@@ -93,6 +101,7 @@ export const feats: Feat[] = [
   {
     id: "iit-gold",
     title: "IIT Excellence Award 2026: National Gold",
+    awards: ["IIT Excellence Award 2026, National Gold"],
     meta: "Informatics Institute of Technology",
     date: "2026",
     bullets: [

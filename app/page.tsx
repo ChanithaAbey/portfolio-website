@@ -10,13 +10,15 @@ import { Colophon } from "@/components/sections/Colophon";
 import { MotionLoader } from "@/components/effects/MotionLoader";
 
 import { Loader } from "@/components/effects/Loader";
-import { homeMetadata } from "@/lib/seo";
+import { homeMetadata, profileGraph } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/JsonLd";
 
 export const metadata = homeMetadata;
 
 export default function Home() {
   return (
     <>
+      <JsonLd data={profileGraph()} />
       <Loader />
       <main id="main" className="home">
         <Hero />

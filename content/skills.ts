@@ -67,3 +67,10 @@ export const skills: { label: string; items: string[] }[] = [
     ],
   },
 ];
+
+const profileSkillNames = new Set([
+  "Python", "C++", "TypeScript", "FastAPI", "React", "Next.js",
+  "Ollama", "OpenCV", "PostgreSQL (Supabase)", "Docker",
+]);
+
+export const profileSkills = skills.flatMap(({ items }) => items.filter((item) => profileSkillNames.has(item)));
