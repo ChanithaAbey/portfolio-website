@@ -47,18 +47,26 @@ export function SoundProvider({ children, silent = false }: { children: ReactNod
     music.current = null;
   }, []);
 
+  // The unlock gesture, the switch and a route change can all ask at once while
+  // the score is still loading: only one of them may bind it and watch the page.
+  const startingMusic = useRef(false);
   const startMusic = useCallback(async () => {
     const audio = engine.current?.audioContext();
-    if (!audio || !enabledRef.current || pathRef.current !== "/" || music.current) return;
-    const score = await (musicPromise ??= import("@/lib/music").catch(() => {
-      musicPromise = null;
-      return null;
-    }));
-    if (!score || !enabledRef.current || pathRef.current !== "/" || music.current) return;
-    music.current = score;
-    score.bindContext(audio.context, audio.master);
-    score.startBed();
-    unwatchHome.current = score.watchHome();
+    if (!audio || !enabledRef.current || pathRef.current !== "/" || music.current || startingMusic.current) return;
+    startingMusic.current = true;
+    try {
+      const score = await (musicPromise ??= import("@/lib/music").catch(() => {
+        musicPromise = null;
+        return null;
+      }));
+      if (!score || !enabledRef.current || pathRef.current !== "/" || music.current) return;
+      music.current = score;
+      score.bindContext(audio.context, audio.master);
+      score.startBed();
+      unwatchHome.current = score.watchHome();
+    } finally {
+      startingMusic.current = false;
+    }
   }, []);
 
   useEffect(() => {
