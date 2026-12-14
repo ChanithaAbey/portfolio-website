@@ -5,68 +5,73 @@ export const SITE_URL = profile.url;
 
 export const baseMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: seo.title, template: "%s · Chanitha Abeygunawardena" },
-  description: seo.description,
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    url: SITE_URL,
-    siteName: "Chanitha Abeygunawardena",
-    title: seo.title,
-    description: seo.description,
-    locale: "en_GB",
+  title: { default: seo.title, template: `%s · ${profile.name}` },
+  robots: {
+    index: true,
+    follow: true,
+    "max-image-preview": "large",
+    "max-snippet": -1,
   },
-  twitter: { card: "summary_large_image", title: seo.title, description: seo.description },
   authors: [{ name: profile.name, url: SITE_URL }],
   creator: profile.name,
 };
 
-export const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: profile.name,
-  jobTitle: "Software Engineer",
-  url: SITE_URL,
-  email: `mailto:${profile.email}`,
-  address: { "@type": "PostalAddress", addressLocality: "Colombo", addressCountry: "LK" },
-  alumniOf: [
-    { "@type": "CollegeOrUniversity", name: "University of Westminster" },
-    { "@type": "CollegeOrUniversity", name: "Informatics Institute of Technology" },
-  ],
-  worksFor: { "@type": "Organization", name: "Opti5 Labs", url: profile.links.opti5 },
-  sameAs: [profile.links.linkedin, profile.links.github],
+const pngCard = { width: 1200, height: 630, type: "image/png" };
+
+const siteCard = {
+  ...pngCard,
+  url: `${SITE_URL}/opengraph-image`,
+  alt: `${profile.name}, software engineer. The name in marble lettering on cobalt with a four-point sparkle.`,
 };
 
-/**
- * Per-page metadata. Setting openGraph here replaces the parent's object, so
- * the card is named explicitly here (the site card by default).
- */
+export function projectCard(slug: string, name: string) {
+  return {
+    ...pngCard,
+    url: `${SITE_URL}/work/${slug}/opengraph-image`,
+    alt: `${name} case study card with ${profile.name} in marble lettering on cobalt.`,
+  };
+}
+
+function socialMetadata(title: string, description: string, url: string, image: typeof siteCard) {
+  return {
+    openGraph: { title, description, url, siteName: profile.name, locale: "en_GB", images: [image] },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  } satisfies Pick<Metadata, "openGraph" | "twitter">;
+}
+
+const homeSocial = socialMetadata(seo.title, seo.description, SITE_URL, siteCard);
+
+export const homeMetadata: Metadata = {
+  description: seo.description,
+  alternates: { canonical: SITE_URL },
+  ...homeSocial,
+  openGraph: {
+    ...homeSocial.openGraph,
+    type: "profile",
+    firstName: profile.firstName,
+    lastName: profile.lastName,
+  },
+};
+
 export function pageMetadata({
   title,
   description,
   path,
-  image = "/opengraph-image",
+  project,
 }: {
   title: string;
   description: string;
-  path: string;
-  /** Social card URL; case studies pass their own generated card. */
-  image?: string;
+  path?: string;
+  project?: { slug: string; name: string };
 }): Metadata {
-  const ogTitle = `${title} · Chanitha Abeygunawardena`;
+  const url = `${SITE_URL}${path ?? ""}`;
+  const image = project ? projectCard(project.slug, project.name) : siteCard;
+  const social = socialMetadata(`${title} · ${profile.name}`, description, url, image);
   return {
     title,
     description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "website",
-      siteName: "Chanitha Abeygunawardena",
-      locale: "en_GB",
-      title: ogTitle,
-      description,
-      url: `${SITE_URL}${path}`,
-      images: [{ url: image, width: 1200, height: 630, alt: "Chanitha Abeygunawardena, software engineer." }],
-    },
-    twitter: { card: "summary_large_image", title: ogTitle, description },
+    alternates: path ? { canonical: url } : undefined,
+    ...social,
+    openGraph: { ...social.openGraph, type: project ? "article" : "website" },
   };
 }

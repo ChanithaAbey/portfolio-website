@@ -38,12 +38,10 @@ export const heroLines = [
 
 export const undergraduateRole = "Software Engineering Undergraduate";
 
-export const intro =
-  "Software engineering undergraduate at the University of Westminster (IIT), co-founder of Opti5 Labs, and open-source contributor to QuantLib, Kubernetes and Ollama.";
-
 export const seo = {
-  title: "Chanitha Abeygunawardena · Software Engineer",
-  description: intro,
+  title: "Chanitha Abeygunawardena · Software Engineer, Opti5 Labs",
+  description:
+    "Sri Lankan software engineer who began university at sixteen. Opti5 Labs co-founder, Mathematical Olympiad medallist, and builder of DeepMind-featured OptiLearn.",
 };
 
 /** About (Athena). The lead sits on a cobalt panel; the columns sit around the statue. */

@@ -10,6 +10,9 @@ import { Colophon } from "@/components/sections/Colophon";
 import { MotionLoader } from "@/components/effects/MotionLoader";
 
 import { Loader } from "@/components/effects/Loader";
+import { homeMetadata } from "@/lib/seo";
+
+export const metadata = homeMetadata;
 
 export default function Home() {
   return (

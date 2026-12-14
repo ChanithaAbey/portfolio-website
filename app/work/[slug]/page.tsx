@@ -48,7 +48,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
     title: `${data.project.name}: case study`,
     description: data.frontmatter.description,
     path: `/work/${slug}`,
-    image: `/work/${slug}/opengraph-image`,
+    project: data.project,
   });
 }
 

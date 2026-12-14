@@ -3,10 +3,13 @@ import { Art } from "@/components/effects/Art";
 import { MeanderMaze } from "@/components/meander/Meander";
 import { TransitionLink } from "@/components/transitions/TransitionLink";
 import { ArrowRight } from "@/components/ui/icons";
+import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Lost",
-  description: "This page does not exist. Daedalus left a way out.",
+  ...pageMetadata({
+    title: "Lost",
+    description: "This page does not exist. Daedalus left a way out.",
+  }),
   robots: { index: false },
 };
 

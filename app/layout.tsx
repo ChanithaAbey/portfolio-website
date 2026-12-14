@@ -14,7 +14,7 @@ import { fontVars } from "@/lib/fonts";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import { themeScript } from "@/lib/theme";
 import { imagesScript, porticoCss, porticoScript } from "@/components/effects/LoaderGate";
-import { baseMetadata, personJsonLd } from "@/lib/seo";
+import { baseMetadata } from "@/lib/seo";
 import { SoundProvider } from "@/components/sound/SoundProvider";
 import { TransitionProvider } from "@/components/transitions/TransitionProvider";
 import { Nav } from "@/components/nav/Nav";
@@ -40,10 +40,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <style dangerouslySetInnerHTML={{ __html: porticoCss }} />
         <script dangerouslySetInnerHTML={{ __html: porticoScript }} />
         <script dangerouslySetInnerHTML={{ __html: imagesScript }} />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
-        />
       </head>
       <body>
         <CustomCursor />
