@@ -226,7 +226,7 @@ export function caseStudyGraph(project: Project, { description, datePublished, d
     { ...person, "@type": "Person", name: profile.name, url: SITE_URL },
     {
       ...software,
-      "@type": source ? "SoftwareSourceCode" : "SoftwareApplication",
+      "@type": "SoftwareSourceCode",
       name: project.name,
       url: source?.href ?? live?.href,
       codeRepository: source?.label === "PR" ? new URL("../", source.href).href : source?.href,
