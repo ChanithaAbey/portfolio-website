@@ -81,6 +81,16 @@ test("robots exposes the sitemap without AI crawler disallows", async ({ request
   }
 });
 
+test("llms.txt summarises the site without private details", async ({ request }) => {
+  const response = await request.get("/llms.txt");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toMatch(/^text\/plain/);
+  const text = await response.text();
+  expect(text.startsWith(`# ${name}\n`)).toBe(true);
+  for (const path of ["", "/cv", "/work/optilearn"]) expect(text).toContain(`(${origin}${path})`);
+  expect(text).not.toMatch(/Disas|\+94|IEEEXtreme/);
+});
+
 test("missing pages return HTTP 404 with noindex", async ({ page, request }) => {
   for (const path of ["/this-does-not-exist", "/work/unknown"]) {
     const response = await request.get(path, { maxRedirects: 0 });
