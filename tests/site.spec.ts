@@ -295,8 +295,10 @@ test("projects labyrinth on a phone: the other projects roll at scroll pace, the
   await page.goto("/");
   await expect(page.locator(".lab-stage")).toHaveCSS("position", "sticky");
   // The grid is taller than a phone screen: the pin grows by what the roll and
-  // the hold take (lib/labyrinth.ts scriptFor).
+  // the hold take (lib/labyrinth.ts scriptFor), once the page has settled.
   const { SCRIPT, scriptFor } = await import("../lib/labyrinth");
+  await page.waitForLoadState("load");
+  await expect.poll(() => page.locator(".lab").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--lab-extra") || 0))).toBeGreaterThan(0);
   const m = await page.evaluate(() => {
     const grid = document.querySelector<HTMLElement>(".lab-others-list")!;
     const probe = document.createElement("div");
@@ -330,4 +332,43 @@ test("projects labyrinth on a phone: the other projects roll at scroll pace, the
     expect(s.o).toBeGreaterThan(0.9);
     expect(s.roll).toBe(1);
   }).toPass({ timeout: 10_000 });
+});
+
+test("labyrinth way out on a phone: the light fills the screen, then lifts onto Experience in place @mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Larger screens keep the pinned hand-over.");
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await expect(page.locator(".lab-stage")).toHaveCSS("position", "sticky");
+  const { SCRIPT } = await import("../lib/labyrinth");
+  // The phone script is applied as the page settles (LabyrinthStage measure()).
+  await page.waitForLoadState("load");
+  await expect.poll(() => page.locator(".lab").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--lab-extra") || 0))).toBeGreaterThan(0);
+  const m = await page.evaluate(() => {
+    const pin = document.querySelector(".lab-pin")!.getBoundingClientRect();
+    return {
+      top: pin.top + scrollY,
+      span: pin.height - document.querySelector<HTMLElement>(".lab-stage")!.offsetHeight,
+      extra: Number(getComputedStyle(document.querySelector(".lab")!).getPropertyValue("--lab-extra") || 0),
+    };
+  });
+  const total = SCRIPT.total + m.extra;
+  const at = (vhFromEnd: number) => m.top + (m.span * (total - vhFromEnd)) / total;
+  const flash = page.locator(".lab-flash");
+  // Late in the light stage (the last 180 vh are the light and the hand-over):
+  // the screen is all light, and Experience is not to be seen.
+  await expect(async () => {
+    await page.evaluate((y) => window.scrollTo(0, y), at(50));
+    await expect(flash).toHaveAttribute("data-on", "", { timeout: 1000 });
+    const s = await flash.evaluate((el) => ({
+      shown: getComputedStyle(el).visibility === "visible" && Number(getComputedStyle(el).opacity) === 1,
+      glow: Number(getComputedStyle(el.firstElementChild!).opacity),
+    }));
+    expect(s).toEqual({ shown: true, glow: 1 });
+  }).toPass({ timeout: 10_000 });
+  // At the end: the stage is gone, Experience is in place at the top, and the light lifts.
+  await page.evaluate((y) => window.scrollTo(0, y), at(0));
+  await expect(page.locator(".lab")).toHaveAttribute("data-out", "");
+  await expect(flash).toHaveCSS("visibility", "hidden");
+  const top = await page.locator(".voyage").evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(top)).toBeLessThanOrEqual(2);
 });

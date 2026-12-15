@@ -611,6 +611,13 @@ html[data-grain] .grain {
     animation: grain 0.75s steps(1, end) infinite;
   }
 }
+/* Not over a phone's screen of light at the labyrinth's way out (LabyrinthStage.tsx). */
+.grain {
+  transition: opacity 200ms linear;
+}
+html[data-lab-flash] .grain {
+  opacity: 0;
+}
 @keyframes grain {
   0% { transform: translate3d(0, 0, 0); }
   8.333% { transform: translate3d(-173px, 61px, 0); }

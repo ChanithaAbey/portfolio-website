@@ -656,7 +656,7 @@ function WallTorches({ look }: { look: LabLook }) {
  * point; a glow blooms around it and real light spills onto the walls as the
  * camera nears. Its colour is set each frame by the Rig.
  */
-function Daylight() {
+function Daylight({ bloom }: { bloom: boolean }) {
   const tex = useMemo(() => glowTexture(), []);
   useEffect(() => () => tex.dispose(), [tex]);
   const [x, z] = EXIT;
@@ -668,9 +668,11 @@ function Daylight() {
       </mesh>
       {/* Bloom: drawn over the walls, as a bright light glares past what stands
           in front of it, but never over the sky (the Ceiling is drawn after it). */}
-      <sprite name="daylight-glow" position={[x - 0.2, WALL_H * 0.45, z]} scale={[7, 7, 1]} renderOrder={10}>
-        <spriteMaterial map={tex} color="#f6f8ff" opacity={0.4} blending={AdditiveBlending} depthWrite={false} depthTest={false} transparent fog={false} toneMapped={false} />
-      </sprite>
+      {bloom ? (
+        <sprite name="daylight-glow" position={[x - 0.2, WALL_H * 0.45, z]} scale={[7, 7, 1]} renderOrder={10}>
+          <spriteMaterial map={tex} color="#f6f8ff" opacity={0.4} blending={AdditiveBlending} depthWrite={false} depthTest={false} transparent fog={false} toneMapped={false} />
+        </sprite>
+      ) : null}
       <pointLight name="daylight-light" position={[x - 1.2, 2.8, z]} color="#eef2ff" intensity={0} distance={24} decay={1.3} />
     </>
   );
@@ -984,7 +986,10 @@ export default function LabyrinthScene({
       <hemisphereLight name="sky" args={m.hemi} />
       <Quality floor={light ? 0.75 : 1} />
       <Rig drive={drive} look={inside} face={look} exit={exit} />
-      <Daylight />
+      {/* Phones: no bloom. Its additive glare, at a phone's low pixel ratio
+          and without antialiasing, broke into specks on the walls; the
+          light there is the page's own layer (.lab-flash). */}
+      <Daylight bloom={!light} />
       <Ceiling color={LOOK[inside].inside} />
       <Suspense fallback={null}>
         {/* Hidden until warm() has it ready (see Ready). */}

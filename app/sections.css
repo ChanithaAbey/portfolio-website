@@ -904,6 +904,7 @@
 
   .lab-doors,
   .lab-exit,
+  .lab-flash,
   .lab-canvas-wrap {
     display: none;
   }
@@ -1563,6 +1564,70 @@
     }
     html[data-js]:not([data-lab="2d"]) .lab[data-out] {
       pointer-events: none;
+    }
+
+    /* Phones and short screens, where Experience is not pinned: it scrolls
+       up into place through the hand-over, so a stage fading with the scroll
+       showed it half-faded and low on the screen, under a corridor whose
+       light never quite filled the frame. Here the light is the page's own
+       layer, fixed over the screen (a portal on <body>, LabyrinthStage.tsx):
+       it grows from the opening until the screen is all light, then settles
+       into Experience's ground (flash()). The stage under it stays opaque
+       until the scene is over and then goes at once, with Experience already
+       in place beneath; only then does the light lift, on a timer, not the
+       scroll. Being fixed, it covers the screen however fast a flick carries
+       the stage away. */
+    @media (max-width: 899px), (max-height: 599px) {
+      html[data-js]:not([data-lab="2d"]) .lab-stage {
+        opacity: 1;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab[data-out] .lab-stage {
+        opacity: 0;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-flash {
+        display: block;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 100lvh;
+        z-index: 80; /* over the scene and Experience; under the grain (90) and the nav */
+        overflow: hidden;
+        pointer-events: none;
+        visibility: hidden;
+        transition: opacity 200ms linear;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-flash[data-on] {
+        visibility: visible;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-flash[data-out] {
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 450ms var(--ease), visibility 0s 450ms;
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-flash-glow {
+        position: absolute;
+        left: 50%;
+        top: 46%; /* the opening, seen down the last corridor */
+        width: 40vmax;
+        height: 40vmax;
+        margin: -20vmax 0 0 -20vmax;
+        background: radial-gradient(closest-side, #ffffff 40%, rgb(255 255 255 / 0.7) 55%, rgb(255 255 255 / 0.3) 75%, rgb(255 255 255 / 0.08) 90%, rgb(255 255 255 / 0));
+        opacity: 0;
+        transform: scale(0.875);
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-flash-tint {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+        opacity: 0;
+      }
+      html[data-js]:not([data-lab="2d"]) :is(.lab-flash[data-on], .lab-flash[data-out]) .lab-flash-glow {
+        will-change: transform, opacity;
+      }
+      html[data-js]:not([data-lab="2d"]) :is(.lab-flash[data-on], .lab-flash[data-out]) .lab-flash-tint {
+        will-change: opacity;
+      }
     }
   }
 
