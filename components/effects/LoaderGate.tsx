@@ -21,29 +21,31 @@
  * navigation) the pen finishes within RUSH and the paper leaves anyway; an
  * image that lands after that fades in where it is painted.
  *
- * The exit (compositor only: opacity and transform):
- *   LINE      the counter and the wing fade as the wing's last stroke runs
- *             out across the screen, at the height of the hero's horizon;
- *   DISSOLVE  the paper fades with the line on it, and the hero's own
- *             entrance (the letters rising, hero.css) starts underneath:
- *             data-loading turns "out". Then the paper is gone.
+ * At 100 the hero's four-point star settles in the wreath's centre (STAR),
+ * then the exit (compositor only: opacity and transform):
+ *   FADE      the counter, the wreath and the star fade;
+ *   DISSOLVE  the paper fades, and the hero's own entrance (the letters
+ *             rising, hero.css) starts underneath: data-loading turns
+ *             "out". Then the paper is gone.
  * The scroll layer, the 3D scenes and the rest wait for loader:done
  * (MotionLoader, LabyrinthStage), so none of their set-up lands in the exit.
- * With reduced motion the finished wing shows for CALM_HOLD, then fades.
+ * With reduced motion the finished wreath and star show for CALM_HOLD, then fade.
  */
 /** The shortest drawing, so it reads. */
 const MIN_DRAW = 1400;
 /**
  * Counted from navigation, as the visitor waits: if the page is still loading
- * here the pen hurries, so the exit starts by CAP + RUSH (2 s) and the paper
- * has faded by 2.8 s, with room under 3 s for a frame held up on a busy phone.
+ * here the pen hurries, so the star is in by CAP + RUSH + STAR (2.05 s) and
+ * the paper has faded by 2.85 s, with room under 3 s for a held-up frame.
  */
-const CAP = 1800;
+const CAP = 1600;
 const RUSH = 200;
+/** The star scaling in, 0.6 to 1, at 100. */
+const STAR = 250;
 /** The exit, both in cubic-bezier(0.65, 0, 0.35, 1). */
-const LINE = 350;
+const FADE = 350;
 const DISSOLVE = 450;
-/** Reduced motion: the finished wing, then a fade. */
+/** Reduced motion: the finished wreath, then a fade. */
 const CALM_HOLD = 300;
 const CALM_FADE = 300;
 /**
@@ -126,24 +128,28 @@ export const inkScript = `(() => {
   }
   window.__ink = { report, ready: share, progress: () => shown, parts: () => ({ ...got }), t0 };
 
-  let paper = null, paths = [], parsed = false, measured = false, leaving = false;
+  let paper = null, paths = [], groups = [], parsed = false, measured = false, crowned = false, leaving = false;
   let shown = 0, count = -1, last = 0, rushFrom = -1, rushAt = 0, frame = 0;
 
-  /* Each stroke has its own stretch of the progress, overlapping the next a
-     little, and slightly different lengths, so the pen feels drawn by hand:
-     the leading edge, the seven feathers, the horizon. */
-  const W = [1.5, 0.75, 0.8, 0.86, 0.9, 0.97, 1.02, 1.1, 1.3], OV = 0.3;
-  const SPAN = [];
-  {
+  /* Each group of strokes (data-g: the two stems, then each pair of leaves,
+     from the foot up) has its own stretch of the progress, overlapping the
+     next a little, and slightly different lengths, so the pen feels drawn by
+     hand. Both sides of the wreath are drawn at once. */
+  const VARY = [1.05, 0.94, 1.1, 0.9, 1, 1.08, 0.92, 1.03, 0.96, 1.01, 0.98];
+  const OV = 0.35;
+  let SPAN = [];
+  function spans(count) {
+    const W = [2.2];
+    for (let i = 1; i < count; i++) W.push(VARY[(i - 1) % VARY.length]);
     let total = W[W.length - 1] * OV, at = 0;
     for (const w of W) total += w * (1 - OV);
-    for (const w of W) { SPAN.push([at / total, (at + w) / total]); at += w * (1 - OV); }
+    SPAN = W.map((w) => { const s = [at / total, (at + w) / total]; at += w * (1 - OV); return s; });
   }
   /* The pen speeds up and slows down along each stroke. */
   const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x));
   function draw(p) {
     for (let i = 0; i < paths.length; i++) {
-      const el = paths[i], s = SPAN[i];
+      const el = paths[i], s = SPAN[groups[i]];
       const l = Math.max(0, Math.min(1, (p - s[0]) / (s[1] - s[0])));
       if (l > 0 && !el.__on) { el.__on = true; el.style.visibility = "visible"; }
       const v = 1 - ease(l);
@@ -156,7 +162,7 @@ export const inkScript = `(() => {
   const released = () => !root.hasAttribute("data-loading");
   function tick(now) {
     frame = 0;
-    if (leaving || released()) return;
+    if (crowned || released()) return;
     const dt = Math.min(50, last ? now - last : 16);
     last = now;
     const t = now - t0;
@@ -171,8 +177,19 @@ export const inkScript = `(() => {
       if (gap > 0) shown += Math.min(gap, Math.max(gap * dt / 140, 0.0004 * dt), dt / 700);
     }
     draw(shown);
-    if (shown >= 1 && parsed) return leave();
+    if (shown >= 1 && parsed) return crown();
     frame = requestAnimationFrame(tick);
+  }
+  /* The drawing is whole: the star settles in its centre, then the exit. */
+  function crown() {
+    if (crowned || released()) return;
+    crowned = true;
+    paper.dataset.star = "";
+    // Leave once the star's animation has ended, not on a timer that can beat it
+    // by a frame; the timer only stands in if animationend never comes.
+    const star = paper.querySelector(".ink-star");
+    if (star) star.addEventListener("animationend", leave, { once: true });
+    setTimeout(leave, ${STAR} + 150);
   }
 
   // The held sections, a half at a time: each step's style and layout is
@@ -229,16 +246,13 @@ export const inkScript = `(() => {
       paper.dataset.leaving = "";
       return setTimeout(finish, ${CALM_FADE});
     }
-    // The line starts exactly where the last stroke lies.
-    const under = paths[paths.length - 1].getBoundingClientRect().width;
-    paper.style.setProperty("--ink-from", (under / (paper.clientWidth || window.innerWidth)).toFixed(4));
     paper.dataset.leaving = "";
     requestAnimationFrame(() => setTimeout(release, 0));
     setTimeout(() => {
       if (released()) return finish();
       root.dataset.loading = "out";
       setTimeout(finish, ${DISSOLVE});
-    }, ${LINE});
+    }, ${FADE});
   }
 
 ${scanFns}
@@ -337,7 +351,9 @@ ${scanFns}
     // Once the parser has inserted the whole paper (the counter is its last child).
     if (!document.querySelector(".ink .ink-count")) return;
     paper = document.querySelector(".ink");
-    paths = [...paper.querySelectorAll(".ink-wing path")];
+    paths = [...paper.querySelectorAll(".ink-wreath path")];
+    groups = paths.map((p) => +p.getAttribute("data-g") || 0);
+    spans(Math.max(0, ...groups) + 1);
     window.addEventListener("pagehide", bail);
     if (!calm) return (frame = requestAnimationFrame(tick));
     draw(1);
@@ -513,13 +529,13 @@ export const imagesScript = `(() => {
  * rather than the part coming back.
  *
  * The paper is fixed, 100lvh tall, so a phone's sliding bars never resize or
- * move it. Its horizon (--ink-y) is where the hero's engraving starts, the
- * top of .hero-ground: the stage height less the part of the engraving that
- * peeks in (hero.css, --stage-h, --coast-w and --coast-peek, here per screen).
- * The wing is 254 x 122 px on phones and 1.4 times that on large screens, the
- * stroke 1.25 px on both. Colours are fixed (no system colour scheme reaches
- * them): the hero's palest sky tone and the site's cobalt, by Day; the Night
- * sky's top and its pale blue, by Night.
+ * move it, and the wreath sits a little above the middle of the small
+ * viewport (--vh-s, lib/viewport.ts: a fixed length on phones), so it never
+ * moves either. The wreath is 140 px on phones and 180 px on large screens,
+ * the stroke 1.25 px on both; the star is the wordmark's (Sparkle.tsx).
+ * Colours are fixed (no system colour scheme reaches them): the hero's
+ * palest sky tone and the site's cobalt, by Day; the Night sky's top and its
+ * pale blue, by Night.
  */
 export const loaderCss = `
 html[data-settle="in"] :is(.hero .hero-depth,.grain){opacity:.001}
@@ -550,8 +566,8 @@ html[data-hold] .colophon,${Array.from({ length: HOLD_STEPS }, (_, n) => [
 ].join(",")).join(",")}{display:none}
 .ink{display:none}
 html[data-loading] .ink{
-  --ink-paper:#f6f5f1;--ink:#3752be;--ink-grain:.055;--ink-s:1;
-  --ink-y:calc(max(100svh,560px) - max(112vw,900px) * .170175);
+  --ink-paper:#f6f5f1;--ink:#3752be;--ink-grain:.055;--ink-s:.7778;
+  --ink-c:calc(46 * var(--vh-s,1svh));
   position:fixed;top:0;left:0;z-index:300;display:block;width:100%;height:100vh;height:100lvh;
   background:var(--ink-paper);color-scheme:only light;
   overflow:hidden;contain:strict;touch-action:none;overscroll-behavior:none
@@ -561,37 +577,34 @@ html[data-loading][data-theme="night"] .ink{--ink-paper:#0d1330;--ink:#c9d8ff;--
   content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--ink-grain);image-rendering:pixelated;
   background:url("${GRAIN}") 0 0/768px 512px repeat
 }
-.ink-mark{position:absolute;left:50%;top:calc(var(--ink-y) - 120px * var(--ink-s));width:calc(254px * var(--ink-s));translate:-50% 0}
-.ink-wing{display:block;width:100%;height:auto;overflow:visible}
-.ink-wing path{
+.ink-mark{position:absolute;left:50%;top:var(--ink-c);width:calc(180px * var(--ink-s));height:calc(180px * var(--ink-s));translate:-50% -50%}
+.ink-wreath{display:block;width:100%;height:100%;overflow:visible}
+.ink-wreath path{
   stroke:var(--ink);stroke-width:calc(1.25px / var(--ink-s));stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden
 }
-.ink-horizon{
-  position:absolute;left:0;top:calc(var(--ink-y) - .625px);width:100%;height:1.25px;
-  background:var(--ink);opacity:0;transform:scaleX(var(--ink-from,.2))
-}
+.ink-star{position:absolute;left:43.9%;top:41.7%;width:12.2%;height:12.2%;fill:var(--ink);opacity:0;transform:scale(.6)}
+.ink[data-star] .ink-star{animation:ink-star ${STAR}ms cubic-bezier(.22,.8,.3,1) both}
+@keyframes ink-star{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .ink-count{
-  position:absolute;left:0;right:0;top:calc(var(--ink-y) + 20px * var(--ink-s));text-align:center;
-  color:var(--ink);font:400 calc(11px * var(--ink-s))/1 var(--font-newsreader),Georgia,serif;
+  position:absolute;left:0;right:0;top:calc(var(--ink-c) + 90px * var(--ink-s) + 18px);text-align:center;
+  color:var(--ink);font:400 calc(12px * var(--ink-s) + 2px)/1 var(--font-newsreader),Georgia,serif;
   letter-spacing:.14em;text-indent:.14em;font-variant-numeric:lining-nums tabular-nums;
   counter-reset:ink var(--ink-n,0)
 }
 .ink-count::after{content:counter(ink,decimal-leading-zero)}
-.ink[data-leaving]{animation:ink-away ${DISSOLVE}ms cubic-bezier(.65,0,.35,1) ${LINE}ms both}
-.ink[data-leaving] .ink-mark{animation:ink-away ${LINE}ms cubic-bezier(.65,0,.35,1) both}
+.ink[data-leaving]{animation:ink-away ${DISSOLVE}ms cubic-bezier(.65,0,.35,1) ${FADE}ms both}
+.ink[data-leaving] .ink-mark{animation:ink-away ${FADE}ms cubic-bezier(.65,0,.35,1) both}
 .ink[data-leaving] .ink-count{animation:ink-away 200ms cubic-bezier(.65,0,.35,1) both}
-.ink[data-leaving] .ink-horizon{opacity:1;animation:ink-run ${LINE}ms cubic-bezier(.65,0,.35,1) both}
 @keyframes ink-away{to{opacity:0}}
-@keyframes ink-run{from{transform:scaleX(var(--ink-from,.2))}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){
-  .ink-wing path{stroke-dashoffset:0;visibility:visible}
+  .ink-wreath path{stroke-dashoffset:0;visibility:visible}
+  .ink-star{opacity:1;transform:none}
+  .ink[data-star] .ink-star{animation:none}
   .ink[data-leaving]{animation:ink-away ${CALM_FADE}ms ease both}
   .ink[data-leaving] :is(.ink-mark,.ink-count){animation:none}
-  .ink[data-leaving] .ink-horizon{opacity:0;animation:none}
 }
-@media (min-width:700px) and (min-height:620px){html[data-loading] .ink{--ink-s:1.4}}
-@media (max-width:639px){html[data-loading] .ink{--ink-y:calc(max(100svh,560px) - 190vw * .285894)}}
+@media (min-width:700px) and (min-height:620px){html[data-loading] .ink{--ink-s:1}}
 @media (pointer:coarse) and (max-width:900px){
   html[data-settle="out"] .hero .hero-depth{--en-y:calc(4 * var(--vh-s))}
   html[data-settle="out"] .hero :is(.hero-far,.hero-mid) .hero-depth{--en-y:calc(3 * var(--vh-s))}
@@ -600,9 +613,5 @@ html[data-loading][data-theme="night"] .ink{--ink-paper:#0d1330;--ink:#c9d8ff;--
   html[data-settle="out"] .hero-ground .hero-depth{--en-y:calc(11 * var(--vh-s))}
   html[data-settle="out"] .hero-bank-2 .hero-depth{--en-y:calc(14 * var(--vh-s))}
   html[data-settle="out"] .hero-bank-3 .hero-depth{--en-y:calc(18 * var(--vh-s))}
-  html[data-loading] .ink{--ink-y:calc(max(calc(100 * var(--vh-l)),560px) - max(112vw,900px) * .170175)}
-}
-@media (pointer:coarse) and (max-width:639px){
-  html[data-loading] .ink{--ink-y:calc(max(calc(100 * var(--vh-l)),560px) - 190vw * .285894)}
 }
 `.replace(/\n\s*/g, "");

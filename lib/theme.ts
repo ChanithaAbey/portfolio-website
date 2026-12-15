@@ -14,7 +14,7 @@ export const LOADED_KEY = "loaded"; // sessionStorage: the loader has shown this
 
 /**
  * Opt in before first paint, once a session, with reduced motion too (the
- * finished wing, then a fade). A partial HTML response (the pre-loader's
+ * finished wreath, then a fade). A partial HTML response (the pre-loader's
  * controller never ran) must still release the page: after the controller's
  * own cap and exit (3 s), with room to spare. The hold starts at step 0:
  * every section below the hero (components/effects/LoaderGate.tsx).
