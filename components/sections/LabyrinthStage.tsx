@@ -360,7 +360,7 @@ export function LabyrinthStage() {
     // Phones: measured early, while the scene is far off, so the page below
     // it is laid out at its final length (the longer other-projects stage)
     // before anyone gets there; again once the type and images have settled,
-    // and when the portico lifts.
+    // and when the pre-loader lifts.
     const measureEarly = () => {
       if (phoneMq.matches) measure();
     };

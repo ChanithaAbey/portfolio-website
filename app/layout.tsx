@@ -8,12 +8,11 @@ import "./site.css";
 import "./sections.css";
 import "./poster.css";
 import "./hero.css";
-import "./portico.css";
 import "./education.css";
 import { fontVars } from "@/lib/fonts";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import { themeScript } from "@/lib/theme";
-import { imagesScript, porticoCss, porticoScript } from "@/components/effects/LoaderGate";
+import { imagesScript, inkScript, loaderCss } from "@/components/effects/LoaderGate";
 import { baseMetadata } from "@/lib/seo";
 import { SoundProvider } from "@/components/sound/SoundProvider";
 import { TransitionProvider } from "@/components/transitions/TransitionProvider";
@@ -36,9 +35,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-GB" data-theme="day" className={fontVars} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-        {/* The portico plate's own CSS: inline, so its first frame needs nothing from the network. */}
-        <style dangerouslySetInnerHTML={{ __html: porticoCss }} />
-        <script dangerouslySetInnerHTML={{ __html: porticoScript }} />
+        {/* The pre-loader's own CSS: inline, so its first frame needs nothing from the network. */}
+        <style dangerouslySetInnerHTML={{ __html: loaderCss }} />
+        <script dangerouslySetInnerHTML={{ __html: inkScript }} />
         <script dangerouslySetInnerHTML={{ __html: imagesScript }} />
       </head>
       <body>

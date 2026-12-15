@@ -25,7 +25,7 @@
  *   Word reveal [data-words] ........ Origin last sentence, Contact summary
  *   Scramble [data-scramble] ........ Skills mono labels, once
  *   Count-up [data-count] ........... Feats figures, once
- * The hero entrance and the loader are CSS (hero.css, portico.css), so they run before this loads.
+ * The hero entrance and the pre-loader are CSS (hero.css, LoaderGate.tsx), so they run before this loads.
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -59,7 +59,7 @@ function setupLenis() {
   // thread is at its busiest on the first scroll: that was the hero's lag on a
   // first swipe. On a phone its input listeners go on an element that never
   // receives events; the page still follows scrollTo and the native scroll.
-  // Phones have no hand-over (handover-motion.ts); the portico holds with
+  // Phones have no hand-over (handover-motion.ts); the pre-loader holds with
   // overflow: hidden.
   const phone = isMobile();
   const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, ...(phone ? { eventsTarget: document.createElement("div") } : {}) });
@@ -70,7 +70,7 @@ function setupLenis() {
   gsap.ticker.lagSmoothing(0);
   const stopHandover = setupHandover(lenis);
 
-  // Set up behind the portico (MotionLoader): hold the page still until it has gone.
+  // Set up behind the pre-loader (MotionLoader): hold the page still until it has gone.
   // If the page's width changed meanwhile (a scrollbar came back), measure again.
   const root = document.documentElement;
   let held = false;

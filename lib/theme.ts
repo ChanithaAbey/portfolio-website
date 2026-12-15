@@ -13,27 +13,25 @@ export const SOUND_ASKED_KEY = "sound-asked"; // "1" once the prompt is answered
 export const LOADED_KEY = "loaded"; // sessionStorage: the loader has shown this session
 
 /**
- * Opt in before first paint. A partial HTML response (the portico controller
- * never ran) must still release the page: after the controller's own cap
- * (3 s) and its exit (1.56 s), with room to spare. The hold starts at step 0:
+ * Opt in before first paint, once a session, with reduced motion too (the
+ * finished wing, then a fade). A partial HTML response (the pre-loader's
+ * controller never ran) must still release the page: after the controller's
+ * own cap and exit (3 s), with room to spare. The hold starts at step 0:
  * every section below the hero (components/effects/LoaderGate.tsx).
  */
 const loaderScript = `try {
-  if (location.pathname === "/" && !location.hash && !sessionStorage.getItem("${LOADED_KEY}") &&
-      !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (location.pathname === "/" && !location.hash && !sessionStorage.getItem("${LOADED_KEY}")) {
     sessionStorage.setItem("${LOADED_KEY}", "1");
     document.documentElement.dataset.loading = "in";
-    document.documentElement.setAttribute("data-portico-hold", "0");
+    document.documentElement.setAttribute("data-hold", "0");
     setTimeout(function () {
       if (!document.documentElement.hasAttribute("data-loading")) return;
-      var plate = document.querySelector("dialog.loader[open]");
-      if (plate) plate.close();
       document.documentElement.removeAttribute("data-loading");
-      document.documentElement.removeAttribute("data-portico-hold");
+      document.documentElement.removeAttribute("data-hold");
       dispatchEvent(new Event("loader:done"));
     }, 6000);
   } else if (location.pathname === "/" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    // A visit without the portico: the hero assembles once its images are
+    // A visit without the pre-loader: the hero assembles once its images are
     // decoded (imagesScript in components/effects/LoaderGate.tsx). Released
     // here too, in case that never runs.
     document.documentElement.setAttribute("data-settle", "in");
@@ -112,7 +110,7 @@ export function warmThemeSwitch() {
     images()?.warm();
   };
   const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(warm, { timeout: 1200 }) : setTimeout(warm, 1500));
-  // Not while the portico is up: the other theme's art would share the line with the hero's.
+  // Not while the pre-loader is up: the other theme's art would share the network with the hero's.
   const afterLoad = () => {
     if (document.documentElement.hasAttribute("data-loading")) window.addEventListener("loader:done", idle, { once: true });
     else idle();

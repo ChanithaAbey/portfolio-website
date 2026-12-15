@@ -6,7 +6,7 @@ test.use({ reducedMotion: "reduce" });
 test("reduced motion: no pinning, the labyrinth is a list, everything visible @mobile", async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem("sound-asked", "1"));
   await page.goto("/");
-  // No loader, no Lenis, motion layer off.
+  // The pre-loader is a brief still (tests/loader.spec.ts); then no Lenis, motion layer off.
   await expect(page.locator("html")).not.toHaveAttribute("data-loading", /.*/);
   await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
   await expect(page.locator("html")).not.toHaveClass(/lenis/);

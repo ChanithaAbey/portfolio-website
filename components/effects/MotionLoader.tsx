@@ -22,12 +22,27 @@ export function MotionLoader() {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let started = false;
 
-    // Not while the portico's doors are shut, or while it still holds sections
-    // back (the scroll scenes would measure a page that is not all there).
-    const ready = () => root.dataset.loading !== "in" && !root.hasAttribute("data-portico-hold");
+    // Not while the pre-loader is up or leaving (its exit must have the main
+    // thread to itself), or while it still holds sections back (the scroll
+    // scenes would measure a page that is not all there).
+    const ready = () => !root.hasAttribute("data-loading") && !root.hasAttribute("data-hold");
     const detach = () => INTENT.forEach((t) => window.removeEventListener(t, start));
-    function start() {
+    // A first visit: the hero's own entrance (hero.css) starts as the paper
+    // dissolves and plays on after it has gone. The dive takes the text's
+    // opacity as it is set up, so it is set up once that entrance has
+    // played; a scroll, key or touch before then finishes it first. A mouse
+    // passing over lets it play.
+    let entering = false;
+    const entrance = () =>
+      [...document.querySelectorAll(".hero-name [data-letter], .hero-line, .hero-ctas")].flatMap((el) =>
+        el.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().iterations !== Infinity),
+      );
+    function start(e?: unknown) {
       if (started || mq.matches || !ready()) return;
+      if (entering) {
+        if ((e as Event | undefined)?.type === "pointermove") return;
+        entrance().forEach((a) => a.finish());
+      }
       started = true;
       detach();
       void bootMotion();
@@ -54,18 +69,22 @@ export function MotionLoader() {
         cancelIdle = () => window.clearTimeout(id);
       }
     };
-    // On a first visit the portico is up. The layer is set up as the doors
-    // part, once the held sections are back, in idle time: not behind the
-    // shut plate, where its long first task held up the hero's own loading,
-    // and not on the first scroll. The page cannot scroll until the doors
-    // have gone, and they run on the compositor, so this task never shows.
+    // On a first visit the pre-loader is up. The layer is set up once it has
+    // gone and the held sections are back, in idle time: not behind the
+    // paper, where its long first task held up the hero's own loading, not
+    // in the exit, and not on the first scroll.
     if (root.hasAttribute("data-loading")) {
       const mo = new MutationObserver(() => {
         if (!ready()) return;
         mo.disconnect();
-        afterOpening();
+        const playing = entrance();
+        entering = playing.length > 0;
+        void Promise.all(playing.map((a) => a.finished.catch(() => {}))).then(() => {
+          entering = false;
+          afterOpening();
+        });
       });
-      mo.observe(root, { attributes: true, attributeFilter: ["data-loading", "data-portico-hold"] });
+      mo.observe(root, { attributes: true, attributeFilter: ["data-loading", "data-hold"] });
       unwatch = () => mo.disconnect();
     } else if (window.scrollY > 0) start();
     else {

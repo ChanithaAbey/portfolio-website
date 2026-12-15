@@ -1,48 +1,61 @@
 /**
- * The portico (pre-loader). Two strings for <head> in app/layout.tsx: its CSS
- * and its controller. The browser must open the dialog before React hydrates,
- * including when JS chunks never load (see tests/loader.spec.ts), and React 19
- * refuses to execute <script> tags rendered from components, hence strings.
+ * The pre-loader, "ink on paper" (components/effects/Loader.tsx draws the
+ * markup). Two strings for <head> in app/layout.tsx: its CSS and its
+ * controller. Both are inline so the paper and the first of the drawing are
+ * on screen in the first frame, before any script file has arrived, and
+ * React 19 will not execute a <script> rendered from a component, hence
+ * strings. The page itself is in the HTML underneath, whole, for readers and
+ * search engines alike; everything below the hero is only held out of style
+ * and layout (data-hold) while the paper is up, so the hero's fonts and
+ * images have the device to themselves.
  *
- * The plate has nothing of its own to load: its CSS is inline, its drawing and
- * its title are inline SVG (the title is Ruigslay cut to outlines), and the
- * skip control uses the system monospace. Everything below the hero is held
- * out of style, layout and the network (data-portico-hold, set with
- * data-loading in lib/theme.ts), so the plate's first frame and the hero's
- * fonts and images have the phone to themselves.
+ * The pen follows real loading, by weight:
+ *   fonts  20  every face the first screen lays out (and the counter's)
+ *   art    60  each image the hero, the grain and the contours paint
+ *              (CSS backgrounds and masks at the candidate the browser picks,
+ *              and <img>), fetched and decoded
+ *   js     20  the page's script files (React and the hero's own code)
+ * smoothed on every frame: it never jumps (a stalled frame counts as 50 ms
+ * at most) and never runs backwards. The drawing takes at least MIN_DRAW
+ * (from the paper's first frame). If the page is not ready by CAP (from
+ * navigation) the pen finishes within RUSH and the paper leaves anyway; an
+ * image that lands after that fades in where it is painted.
  *
- * It opens as soon as what the hero shows is ready, and the progress line
- * follows that work, by weight:
- *   fonts   30  every face the hero lays out, each FontFace as it loads
- *   art     70  each image the hero and the overlays paint (CSS backgrounds
- *                and masks, at the candidate the browser picks, and <img>),
- *                fetched and decoded
- * Nothing below the fold is waited for: not About's art, the 3D Athena (she
- * crossfades from the flat statue when ready), the labyrinth, the music or
- * the scroll layer (MotionLoader starts it once the doors have parted).
- * If the hero is not ready CAP ms after navigation the plate opens anyway,
- * and an image still on its way fades in where it is painted when it lands.
- * The visitor can skip the plate at any time.
- *
- * As the doors part the held sections come back one at a time, a frame apart,
- * each in two halves (its lists from the fifth item on follow a frame later),
- * so the page's style and layout is a run of short tasks behind the plate,
- * not one long one; all of it is back before the page can scroll.
+ * The exit (compositor only: opacity and transform):
+ *   LINE      the counter and the wing fade as the wing's last stroke runs
+ *             out across the screen, at the height of the hero's horizon;
+ *   DISSOLVE  the paper fades with the line on it, and the hero's own
+ *             entrance (the letters rising, hero.css) starts underneath:
+ *             data-loading turns "out". Then the paper is gone.
+ * The scroll layer, the 3D scenes and the rest wait for loader:done
+ * (MotionLoader, LabyrinthStage), so none of their set-up lands in the exit.
+ * With reduced motion the finished wing shows for CALM_HOLD, then fades.
  */
-/** Doors open by 3 s after navigation: on a busy phone the timer fires up to ~300 ms late (hydration). */
-const CAP = 2600;
+/** The shortest drawing, so it reads. */
+const MIN_DRAW = 1400;
 /**
- * The most sections the hold covers. data-portico-hold="n" shows the first n
+ * Counted from navigation, as the visitor waits: if the page is still loading
+ * here the pen hurries, so the exit starts by CAP + RUSH (2 s) and the paper
+ * has faded by 2.8 s, with room under 3 s for a frame held up on a busy phone.
+ */
+const CAP = 1800;
+const RUSH = 200;
+/** The exit, both in cubic-bezier(0.65, 0, 0.35, 1). */
+const LINE = 350;
+const DISSOLVE = 450;
+/** Reduced motion: the finished wing, then a fade. */
+const CALM_HOLD = 300;
+const CALM_FADE = 300;
+/**
+ * The most sections the hold covers. data-hold="n" shows the first n
  * sections below the hero; "n+" also shows the next one, but for its list
  * items from the fifth on.
  */
 const HOLD_STEPS = 16;
 /** List items in a half-released section that wait for the next step. */
 const HOLD_SPLIT = 5;
-/** The grain overlay's texture (app/globals.css). Its element comes last in the page, so it may not be parsed yet when the plate measures. */
+/** The grain overlay's texture (app/globals.css). Its element comes last in the page, so it may not be parsed yet when the pen measures. */
 const GRAIN = "/images/textures/grain.webp";
-/** The doors and the camera (portico.css): the plate is closed after this. */
-const EXIT = 1560;
 
 /** A 1 x 1 AVIF: decoding it tells whether image-set() picks the AVIF candidates. */
 const AVIF =
@@ -51,7 +64,7 @@ const AVIF =
 /**
  * Finding the images a part of the page paints: CSS backgrounds and masks
  * (with their ::before and ::after), at the image-set() candidate the browser
- * picks. Shared by the portico, the settle on a repeat visit and the theme
+ * picks. Shared by the pre-loader, the settle on a repeat visit and the theme
  * switch (imagesScript).
  */
 const scanFns = `
@@ -94,91 +107,151 @@ const scanFns = `
   }
 `;
 
-export const porticoScript = `(() => {
+export const inkScript = `(() => {
   const root = document.documentElement;
   if (root.dataset.loading !== "in") return;
-  const WEIGHT = { fonts: 30, art: 70 };
-  const got = { fonts: 0, art: 0 };
-  let plate = null, opened = false, queued = 0, measured = false;
+  const t0 = performance.now();
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const WEIGHT = { fonts: 20, art: 60, js: 20 };
+  const got = { fonts: 0, art: 0, js: 0 };
   function share() {
     let s = 0, w = 0;
     for (const k in WEIGHT) { s += WEIGHT[k] * got[k]; w += WEIGHT[k]; }
     return s / w;
   }
-  function paint() { if (plate) plate.style.setProperty("--portico-p", share().toFixed(3)); }
   function report(name, f) {
     if (!(name in got)) return;
     f = Math.max(0, Math.min(1, +f || 0));
-    if (f <= got[name]) return;
-    got[name] = f;
-    paint();
-    // Let the line reach its end (a 300 ms transition) before the doors part.
-    if (share() > 0.999 && !queued) queued = setTimeout(reveal, 340);
+    if (f > got[name]) got[name] = f;
   }
-  window.__portico = { report };
+  window.__ink = { report, ready: share, progress: () => shown, parts: () => ({ ...got }), t0 };
 
-  let exit, calm;
-  // Counted from navigation, not from when this script runs: on a slow phone
-  // the document can take a second or more to arrive.
-  const deadline = setTimeout(reveal, Math.max(0, ${CAP} - performance.now()));
+  let paper = null, paths = [], parsed = false, measured = false, leaving = false;
+  let shown = 0, count = -1, last = 0, rushFrom = -1, rushAt = 0, frame = 0;
 
-  // The held sections, a half at a time: each step's style and layout is forced
-  // in its own task, a frame after the last, then the colophon with the last step.
+  /* Each stroke has its own stretch of the progress, overlapping the next a
+     little, and slightly different lengths, so the pen feels drawn by hand:
+     the leading edge, the seven feathers, the horizon. */
+  const W = [1.5, 0.75, 0.8, 0.86, 0.9, 0.97, 1.02, 1.1, 1.3], OV = 0.3;
+  const SPAN = [];
+  {
+    let total = W[W.length - 1] * OV, at = 0;
+    for (const w of W) total += w * (1 - OV);
+    for (const w of W) { SPAN.push([at / total, (at + w) / total]); at += w * (1 - OV); }
+  }
+  /* The pen speeds up and slows down along each stroke. */
+  const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x));
+  function draw(p) {
+    for (let i = 0; i < paths.length; i++) {
+      const el = paths[i], s = SPAN[i];
+      const l = Math.max(0, Math.min(1, (p - s[0]) / (s[1] - s[0])));
+      if (l > 0 && !el.__on) { el.__on = true; el.style.visibility = "visible"; }
+      const v = 1 - ease(l);
+      if (el.__v !== v) { el.__v = v; el.style.strokeDashoffset = v; }
+    }
+    const n = Math.round(p * 100);
+    if (n !== count) { count = n; paper.style.setProperty("--ink-n", n); }
+  }
+  /* The page was released without us (lib/theme.ts, its 6 s safety net): stop, and never bring the paper back. */
+  const released = () => !root.hasAttribute("data-loading");
+  function tick(now) {
+    frame = 0;
+    if (leaving || released()) return;
+    const dt = Math.min(50, last ? now - last : 16);
+    last = now;
+    const t = now - t0;
+    if (rushFrom < 0 && now >= ${CAP} && share() < 1) { rushFrom = shown; rushAt = now; }
+    if (rushFrom >= 0) {
+      shown = Math.max(shown, Math.min(1, rushFrom + (1 - rushFrom) * (now - rushAt) / ${RUSH}));
+    } else {
+      const goal = Math.min(share(), t / ${MIN_DRAW});
+      const gap = goal - shown;
+      // Ease toward the goal, never faster than the whole drawing in 0.7 s,
+      // never slower than 0.4 a second, so the last stretch does not crawl.
+      if (gap > 0) shown += Math.min(gap, Math.max(gap * dt / 140, 0.0004 * dt), dt / 700);
+    }
+    draw(shown);
+    if (shown >= 1 && parsed) return leave();
+    frame = requestAnimationFrame(tick);
+  }
+
+  // The held sections, a half at a time: each step's style and layout is
+  // forced in its own task, a frame after the last.
   let step = 0;
+  let gone = false, told = false;
   function release() {
-    if (!root.hasAttribute("data-portico-hold")) return;
+    if (!root.hasAttribute("data-hold")) return tell();
     const total = Math.min(document.querySelectorAll(".home > .section").length, ${HOLD_STEPS});
     const n = ++step >> 1;
-    if (n >= total) return root.removeAttribute("data-portico-hold");
-    root.setAttribute("data-portico-hold", step & 1 ? n + "+" : String(n));
+    if (n >= total) {
+      root.removeAttribute("data-hold");
+      return tell();
+    }
+    root.setAttribute("data-hold", step & 1 ? n + "+" : String(n));
     void document.body.offsetHeight;
     requestAnimationFrame(() => setTimeout(release, 0));
   }
-  function finish() {
-    clearTimeout(deadline);
-    clearTimeout(exit);
-    clearTimeout(queued);
-    if (watch) watch.disconnect();
-    if (calm) calm.removeEventListener("change", finish);
-    window.removeEventListener("pagehide", finish);
-    if (plate) {
-      plate.removeEventListener("cancel", finish);
-      window.removeEventListener("click", onSkip, true);
-      if (plate.open) plate.close();
-    }
-    root.removeAttribute("data-portico-hold");
-    root.removeAttribute("data-hero-parsed");
-    root.removeAttribute("data-loading");
+  /* Once the paper has gone and the whole page is back. */
+  function tell() {
+    if (!gone || told || root.hasAttribute("data-hold")) return;
+    told = true;
     window.dispatchEvent(new Event("loader:done"));
   }
-  function reveal() {
-    if (opened || root.dataset.loading !== "in") return;
-    opened = true;
-    clearTimeout(deadline);
+  // The paper has gone. A slow device may still be bringing the last held
+  // sections back, a step a frame: the page stays locked (overflow) until
+  // they are all there, rather than restyling the rest in one long task as
+  // the hero's entrance plays; loader:done waits for them too.
+  function finish() {
+    if (watch) watch.disconnect();
+    cancelAnimationFrame(frame);
+    window.removeEventListener("pagehide", bail);
+    if (!step) root.removeAttribute("data-hold");
+    root.removeAttribute("data-hero-parsed");
+    root.removeAttribute("data-loading");
+    gone = true;
+    tell();
+  }
+  /* Leaving the page: nothing is held for a return from the back-forward cache. */
+  function bail() {
+    root.removeAttribute("data-hold");
+    finish();
+  }
+  function leave() {
+    if (leaving || released()) return;
+    leaving = true;
+    cancelAnimationFrame(frame);
+    if (window.scrollY) window.scrollTo(0, 0);
     // About comes into view on the first scroll: load its artwork now.
     // Flags on <html> only (app/sections.css): React hydrates the rest, and must find it as served.
     root.setAttribute("data-about-art", "");
+    if (calm) {
+      root.dataset.loading = "out";
+      paper.dataset.leaving = "";
+      return setTimeout(finish, ${CALM_FADE});
+    }
+    // The line starts exactly where the last stroke lies.
+    const under = paths[paths.length - 1].getBoundingClientRect().width;
+    paper.style.setProperty("--ink-from", (under / (paper.clientWidth || window.innerWidth)).toFixed(4));
+    paper.dataset.leaving = "";
     requestAnimationFrame(() => setTimeout(release, 0));
-    // Leave the top layer now, while nothing moves and the page is still held:
-    // closing a modal changes the inertness of the whole document, a full
-    // style pass that would otherwise land as the visitor starts to scroll.
-    // The CSS keeps the plate on screen through the exit.
-    if (plate && plate.open) plate.close();
-    root.dataset.loading = "out";
-    exit = setTimeout(finish, ${EXIT});
+    setTimeout(() => {
+      if (released()) return finish();
+      root.dataset.loading = "out";
+      setTimeout(finish, ${DISSOLVE});
+    }, ${LINE});
   }
 
 ${scanFns}
   function art(avif) {
-    // The grain is over the hero from the first frame after the doors.
+    // The grain is over the hero from the first frame after the paper.
     root.setAttribute("data-grain", "");
     const urls = new Set(["${GRAIN}"]);
     const imgs = [];
-    // Only what is on screen as the doors part. The rest of the page is held
-    // (display: none), so this walk lays out and styles the hero alone.
-    // Which elements paint each file, so one that lands after the doors fades in there.
+    // Which elements paint each file, so one that lands after the paper has gone fades in there.
     const owners = new Map();
     const own = (u, el) => (owners.get(u) || owners.set(u, []).get(u)).push(el);
+    // Only what is on screen as the paper goes. The rest of the page is held
+    // (display: none), so this walk styles and lays out the hero alone.
     document.querySelectorAll(".hero, .grain, .contours").forEach((scope) => {
       [scope, ...scope.querySelectorAll("*")].forEach((el) => {
         if (!el.getClientRects().length && el !== scope) return;
@@ -210,28 +283,39 @@ ${scanFns}
       return img;
     }));
     let n = 0;
-    const tick = (img) => () => {
-      window.__portico.report("art", ++n / list.length);
-      // After the cap: the doors did not wait, so it fades in rather than appearing.
+    const done = (img) => () => {
+      report("art", ++n / list.length);
       // Web Animations, not a class: React hydrates these elements and must find them as served.
-      if (opened) img.owners.forEach((el) => {
+      if (leaving) img.owners.forEach((el) => {
         if (el.animate) el.animate([{ opacity: 0 }, { opacity: getComputedStyle(el).opacity }], { duration: 700, easing: "cubic-bezier(.25,.75,.3,1)" });
       });
     };
-    if (!list.length) window.__portico.report("art", 1);
-    list.forEach((img) => img.decode().then(tick(img), tick(img)));
+    if (!list.length) report("art", 1);
+    list.forEach((img) => img.decode().then(done(img), done(img)));
   }
   function fonts() {
     if (!document.fonts) return report("fonts", 1);
-    // Lay the hero out (the rest is held), so every face it uses starts loading.
+    // Lay the first screen out (the rest is held), so every face it uses starts loading.
     // Not document.fonts.ready: that would also wait for faces only the held sections use.
     void document.body.offsetWidth;
     const faces = [];
     document.fonts.forEach((f) => { if (f.status !== "unloaded") faces.push(f); });
     let n = 0;
-    const tick = () => window.__portico.report("fonts", ++n / faces.length);
+    const done = () => report("fonts", ++n / faces.length);
     if (!faces.length) report("fonts", 1);
-    faces.forEach((f) => f.loaded.then(tick, tick));
+    faces.forEach((f) => f.loaded.then(done, done));
+  }
+  /* The page's script files, once each has loaded (and so run: they are async). Not the nomodule polyfills, which a browser that runs this never loads. */
+  function scripts() {
+    const list = [...document.querySelectorAll("script[src]:not([nomodule])")];
+    let n = 0;
+    const done = () => report("js", ++n / list.length);
+    if (!list.length) return report("js", 1);
+    list.forEach((s) => {
+      if (performance.getEntriesByName(s.src).some((e) => e.responseEnd > 0)) return done();
+      s.addEventListener("load", done, { once: true });
+      s.addEventListener("error", done, { once: true });
+    });
   }
   /* The page's stylesheets, once loaded (they are all in <head>, so all known by now). */
   function sheets() {
@@ -240,7 +324,6 @@ ${scanFns}
       .map((l) => new Promise((done) => { l.addEventListener("load", done, { once: true }); l.addEventListener("error", done, { once: true }); })));
   }
   function measure() {
-    if (opened) return;
     const probe = new Image();
     probe.src = "${AVIF}";
     const avif = probe.decode().then(() => true, () => false);
@@ -250,42 +333,34 @@ ${scanFns}
     }));
   }
 
-  function onSkip(e) {
-    if (e.target.closest && e.target.closest(".portico-skip")) finish();
-  }
   function start() {
-    // Only once the parser has inserted the whole plate (the skip control is its last child),
-    // so showModal can focus it.
-    if (!document.querySelector(".loader .portico-skip")) return;
-    plate = document.querySelector(".loader");
-    if (plate.dataset.portico === "1") return;
-    plate.dataset.portico = "1";
-    calm = matchMedia("(prefers-reduced-motion: reduce)");
-    paint();
-    try {
-      if (root.dataset.loading === "in" && !plate.open) plate.showModal();
-      // On window, in the capture phase: before React hydrates, its listener on
-      // the document stops early clicks to replay them to React alone, so a
-      // listener on the plate would never hear a skip.
-      window.addEventListener("click", onSkip, true);
-      plate.addEventListener("cancel", finish);
-      calm.addEventListener("change", finish);
-      window.addEventListener("pagehide", finish);
-      if (calm.matches) finish();
-    } catch { finish(); }
+    // Once the parser has inserted the whole paper (the counter is its last child).
+    if (!document.querySelector(".ink .ink-count")) return;
+    paper = document.querySelector(".ink");
+    paths = [...paper.querySelectorAll(".ink-wing path")];
+    window.addEventListener("pagehide", bail);
+    if (!calm) return (frame = requestAnimationFrame(tick));
+    draw(1);
+    setTimeout(function go() { if (parsed) leave(); else setTimeout(go, 50); }, ${CALM_HOLD});
   }
-  // Wire the plate up as soon as the parser has inserted it, and start
+  // Wire the paper up as soon as the parser has inserted it, and start
   // measuring once the hero is in the document, without waiting for the rest
   // of the page to parse.
+  let scanned = false;
   function check() {
-    if (!plate) start();
-    if (plate && !measured && (document.querySelector(".hero ~ *") || document.readyState !== "loading")) {
-      measured = true;
-      // The hero is whole: it may be painted now (behind the plate). Before,
-      // a frame could catch it half parsed and its centre grow on the next.
+    if (!paper) start();
+    if (!measured && (document.querySelector(".hero ~ *") || document.readyState !== "loading")) {
+      measured = parsed = true;
+      // The hero is whole: it may be painted now (under the paper). Before,
+      // a frame could catch it half parsed.
       root.setAttribute("data-hero-parsed", "");
+      if (!calm) requestAnimationFrame(() => setTimeout(measure, 0));
+    }
+    // Every script tag is in the document once it has been parsed.
+    if (!scanned && paper && document.readyState !== "loading") {
+      scanned = true;
       if (watch) watch.disconnect();
-      requestAnimationFrame(() => setTimeout(measure, 0));
+      if (!calm) scripts();
     }
   }
   const watch = document.readyState === "loading" ? new MutationObserver(check) : null;
@@ -297,13 +372,13 @@ ${scanFns}
 })();`;
 
 /**
- * Images ready before they are shown, outside the portico:
+ * Images ready before they are shown, outside the pre-loader:
  *   window.__images.ready(scopes, { inView, timeout }) fetches and decodes
  *   what those parts of the page paint (only what is on screen, with inView),
  *   resolving when all are decoded or at the timeout. The theme switch waits
  *   on it under the pixel wipe (lib/theme.ts).
  *
- *   The entrance on a repeat visit: on the home page without the portico
+ *   The entrance on a repeat visit: on the home page without the pre-loader
  *   (data-settle, set in lib/theme.ts), the first frame is the open sky alone.
  *   The name writes itself from the start, as always. Once the hero's images
  *   and the grain are decoded, and the page's load work has passed (frames are
@@ -431,13 +506,22 @@ export const imagesScript = `(() => {
 })();`;
 
 /**
- * The plate's own CSS, inline in <head>. The hold names .section (every part
- * of the home page below the hero is one) and li: a selector ending in a bare
- * :nth-child() has nothing for the browser to key on, so each step of the
- * release restyled the whole page rather than the part coming back. The page-side half of the entrance
- * (the hero held until the doors part) stays in app/portico.css.
+ * The CSS inline in <head>: the repeat visit's settle (imagesScript), then the
+ * paper. The hold names .section (every part of the home page below the hero
+ * is one) and li: a selector ending in a bare :nth-child() has nothing for
+ * the browser to key on, so each step of the release restyled the whole page
+ * rather than the part coming back.
+ *
+ * The paper is fixed, 100lvh tall, so a phone's sliding bars never resize or
+ * move it. Its horizon (--ink-y) is where the hero's engraving starts, the
+ * top of .hero-ground: the stage height less the part of the engraving that
+ * peeks in (hero.css, --stage-h, --coast-w and --coast-peek, here per screen).
+ * The wing is 254 x 122 px on phones and 1.4 times that on large screens, the
+ * stroke 1.25 px on both. Colours are fixed (no system colour scheme reaches
+ * them): the hero's palest sky tone and the site's cobalt, by Day; the Night
+ * sky's top and its pale blue, by Night.
  */
-export const porticoCss = `
+export const loaderCss = `
 html[data-settle="in"] :is(.hero .hero-depth,.grain){opacity:.001}
 html[data-settle="in"] .hero-col::before{opacity:.001}
 html[data-settle] .grain{transition:opacity 1s ease .25s}
@@ -453,76 +537,61 @@ html[data-settle="out"] .hero-col::before{animation:hero-enter 1600ms cubic-bezi
 html[data-settle="out"] .hero-col-r .hero-depth{--en-x:5vw}
 @keyframes hero-enter{from{opacity:.001;translate:0 var(--en-y,4svh)}}
 @keyframes hero-enter-col{from{opacity:.001;translate:var(--en-x,-5vw) 0;scale:1.04}}
-html[data-loading]{overflow:hidden}
-html[data-loading="in"]:not([data-hero-parsed]) .hero{visibility:hidden}
-html[data-portico-hold] .colophon,${Array.from({ length: HOLD_STEPS }, (_, n) => [
-  `html[data-portico-hold="${n}"] .home>.section:nth-child(n+${n + 2})`,
-  `html[data-portico-hold="${n}+"] .home>.section:nth-child(n+${n + 3})`,
-  `html[data-portico-hold="${n}+"] .home>.section:nth-child(${n + 2}) li:nth-child(n+${HOLD_SPLIT})`,
+html:is([data-loading],[data-hold]){overflow:hidden;scrollbar-gutter:stable}
+html[data-loading]{background:#f6f5f1}
+html[data-loading][data-theme="night"]{background:#0d1330}
+html[data-loading="in"]:not([data-hero-parsed]) .hero{display:none}
+html[data-loading="in"] :is(.grain,.contours){visibility:hidden}
+html[data-loading] :is(.hero-cloud,.bank-art,.bird,.bird-wing,.grain,.contours-field){animation-play-state:paused}
+html[data-hold] .colophon,${Array.from({ length: HOLD_STEPS }, (_, n) => [
+  `html[data-hold="${n}"] .home>.section:nth-child(n+${n + 2})`,
+  `html[data-hold="${n}+"] .home>.section:nth-child(n+${n + 3})`,
+  `html[data-hold="${n}+"] .home>.section:nth-child(${n + 2}) li:nth-child(n+${HOLD_SPLIT})`,
 ].join(",")).join(",")}{display:none}
-.loader{display:none}
-html[data-loading] .loader{
-  --plate-paper:#f4f1e9;--plate-ink:#253e80;
-  --plate-rule:color-mix(in srgb,var(--plate-ink) 35%,transparent);
-  --bay-w:min(58vw,38svh,338px);
-  position:fixed;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;
-  padding:0;margin:0;border:0;overflow:hidden;background:transparent;color:var(--plate-ink);
-  z-index:300;cursor:auto;contain:strict
+.ink{display:none}
+html[data-loading] .ink{
+  --ink-paper:#f6f5f1;--ink:#3752be;--ink-grain:.055;--ink-s:1;
+  --ink-y:calc(max(100svh,560px) - max(112vw,900px) * .170175);
+  position:fixed;top:0;left:0;z-index:300;display:block;width:100%;height:100vh;height:100lvh;
+  background:var(--ink-paper);color-scheme:only light;
+  overflow:hidden;contain:strict;touch-action:none;overscroll-behavior:none
 }
-html[data-theme="night"] .loader{--plate-paper:#121c37;--plate-ink:#d3ddff}
-.loader::backdrop{background:transparent}
-.portico-camera{
-  position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transform-origin:50% 49%;
-  --bay-half-w:calc(var(--bay-w) / 2);--bay-half-h:calc(var(--bay-w) * 97 / 292);
-  --paper-fill:linear-gradient(var(--plate-paper),var(--plate-paper));
-  background:
-    var(--paper-fill) top/100% calc(50% - var(--bay-half-h) + .5px) no-repeat,
-    var(--paper-fill) bottom/100% calc(50% - var(--bay-half-h) + .5px) no-repeat,
-    var(--paper-fill) left/calc(50% - var(--bay-half-w) + .5px) 100% no-repeat,
-    var(--paper-fill) right/calc(50% - var(--bay-half-w) + .5px) 100% no-repeat;
-  will-change:transform,opacity
+html[data-loading][data-theme="night"] .ink{--ink-paper:#0d1330;--ink:#c9d8ff;--ink-grain:.05}
+.ink::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--ink-grain);image-rendering:pixelated;
+  background:url("${GRAIN}") 0 0/768px 512px repeat
 }
-.portico-bay{position:relative;width:var(--bay-w);aspect-ratio:292/194}
-.portico-elevation{position:absolute;display:block;width:143.83562%;max-width:none;height:auto;left:-21.91781%;top:-55.6701%;overflow:visible}
-.portico-doors{position:absolute;inset:-1px;overflow:hidden}
-.portico-leaf{position:absolute;top:0;bottom:0;width:calc(50% + .5px);background:var(--plate-paper)}
-.portico-leaf svg{display:block;width:100%;height:100%;max-width:none;fill:none;stroke:currentColor;stroke-width:1;overflow:visible}
-.portico-leaf svg *{vector-effect:non-scaling-stroke}
-.portico-leaf .portico-bevel{fill:url(#portico-door-hatch);fill-rule:evenodd;stroke:none;opacity:.55}
-.portico-leaf .portico-fine{stroke-width:.75;opacity:.7}
-.portico-leaf-left{left:0}
-.portico-leaf-right{right:0}
-.portico-leaf-right svg{transform:scaleX(-1)}
-.portico-title{position:absolute;top:calc(100% + clamp(26px,4.4svh,48px));left:50%;translate:-50% 0;display:grid;justify-items:center}
-.portico-word{display:block;width:auto;max-width:none;height:clamp(46px,7.6svh,82px);fill:currentColor}
-.portico-progress{width:min(106px,34vw);height:2px;margin-top:14px;background:var(--plate-rule);overflow:hidden}
-.portico-progress i{
-  display:block;height:100%;background:var(--plate-ink);transform-origin:left;
-  transform:scaleX(var(--portico-p,0));transition:transform .3s cubic-bezier(.33,1,.68,1)
+.ink-mark{position:absolute;left:50%;top:calc(var(--ink-y) - 120px * var(--ink-s));width:calc(254px * var(--ink-s));translate:-50% 0}
+.ink-wing{display:block;width:100%;height:auto;overflow:visible}
+.ink-wing path{
+  stroke:var(--ink);stroke-width:calc(1.25px / var(--ink-s));stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden
 }
-.portico-skip{
-  position:absolute;right:clamp(20px,4vw,68px);bottom:max(env(safe-area-inset-bottom),clamp(14px,3svh,36px));
-  display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;
-  font:500 11px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.12em;text-transform:uppercase
+.ink-horizon{
+  position:absolute;left:0;top:calc(var(--ink-y) - .625px);width:100%;height:1.25px;
+  background:var(--ink);opacity:0;transform:scaleX(var(--ink-from,.2))
 }
-.portico-skip span{font:19px/1 Georgia,serif}
-.portico-skip::after{content:"";position:absolute;left:0;right:0;bottom:11px;height:1px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
-.portico-skip:is(:hover,:focus-visible)::after{transform:scaleX(1)}
-.portico-skip:focus-visible{outline:none}
-@media (prefers-reduced-motion:no-preference){
-  html[data-loading="out"] .portico-leaf{transition:transform 1120ms cubic-bezier(.5,0,.2,1)}
-  html[data-loading="out"] .portico-leaf-left{transform:translateX(-101%)}
-  html[data-loading="out"] .portico-leaf-right{transform:translateX(101%)}
-  html[data-loading="out"] .portico-camera{animation:portico-through 1500ms cubic-bezier(.48,.02,.52,1) both}
-  html[data-loading="out"] :is(.portico-title,.portico-skip){animation:portico-ink-away 450ms ease both}
+.ink-count{
+  position:absolute;left:0;right:0;top:calc(var(--ink-y) + 20px * var(--ink-s));text-align:center;
+  color:var(--ink);font:400 calc(11px * var(--ink-s))/1 var(--font-newsreader),Georgia,serif;
+  letter-spacing:.14em;text-indent:.14em;font-variant-numeric:lining-nums tabular-nums;
+  counter-reset:ink var(--ink-n,0)
 }
-@keyframes portico-through{0%{transform:scale(1);opacity:1}38%{opacity:1}100%{transform:scale(2.4);opacity:0}}
-@keyframes portico-ink-away{to{opacity:0}}
-@media (max-height:480px){
-  html[data-loading] .loader{--bay-w:min(45vw,31svh)}
-  .portico-title{top:calc(100% + 12px)}
-  .portico-word{height:32px}
+.ink-count::after{content:counter(ink,decimal-leading-zero)}
+.ink[data-leaving]{animation:ink-away ${DISSOLVE}ms cubic-bezier(.65,0,.35,1) ${LINE}ms both}
+.ink[data-leaving] .ink-mark{animation:ink-away ${LINE}ms cubic-bezier(.65,0,.35,1) both}
+.ink[data-leaving] .ink-count{animation:ink-away 200ms cubic-bezier(.65,0,.35,1) both}
+.ink[data-leaving] .ink-horizon{opacity:1;animation:ink-run ${LINE}ms cubic-bezier(.65,0,.35,1) both}
+@keyframes ink-away{to{opacity:0}}
+@keyframes ink-run{from{transform:scaleX(var(--ink-from,.2))}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){
+  .ink-wing path{stroke-dashoffset:0;visibility:visible}
+  .ink[data-leaving]{animation:ink-away ${CALM_FADE}ms ease both}
+  .ink[data-leaving] :is(.ink-mark,.ink-count){animation:none}
+  .ink[data-leaving] .ink-horizon{opacity:0;animation:none}
 }
+@media (min-width:700px) and (min-height:620px){html[data-loading] .ink{--ink-s:1.4}}
+@media (max-width:639px){html[data-loading] .ink{--ink-y:calc(max(100svh,560px) - 190vw * .285894)}}
 @media (pointer:coarse) and (max-width:900px){
   html[data-settle="out"] .hero .hero-depth{--en-y:calc(4 * var(--vh-s))}
   html[data-settle="out"] .hero :is(.hero-far,.hero-mid) .hero-depth{--en-y:calc(3 * var(--vh-s))}
@@ -531,14 +600,9 @@ html[data-theme="night"] .loader{--plate-paper:#121c37;--plate-ink:#d3ddff}
   html[data-settle="out"] .hero-ground .hero-depth{--en-y:calc(11 * var(--vh-s))}
   html[data-settle="out"] .hero-bank-2 .hero-depth{--en-y:calc(14 * var(--vh-s))}
   html[data-settle="out"] .hero-bank-3 .hero-depth{--en-y:calc(18 * var(--vh-s))}
-  html[data-loading] .loader{--bay-w:min(58vw,calc(38 * var(--vh-s)),338px)}
-  .portico-title{top:calc(100% + clamp(26px,calc(4.4 * var(--vh-s)),48px))}
-  .portico-word{height:clamp(46px,calc(7.6 * var(--vh-s)),82px)}
-  .portico-skip{bottom:max(env(safe-area-inset-bottom),clamp(14px,calc(3 * var(--vh-s)),36px))}
+  html[data-loading] .ink{--ink-y:calc(max(calc(100 * var(--vh-l)),560px) - max(112vw,900px) * .170175)}
 }
-@media (pointer:coarse) and (max-width:900px) and (max-height:480px){
-  html[data-loading] .loader{--bay-w:min(45vw,calc(31 * var(--vh-s)))}
-  .portico-title{top:calc(100% + 12px)}
-  .portico-word{height:32px}
+@media (pointer:coarse) and (max-width:639px){
+  html[data-loading] .ink{--ink-y:calc(max(calc(100 * var(--vh-l)),560px) - 190vw * .285894)}
 }
 `.replace(/\n\s*/g, "");
