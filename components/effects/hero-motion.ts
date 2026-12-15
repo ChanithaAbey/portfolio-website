@@ -15,10 +15,14 @@
  *                      peeks up at rest rises whole, and a last bank closes
  *                      over the frame in the colour of the About ground.
  *   Away ............. ambient CSS animation pauses when the hero is off screen.
+ *
+ * Phones, touch screens and short screens (STILL_HERO_QUERY) get none of the
+ * dive or the depth: the hero is its first frame, one screen that scrolls
+ * away like the rest of the page (hero.css). Only the pause runs there.
  */
 import gsap from "gsap";
 import type { ScrollTrigger } from "gsap/ScrollTrigger";
-import { hasFinePointer } from "@/lib/motion";
+import { STILL_HERO_QUERY, hasFinePointer } from "@/lib/motion";
 import { screenH } from "@/lib/viewport";
 
 const clamp = gsap.utils.clamp(-1, 1);
@@ -46,13 +50,24 @@ export function setupHero(): () => void {
   // 275svh section re-layered and repainted the whole hero mid-scroll: the sky
   // and the name flashed.
 
-  off.push(setupDepth(hero));
-
-  // The dive needs the sticky stage (CSS gives it only with motion allowed).
-  if (getComputedStyle(stage).position === "sticky") {
-    off.push(setupDive(hero, stage));
-    off.push(() => hero.querySelectorAll(".is-gone").forEach((el) => el.classList.remove("is-gone")));
-  }
+  // The depth and the dive, on large screens with a fine pointer only; set up
+  // and taken down as the window crosses into or out of that.
+  const media = gsap.matchMedia();
+  media.add({ still: STILL_HERO_QUERY }, (context) => {
+    if (context.conditions?.still) return;
+    const offDepth = setupDepth(hero);
+    // The dive needs the sticky stage (CSS gives it only with motion allowed).
+    const dive = getComputedStyle(stage).position === "sticky";
+    if (dive) setupDive(hero, stage);
+    return () => {
+      offDepth();
+      if (!dive) return;
+      hero.querySelectorAll(".is-gone").forEach((el) => el.classList.remove("is-gone"));
+      // About's hold under the clouds is written by hand, not by a tween.
+      hero.nextElementSibling?.querySelector<HTMLElement>(".about-stage")?.style.removeProperty("translate");
+    };
+  });
+  off.push(() => media.revert());
 
   return () => off.forEach((f) => f());
 }
@@ -170,12 +185,12 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   const geo = { heroTop: 0, heroH: 0, stageH: 0, veilBase: 0, veilH: 0, titleTop: 0 };
   const veilY = () => (veil ? (gsap.getProperty(veil, "y") as number) : 0);
   const measure = () => {
+    if (!held || !title || !veilArt) return;
     const y = window.scrollY;
+    const v = veilArt.getBoundingClientRect();
     geo.heroTop = hero.getBoundingClientRect().top + y;
     geo.heroH = hero.offsetHeight;
     geo.stageH = stage.offsetHeight;
-    if (!held || !title || !veilArt) return;
-    const v = veilArt.getBoundingClientRect();
     geo.veilBase = v.top - stage.getBoundingClientRect().top - veilY();
     geo.veilH = v.height;
     geo.titleTop = title.getBoundingClientRect().top + y - lag;
@@ -196,26 +211,11 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
     held.style.translate = next ? `0 ${next}px` : "";
   };
 
-  // Touch screens: the name, the line, the buttons and the cue are not faded
-  // by the dive; they scroll away with the page, as one layer (hero.css), at
-  // exactly the scroll's pace while the stage holds. Fading some twenty-five
-  // letters, the line and the buttons was a style write per element on every
-  // frame of a phone's first scroll.
-  const touch = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-  const riders = touch ? (q(".hero-center, .hero-cue") as HTMLElement[]) : [];
-  let rode = NaN;
-  const ride = (self: ScrollTrigger) => {
-    const y = -Math.round(Math.min(Math.max(self.scroll() - geo.heroTop, 0), geo.heroH - geo.stageH));
-    if (y === rode) return;
-    rode = y;
-    for (const el of riders) el.style.transform = y ? `translate3d(0, ${y}px, 0)` : "";
-  };
-
   // The text the dive fades out keeps its composited layer (hero.css) until it
   // has gone, then gives it up (.is-gone): dropping an invisible layer shows
   // nothing, and an invisible layer still costs the compositor. GSAP's cached
   // opacity is read, not the computed style.
-  const faders = touch ? [] : (q(".hero-cue, .hero-line, .hero-ctas, .hero-name [data-letter]") as HTMLElement[]);
+  const faders = q(".hero-cue, .hero-line, .hero-ctas, .hero-name [data-letter]") as HTMLElement[];
   const gone = faders.map(() => false);
   const fade = () => {
     faders.forEach((el, i) => {
@@ -227,8 +227,7 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   };
   const update = (self: ScrollTrigger) => {
     follow(self);
-    if (touch) ride(self);
-    else fade();
+    fade();
   };
 
   // Every tween in the dive reads its starting values (and the letters their
@@ -286,12 +285,9 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
     },
   });
 
-  // The cue, the line and the buttons go first (on touch screens they scroll
-  // away instead: ride()).
-  if (!touch) {
-    tl.to(q(".hero-cue"), { opacity: 0, duration: 0.04 }, 0);
-    tl.to(q(".hero-line, .hero-ctas"), { opacity: 0, y: -28, duration: 0.12, stagger: 0.02 }, 0);
-  }
+  // The cue, the line and the buttons go first.
+  tl.to(q(".hero-cue"), { opacity: 0, duration: 0.04 }, 0);
+  tl.to(q(".hero-line, .hero-ctas"), { opacity: 0, y: -28, duration: 0.12, stagger: 0.02 }, 0);
 
   // The camera walks forward past the portico: the columns slide out and up
   // into the corners. The letters start as the columns are leaving the frame,
@@ -300,7 +296,7 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   tl.to(q(".hero-col-r"), { xPercent: 115, yPercent: -5, scale: 1.12, transformOrigin: "100% 0%", duration: 0.24, ease: "power1.in" }, 0);
 
   // The letters part from the middle, rise and fade into the sky.
-  if (name && letters.length && !touch) {
+  if (name && letters.length) {
     tl.to(
       letters,
       {
@@ -346,7 +342,5 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   tl.to(q(".hero-veil"), { y: () => -h() * 1.15, duration: 0.45, ease: "power1.in" }, 0.55);
 
   warm();
-  return () => {
-    for (const el of riders) el.style.transform = "";
-  };
+  return tl;
 }

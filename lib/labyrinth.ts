@@ -240,15 +240,16 @@ export type Script = {
   others: { in: readonly [number, number]; roll: readonly [number, number]; out: readonly [number, number] };
 };
 
-/** The doors open over most of a screen; the rest follows from PACE. */
-function build(othersLen: number, others: Script["others"]): Script {
+/** The doors open over most of a screen; the rest follows from PACE. No hand-over stage where hand is 0 (phones). */
+function build(othersLen: number, others: Script["others"], hand = HAND_VH): Script {
   const stages: Stage[] = [
     { kind: "doors", len: 75 },
     { kind: "enter", len: 160 },
   ];
   for (let k = 0; k < CORNERS.length; k++)
     stages.push({ kind: "turn", corner: k, len: TURN_VH }, { kind: "hold", corner: k, len: Math.round(PACE * runLength(k)) });
-  stages.push({ kind: "others", len: othersLen }, { kind: "light", len: 140 }, { kind: "hand", len: HAND_VH });
+  stages.push({ kind: "others", len: othersLen }, { kind: "light", len: 140 });
+  if (hand > 0) stages.push({ kind: "hand", len: hand });
   const starts = stages.reduce<number[]>((a, st, i) => (a.push(i ? a[i - 1] + stages[i - 1].len : 0), a), []);
   return { stages, starts, total: stages.reduce((a, st) => a + st.len, 0), others };
 }
@@ -259,7 +260,10 @@ export const SCRIPT = build(OTHERS_VH, { in: OTHERS_IN, roll: [OTHERS_IN[1], OTH
 /** Total scroll through the scene, in vh (the pin is this plus one screen). */
 export const SCRIPT_VH = SCRIPT.total;
 
-/** Phones and short screens: where Experience is not pinned under the hand-over (sections.css). */
+/**
+ * Phones and short screens: no hand-over. The scene ends in the doorway's
+ * light and the page scrolls on into Experience (scriptFor, sections.css).
+ */
 export const PHONE_QUERY = "(max-width: 899px), (max-height: 599px)";
 
 /** How long the other projects stay put once their grid has rolled to its end, in vh of scroll. */
@@ -273,18 +277,23 @@ const scripts = new Map<number, Script>();
  * reads at a normal pace and the last ones do not leave the moment they
  * arrive. The others stage grows by what that takes; the pin grows with it
  * (--lab-extra, sections.css). Gathering and clearing keep their lengths.
+ *
+ * This is the phone script, overflowing grid or not: it has no hand-over
+ * stage, so the scene ends as the doorway's light fills the screen.
  */
 export function scriptFor(rollVh: number): Script {
   const r = Math.ceil(Math.max(0, rollVh));
   const [inA, inB, outA, outB] = [OTHERS_IN[0] * OTHERS_VH, OTHERS_IN[1] * OTHERS_VH, OTHERS_OUT[0] * OTHERS_VH, OTHERS_OUT[1] * OTHERS_VH];
   const len = inB + r + OTHERS_DWELL + (outB - outA) + (OTHERS_VH - outB);
-  if (r === 0 || len <= OTHERS_VH) return SCRIPT;
-  let s = scripts.get(r);
+  const key = r === 0 || len <= OTHERS_VH ? 0 : r;
+  let s = scripts.get(key);
   if (!s) {
     const f = (v: number) => v / len;
     const leave = inB + r + OTHERS_DWELL;
-    s = build(len, { in: [f(inA), f(inB)], roll: [f(inB), f(inB + r)], out: [f(leave), f(leave + outB - outA)] });
-    scripts.set(r, s);
+    s = key
+      ? build(len, { in: [f(inA), f(inB)], roll: [f(inB), f(inB + r)], out: [f(leave), f(leave + outB - outA)] }, 0)
+      : build(OTHERS_VH, SCRIPT.others, 0);
+    scripts.set(key, s);
   }
   return s;
 }

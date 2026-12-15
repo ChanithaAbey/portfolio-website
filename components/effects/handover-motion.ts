@@ -2,6 +2,10 @@
  * Carry physical scrolling through the labyrinth's final fade so the page
  * comes to rest either in the maze or at the next section. Section jumps
  * pass straight through.
+ *
+ * Large screens only. On phones and short screens (PHONE_QUERY) the maze has
+ * no fade: it ends in the doorway's light and the page scrolls on into
+ * Experience (sections.css), so none of this is set up there.
  */
 import type Lenis from "lenis";
 import type { VirtualScrollData } from "lenis";
@@ -23,16 +27,24 @@ export function setupHandover(lenis: Lenis, touchOnly = false): () => void {
   const pin = document.querySelector<HTMLElement>(".lab-pin");
   const stage = document.querySelector<HTMLElement>(".lab-stage");
   if (!pin || !stage) return () => {};
-
-  /**
-   * The fade's span of scroll, or null when the scene is not pinned (2D,
-   * reduced motion), or on a phone: there the screen is all light through the
-   * hand-over, with nothing half-faded to carry the page past (sections.css),
-   * and taking the scroll over fought the momentum of a flick.
-   */
   const phone = window.matchMedia(PHONE_QUERY);
+  let stop = () => {};
+  const apply = () => {
+    stop();
+    stop = phone.matches ? () => {} : carry(lenis, touchOnly, pin, stage);
+  };
+  apply();
+  phone.addEventListener("change", apply);
+  return () => {
+    phone.removeEventListener("change", apply);
+    stop();
+  };
+}
+
+function carry(lenis: Lenis, touchOnly: boolean, pin: HTMLElement, stage: HTMLElement): () => void {
+  /** The fade's span of scroll, or null when the scene is not pinned (2D, reduced motion). */
   const measure = (): [number, number] | null => {
-    if (phone.matches || getComputedStyle(stage).position !== "sticky") return null;
+    if (getComputedStyle(stage).position !== "sticky") return null;
     const r = pin.getBoundingClientRect();
     const span = r.height - stage.offsetHeight;
     if (span <= 0) return null;

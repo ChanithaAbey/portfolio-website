@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
 import { PHONE_QUERY, SCRIPT, frameAt, holdProgress, liveScript, othersProgress, scriptFor, setLiveScript, type Frame } from "@/lib/labyrinth";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
@@ -29,17 +28,17 @@ const ramp = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
 const ease = (t: number) => t * t * (3 - 2 * t);
 
 /**
- * The way out on a phone (sections.css, .lab-flash). Over the light stage the
- * glow fades in from the opening and grows until its solid core covers the
- * screen (a 40vmax glow at scale 8 does, in any orientation; drawn small and
- * scaled up, its layer is a few MB, not tens); through the hand-over the
- * screen, all light now, settles into Experience's ground (tint), and then
- * the stage lifts. Full: nothing of the 3D scene shows, so it is not drawn.
+ * The way out on a phone (sections.css, .lab-light): over the light stage the
+ * doorway's glow fades in from the opening and grows with the scroll until
+ * its solid core covers the stage (a 40vmax glow at scale 8 does, in any
+ * orientation; drawn small and scaled up, its layer is a few MB, not tens).
+ * The scene ends there, all light, and the page scrolls on into Experience.
+ * Full: nothing of the 3D scene shows, so it is not drawn.
  */
 function flash(frame: Frame) {
   const glow = ease(ramp(frame.light, 0.3, 0.62));
   const grow = ease(ramp(frame.light, 0.35, 0.88));
-  return { glow, scale: 0.875 + 7.125 * grow, tint: ease(frame.exit), full: frame.light >= 0.9 };
+  return { glow, scale: 0.875 + 7.125 * grow, full: frame.light >= 0.9 };
 }
 
 /**
@@ -58,9 +57,7 @@ const LAG = 0.11;
 function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement | null, grid: HTMLElement | null, phone: () => boolean) {
   const doors = root.querySelectorAll<HTMLElement>(".lab-door, .door-hint");
   const projects = root.querySelectorAll<HTMLElement>(".lab-project");
-  // The light layer is a portal on <body>, mounted once the scene is pinned.
-  let light: HTMLElement | null = null;
-  const lightEl = () => (light?.isConnected ? light : (light = document.querySelector<HTMLElement>(".lab-flash")));
+  const light = stage.querySelector<HTMLElement>(".lab-light");
   const set = (el: HTMLElement | null, prop: string, value: number) => {
     const cssValue = fmt(value);
     if (el && el.style.getPropertyValue(prop) !== cssValue) el.style.setProperty(prop, cssValue);
@@ -68,11 +65,6 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
   const style = (el: HTMLElement | null, prop: "opacity" | "transform", value: string) => {
     if (el && el.style[prop] !== value) el.style[prop] = value;
   };
-  // The lift waits two frames when Experience has only just been shown (a
-  // flick straight out of the light), so it starts after Experience is drawn:
-  // started in the same frame, the drawing took the first part of the fade.
-  let lift = 0;
-  let isOut = false;
 
   return function paint(frame: Frame, last: { current: number }) {
     doors.forEach((door) => set(door, "--lab-doors", frame.doors));
@@ -80,43 +72,12 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
     set(stage, "--lab-exit", frame.exit);
     root.toggleAttribute("data-leaving", frame.exit > 0);
     root.toggleAttribute("data-out", frame.exit >= 0.999);
-    // Phones: the light grows from the opening until it fills the screen,
-    // then, standing in it, settles into Experience's ground. Only opacity
-    // and transform change, so the compositor does it, even on a slow phone.
-    const layer = phone() ? lightEl() : null;
-    if (layer) {
+    // Phones: the doorway's light grows with the scroll until it fills the
+    // stage. Only opacity and transform change, so the compositor does it.
+    if (light && phone()) {
       const f = flash(frame);
-      // Shown while the light is on; once the scene is over it lifts and is
-      // hidden (arriving straight at the end, by a link, it never shows: it
-      // was never on, and a layer that was not shown has nothing to fade).
-      const out = frame.exit >= 0.999;
-      isOut = out;
-      // Experience, beneath, stays hidden while the light grows; once the
-      // light fills the screen it is shown under it (sections.css), drawn and
-      // in place before the light lifts.
-      const hidden = root.hasAttribute("data-lit");
-      root.toggleAttribute("data-lit", frame.light > 0 && !out && !f.full);
-      if (!out) {
-        if (lift) cancelAnimationFrame(lift);
-        lift = 0;
-        layer.toggleAttribute("data-on", frame.light > 0);
-        layer.removeAttribute("data-out");
-      } else if (!layer.hasAttribute("data-out") && !lift) {
-        const go = () => {
-          lift = 0;
-          if (!isOut) return;
-          layer.removeAttribute("data-on");
-          layer.setAttribute("data-out", "");
-        };
-        if (hidden) lift = requestAnimationFrame(() => (lift = requestAnimationFrame(go)));
-        else go();
-      }
-      const glow = layer.firstElementChild as HTMLElement | null;
-      style(glow, "opacity", fmt(f.glow));
-      style(glow, "transform", `scale(${fmt(f.scale)})`);
-      style(layer.lastElementChild as HTMLElement | null, "opacity", fmt(f.tint));
-      // The page's grain would crawl over a screen of pure light.
-      document.documentElement.toggleAttribute("data-lab-flash", f.full && frame.exit < 0.999);
+      style(light, "opacity", fmt(f.glow));
+      style(light, "transform", `scale(${fmt(f.scale)})`);
     }
 
     set(others, "--lab-o", frame.others.o);
@@ -154,7 +115,6 @@ export function LabyrinthStage() {
   const anchor = useRef<HTMLDivElement>(null);
   const drive = useRef<LabDrive>({ p: 0 });
   const kick = useRef<(() => void) | null>(null);
-  const repaint = useRef<(() => void) | null>(null);
   const [pinned, setPinned] = useState(false);
   const [near, setNear] = useState(false);
   const [look, setLook] = useState<LabLook>("day");
@@ -200,7 +160,8 @@ export function LabyrinthStage() {
       grid.style.setProperty("--others-shift", `${shift}px`);
       const unit = screenHSmall() / 100;
       const pinnedNow = getComputedStyle(stage).position === "sticky";
-      const script = pinnedNow && phoneMq.matches && shift > 0 && unit > 0 ? scriptFor(shift / unit) : SCRIPT;
+      // Phones always take their own script: it has no hand-over (scriptFor).
+      const script = pinnedNow && phoneMq.matches ? scriptFor(shift > 0 && unit > 0 ? shift / unit : 0) : SCRIPT;
       if (script === liveScript()) return;
       setLiveScript(script);
       section.style.setProperty("--lab-extra", String(script.total - SCRIPT.total));
@@ -237,12 +198,6 @@ export function LabyrinthStage() {
       if (!(phoneMq.matches && flash(frame).full)) kick.current?.();
     };
 
-    // The light layer mounts a moment after the scene first pins; a frame
-    // painted before then is painted again onto it.
-    repaint.current = () => {
-      if (running) syncFrame(shown >= 0 ? shown : target());
-    };
-
     const tick = (now: number) => {
       raf = 0;
       if (!running) return;
@@ -252,6 +207,9 @@ export function LabyrinthStage() {
       let p = drive.current.p;
       p += (goal - p) * (1 - Math.exp(-dt / LAG));
       if (Math.abs(goal - p) < 0.00005) p = goal;
+      // Phones: once the pin is over, the stage scrolls away with the page,
+      // and it must go all light, as the fade below it begins: no glide.
+      if (goal >= 1 && phoneMq.matches) p = goal;
       if (p !== shown || last.current === -2) syncFrame(p);
       if (p !== goal) raf = requestAnimationFrame(tick);
     };
@@ -439,10 +397,8 @@ export function LabyrinthStage() {
     section.addEventListener("focusin", onFocus);
 
     return () => {
-      repaint.current = null;
       window.clearTimeout(early);
       window.removeEventListener("load", prepareEarly);
-      document.documentElement.removeAttribute("data-lab-flash");
       window.removeEventListener("load", measure);
       window.removeEventListener("loader:done", measure);
       window.removeEventListener("touchstart", onTouch);
@@ -463,9 +419,6 @@ export function LabyrinthStage() {
   }, []);
 
   const section = () => anchor.current?.closest<HTMLElement>(".lab");
-  const onLight = useCallback((el: HTMLDivElement | null) => {
-    if (el) repaint.current?.();
-  }, []);
   const onReady = useCallback(() => section()?.setAttribute("data-3d", ""), []);
   // A scene that fails to load falls back to the flat labyrinth, as without WebGL.
   const onFail = useCallback(() => {
@@ -485,19 +438,8 @@ export function LabyrinthStage() {
           <LabyrinthScene drive={drive} look={look} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
         </SceneBoundary>
       ) : null}
-      {/* Phones: the light at the way out (sections.css, .lab-flash). On
-          <body>, fixed to the screen: inside the section it was clipped to it
-          (overflow: clip) in Safari, so a flick that carried the stage away
-          showed Experience below the light before it had lifted. */}
-      {pinned
-        ? createPortal(
-            <div ref={onLight} className="lab-flash" aria-hidden="true">
-              <div className="lab-flash-glow" />
-              <div className="lab-flash-tint" data-ground="neutral" />
-            </div>,
-            document.body,
-          )
-        : null}
+      {/* Phones: the doorway's light at the way out, on the stage (sections.css, .lab-light). */}
+      <div className="lab-light" />
     </div>
   );
 }

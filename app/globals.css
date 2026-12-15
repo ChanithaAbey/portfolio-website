@@ -626,16 +626,6 @@ html[data-grain] .grain {
     animation: grain 0.75s steps(1, end) infinite;
   }
 }
-/* Not over a phone's screen of light at the labyrinth's way out
-   (LabyrinthStage.tsx): it goes as the screen fills, and comes back as the
-   light finishes lifting (0.9 s, sections.css .lab-flash[data-out]). */
-.grain {
-  transition: opacity 300ms linear 650ms;
-}
-html[data-lab-flash] .grain {
-  opacity: 0;
-  transition: opacity 200ms linear;
-}
 /* Touch screens: the grain holds still. A still texture looks the same at a
    glance and costs nothing per frame while the page scrolls. */
 @media (hover: none) and (pointer: coarse) {

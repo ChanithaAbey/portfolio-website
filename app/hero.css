@@ -54,22 +54,6 @@
     html[data-js] .hero:not(.is-away) :is(.hero-layer, .hero-depth, .hero-col, .bank-art, .hero-cloud, .bird, .hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
       will-change: transform, opacity;
     }
-    /* Touch screens, where a phone's first scroll has to be cheap:
-       - The name, the line and the buttons scroll away with the page as one
-         layer (hero-motion.ts, ride()), not a layer per letter. The line keeps
-         its own, so its typing does not redraw the name and its soft halo.
-       - The clouds and the banks hold still in the sky (the dive and the
-         tilt still move their layers). Then their feathered masks are drawn
-         once into the layer above them, like a picture, instead of each being
-         a live mask the compositor applies again on every frame. */
-    @media (hover: none) and (pointer: coarse) {
-      html[data-js] .hero:not(.is-away) :is(.bank-art, .hero-cloud, .hero-ctas, .hero-name [data-letter]):not(.is-gone) {
-        will-change: auto;
-      }
-      html[data-js] .hero:not(.is-away) .hero-center {
-        will-change: transform;
-      }
-    }
     html[data-js] .hero-stage {
       position: sticky;
       top: 0;
@@ -89,6 +73,61 @@
     }
     html[data-js] .hero:not(.is-away) + .about .about-stage {
       will-change: transform;
+    }
+
+    /* Phones, touch screens and short screens (STILL_HERO_QUERY, lib/motion.ts):
+       no dive. The hero is its first frame, one screen that scrolls away like
+       the rest of the page, with About after it; nothing in it follows the
+       scroll (hero-motion.ts sets none of it up here). The birds fly and the
+       line types as anywhere; the clouds hold still, so their feathered masks
+       are drawn once into the hero rather than applied on every frame, and
+       nothing holds a layer it does not need. */
+    @media (max-width: 899px), (max-height: 599px), (hover: none) and (pointer: coarse) {
+      html[data-js] .hero {
+        height: var(--stage-h);
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      html[data-js] .hero-stage {
+        position: relative;
+      }
+      html[data-js] .hero:not(.is-away) :is(.hero-layer, .hero-depth, .hero-col, .bank-art, .hero-cloud, .bird, .hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
+        will-change: auto;
+      }
+      html[data-js] .hero + .about {
+        margin-top: 0;
+      }
+      html[data-js] .hero + .about .about-stage {
+        translate: none;
+      }
+      html[data-js] .hero:not(.is-away) + .about .about-stage {
+        will-change: auto;
+      }
+      /* With no closing veil, the sky's foot meets About's paper and contour
+         lines: it melts into the paper, and About's lines come in below it,
+         so there is no edge between the two. Plain gradients, drawn once. */
+      html[data-js] .hero::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10; /* over the clouds and the name; under the cue */
+        height: calc(16 * var(--vh-s));
+        background: linear-gradient(transparent, var(--bg));
+        pointer-events: none;
+      }
+      html[data-js] .hero + .about::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: -1; /* over the page's contour field; under About's own content */
+        height: calc(16 * var(--vh-s));
+        background: linear-gradient(var(--bg), transparent);
+        pointer-events: none;
+      }
     }
   }
 
@@ -646,8 +685,8 @@
     .hero-veil .bank-art {
       animation: none;
     }
-    /* Touch screens: still clouds, so their masks are drawn once (above). */
-    @media (hover: none) and (pointer: coarse) {
+    /* Still clouds where the hero is still (above). */
+    @media (max-width: 899px), (max-height: 599px), (hover: none) and (pointer: coarse) {
       .hero .hero-cloud,
       .hero .bank-art {
         animation: none;

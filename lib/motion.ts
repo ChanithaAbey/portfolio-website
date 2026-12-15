@@ -5,6 +5,12 @@ export const GSAP_EASE = "expo.out";
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/**
+ * Phones, touch screens and short screens: the hero is a plain first screen
+ * there (hero.css, hero-motion.ts), with no dive, pin or parallax.
+ */
+export const STILL_HERO_QUERY = "(max-width: 899px), (max-height: 599px), (hover: none) and (pointer: coarse)";
+
 export const hasFinePointer = () =>
   typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 

@@ -917,7 +917,7 @@
 
   .lab-doors,
   .lab-exit,
-  .lab-flash,
+  .lab-light,
   .lab-canvas-wrap {
     display: none;
   }
@@ -1541,20 +1541,18 @@
        its pin holds it (large screens) it is already in place, its top at the
        top of the window, before the fade begins, and nothing moves while it
        is revealed. The motion layer never lets the page rest half-faded
-       (handover-motion.ts). On smaller screens Experience is not pinned, so it
-       comes up into place during the fade. The section sits above Experience
-       while they overlap, and its own ground stops where the overlap begins
-       (globals.css). An anchor to Experience lands where the fade has ended. */
+       (handover-motion.ts). The section sits above Experience while they
+       overlap, and its own ground stops where the overlap begins
+       (globals.css). An anchor to Experience lands where the fade has ended.
+       Large screens only: phones have no hand-over (below). */
     html[data-js]:not([data-lab="2d"]) .lab {
       z-index: 3;
     }
-    html[data-js]:not([data-lab="2d"]) .lab + .voyage {
-      margin-top: calc(calc(-100 * var(--vh-s)) - var(--lab-hand, 0px));
-      margin-top: calc(calc(-100 * var(--vh-l)) - var(--lab-hand, 0px));
-      scroll-margin-top: calc(-1 * var(--nav-offset) - var(--lab-hand, 0px));
-    }
     @media (min-width: 900px) and (min-height: 600px) {
       html[data-js]:not([data-lab="2d"]) .lab + .voyage {
+        margin-top: calc(calc(-100 * var(--vh-s)) - var(--lab-hand, 0px));
+        margin-top: calc(calc(-100 * var(--vh-l)) - var(--lab-hand, 0px));
+        scroll-margin-top: calc(-1 * var(--nav-offset) - var(--lab-hand, 0px));
         --lab-hand: calc(40 * var(--vh-s)); /* HAND_VH */
         /* Then a dwell on the first role before the roles start to turn over:
            visitors leave the maze scrolling fast and would skip it. Scroll is
@@ -1579,63 +1577,17 @@
       pointer-events: none;
     }
 
-    /* Phones and short screens, where Experience is not pinned: it scrolls
-       up into place through the hand-over, so a stage fading with the scroll
-       showed it half-faded and low on the screen, under a corridor whose
-       light never quite filled the frame. Here the light is the page's own
-       layer, fixed over the screen (a portal on <body>, LabyrinthStage.tsx):
-       it grows from the opening until the screen is all light, then settles
-       into Experience's ground (flash()). The stage under it stays opaque
-       until the scene is over and then goes at once, with Experience already
-       in place beneath; only then does the light lift, on a timer, not the
-       scroll. Being fixed, it covers the screen however fast a flick carries
-       the stage away. */
+    /* Phones and short screens (PHONE_QUERY, lib/labyrinth.ts): no
+       hand-over. The scene ends as the doorway's light fills the stage, grown
+       with the scroll (LabyrinthStage.tsx, flash()), and then the page simply
+       scrolls on: the stage, all white, goes up with it, and a short fade
+       from that white to the page itself leads into Experience, which comes
+       after the section as any section does. The fade ends transparent, so
+       its foot is Experience's own ground, contour lines and all, and the
+       grain is the page's, over all three. */
     @media (max-width: 899px), (max-height: 599px) {
-      html[data-js]:not([data-lab="2d"]) .lab-stage {
-        opacity: 1;
-      }
-      html[data-js]:not([data-lab="2d"]) .lab[data-out] .lab-stage {
-        opacity: 0;
-      }
-      /* Hidden while the light is growing (LabyrinthStage.tsx, data-lit), so
-         no part of it shows however the bars leave the screen. Once the light
-         fills the screen, opaque, it is shown beneath it, so it is drawn and
-         standing in its final place before the light lifts, and the lift is
-         not spent drawing it. */
-      html[data-js]:not([data-lab="2d"]) .lab[data-lit] + .voyage {
-        visibility: hidden;
-      }
-      /* Past every edge of the screen, bars shown or hidden: anchored to the
-         top and bottom of the viewport as it is, with room to spare. */
-      html[data-js]:not([data-lab="2d"]) .lab-flash {
+      html[data-js]:not([data-lab="2d"]) .lab-light {
         display: block;
-        position: fixed;
-        top: -160px;
-        bottom: -160px;
-        left: 0;
-        right: 0;
-        z-index: 80; /* over the scene and Experience; under the grain (90) and the nav */
-        overflow: hidden;
-        pointer-events: none;
-        visibility: hidden;
-        transition: opacity 200ms linear;
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-flash[data-on] {
-        visibility: visible;
-      }
-      /* The lift: about 0.9 s on a plain ease-out, opacity only, on the
-         layer's own compositor layer, and hidden only once it has ended. The
-         site's --ease is a steep quint, which took most of the light in the
-         first tenth of a second: on a phone it read as a bulb switched off. */
-      html[data-js]:not([data-lab="2d"]) .lab-flash[data-out] {
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 900ms cubic-bezier(0, 0, 0.58, 1), visibility 0s 900ms;
-      }
-      html[data-js]:not([data-lab="2d"]) :is(.lab-flash[data-on], .lab-flash[data-out]) {
-        will-change: opacity;
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-flash-glow {
         position: absolute;
         left: 50%;
         top: 46%; /* the opening, seen down the last corridor */
@@ -1645,18 +1597,18 @@
         background: radial-gradient(closest-side, #ffffff 40%, rgb(255 255 255 / 0.7) 55%, rgb(255 255 255 / 0.3) 75%, rgb(255 255 255 / 0.08) 90%, rgb(255 255 255 / 0));
         opacity: 0;
         transform: scale(0.875);
-      }
-      html[data-js]:not([data-lab="2d"]) .lab-flash-tint {
-        position: absolute;
-        inset: 0;
-        background: var(--bg);
-        opacity: 0;
-      }
-      html[data-js]:not([data-lab="2d"]) :is(.lab-flash[data-on], .lab-flash[data-out]) .lab-flash-glow {
         will-change: transform, opacity;
+        pointer-events: none;
       }
-      html[data-js]:not([data-lab="2d"]) :is(.lab-flash[data-on], .lab-flash[data-out]) .lab-flash-tint {
-        will-change: opacity;
+      html[data-js]:not([data-lab="2d"]) .lab-daylight {
+        display: block;
+        height: calc(40 * var(--vh-s));
+        margin-top: 0;
+        background: linear-gradient(#ffffff, rgb(255 255 255 / 0));
+      }
+      html[data-js]:not([data-lab="2d"]) .lab-daylight-sky,
+      html[data-js]:not([data-lab="2d"]) .lab-daylight::after {
+        display: none;
       }
     }
   }

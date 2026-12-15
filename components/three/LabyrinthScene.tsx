@@ -988,7 +988,7 @@ export default function LabyrinthScene({
       <Rig drive={drive} look={inside} face={look} exit={exit} />
       {/* Phones: no bloom. Its additive glare, at a phone's low pixel ratio
           and without antialiasing, broke into specks on the walls; the
-          light there is the page's own layer (.lab-flash). */}
+          light there is drawn on the stage (.lab-light, LabyrinthStage.tsx). */}
       <Daylight bloom={!light} />
       <Ceiling color={LOOK[inside].inside} />
       <Suspense fallback={null}>

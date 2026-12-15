@@ -345,15 +345,17 @@ test("projects labyrinth on a phone: the other projects roll at scroll pace, the
   }).toPass({ timeout: 10_000 });
 });
 
-test("labyrinth way out on a phone: the light fills the screen, then lifts onto Experience in place @mobile", async ({ page, isMobile }) => {
+test("labyrinth way out on a phone: the doorway light fills the screen, then the page scrolls on into Experience @mobile", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Larger screens keep the pinned hand-over.");
   test.setTimeout(60_000);
   await page.goto("/");
   await expect(page.locator(".lab-stage")).toHaveCSS("position", "sticky");
-  const { SCRIPT } = await import("../lib/labyrinth");
-  // The phone script is applied as the page settles (LabyrinthStage measure()).
+  const { SCRIPT, scriptFor } = await import("../lib/labyrinth");
+  // The phone script is applied as the page settles (LabyrinthStage measure()):
+  // it has no hand-over stage, so the scene ends in the light.
   await page.waitForLoadState("load");
-  await expect.poll(() => page.locator(".lab").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--lab-extra") || 0))).toBeGreaterThan(0);
+  await expect.poll(() => page.locator(".lab").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--lab-extra") || 0))).not.toBe(0);
+  expect(scriptFor(0).stages.some((s) => s.kind === "hand")).toBe(false);
   const m = await page.evaluate(() => {
     const pin = document.querySelector(".lab-pin")!.getBoundingClientRect();
     return {
@@ -364,22 +366,47 @@ test("labyrinth way out on a phone: the light fills the screen, then lifts onto 
   });
   const total = SCRIPT.total + m.extra;
   const at = (vhFromEnd: number) => m.top + (m.span * (total - vhFromEnd)) / total;
-  const flash = page.locator(".lab-flash");
-  // Late in the light stage (the last 180 vh are the light and the hand-over):
-  // the screen is all light, and Experience is not to be seen.
+  // No overlay over the page: the light is on the stage.
+  await expect(page.locator(".lab-flash")).toHaveCount(0);
+  const light = page.locator(".lab-stage .lab-light");
+  // At the end of the scene the doorway's light fills the stage.
   await expect(async () => {
-    await page.evaluate((y) => window.scrollTo(0, y), at(50));
-    await expect(flash).toHaveAttribute("data-on", "", { timeout: 1000 });
-    const s = await flash.evaluate((el) => ({
-      shown: getComputedStyle(el).visibility === "visible" && Number(getComputedStyle(el).opacity) === 1,
-      glow: Number(getComputedStyle(el.firstElementChild!).opacity),
-    }));
-    expect(s).toEqual({ shown: true, glow: 1 });
+    await page.evaluate((y) => window.scrollTo(0, y), at(0));
+    const s = await light.evaluate((el) => ({ o: Number(getComputedStyle(el).opacity), scale: new DOMMatrix(getComputedStyle(el).transform).a }));
+    expect(s.o).toBe(1);
+    expect(s.scale).toBeCloseTo(8, 1);
   }).toPass({ timeout: 10_000 });
-  // At the end: the stage is gone, Experience is in place at the top, and the light lifts.
-  await page.evaluate((y) => window.scrollTo(0, y), at(0));
-  await expect(page.locator(".lab")).toHaveAttribute("data-out", "");
-  await expect(flash).toHaveCSS("visibility", "hidden");
-  const top = await page.locator(".voyage").evaluate((el) => el.getBoundingClientRect().top);
-  expect(Math.abs(top)).toBeLessThanOrEqual(2);
+  // Then the page scrolls on: the stage, the fade from its white, and
+  // Experience follow one another, with nothing over or under them.
+  const g = await page.evaluate(() => {
+    const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+    return {
+      stage: r(".lab-stage"),
+      fade: r(".lab-daylight"),
+      voyage: r(".voyage").top,
+      opacity: getComputedStyle(document.querySelector(".lab-stage")!).opacity,
+    };
+  });
+  expect(g.opacity).toBe("1");
+  expect(g.fade.height).toBeGreaterThan(0);
+  expect(Math.abs(g.fade.top - g.stage.bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(g.voyage - g.fade.bottom)).toBeLessThanOrEqual(1);
+});
+
+test("hero on a phone: one plain screen, nothing tied to the scroll @mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Large screens keep the dive.");
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  await expect(page.locator(".hero-stage")).toHaveCSS("position", "relative");
+  const heights = await page.evaluate(() => [document.querySelector<HTMLElement>(".hero")!.offsetHeight, document.querySelector<HTMLElement>(".hero-stage")!.offsetHeight]);
+  expect(heights[0]).toBe(heights[1]);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await page.waitForTimeout(500);
+  const s = await page.evaluate(() => ({
+    ctas: getComputedStyle(document.querySelector(".hero-ctas")!).opacity,
+    letter: getComputedStyle(document.querySelector(".hero-name [data-letter]")!).transform,
+    ground: document.querySelector<HTMLElement>(".hero-ground")!.style.transform,
+  }));
+  expect(s).toEqual({ ctas: "1", letter: "none", ground: "" });
 });
