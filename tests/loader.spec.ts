@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-type Ink = { ready: () => number; progress: () => number; t0: number };
-type Seen = { at: number; nav: number; ready: number; progress: number; shown: string; offset: string; star: string; gone?: number };
+type Ink = { ready: () => number; progress: () => number; rushed: () => boolean; t0: number };
+type Seen = { at: number; nav: number; ready: number; progress: number; rushed: boolean; shown: string; offset: string; star: string; gone?: number };
 
 /** Note when the paper starts to leave, how far loading and the pen had got, and when it has gone. */
 const watchExit = () => {
@@ -14,6 +14,7 @@ const watchExit = () => {
         nav: performance.now(),
         ready: w.__ink.ready(),
         progress: w.__ink.progress(),
+        rushed: w.__ink.rushed(),
         shown: getComputedStyle(document.querySelector(".ink")!).display,
         offset: getComputedStyle(document.querySelector(".ink-wreath path")!).strokeDashoffset,
         star: getComputedStyle(document.querySelector(".ink-star")!).opacity,
@@ -51,7 +52,8 @@ test("the pen follows real loading, for at least 1.4 s, and the paper has gone b
   // Before the cap (1.6 s from navigation, and the star's 0.25 s) only a finished
   // page lets the paper go, and then not before the drawing has had 1.4 s.
   if (seen.nav < 1850) expect(seen.ready).toBe(1);
-  if (seen.ready === 1) expect(seen.at).toBeGreaterThanOrEqual(1400);
+  // (Past the cap the pen hurries, even if loading finishes as it does.)
+  if (seen.ready === 1 && !seen.rushed) expect(seen.at).toBeGreaterThanOrEqual(1400);
   // The exit is 0.8 s; the paper has faded by 3 s from navigation, with room for a busy test machine.
   expect(seen.gone! - seen.nav).toBeGreaterThanOrEqual(750);
   expect(seen.nav).toBeLessThan(2600);

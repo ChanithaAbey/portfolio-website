@@ -126,7 +126,7 @@ export const inkScript = `(() => {
     f = Math.max(0, Math.min(1, +f || 0));
     if (f > got[name]) got[name] = f;
   }
-  window.__ink = { report, ready: share, progress: () => shown, parts: () => ({ ...got }), t0 };
+  window.__ink = { report, ready: share, progress: () => shown, rushed: () => rushFrom >= 0, parts: () => ({ ...got }), t0 };
 
   let paper = null, paths = [], groups = [], parsed = false, measured = false, crowned = false, leaving = false;
   let shown = 0, count = -1, last = 0, rushFrom = -1, rushAt = 0, frame = 0;
@@ -186,10 +186,17 @@ export const inkScript = `(() => {
     crowned = true;
     paper.dataset.star = "";
     // Leave once the star's animation has ended, not on a timer that can beat it
-    // by a frame; the timer only stands in if animationend never comes.
+    // by a frame. The timer stands in if animationend has not come (a hidden
+    // tab, or a long task held the star back): the star is set at its end, so
+    // it is always whole when the exit starts, and the 3 s cap still holds.
     const star = paper.querySelector(".ink-star");
     if (star) star.addEventListener("animationend", leave, { once: true });
-    setTimeout(leave, ${STAR} + 150);
+    setTimeout(function late() {
+      if (leaving) return;
+      const a = star && star.getAnimations ? star.getAnimations()[0] : null;
+      if (a && a.playState !== "finished") a.finish();
+      leave();
+    }, ${STAR} + 150);
   }
 
   // The held sections, a half at a time: each step's style and layout is
@@ -531,8 +538,10 @@ export const imagesScript = `(() => {
  * The paper is fixed, 100lvh tall, so a phone's sliding bars never resize or
  * move it, and the wreath sits a little above the middle of the small
  * viewport (--vh-s, lib/viewport.ts: a fixed length on phones), so it never
- * moves either. The wreath is 140 px on phones and 180 px on large screens,
- * the stroke 1.25 px on both; the star is the wordmark's (Sparkle.tsx).
+ * moves either. The wreath is 168 px on phones and 216 px on large screens
+ * (--ink-z scales it alone: the counter, its gap below the stem ends, the
+ * star's size and the stroke stay as they were), the stroke 1.25 px on both;
+ * the star is the wordmark's (Sparkle.tsx).
  * Colours are fixed (no system colour scheme reaches them): the hero's
  * palest sky tone and the site's cobalt, by Day; the Night sky's top and its
  * pale blue, by Night.
@@ -566,7 +575,7 @@ html[data-hold] .colophon,${Array.from({ length: HOLD_STEPS }, (_, n) => [
 ].join(",")).join(",")}{display:none}
 .ink{display:none}
 html[data-loading] .ink{
-  --ink-paper:#f6f5f1;--ink:#3752be;--ink-grain:.055;--ink-s:.7778;
+  --ink-paper:#f6f5f1;--ink:#3752be;--ink-grain:.055;--ink-s:.7778;--ink-z:1.2;
   --ink-c:calc(46 * var(--vh-s,1svh));
   position:fixed;top:0;left:0;z-index:300;display:block;width:100%;height:100vh;height:100lvh;
   background:var(--ink-paper);color-scheme:only light;
@@ -577,17 +586,17 @@ html[data-loading][data-theme="night"] .ink{--ink-paper:#0d1330;--ink:#c9d8ff;--
   content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--ink-grain);image-rendering:pixelated;
   background:url("${GRAIN}") 0 0/768px 512px repeat
 }
-.ink-mark{position:absolute;left:50%;top:var(--ink-c);width:calc(180px * var(--ink-s));height:calc(180px * var(--ink-s));translate:-50% -50%}
+.ink-mark{position:absolute;left:50%;top:var(--ink-c);width:calc(180px * var(--ink-s) * var(--ink-z));height:calc(180px * var(--ink-s) * var(--ink-z));translate:-50% -50%}
 .ink-wreath{display:block;width:100%;height:100%;overflow:visible}
 .ink-wreath path{
-  stroke:var(--ink);stroke-width:calc(1.25px / var(--ink-s));stroke-linecap:round;stroke-linejoin:round;
+  stroke:var(--ink);stroke-width:calc(1.25px / (var(--ink-s) * var(--ink-z)));stroke-linecap:round;stroke-linejoin:round;
   stroke-dasharray:1 2;stroke-dashoffset:1;visibility:hidden
 }
-.ink-star{position:absolute;left:43.9%;top:41.7%;width:12.2%;height:12.2%;fill:var(--ink);opacity:0;transform:scale(.6)}
+.ink-star{position:absolute;left:calc(50% - 6.1% / var(--ink-z));top:calc(47.8% - 6.1% / var(--ink-z));width:calc(12.2% / var(--ink-z));height:calc(12.2% / var(--ink-z));fill:var(--ink);opacity:0;transform:scale(.6)}
 .ink[data-star] .ink-star{animation:ink-star ${STAR}ms cubic-bezier(.22,.8,.3,1) both}
 @keyframes ink-star{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 .ink-count{
-  position:absolute;left:0;right:0;top:calc(var(--ink-c) + 90px * var(--ink-s) + 18px);text-align:center;
+  position:absolute;left:0;right:0;top:calc(var(--ink-c) + 77px * var(--ink-s) * var(--ink-z) + 13px * var(--ink-s) + 18px);text-align:center;
   color:var(--ink);font:400 calc(12px * var(--ink-s) + 2px)/1 var(--font-newsreader),Georgia,serif;
   letter-spacing:.14em;text-indent:.14em;font-variant-numeric:lining-nums tabular-nums;
   counter-reset:ink var(--ink-n,0)
