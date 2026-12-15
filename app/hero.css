@@ -199,6 +199,22 @@
     -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
     mask-image: linear-gradient(to bottom, #000 62%, transparent 98%);
   }
+  /* Day: under the back bank the sky goes to the pale ground the engraving
+     sits on. The dive lifts this bank high, and the sky's lower blues showed
+     beneath it as a light blue band; this fill rides under the bank, behind
+     its art, from its middle down. The dive fades it in as the bank rises
+     (--bank-under, hero-motion.ts); at rest it is not there. */
+  :root:not([data-theme="night"]) .hero-bank-1 .hero-depth::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 45%;
+    height: 400%;
+    background: linear-gradient(to bottom, transparent, var(--marble) calc(var(--bank-h) * 0.3));
+    opacity: var(--bank-under, 0);
+    pointer-events: none;
+  }
   .hero-bank-2 {
     z-index: 7;
   }

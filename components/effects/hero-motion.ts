@@ -293,6 +293,9 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   // The back bank never fades: it rises to the top of the frame and stays,
   // until the veil closes over it.
   tl.to(q(".hero-bank-1"), { y: () => -h() * 0.5, scale: 1.4, transformOrigin: "50% 100%", duration: 0.8 }, 0);
+  // As it rises, the sky beneath it goes from blue to the pale ground (hero.css,
+  // --bank-under): none at rest, so the first frame is unchanged.
+  tl.fromTo(q(".hero-bank-1"), { "--bank-under": 0 }, { "--bank-under": 1, duration: 0.3 }, 0);
 
   // The engraved scene that peeks up at rest rises whole, then the last bank
   // closes over it.
