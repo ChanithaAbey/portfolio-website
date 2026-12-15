@@ -1597,9 +1597,11 @@
       html[data-js]:not([data-lab="2d"]) .lab[data-out] .lab-stage {
         opacity: 0;
       }
-      /* Hidden while the light is up (LabyrinthStage.tsx, data-lit), so no
-         part of it shows however the bars leave the screen; it is shown in
-         its final place as the light lifts. */
+      /* Hidden while the light is growing (LabyrinthStage.tsx, data-lit), so
+         no part of it shows however the bars leave the screen. Once the light
+         fills the screen, opaque, it is shown beneath it, so it is drawn and
+         standing in its final place before the light lifts, and the lift is
+         not spent drawing it. */
       html[data-js]:not([data-lab="2d"]) .lab[data-lit] + .voyage {
         visibility: hidden;
       }
@@ -1621,10 +1623,17 @@
       html[data-js]:not([data-lab="2d"]) .lab-flash[data-on] {
         visibility: visible;
       }
+      /* The lift: about 0.9 s on a plain ease-out, opacity only, on the
+         layer's own compositor layer, and hidden only once it has ended. The
+         site's --ease is a steep quint, which took most of the light in the
+         first tenth of a second: on a phone it read as a bulb switched off. */
       html[data-js]:not([data-lab="2d"]) .lab-flash[data-out] {
         opacity: 0;
         visibility: hidden;
-        transition: opacity 450ms var(--ease), visibility 0s 450ms;
+        transition: opacity 900ms cubic-bezier(0, 0, 0.58, 1), visibility 0s 900ms;
+      }
+      html[data-js]:not([data-lab="2d"]) :is(.lab-flash[data-on], .lab-flash[data-out]) {
+        will-change: opacity;
       }
       html[data-js]:not([data-lab="2d"]) .lab-flash-glow {
         position: absolute;

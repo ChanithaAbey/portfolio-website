@@ -54,6 +54,22 @@
     html[data-js] .hero:not(.is-away) :is(.hero-layer, .hero-depth, .hero-col, .bank-art, .hero-cloud, .bird, .hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
       will-change: transform, opacity;
     }
+    /* Touch screens, where a phone's first scroll has to be cheap:
+       - The name, the line and the buttons scroll away with the page as one
+         layer (hero-motion.ts, ride()), not a layer per letter. The line keeps
+         its own, so its typing does not redraw the name and its soft halo.
+       - The clouds and the banks hold still in the sky (the dive and the
+         tilt still move their layers). Then their feathered masks are drawn
+         once into the layer above them, like a picture, instead of each being
+         a live mask the compositor applies again on every frame. */
+    @media (hover: none) and (pointer: coarse) {
+      html[data-js] .hero:not(.is-away) :is(.bank-art, .hero-cloud, .hero-ctas, .hero-name [data-letter]):not(.is-gone) {
+        will-change: auto;
+      }
+      html[data-js] .hero:not(.is-away) .hero-center {
+        will-change: transform;
+      }
+    }
     html[data-js] .hero-stage {
       position: sticky;
       top: 0;
@@ -629,6 +645,13 @@
     }
     .hero-veil .bank-art {
       animation: none;
+    }
+    /* Touch screens: still clouds, so their masks are drawn once (above). */
+    @media (hover: none) and (pointer: coarse) {
+      .hero .hero-cloud,
+      .hero .bank-art {
+        animation: none;
+      }
     }
     .hero .bird {
       animation: bird-fly var(--fly, 60s) linear infinite;

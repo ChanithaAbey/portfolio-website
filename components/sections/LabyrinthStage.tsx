@@ -68,6 +68,11 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
   const style = (el: HTMLElement | null, prop: "opacity" | "transform", value: string) => {
     if (el && el.style[prop] !== value) el.style[prop] = value;
   };
+  // The lift waits two frames when Experience has only just been shown (a
+  // flick straight out of the light), so it starts after Experience is drawn:
+  // started in the same frame, the drawing took the first part of the fade.
+  let lift = 0;
+  let isOut = false;
 
   return function paint(frame: Frame, last: { current: number }) {
     doors.forEach((door) => set(door, "--lab-doors", frame.doors));
@@ -82,13 +87,30 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
     if (layer) {
       const f = flash(frame);
       // Shown while the light is on; once the scene is over it lifts and is
-      // hidden (arriving straight at the end, by a link, it never shows).
+      // hidden (arriving straight at the end, by a link, it never shows: it
+      // was never on, and a layer that was not shown has nothing to fade).
       const out = frame.exit >= 0.999;
-      layer.toggleAttribute("data-on", frame.light > 0 && !out);
-      layer.toggleAttribute("data-out", out);
-      // Experience, beneath, stays hidden while the light is up: it is shown
-      // only once it stands in its final place, as the light lifts.
-      root.toggleAttribute("data-lit", frame.light > 0 && !out);
+      isOut = out;
+      // Experience, beneath, stays hidden while the light grows; once the
+      // light fills the screen it is shown under it (sections.css), drawn and
+      // in place before the light lifts.
+      const hidden = root.hasAttribute("data-lit");
+      root.toggleAttribute("data-lit", frame.light > 0 && !out && !f.full);
+      if (!out) {
+        if (lift) cancelAnimationFrame(lift);
+        lift = 0;
+        layer.toggleAttribute("data-on", frame.light > 0);
+        layer.removeAttribute("data-out");
+      } else if (!layer.hasAttribute("data-out") && !lift) {
+        const go = () => {
+          lift = 0;
+          if (!isOut) return;
+          layer.removeAttribute("data-on");
+          layer.setAttribute("data-out", "");
+        };
+        if (hidden) lift = requestAnimationFrame(() => (lift = requestAnimationFrame(go)));
+        else go();
+      }
       const glow = layer.firstElementChild as HTMLElement | null;
       style(glow, "opacity", fmt(f.glow));
       style(glow, "transform", `scale(${fmt(f.scale)})`);
