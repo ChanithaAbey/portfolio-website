@@ -149,6 +149,17 @@ test("sound is silent by default and the switch persists", async ({ page, contex
   await expect(page.getByTestId("switch-sound")).toHaveAttribute("aria-pressed", "true");
 });
 
+test("hero: once it has assembled, its buttons are fully shown (nothing set up mid-entrance holds them) @mobile", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  const ctas = page.locator(".hero-ctas");
+  await expect(ctas).toHaveCSS("opacity", "1", { timeout: 10_000 });
+  // The motion layer pre-initialises the dive in idle time; give it the chance, then look again.
+  await page.waitForTimeout(2500);
+  await expect(ctas).toHaveCSS("opacity", "1");
+  expect(await ctas.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f)).toBe(0);
+});
+
 test("hero and nav: Download CV first, LinkedIn second, and a switch to the quick look", async ({ page }) => {
   await page.goto("/");
   // Book a Call lives in Contact and the footer only.

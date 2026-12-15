@@ -222,7 +222,18 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   // refresh (which invalidates the tweens): the timeline is rendered through
   // to its end and straight back, in one task, so nothing is painted between.
   // Not while the page is scrolling (a refresh can come mid-scroll): then it
-  // waits for the scroll to rest.
+  // waits for the scroll to rest. Nor while the hero is still assembling (the
+  // portico, or the CSS entrance: the buttons rise in after a delay): a tween
+  // records its starting values as it initialises, and recorded mid-entrance
+  // they would hold the buttons half-faded, or hidden, from then on.
+  const root = document.documentElement;
+  const entering = () =>
+    root.hasAttribute("data-loading") ||
+    root.getAttribute("data-settle") === "in" ||
+    (hero.getAnimations?.({ subtree: true }) ?? []).some((a) => {
+      if (a.playState !== "running") return false;
+      return Number.isFinite(Number(a.effect?.getComputedTiming().endTime)); // the clouds drift for ever
+    });
   let warmId = 0;
   const later = (f: () => void) =>
     window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 1000 }) : window.setTimeout(f, 120);
@@ -233,7 +244,7 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
     }
     warmId = later(() => {
       warmId = 0;
-      if (hero.classList.contains("is-scrolling")) return warm();
+      if (hero.classList.contains("is-scrolling") || entering()) return warm();
       const p = tl.progress();
       tl.progress(1, true).progress(p, true);
       fade();
