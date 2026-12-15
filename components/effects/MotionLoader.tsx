@@ -69,12 +69,16 @@ export function MotionLoader() {
     } else if (window.scrollY > 0) start();
     else {
       // A repeat visit at the top (no portico): set the layer up in idle time
-      // once the hero's entrance has played, not on the first scroll, where
-      // its set-up was a long task in the first frames of the dive.
+      // as the hero's entrance plays (data-settle="out": CSS transforms on the
+      // compositor, which a long task does not hold up), not on the first
+      // scroll, where its set-up was a long task in the first frames of the
+      // dive. Waiting for the entrance to finish (up to five seconds) left it
+      // to the first swipe of anyone who scrolled sooner.
+      const playing = () => root.getAttribute("data-settle") !== "in";
       const settled = () => {
-        if (!root.hasAttribute("data-settle")) return afterOpening();
+        if (playing()) return afterOpening();
         const mo = new MutationObserver(() => {
-          if (root.hasAttribute("data-settle")) return;
+          if (!playing()) return;
           mo.disconnect();
           afterOpening();
         });

@@ -14,7 +14,12 @@ const GLIDE = 0.35;
 const inOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 const out = (t: number) => 1 - (1 - t) ** 2;
 
-export function setupHandover(lenis: Lenis): () => void {
+/** Holds a touch pan still while the hand-over carries the page (Lenis does not, on touch-only devices: MotionRoot). */
+const block = (e: TouchEvent) => {
+  if (e.cancelable) e.preventDefault();
+};
+
+export function setupHandover(lenis: Lenis, touchOnly = false): () => void {
   const pin = document.querySelector<HTMLElement>(".lab-pin");
   const stage = document.querySelector<HTMLElement>(".lab-stage");
   if (!pin || !stage) return () => {};
@@ -47,9 +52,11 @@ export function setupHandover(lenis: Lenis): () => void {
     window.clearTimeout(release);
     // Held from this very input on: Lenis checks the lock after telling us about it.
     lenis.lock();
+    if (touchOnly) window.addEventListener("touchmove", block, { passive: false });
     free = () => {
       window.clearTimeout(release);
       lenis.unlock();
+      window.removeEventListener("touchmove", block);
       crossing = false;
     };
     // Something else took the scroll over (a nav jump, a native touch pan): let it have it.
@@ -105,5 +112,6 @@ export function setupHandover(lenis: Lenis): () => void {
     window.clearTimeout(settle);
     window.clearTimeout(release);
     if (crossing) lenis.unlock();
+    window.removeEventListener("touchmove", block);
   };
 }

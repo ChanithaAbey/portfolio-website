@@ -251,24 +251,38 @@ export function LabyrinthStage() {
       },
       { rootMargin: "800% 0px" },
     );
-    // The scene's code and textures (no WebGL) are fetched and prepared in
-    // idle time a few seconds after load, wherever the visitor is, but in a
-    // pause in the scrolling: evaluating the code is one long task, and on a
-    // phone an idle callback can fire mid-scroll, in the middle of the dive.
+    // The scene's code and textures (no WebGL) are fetched and prepared ahead,
+    // in a pause in the scrolling, and never while the hero is on screen.
+    // Evaluating the code (three.js and react-three-fiber) is one long task,
+    // up to half a second on a phone, and it runs as the chunks arrive, so it
+    // must not be started where a first swipe may meet it: on a timer three
+    // seconds after load it landed on many visitors' first scroll of the dive.
+    // It waits until the hero is behind the visitor, no finger is on the
+    // screen and the page has been still for a moment. The mount below (five
+    // and a half screens ahead) still prepares it on a fast run to the maze.
     let early = 0;
+    let touching = 0;
+    const onTouch = (e: TouchEvent) => {
+      touching = e.touches.length;
+    };
+    window.addEventListener("touchstart", onTouch, { passive: true });
+    window.addEventListener("touchend", onTouch, { passive: true });
+    window.addEventListener("touchcancel", onTouch, { passive: true });
+    const hero = document.querySelector<HTMLElement>("[data-hero]");
     const prepareEarly = () => {
+      const go = () => {
+        const heroLeft = !hero || hero.getBoundingClientRect().bottom < 0;
+        if (!heroLeft || touching || performance.now() - scrolled < 800) {
+          early = window.setTimeout(go, 500);
+          return;
+        }
+        if (!check() || document.documentElement.dataset.lab === "2d") return;
+        void import("@/components/three/LabyrinthScene").then((m) => m.prepareLabyrinth()).catch(() => {});
+      };
       early = window.setTimeout(() => {
-        const go = () => {
-          if (performance.now() - scrolled < 500) {
-            early = window.setTimeout(go, 500);
-            return;
-          }
-          if (!check() || document.documentElement.dataset.lab === "2d") return;
-          void import("@/components/three/LabyrinthScene").then((m) => m.prepareLabyrinth()).catch(() => {});
-        };
         if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2000 });
         else go();
-      }, 3000);
+      }, 1000);
     };
     if (document.readyState === "complete") prepareEarly();
     else window.addEventListener("load", prepareEarly, { once: true });
@@ -320,6 +334,9 @@ export function LabyrinthStage() {
     return () => {
       window.clearTimeout(early);
       window.removeEventListener("load", prepareEarly);
+      window.removeEventListener("touchstart", onTouch);
+      window.removeEventListener("touchend", onTouch);
+      window.removeEventListener("touchcancel", onTouch);
       window.removeEventListener("scroll", onScrolled);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("site:land", onLand);

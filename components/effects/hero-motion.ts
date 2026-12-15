@@ -214,6 +214,32 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
     fade();
   };
 
+  // Every tween in the dive reads its starting values (and the letters their
+  // spread, from layout) the first time the playhead reaches it. Left to
+  // itself that is the first scroll: a long task of initialising and forced
+  // layout in the dive's opening frames, on a phone a quarter of a second.
+  // It is done ahead instead, in idle time once set up and again after every
+  // refresh (which invalidates the tweens): the timeline is rendered through
+  // to its end and straight back, in one task, so nothing is painted between.
+  // Not while the page is scrolling (a refresh can come mid-scroll): then it
+  // waits for the scroll to rest.
+  let warmId = 0;
+  const later = (f: () => void) =>
+    window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 1000 }) : window.setTimeout(f, 120);
+  const warm = () => {
+    if (warmId) {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(warmId);
+      else window.clearTimeout(warmId);
+    }
+    warmId = later(() => {
+      warmId = 0;
+      if (hero.classList.contains("is-scrolling")) return warm();
+      const p = tl.progress();
+      tl.progress(1, true).progress(p, true);
+      fade();
+    });
+  };
+
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
@@ -227,6 +253,7 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
       onRefresh: (self) => {
         measure();
         update(self);
+        warm();
       },
     },
   });
@@ -287,5 +314,6 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   // releases, About follows straight on beneath it.
   tl.to(q(".hero-veil"), { y: () => -h() * 1.15, duration: 0.45, ease: "power1.in" }, 0.55);
 
+  warm();
   return tl;
 }
