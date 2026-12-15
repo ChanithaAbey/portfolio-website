@@ -63,10 +63,11 @@
   --maxw: 1440px;
 }
 
-/* 1% of the small and the large viewport height. The head script (lib/theme.ts)
-   replaces these with px measured once, so nothing moves when a phone's bars
-   slide in or out; these stand in without JS. Every viewport height in the CSS
-   is a multiple of one of them: never vh, svh, lvh or dvh directly. */
+/* 1% of the small and the large viewport height. Every viewport height in the
+   CSS is a multiple of one of them: never vh, svh, lvh or dvh directly. On a
+   phone the head script (lib/theme.ts) replaces them with px measured once,
+   so nothing moves when its bars slide in or out. Anywhere else they stay
+   the browser's own 1svh and 1lvh, so calc(N * var(--vh-s)) is Nsvh exactly. */
 :root {
   --vh-s: 1vh;
   --vh-l: 1vh;
@@ -112,9 +113,18 @@
   --print-shadow: 0 1px 2px rgb(11 12 16 / 0.08), 0 8px 24px -12px rgb(11 12 16 / 0.25);
   --footer-bg: var(--cobalt);
   --footer-text: #ffffff;
-  /* "only": never auto-darkened by the browser (see viewport in layout.tsx).
-     Night, and the blue and stone grounds, declare dark for themselves. */
-  color-scheme: light only;
+  color-scheme: light;
+}
+/* Phones (MOBILE_QUERY, lib/motion.ts): "only", never auto-darkened by the
+   browser (with the color-scheme meta the head script adds there,
+   lib/theme.ts). Night, and the blue and stone grounds, declare dark for
+   themselves. */
+@media (pointer: coarse) and (max-width: 900px) {
+  :root,
+  [data-theme="day"],
+  [data-theme="day"] [data-ground="neutral"] {
+    color-scheme: light only;
+  }
 }
 
 [data-theme="night"],
@@ -626,9 +636,10 @@ html[data-grain] .grain {
     animation: grain 0.75s steps(1, end) infinite;
   }
 }
-/* Touch screens: the grain holds still. A still texture looks the same at a
-   glance and costs nothing per frame while the page scrolls. */
-@media (hover: none) and (pointer: coarse) {
+/* Phones (MOBILE_QUERY, lib/motion.ts): the grain holds still. A still
+   texture looks the same at a glance and costs nothing per frame while the
+   page scrolls. */
+@media (pointer: coarse) and (max-width: 900px) {
   html[data-grain] .grain {
     animation: none;
   }

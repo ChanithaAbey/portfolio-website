@@ -1,9 +1,11 @@
 /**
- * Stable viewport heights, measured once before first paint by the head
- * script (lib/theme.ts) and again only when the width changes on a touch
- * device. Use these, never window.innerHeight, for anything sized or scrolled
- * by the screen: innerHeight changes as a phone's browser bars slide in and
- * out, and whatever reads it recalculated mid-scroll.
+ * Stable viewport heights on phones (MOBILE_QUERY, lib/motion.ts), measured
+ * once before first paint by the head script (lib/theme.ts) and again only
+ * when the width changes. Use these, never window.innerHeight, for anything
+ * sized or scrolled by the screen: innerHeight changes as a phone's browser
+ * bars slide in and out, and whatever reads it recalculated mid-scroll.
+ * Anywhere else nothing is measured (window.__vh is unset) and these are
+ * window.innerHeight, exactly as before.
  */
 declare global {
   interface Window {

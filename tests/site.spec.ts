@@ -111,13 +111,19 @@ test("links from other routes and the compact menu land at the right scene @mobi
   await expectLanding(page, "contact");
 });
 
-test("an OS in dark mode leaves the page light, and opted out of auto-darkening @mobile", async ({ page }) => {
+test("an OS in dark mode leaves the page light, and a phone opted out of auto-darkening @mobile", async ({ page, isMobile }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
-  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", /^(only light|light only)$/);
   const scheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
-  expect(scheme.split(" ").sort()).toEqual(["light", "only"]);
+  if (isMobile) {
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", /^(only light|light only)$/);
+    expect(scheme.split(" ").sort()).toEqual(["light", "only"]);
+  } else {
+    // Large screens: as before the phone fixes, no meta and a plain "light".
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveCount(0);
+    expect(scheme).toBe("light");
+  }
 });
 
 test("theme toggle persists across reloads", async ({ page }) => {
@@ -154,7 +160,7 @@ test("hero: once it has assembled, its buttons are fully shown (nothing set up m
   await page.waitForLoadState("load");
   const ctas = page.locator(".hero-ctas");
   await expect(ctas).toHaveCSS("opacity", "1", { timeout: 10_000 });
-  // The motion layer pre-initialises the dive in idle time; give it the chance, then look again.
+  // The motion layer is set up in idle time around the entrance; give it the chance, then look again.
   await page.waitForTimeout(2500);
   await expect(ctas).toHaveCSS("opacity", "1");
   expect(await ctas.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f)).toBe(0);
@@ -410,3 +416,31 @@ test("hero on a phone: one plain screen, nothing tied to the scroll @mobile", as
   }));
   expect(s).toEqual({ ctas: "1", letter: "none", ground: "" });
 });
+
+// The large-screen hero, whatever the window's size: a desktop pointer always
+// gets the pinned stage and the dive (only MOBILE_QUERY, lib/motion.ts, is
+// spared it). A short laptop window and a narrow one included.
+for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 560 }, { width: 860, height: 900 }]) {
+  test(`hero on a large screen (${size.width} x ${size.height}): pinned, and the dive runs`, async ({ page, isMobile }) => {
+    test.skip(isMobile, "Phones get the still hero.");
+    await page.setViewportSize(size);
+    await page.goto("/");
+    await page.waitForLoadState("load");
+    await expect(page.locator(".hero-stage")).toHaveCSS("position", "sticky");
+    const heights = await page.evaluate(() => [document.querySelector<HTMLElement>(".hero")!.offsetHeight, document.querySelector<HTMLElement>(".hero-stage")!.offsetHeight]);
+    expect(heights[0]).toBeGreaterThan(heights[1] * 2);
+    await page.waitForTimeout(1500);
+    const y = Math.round(heights[1] * 0.9);
+    await expect(async () => {
+      await page.evaluate((y) => window.scrollTo(0, y), y);
+      const s = await page.evaluate(() => ({
+        stageTop: Math.round(document.querySelector(".hero-stage")!.getBoundingClientRect().top),
+        ctas: Number(getComputedStyle(document.querySelector(".hero-ctas")!).opacity),
+        gone: document.querySelectorAll(".hero .is-gone").length,
+      }));
+      expect(s.stageTop).toBe(0);
+      expect(s.ctas).toBeLessThan(0.05);
+      expect(s.gone).toBeGreaterThan(0);
+    }).toPass({ timeout: 10_000 });
+  });
+}

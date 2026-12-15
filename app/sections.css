@@ -437,10 +437,11 @@
     z-index: 1;
   }
 
-  /* Phones: the waves are drawn once and stay put (no scroll motion, nothing
-     shown or hidden lazily), and carry no contour field: a fixed layer inside
-     a mask under a scrolling finger left Safari drawing no waves at all. */
-  @media (max-width: 899px), (max-height: 599px) {
+  /* Phones (MOBILE_QUERY, lib/motion.ts): the waves are drawn once and stay
+     put (no scroll motion, nothing shown or hidden lazily), and carry no
+     contour field: a fixed layer inside a mask under a scrolling finger left
+     Safari drawing no waves at all. */
+  @media (pointer: coarse) and (max-width: 900px) {
     .wave-edge {
       --wave-x: 0px;
       --wave-sy: 1;
@@ -1541,23 +1542,29 @@
        its pin holds it (large screens) it is already in place, its top at the
        top of the window, before the fade begins, and nothing moves while it
        is revealed. The motion layer never lets the page rest half-faded
-       (handover-motion.ts). The section sits above Experience while they
-       overlap, and its own ground stops where the overlap begins
+       (handover-motion.ts). On smaller screens Experience is not pinned, so it
+       comes up into place during the fade. The section sits above Experience
+       while they overlap, and its own ground stops where the overlap begins
        (globals.css). An anchor to Experience lands where the fade has ended.
-       Large screens only: phones have no hand-over (below). */
+       Not on phones (MOBILE_QUERY, lib/motion.ts): they have no hand-over
+       (below). */
     html[data-js]:not([data-lab="2d"]) .lab {
       z-index: 3;
     }
+    @media not all and (pointer: coarse) and (max-width: 900px) {
+      html[data-js]:not([data-lab="2d"]) .lab + .voyage {
+        margin-top: calc(-100svh - var(--lab-hand, 0px));
+        margin-top: calc(-100lvh - var(--lab-hand, 0px));
+        scroll-margin-top: calc(-1 * var(--nav-offset) - var(--lab-hand, 0px));
+      }
+    }
     @media (min-width: 900px) and (min-height: 600px) {
       html[data-js]:not([data-lab="2d"]) .lab + .voyage {
-        margin-top: calc(calc(-100 * var(--vh-s)) - var(--lab-hand, 0px));
-        margin-top: calc(calc(-100 * var(--vh-l)) - var(--lab-hand, 0px));
-        scroll-margin-top: calc(-1 * var(--nav-offset) - var(--lab-hand, 0px));
-        --lab-hand: calc(40 * var(--vh-s)); /* HAND_VH */
+        --lab-hand: 40svh; /* HAND_VH */
         /* Then a dwell on the first role before the roles start to turn over:
            visitors leave the maze scrolling fast and would skip it. Scroll is
            not held here, so the sun keeps turning. */
-        --voy-dwell: calc(45 * var(--vh-s));
+        --voy-dwell: 45svh;
       }
     }
     /* The same by day and night: the daylight in the scene has already
@@ -1577,15 +1584,15 @@
       pointer-events: none;
     }
 
-    /* Phones and short screens (PHONE_QUERY, lib/labyrinth.ts): no
-       hand-over. The scene ends as the doorway's light fills the stage, grown
-       with the scroll (LabyrinthStage.tsx, flash()), and then the page simply
+    /* Phones (MOBILE_QUERY, lib/motion.ts): no hand-over. The scene ends as
+       the doorway's light fills the stage, grown with the scroll
+       (LabyrinthStage.tsx, flash()), and then the page simply
        scrolls on: the stage, all white, goes up with it, and a short fade
        from that white to the page itself leads into Experience, which comes
        after the section as any section does. The fade ends transparent, so
        its foot is Experience's own ground, contour lines and all, and the
        grain is the page's, over all three. */
-    @media (max-width: 899px), (max-height: 599px) {
+    @media (pointer: coarse) and (max-width: 900px) {
       html[data-js]:not([data-lab="2d"]) .lab-light {
         display: block;
         position: absolute;

@@ -948,6 +948,7 @@ export default function LabyrinthScene({
   drive,
   look,
   light = false,
+  bloom = true,
   className,
   kickRef,
   onReady,
@@ -959,6 +960,8 @@ export default function LabyrinthScene({
   exit: string;
   /** Phones: the lighter scene. */
   light?: boolean;
+  /** The glare around the way out. Off on phones (MOBILE_QUERY, lib/motion.ts). */
+  bloom?: boolean;
   className?: string;
   kickRef?: RefObject<(() => void) | null>;
   onReady?: () => void;
@@ -989,7 +992,7 @@ export default function LabyrinthScene({
       {/* Phones: no bloom. Its additive glare, at a phone's low pixel ratio
           and without antialiasing, broke into specks on the walls; the
           light there is drawn on the stage (.lab-light, LabyrinthStage.tsx). */}
-      <Daylight bloom={!light} />
+      <Daylight bloom={bloom} />
       <Ceiling color={LOOK[inside].inside} />
       <Suspense fallback={null}>
         {/* Hidden until warm() has it ready (see Ready). */}

@@ -27,11 +27,6 @@ export const viewport: Viewport = {
   themeColor: "#5068C6", // the Day sky top; Switches syncs it to Night
   width: "device-width",
   initialScale: 1,
-  // <meta name="color-scheme" content="only light">: the page is drawn light
-  // and darkens only by its own Night switch. "only" is what opts it out of
-  // the browsers' automatic darkening (Chrome's auto dark theme on Android,
-  // Samsung Internet's dark mode); a plain "light" does not.
-  colorScheme: "only light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

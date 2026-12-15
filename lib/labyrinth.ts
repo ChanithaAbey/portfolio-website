@@ -260,12 +260,6 @@ export const SCRIPT = build(OTHERS_VH, { in: OTHERS_IN, roll: [OTHERS_IN[1], OTH
 /** Total scroll through the scene, in vh (the pin is this plus one screen). */
 export const SCRIPT_VH = SCRIPT.total;
 
-/**
- * Phones and short screens: no hand-over. The scene ends in the doorway's
- * light and the page scrolls on into Experience (scriptFor, sections.css).
- */
-export const PHONE_QUERY = "(max-width: 899px), (max-height: 599px)";
-
 /** How long the other projects stay put once their grid has rolled to its end, in vh of scroll. */
 const OTHERS_DWELL = 70;
 const scripts = new Map<number, Script>();
@@ -278,8 +272,9 @@ const scripts = new Map<number, Script>();
  * arrive. The others stage grows by what that takes; the pin grows with it
  * (--lab-extra, sections.css). Gathering and clearing keep their lengths.
  *
- * This is the phone script, overflowing grid or not: it has no hand-over
- * stage, so the scene ends as the doorway's light fills the screen.
+ * This is the phone script (MOBILE_QUERY, lib/motion.ts), overflowing grid
+ * or not: it has no hand-over stage, so the scene ends as the doorway's light
+ * fills the screen. Anywhere else the script is SCRIPT, always.
  */
 export function scriptFor(rollVh: number): Script {
   const r = Math.ceil(Math.max(0, rollVh));

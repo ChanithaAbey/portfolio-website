@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { bootMotion, haltMotion } from "@/lib/boot-motion";
+import { isMobile } from "@/lib/motion";
 
 /** The first sign of a visitor: any of these starts the motion layer. */
 const INTENT = ["pointermove", "pointerdown", "touchstart", "wheel", "scroll", "keydown"] as const;
@@ -69,16 +70,18 @@ export function MotionLoader() {
     } else if (window.scrollY > 0) start();
     else {
       // A repeat visit at the top (no portico): set the layer up in idle time
-      // as the hero's entrance plays (data-settle="out": CSS transforms on the
-      // compositor, which a long task does not hold up), not on the first
-      // scroll, where its set-up was a long task in the first frames of the
-      // dive. Waiting for the entrance to finish (up to five seconds) left it
+      // once the hero's entrance has played, not on the first scroll, where
+      // its set-up was a long task in the first frames of the dive. Phones
+      // (MOBILE_QUERY) set it up as the entrance plays (data-settle="out":
+      // CSS transforms on the compositor, which a long task does not hold
+      // up): waiting for the entrance to finish (up to five seconds) left it
       // to the first swipe of anyone who scrolled sooner.
-      const playing = () => root.getAttribute("data-settle") !== "in";
+      const phone = isMobile();
+      const waiting = () => (phone ? root.getAttribute("data-settle") === "in" : root.hasAttribute("data-settle"));
       const settled = () => {
-        if (playing()) return afterOpening();
+        if (!waiting()) return afterOpening();
         const mo = new MutationObserver(() => {
-          if (!playing()) return;
+          if (waiting()) return;
           mo.disconnect();
           afterOpening();
         });

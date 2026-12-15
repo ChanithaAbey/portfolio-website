@@ -3,13 +3,12 @@
  * comes to rest either in the maze or at the next section. Section jumps
  * pass straight through.
  *
- * Large screens only. On phones and short screens (PHONE_QUERY) the maze has
- * no fade: it ends in the doorway's light and the page scrolls on into
- * Experience (sections.css), so none of this is set up there.
+ * Not on phones (MOBILE_QUERY, lib/motion.ts): see setupHandover.
  */
 import type Lenis from "lenis";
 import type { VirtualScrollData } from "lenis";
-import { HAND_VH, PHONE_QUERY, liveScript } from "@/lib/labyrinth";
+import { HAND_VH, SCRIPT_VH } from "@/lib/labyrinth";
+import { MOBILE_QUERY } from "@/lib/motion";
 
 /** How long the crossing takes, in seconds. */
 const CROSS = 1.4;
@@ -18,20 +17,18 @@ const GLIDE = 0.35;
 const inOut = (t: number) => 0.5 - Math.cos(Math.PI * t) / 2;
 const out = (t: number) => 1 - (1 - t) ** 2;
 
-/** Holds a touch pan still while the hand-over carries the page (Lenis does not, on touch-only devices: MotionRoot). */
-const block = (e: TouchEvent) => {
-  if (e.cancelable) e.preventDefault();
-};
-
-export function setupHandover(lenis: Lenis, touchOnly = false): () => void {
+export function setupHandover(lenis: Lenis): () => void {
   const pin = document.querySelector<HTMLElement>(".lab-pin");
   const stage = document.querySelector<HTMLElement>(".lab-stage");
   if (!pin || !stage) return () => {};
-  const phone = window.matchMedia(PHONE_QUERY);
+  // Phones (MOBILE_QUERY) have no hand-over: the maze ends in the doorway's
+  // light and the page scrolls on into Experience (sections.css). Set up and
+  // taken down as a phone turns into or out of the query.
+  const phone = window.matchMedia(MOBILE_QUERY);
   let stop = () => {};
   const apply = () => {
     stop();
-    stop = phone.matches ? () => {} : carry(lenis, touchOnly, pin, stage);
+    stop = phone.matches ? () => {} : carry(lenis, pin, stage);
   };
   apply();
   phone.addEventListener("change", apply);
@@ -41,7 +38,7 @@ export function setupHandover(lenis: Lenis, touchOnly = false): () => void {
   };
 }
 
-function carry(lenis: Lenis, touchOnly: boolean, pin: HTMLElement, stage: HTMLElement): () => void {
+function carry(lenis: Lenis, pin: HTMLElement, stage: HTMLElement): () => void {
   /** The fade's span of scroll, or null when the scene is not pinned (2D, reduced motion). */
   const measure = (): [number, number] | null => {
     if (getComputedStyle(stage).position !== "sticky") return null;
@@ -49,7 +46,7 @@ function carry(lenis: Lenis, touchOnly: boolean, pin: HTMLElement, stage: HTMLEl
     const span = r.height - stage.offsetHeight;
     if (span <= 0) return null;
     const end = window.scrollY + r.top + span;
-    return [end - (span * HAND_VH) / liveScript().total, end];
+    return [end - (span * HAND_VH) / SCRIPT_VH, end];
   };
   let bounds = measure();
   const resize = new ResizeObserver(() => { bounds = measure(); });
@@ -70,11 +67,9 @@ function carry(lenis: Lenis, touchOnly: boolean, pin: HTMLElement, stage: HTMLEl
     window.clearTimeout(release);
     // Held from this very input on: Lenis checks the lock after telling us about it.
     lenis.lock();
-    if (touchOnly) window.addEventListener("touchmove", block, { passive: false });
     free = () => {
       window.clearTimeout(release);
       lenis.unlock();
-      window.removeEventListener("touchmove", block);
       crossing = false;
     };
     // Something else took the scroll over (a nav jump, a native touch pan): let it have it.
@@ -130,6 +125,5 @@ function carry(lenis: Lenis, touchOnly: boolean, pin: HTMLElement, stage: HTMLEl
     window.clearTimeout(settle);
     window.clearTimeout(release);
     if (crossing) lenis.unlock();
-    window.removeEventListener("touchmove", block);
   };
 }

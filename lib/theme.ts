@@ -1,4 +1,5 @@
 import { pixelWipe, wipeCanvas } from "@/lib/pixel-wipe";
+import { MOBILE_QUERY } from "@/lib/motion";
 
 export type Theme = "day" | "night";
 export const THEME_KEY = "theme";
@@ -55,13 +56,26 @@ const labScript = `try{if(!window.WebGLRenderingContext)document.documentElement
  * labyrinth's light uncovered a strip of Experience. So 1% of the small (bars
  * shown) and large (bars hidden) viewports is measured once, before first
  * paint, into --vh-s and --vh-l (px) and window.__vh; every viewport height in
- * the CSS and the scripts is read from them. On a touch device they are
- * measured again only when the width changes (rotation), never for a
- * height-only resize; elsewhere on every resize.
+ * the CSS and the scripts is read from them. They are measured again only
+ * when the width changes (rotation), never for a height-only resize.
+ *
+ * Phones only (MOBILE_QUERY, lib/motion.ts). Anywhere else nothing is
+ * measured: --vh-s and --vh-l stay 1svh and 1lvh (globals.css) and
+ * window.__vh unset, so every height is the browser's own svh, lvh and
+ * innerHeight, as before there were phone fixes.
  */
-const vhScript = `try{(function(){var d=document.documentElement,w=-1,t=matchMedia("(hover: none) and (pointer: coarse)");function m(){var W=innerWidth;if(W===w&&t.matches)return;w=W;var a=document.createElement("div"),b=document.createElement("div");a.style.cssText=b.style.cssText="position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none";a.style.height="100svh";b.style.height="100lvh";d.appendChild(a);d.appendChild(b);var s=a.offsetHeight/100||innerHeight/100,l=b.offsetHeight/100||s;a.remove();b.remove();if(window.__vh&&window.__vh.s===s&&window.__vh.l===l)return;window.__vh={s:s,l:l};d.style.setProperty("--vh-s",s+"px");d.style.setProperty("--vh-l",l+"px")}m();addEventListener("resize",m)})()}catch(e){}`;
+const vhScript = `try{(function(){var d=document.documentElement,w=-1,t=matchMedia("${MOBILE_QUERY}");function m(){if(!t.matches){if(window.__vh){delete window.__vh;d.style.removeProperty("--vh-s");d.style.removeProperty("--vh-l")}w=-1;return}var W=innerWidth;if(W===w)return;w=W;var a=document.createElement("div"),b=document.createElement("div");a.style.cssText=b.style.cssText="position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none";a.style.height="100svh";b.style.height="100lvh";d.appendChild(a);d.appendChild(b);var s=a.offsetHeight/100||innerHeight/100,l=b.offsetHeight/100||s;a.remove();b.remove();if(window.__vh&&window.__vh.s===s&&window.__vh.l===l)return;window.__vh={s:s,l:l};d.style.setProperty("--vh-s",s+"px");d.style.setProperty("--vh-l",l+"px")}m();addEventListener("resize",m)})()}catch(e){}`;
 
-export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");${vhScript}${labScript}try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
+/**
+ * Phones only (MOBILE_QUERY): <meta name="color-scheme" content="only light">.
+ * The page is drawn light and darkens only by its own Night switch; "only"
+ * is what opts it out of the browsers' automatic darkening (Chrome's auto
+ * dark theme on Android, Samsung Internet's dark mode). A meta element takes
+ * no media query, so it is added here, before first paint, on phones alone.
+ */
+const schemeScript = `try{if(matchMedia("${MOBILE_QUERY}").matches){var c=document.createElement("meta");c.name="color-scheme";c.content="only light";document.head.appendChild(c)}}catch(e){}`;
+
+export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");${vhScript}${schemeScript}${labScript}try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
 
 export function getTheme(): Theme {
   if (typeof document === "undefined") return "day";

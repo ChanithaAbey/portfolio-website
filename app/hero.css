@@ -8,12 +8,8 @@
    ------------------------------------------------------------------ */
 @layer components {
   .hero {
-    /* The whole screen with a phone's bars hidden, so the stage never comes
-       up short as they slide away; what must be seen sits clear of the bars
-       (--bar-gap: the height they take, none on a desktop). */
-    --stage-h: max(calc(100 * var(--vh-l)), 560px);
-    --bar-gap: calc(100 * var(--vh-l) - 100 * var(--vh-s));
-    --name-size: min(calc((100vw - 2 * var(--margin)) / 5.1), 12.5rem, calc(24 * var(--vh-s)));
+    --stage-h: max(100svh, 560px);
+    --name-size: min(calc((100vw - 2 * var(--margin)) / 5.1), 12.5rem, 24svh);
     position: relative;
     height: var(--stage-h);
     isolation: isolate;
@@ -30,15 +26,15 @@
      Without JS, or with reduced motion, it is one plain screen. */
   @media (prefers-reduced-motion: no-preference) {
     html[data-js] .hero {
-      height: calc(var(--stage-h) + calc(175 * var(--vh-s)));
+      height: calc(var(--stage-h) + 175svh);
     }
     html[data-js] .hero {
       /* The solid ground behind the closing veil dissolves into the page's
          contour field, so About does not open on a slab of flat colour. Always
          on: switching a mask on this tall section mid-scroll re-layered and
          repainted the whole hero, which flashed the sky and the name. */
-      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - calc(80 * var(--vh-s))), transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - calc(80 * var(--vh-s))), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
     }
     /* Everything the dive or the drift moves keeps one composited layer, drawn
        once, for as long as the hero is near the screen (.is-away releases
@@ -63,7 +59,7 @@
     html[data-js] .hero + .about {
       position: relative;
       z-index: 1;
-      margin-top: calc(calc(-40 * var(--vh-s)) - min(calc(38 * var(--vh-s)), 340px) + 200px);
+      margin-top: calc(-40svh - min(38svh, 340px) + 200px);
     }
     /* Held under the rising clouds while the dive runs (hero-motion.ts). Its
        own layer while the hero is near, so the hold moves it without
@@ -73,61 +69,6 @@
     }
     html[data-js] .hero:not(.is-away) + .about .about-stage {
       will-change: transform;
-    }
-
-    /* Phones, touch screens and short screens (STILL_HERO_QUERY, lib/motion.ts):
-       no dive. The hero is its first frame, one screen that scrolls away like
-       the rest of the page, with About after it; nothing in it follows the
-       scroll (hero-motion.ts sets none of it up here). The birds fly and the
-       line types as anywhere; the clouds hold still, so their feathered masks
-       are drawn once into the hero rather than applied on every frame, and
-       nothing holds a layer it does not need. */
-    @media (max-width: 899px), (max-height: 599px), (hover: none) and (pointer: coarse) {
-      html[data-js] .hero {
-        height: var(--stage-h);
-        -webkit-mask-image: none;
-        mask-image: none;
-      }
-      html[data-js] .hero-stage {
-        position: relative;
-      }
-      html[data-js] .hero:not(.is-away) :is(.hero-layer, .hero-depth, .hero-col, .bank-art, .hero-cloud, .bird, .hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
-        will-change: auto;
-      }
-      html[data-js] .hero + .about {
-        margin-top: 0;
-      }
-      html[data-js] .hero + .about .about-stage {
-        translate: none;
-      }
-      html[data-js] .hero:not(.is-away) + .about .about-stage {
-        will-change: auto;
-      }
-      /* With no closing veil, the sky's foot meets About's paper and contour
-         lines: it melts into the paper, and About's lines come in below it,
-         so there is no edge between the two. Plain gradients, drawn once. */
-      html[data-js] .hero::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 10; /* over the clouds and the name; under the cue */
-        height: calc(16 * var(--vh-s));
-        background: linear-gradient(transparent, var(--bg));
-        pointer-events: none;
-      }
-      html[data-js] .hero + .about::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        z-index: -1; /* over the page's contour field; under About's own content */
-        height: calc(16 * var(--vh-s));
-        background: linear-gradient(var(--bg), transparent);
-        pointer-events: none;
-      }
     }
   }
 
@@ -367,7 +308,7 @@
   }
   .hero-col {
     position: absolute;
-    top: max(6px, calc(1.2 * var(--vh-s)));
+    top: max(6px, 1.2svh);
     width: var(--col-el);
   }
   .hero-col-l {
@@ -406,7 +347,7 @@
     top: calc(var(--stage-h) * 0.66);
     left: 10%;
     width: 170%;
-    height: calc(22 * var(--vh-s));
+    height: 22svh;
     background: radial-gradient(ellipse 50% 45% at 45% 50%, rgb(13 19 48 / 0.16), transparent 70%);
   }
   .hero-col-r::before {
@@ -474,7 +415,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 0 var(--margin) calc(6 * var(--vh-s) + var(--bar-gap));
+    padding: 0 var(--margin) 6svh;
   }
   .hero .hero-name {
     position: relative;
@@ -503,7 +444,7 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    margin-top: clamp(18px, calc(3 * var(--vh-s)), 30px);
+    margin-top: clamp(18px, 3svh, 30px);
     max-width: min(34rem, 100%);
     padding: 0 4px;
     font-family: var(--font-sans);
@@ -554,13 +495,13 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
-    margin-top: clamp(18px, calc(3 * var(--vh-s)), 28px);
+    margin-top: clamp(18px, 3svh, 28px);
   }
 
   .hero-cue {
     position: absolute;
     left: 50%;
-    bottom: calc(22px + var(--bar-gap));
+    bottom: 22px;
     z-index: 11;
     translate: -50% 0;
     display: flex;
@@ -685,13 +626,6 @@
     .hero-veil .bank-art {
       animation: none;
     }
-    /* Still clouds where the hero is still (above). */
-    @media (max-width: 899px), (max-height: 599px), (hover: none) and (pointer: coarse) {
-      .hero .hero-cloud,
-      .hero .bank-art {
-        animation: none;
-      }
-    }
     .hero .bird {
       animation: bird-fly var(--fly, 60s) linear infinite;
       animation-delay: var(--late, 0s);
@@ -780,6 +714,104 @@
     }
     to {
       transform: translateY(100%);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Phones only (MOBILE_QUERY, lib/motion.ts). Everything above is the
+   large-screen hero as it was finished; nothing here reaches it.
+   ------------------------------------------------------------------ */
+@layer components {
+  @media (pointer: coarse) and (max-width: 900px) {
+    /* Heights from the stable viewport (lib/viewport.ts): the whole screen
+       with the bars hidden, so the stage never comes up short as they slide
+       away; what must be seen sits clear of the bars (--bar-gap: the height
+       they take). */
+    .hero {
+      --stage-h: max(calc(100 * var(--vh-l)), 560px);
+      --bar-gap: calc(100 * var(--vh-l) - 100 * var(--vh-s));
+    }
+    @media (min-width: 640px) {
+      .hero {
+        --name-size: min(calc((100vw - 2 * var(--margin)) / 5.1), 12.5rem, calc(24 * var(--vh-s)));
+      }
+    }
+    .hero-col {
+      top: max(6px, calc(1.2 * var(--vh-s)));
+    }
+    .hero-col::before {
+      height: calc(22 * var(--vh-s));
+    }
+    .hero-center {
+      padding: 0 var(--margin) calc(6 * var(--vh-s) + var(--bar-gap));
+    }
+    .hero-line {
+      margin-top: clamp(18px, calc(3 * var(--vh-s)), 30px);
+    }
+    .hero-ctas {
+      margin-top: clamp(18px, calc(3 * var(--vh-s)), 28px);
+    }
+    .hero-cue {
+      bottom: calc(22px + var(--bar-gap));
+    }
+
+    /* No dive. The hero is its first frame, one screen that scrolls away
+       like the rest of the page, with About after it; nothing in it follows
+       the scroll (hero-motion.ts sets none of it up here). The birds fly and
+       the line types as anywhere; the clouds hold still, so their feathered
+       masks are drawn once into the hero rather than applied on every frame,
+       and nothing holds a layer it does not need. */
+    @media (prefers-reduced-motion: no-preference) {
+      html[data-js] .hero {
+        height: var(--stage-h);
+        -webkit-mask-image: none;
+        mask-image: none;
+      }
+      html[data-js] .hero-stage {
+        position: relative;
+      }
+      html[data-js] .hero:not(.is-away) :is(.hero-layer, .hero-depth, .hero-col, .bank-art, .hero-cloud, .bird, .hero-line, .hero-ctas, .hero-cue, .hero-name [data-letter]):not(.is-gone) {
+        will-change: auto;
+      }
+      html[data-js] .hero + .about {
+        margin-top: 0;
+      }
+      html[data-js] .hero + .about .about-stage {
+        translate: none;
+      }
+      html[data-js] .hero:not(.is-away) + .about .about-stage {
+        will-change: auto;
+      }
+      /* With no closing veil, the sky's foot meets About's paper and contour
+         lines: it melts into the paper, and About's lines come in below it,
+         so there is no edge between the two. Plain gradients, drawn once. */
+      html[data-js] .hero::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 10; /* over the clouds and the name; under the cue */
+        height: calc(16 * var(--vh-s));
+        background: linear-gradient(transparent, var(--bg));
+        pointer-events: none;
+      }
+      html[data-js] .hero + .about::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: -1; /* over the page's contour field; under About's own content */
+        height: calc(16 * var(--vh-s));
+        background: linear-gradient(var(--bg), transparent);
+        pointer-events: none;
+      }
+      .hero .hero-cloud,
+      .hero .bank-art {
+        animation: none;
+      }
     }
   }
 }

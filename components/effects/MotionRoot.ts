@@ -30,7 +30,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { GSAP_EASE, prefersReducedMotion, scrambleText } from "@/lib/motion";
+import { GSAP_EASE, isMobile, prefersReducedMotion, scrambleText } from "@/lib/motion";
 import { setupHero } from "./hero-motion";
 import { setupFeats } from "./feats-motion";
 import { setupVoyage } from "./voyage-motion";
@@ -41,34 +41,34 @@ import { setSectionScrollDriver } from "@/lib/section-scroll";
 import { screenH } from "@/lib/viewport";
 
 gsap.registerPlugin(ScrollTrigger);
-// A phone's bars sliding in or out resize the window's height only: nothing
-// is measured again for that (the layout's heights are stable too, see
-// lib/viewport.ts), so nothing jumps mid-scroll. A width change (rotation)
-// still refreshes.
-ScrollTrigger.config({ ignoreMobileResize: true });
+// Phones (MOBILE_QUERY): their bars sliding in or out resize the window's
+// height only, and nothing is measured again for that (the layout's heights
+// are stable there too, see lib/viewport.ts), so nothing jumps mid-scroll. A
+// width change (rotation) still refreshes.
+if (isMobile()) ScrollTrigger.config({ ignoreMobileResize: true });
 
 
 const below = (el: Element) => el.getBoundingClientRect().top > screenH() * 0.92;
 const fmt = new Intl.NumberFormat("en-GB");
 
 function setupLenis() {
-  // Touch screens scroll natively here (syncTouch is off), so Lenis has no use
+  // Phones (MOBILE_QUERY) scroll natively here (syncTouch is off), so Lenis has no use
   // for touch input on them, yet it listens for it on the window with
   // passive: false. A blocking touchmove listener makes every touch scroll wait
   // for the main thread before the compositor may move the page, and the main
   // thread is at its busiest on the first scroll: that was the hero's lag on a
-  // first swipe. On touch-only devices its input listeners go on an element
-  // that never receives events; the page still follows scrollTo and the
-  // native scroll. The hand-over blocks touch itself, only while it carries
-  // the page (handover-motion.ts); the portico holds with overflow: hidden.
-  const touchOnly = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
-  const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, ...(touchOnly ? { eventsTarget: document.createElement("div") } : {}) });
+  // first swipe. On a phone its input listeners go on an element that never
+  // receives events; the page still follows scrollTo and the native scroll.
+  // Phones have no hand-over (handover-motion.ts); the portico holds with
+  // overflow: hidden.
+  const phone = isMobile();
+  const lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, ...(phone ? { eventsTarget: document.createElement("div") } : {}) });
   setSectionScrollDriver(lenis);
   lenis.on("scroll", ScrollTrigger.update);
   const raf = (time: number) => lenis.raf(time * 1000);
   gsap.ticker.add(raf);
   gsap.ticker.lagSmoothing(0);
-  const stopHandover = setupHandover(lenis, touchOnly);
+  const stopHandover = setupHandover(lenis);
 
   // Set up behind the portico (MotionLoader): hold the page still until it has gone.
   // If the page's width changed meanwhile (a scrollbar came back), measure again.

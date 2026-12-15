@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
-import { PHONE_QUERY, SCRIPT, frameAt, holdProgress, liveScript, othersProgress, scriptFor, setLiveScript, type Frame } from "@/lib/labyrinth";
+import { SCRIPT, frameAt, holdProgress, liveScript, othersProgress, scriptFor, setLiveScript, type Frame } from "@/lib/labyrinth";
+import { MOBILE_QUERY } from "@/lib/motion";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
 import { getTheme } from "@/lib/theme";
 import { screenH, screenHSmall } from "@/lib/viewport";
@@ -120,6 +121,7 @@ export function LabyrinthStage() {
   const [look, setLook] = useState<LabLook>("day");
   const [exit, setExit] = useState("#3752be");
   const [light, setLight] = useState(false);
+  const [mobile, setMobile] = useState(false);
 
   useEffect(() => {
     const stage = anchor.current?.closest<HTMLElement>(".lab-stage");
@@ -129,7 +131,12 @@ export function LabyrinthStage() {
     const exitEl = section.querySelector<HTMLElement>(".lab-exit");
     const others = section.querySelector<HTMLElement>(".lab-others");
     const grid = others?.querySelector<HTMLElement>(".lab-others-list") ?? null;
-    const phoneMq = window.matchMedia(PHONE_QUERY);
+    // Phones (MOBILE_QUERY): the maze's way out in light and the longer
+    // other-projects stage. Anywhere else the scene runs as it always has.
+    const phoneMq = window.matchMedia(MOBILE_QUERY);
+    const onMobile = () => setMobile(phoneMq.matches);
+    onMobile();
+    phoneMq.addEventListener("change", onMobile);
     const paint = makePainter(section, stage, others, grid, () => phoneMq.matches);
 
     const theme = () => {
@@ -155,7 +162,7 @@ export function LabyrinthStage() {
       // The grid's offsetParent is the pinned others layer, which fills the
       // screen; on a phone, only its top (the small viewport) is sure to be
       // clear of the bars.
-      const room = Math.min(others.clientHeight, screenHSmall()) - grid.offsetTop - 24;
+      const room = (phoneMq.matches ? Math.min(others.clientHeight, screenHSmall()) : others.clientHeight) - grid.offsetTop - 24;
       const shift = Math.max(0, Math.ceil(grid.offsetHeight - room));
       grid.style.setProperty("--others-shift", `${shift}px`);
       const unit = screenHSmall() / 100;
@@ -237,10 +244,10 @@ export function LabyrinthStage() {
         inView = e.isIntersecting;
         if (inView) start();
         else {
-          // Left by a flick: the glide may still be short of where the page
-          // is (the light still up, say), so settle on that before stopping;
-          // nothing would correct it once stopped.
-          if (running) syncFrame(target());
+          // Phones, left by a flick: the glide may still be short of where
+          // the page is (the light still up, say), so settle on that before
+          // stopping; nothing would correct it once stopped.
+          if (running && phoneMq.matches) syncFrame(target());
           stop();
         }
       },
@@ -309,13 +316,13 @@ export function LabyrinthStage() {
       },
       { rootMargin: "800% 0px" },
     );
-    // The scene's code and textures (no WebGL) are fetched and prepared ahead,
-    // in a pause in the scrolling, and never while the hero is on screen.
-    // Evaluating the code (three.js and react-three-fiber) is one long task,
-    // up to half a second on a phone, and it runs as the chunks arrive, so it
-    // must not be started where a first swipe may meet it: on a timer three
-    // seconds after load it landed on many visitors' first scroll of the dive.
-    // It waits until the hero is behind the visitor, no finger is on the
+    // The scene's code and textures (no WebGL) are fetched and prepared in
+    // idle time a few seconds after load, wherever the visitor is, but in a
+    // pause in the scrolling: evaluating the code is one long task, and on a
+    // phone an idle callback can fire mid-scroll, in the middle of the dive.
+    // Phones (MOBILE_QUERY) wait longer: the long task (up to half a second
+    // there) must not meet a first swipe, so they start a second after load
+    // but only once the hero is behind the visitor, no finger is on the
     // screen and the page has been still for a moment. The mount below (five
     // and a half screens ahead) still prepares it on a fast run to the maze.
     let early = 0;
@@ -323,34 +330,44 @@ export function LabyrinthStage() {
     const onTouch = (e: TouchEvent) => {
       touching = e.touches.length;
     };
-    window.addEventListener("touchstart", onTouch, { passive: true });
-    window.addEventListener("touchend", onTouch, { passive: true });
-    window.addEventListener("touchcancel", onTouch, { passive: true });
+    const touchy = phoneMq.matches;
+    if (touchy) {
+      window.addEventListener("touchstart", onTouch, { passive: true });
+      window.addEventListener("touchend", onTouch, { passive: true });
+      window.addEventListener("touchcancel", onTouch, { passive: true });
+    }
     const hero = document.querySelector<HTMLElement>("[data-hero]");
     const prepareEarly = () => {
-      const go = () => {
-        const heroLeft = !hero || hero.getBoundingClientRect().bottom < 0;
-        if (!heroLeft || touching || performance.now() - scrolled < 800) {
-          early = window.setTimeout(go, 500);
-          return;
-        }
-        if (!check() || document.documentElement.dataset.lab === "2d") return;
-        void import("@/components/three/LabyrinthScene").then((m) => m.prepareLabyrinth()).catch(() => {});
-      };
+      const phoneNow = phoneMq.matches;
       early = window.setTimeout(() => {
+        const go = () => {
+          const wait = phoneNow
+            ? (hero && hero.getBoundingClientRect().bottom >= 0) || touching || performance.now() - scrolled < 800
+            : performance.now() - scrolled < 500;
+          if (wait) {
+            early = window.setTimeout(go, 500);
+            return;
+          }
+          if (!check() || document.documentElement.dataset.lab === "2d") return;
+          void import("@/components/three/LabyrinthScene").then((m) => m.prepareLabyrinth()).catch(() => {});
+        };
         if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 2000 });
         else go();
-      }, 1000);
+      }, phoneNow ? 1000 : 3000);
     };
     if (document.readyState === "complete") prepareEarly();
     else window.addEventListener("load", prepareEarly, { once: true });
-    // Measured early, while the scene is far off, so the page below it is laid
-    // out at its final length before anyone gets there; again once the type
-    // and images have settled, and when the portico lifts.
-    measure();
-    document.fonts?.ready.then(measure);
-    window.addEventListener("load", measure, { once: true });
-    window.addEventListener("loader:done", measure);
+    // Phones: measured early, while the scene is far off, so the page below
+    // it is laid out at its final length (the longer other-projects stage)
+    // before anyone gets there; again once the type and images have settled,
+    // and when the portico lifts.
+    const measureEarly = () => {
+      if (phoneMq.matches) measure();
+    };
+    measureEarly();
+    document.fonts?.ready.then(measureEarly);
+    window.addEventListener("load", measureEarly, { once: true });
+    window.addEventListener("loader:done", measureEarly);
     nearIo.observe(section);
     farIo.observe(section);
     window.addEventListener("scroll", wake, { passive: true });
@@ -399,11 +416,14 @@ export function LabyrinthStage() {
     return () => {
       window.clearTimeout(early);
       window.removeEventListener("load", prepareEarly);
-      window.removeEventListener("load", measure);
-      window.removeEventListener("loader:done", measure);
-      window.removeEventListener("touchstart", onTouch);
-      window.removeEventListener("touchend", onTouch);
-      window.removeEventListener("touchcancel", onTouch);
+      window.removeEventListener("load", measureEarly);
+      window.removeEventListener("loader:done", measureEarly);
+      phoneMq.removeEventListener("change", onMobile);
+      if (touchy) {
+        window.removeEventListener("touchstart", onTouch);
+        window.removeEventListener("touchend", onTouch);
+        window.removeEventListener("touchcancel", onTouch);
+      }
       window.removeEventListener("scroll", onScrolled);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("site:land", onLand);
@@ -435,7 +455,7 @@ export function LabyrinthStage() {
     <div ref={anchor} className="lab-canvas-wrap" aria-hidden="true">
       {live ? (
         <SceneBoundary onError={onFail}>
-          <LabyrinthScene drive={drive} look={look} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
+          <LabyrinthScene drive={drive} look={look} exit={exit} light={light} bloom={!mobile} kickRef={kick} onReady={onReady} className="lab-canvas" />
         </SceneBoundary>
       ) : null}
       {/* Phones: the doorway's light at the way out, on the stage (sections.css, .lab-light). */}

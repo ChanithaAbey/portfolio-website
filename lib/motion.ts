@@ -6,10 +6,19 @@ export const prefersReducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Phones, touch screens and short screens: the hero is a plain first screen
- * there (hero.css, hero-motion.ts), with no dive, pin or parallax.
+ * Phones: the one check behind which every phone-only behaviour sits (the
+ * still hero, the maze's way out in light, the stable viewport heights, the
+ * still grain and waves, the opt-out of automatic darkening, the lighter
+ * first scroll). Anything else, desktop windows of any size included, runs
+ * the large-screen site unchanged. The CSS repeats it as
+ * @media (pointer: coarse) and (max-width: 900px), and the head script
+ * (lib/theme.ts) as a string of its own.
  */
-export const STILL_HERO_QUERY = "(max-width: 899px), (max-height: 599px), (hover: none) and (pointer: coarse)";
+export const MOBILE_QUERY = "(pointer: coarse) and (max-width: 900px)";
+/** Everything but MOBILE_QUERY, for gsap.matchMedia: the large-screen site. */
+export const NOT_MOBILE_QUERY = `not all and ${MOBILE_QUERY}`;
+
+export const isMobile = () => typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches;
 
 export const hasFinePointer = () =>
   typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;

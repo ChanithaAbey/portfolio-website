@@ -16,14 +16,12 @@
  *                      over the frame in the colour of the About ground.
  *   Away ............. ambient CSS animation pauses when the hero is off screen.
  *
- * Phones, touch screens and short screens (STILL_HERO_QUERY) get none of the
- * dive or the depth: the hero is its first frame, one screen that scrolls
- * away like the rest of the page (hero.css). Only the pause runs there.
+ * Phones (MOBILE_QUERY, lib/motion.ts) get none of the depth or the dive: the
+ * hero is its first frame there (hero.css). Only the pause runs.
  */
 import gsap from "gsap";
 import type { ScrollTrigger } from "gsap/ScrollTrigger";
-import { STILL_HERO_QUERY, hasFinePointer } from "@/lib/motion";
-import { screenH } from "@/lib/viewport";
+import { NOT_MOBILE_QUERY, hasFinePointer, isMobile } from "@/lib/motion";
 
 const clamp = gsap.utils.clamp(-1, 1);
 /** A fixed scatter per letter, so the dive looks the same on every visit. */
@@ -50,21 +48,22 @@ export function setupHero(): () => void {
   // 275svh section re-layered and repainted the whole hero mid-scroll: the sky
   // and the name flashed.
 
-  // The depth and the dive, on large screens with a fine pointer only; set up
-  // and taken down as the window crosses into or out of that.
+  // The depth and the dive, everywhere but on phones (MOBILE_QUERY): there the
+  // hero is its first frame, one screen that scrolls away like the rest of the
+  // page (hero.css), and only the pause above runs. A phone turned wide enough
+  // to leave the query gets the dive, and loses it again when turned back.
   const media = gsap.matchMedia();
-  media.add({ still: STILL_HERO_QUERY }, (context) => {
-    if (context.conditions?.still) return;
+  media.add(NOT_MOBILE_QUERY, () => {
     const offDepth = setupDepth(hero);
+
     // The dive needs the sticky stage (CSS gives it only with motion allowed).
-    const dive = getComputedStyle(stage).position === "sticky";
-    if (dive) setupDive(hero, stage);
+    if (getComputedStyle(stage).position !== "sticky") return offDepth;
+    setupDive(hero, stage);
     return () => {
       offDepth();
-      if (!dive) return;
       hero.querySelectorAll(".is-gone").forEach((el) => el.classList.remove("is-gone"));
-      // About's hold under the clouds is written by hand, not by a tween.
-      hero.nextElementSibling?.querySelector<HTMLElement>(".about-stage")?.style.removeProperty("translate");
+      // Turned into a phone: About's hold under the clouds is written by hand, not by a tween.
+      if (isMobile()) hero.nextElementSibling?.querySelector<HTMLElement>(".about-stage")?.style.removeProperty("translate");
     };
   });
   off.push(() => media.revert());
@@ -127,7 +126,7 @@ function setupDepth(hero: HTMLElement) {
     const onMove = (e: PointerEvent) => {
       if (hero.classList.contains("is-away")) return;
       nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ny = (e.clientY / screenH() - 0.5) * 2;
+      ny = (e.clientY / window.innerHeight - 0.5) * 2;
       kick();
     };
     window.addEventListener("pointermove", onMove, { passive: true });
@@ -230,43 +229,6 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
     fade();
   };
 
-  // Every tween in the dive reads its starting values (and the letters their
-  // spread, from layout) the first time the playhead reaches it. Left to
-  // itself that is the first scroll: a long task of initialising and forced
-  // layout in the dive's opening frames, on a phone a quarter of a second.
-  // It is done ahead instead, in idle time once set up and again after every
-  // refresh (which invalidates the tweens): the timeline is rendered through
-  // to its end and straight back, in one task, so nothing is painted between.
-  // Not while the page is scrolling (a refresh can come mid-scroll): then it
-  // waits for the scroll to rest. Nor while the hero is still assembling (the
-  // portico, or the CSS entrance: the buttons rise in after a delay): a tween
-  // records its starting values as it initialises, and recorded mid-entrance
-  // they would hold the buttons half-faded, or hidden, from then on.
-  const root = document.documentElement;
-  const entering = () =>
-    root.hasAttribute("data-loading") ||
-    root.getAttribute("data-settle") === "in" ||
-    (hero.getAnimations?.({ subtree: true }) ?? []).some((a) => {
-      if (a.playState !== "running") return false;
-      return Number.isFinite(Number(a.effect?.getComputedTiming().endTime)); // the clouds drift for ever
-    });
-  let warmId = 0;
-  const later = (f: () => void) =>
-    window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 1000 }) : window.setTimeout(f, 120);
-  const warm = () => {
-    if (warmId) {
-      if (window.cancelIdleCallback) window.cancelIdleCallback(warmId);
-      else window.clearTimeout(warmId);
-    }
-    warmId = later(() => {
-      warmId = 0;
-      if (hero.classList.contains("is-scrolling") || entering()) return warm();
-      const p = tl.progress();
-      tl.progress(1, true).progress(p, true);
-      fade();
-    });
-  };
-
   const tl = gsap.timeline({
     defaults: { ease: "none" },
     scrollTrigger: {
@@ -280,7 +242,6 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
       onRefresh: (self) => {
         measure();
         update(self);
-        warm();
       },
     },
   });
@@ -341,6 +302,5 @@ function setupDive(hero: HTMLElement, stage: HTMLElement) {
   // releases, About follows straight on beneath it.
   tl.to(q(".hero-veil"), { y: () => -h() * 1.15, duration: 0.45, ease: "power1.in" }, 0.55);
 
-  warm();
   return tl;
 }

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { patrons } from "@/content/patrons";
 import { hasFinePointer } from "@/lib/motion";
-import { screenH } from "@/lib/viewport";
 
 type Tone = "ink" | "light";
 
@@ -119,7 +118,7 @@ export function SectionRail() {
 
     const measure = () => {
       const doc = Math.max(root.scrollHeight, 1);
-      const view = screenH();
+      const view = window.innerHeight;
       const h = Math.max(36, Math.round((view * view) / doc));
       geo.current = { doc, view, h };
       if (thumb.current) thumb.current.style.height = `${h}px`;
@@ -152,7 +151,7 @@ export function SectionRail() {
     };
     const probe = () => {
       probeTimer = 0;
-      const view = screenH();
+      const view = window.innerHeight;
       setRailTone(toneAt(window.innerWidth - 6, view / 2, rail.current));
       const at = sectionAt(window.innerWidth / 2, view / 2, rail.current);
       const key = at === "top" && window.scrollY < 8 ? null : at;
