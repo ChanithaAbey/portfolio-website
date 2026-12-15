@@ -10,7 +10,9 @@ import { meanderBorder } from "@/lib/meander";
  * shipped webfonts are decompressed here; the original Ruigslay files are
  * never needed (and never shipped).
  */
-const COBALT = "#3752BE";
+/** The site's black (--obsidian) and the blue it uses on black (--cobalt-light, 7.6:1). */
+const OBSIDIAN = "#0B0C10";
+const COBALT_LIGHT = "#8C9EE6";
 const MARBLE = "#F6F5F1";
 
 async function sfnt(rel: string) {
@@ -81,11 +83,15 @@ function OgLockup({ display, size, centred = false }: { display: Buffer; size: n
   );
 }
 
-/** The site's ground texture: the same contour tile as the page, in faint marble. */
+/**
+ * The site's ground texture: the same contour tile as the page, in the light
+ * cobalt the night theme draws it in. On black, faint marble lines read grey;
+ * blue ones keep the card the site's colour.
+ */
 function contoursLayer() {
   const svg = fs
     .readFileSync(path.join(process.cwd(), "public", "images", "textures", "contours.svg"), "utf8")
-    .replace('stroke="#000"', `stroke="${MARBLE}" stroke-opacity="0.12"`);
+    .replace('stroke="#000"', `stroke="${COBALT_LIGHT}" stroke-opacity="0.3"`);
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
 }
 
@@ -116,7 +122,11 @@ function SmallCaps({ font, size }: { font: string; size: number }) {
     <div style={{ display: "flex", alignItems: "baseline", fontFamily: font, letterSpacing: size * 0.11 }}>
       {words.map((word, i) => (
         <div key={i} style={{ display: "flex", alignItems: "baseline", marginRight: i < words.length - 1 ? size * 0.42 : 0 }}>
-          <span style={{ fontSize: size }}>{word === "·" ? "·" : word[0].toUpperCase()}</span>
+          {word === "·" ? (
+            <span style={{ fontSize: size, color: COBALT_LIGHT }}>·</span>
+          ) : (
+            <span style={{ fontSize: size }}>{word[0].toUpperCase()}</span>
+          )}
           {word.length > 1 ? <span style={{ fontSize: small }}>{word.slice(1).toUpperCase()}</span> : null}
         </div>
       ))}
@@ -126,17 +136,19 @@ function SmallCaps({ font, size }: { font: string; size: number }) {
 
 /**
  * The site's share card: a pinned print and the lockup on the contour ground,
- * between two meander bands. Face and full name stay inside the centred 630 px
+ * between two meander bands, on the site's black. The blue is kept for the
+ * accents: the contour lines, the light behind the print, the separators and
+ * the address. Face and full name stay inside the centred 630 px
  * square that WhatsApp shows; the subtitle and the corner mark may fall outside.
  */
 export function SiteOgCard({ display, portrait }: { display: Buffer; portrait: string }) {
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: COBALT, color: MARBLE }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", justifyContent: "center", background: OBSIDIAN, color: MARBLE }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={contoursLayer()} alt="" width={1200} height={1200} style={{ position: "absolute", top: -300, left: 0 }} />
       <MeanderBand top={16} />
       <MeanderBand top={630 - 16 - 14.8} />
-      <div style={{ position: "absolute", top: 52, display: "flex", padding: "8px 8px 16px", background: MARBLE, boxShadow: "3px 8px 15px #172B79" }}>
+      <div style={{ position: "absolute", top: 52, display: "flex", padding: "8px 8px 16px", background: MARBLE, boxShadow: "0 0 60px rgba(80, 108, 220, 0.7), 3px 8px 15px #000" }}>
         {/* Satori renders the treated portrait from the local asset pipeline. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={portrait} alt="" width={244} height={240} />
@@ -147,7 +159,7 @@ export function SiteOgCard({ display, portrait }: { display: Buffer; portrait: s
       <div style={{ position: "absolute", bottom: 46, display: "flex" }}>
         <SmallCaps font="Newsreader" size={22} />
       </div>
-      <div style={{ position: "absolute", right: 44, top: 44, display: "flex", fontFamily: "Switzer", fontSize: 18 }}>
+      <div style={{ position: "absolute", right: 44, top: 44, display: "flex", fontFamily: "Switzer", fontSize: 18, color: COBALT_LIGHT }}>
         chanitha.com
       </div>
     </div>

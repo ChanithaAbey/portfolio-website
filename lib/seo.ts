@@ -33,8 +33,9 @@ export const siteCard = {
   width: 1200,
   height: 630,
   type: "image/jpeg",
-  url: `${SITE_URL}/og/chanitha-abeygunawardena.jpg`,
-  alt: `${profile.name}: portrait and name in marble lettering on cobalt.`,
+  // Versioned: a new design gets a new name, so no cache serves the old card.
+  url: `${SITE_URL}/og/chanitha-abeygunawardena-v2.jpg`,
+  alt: `${profile.name}: portrait and name in white lettering on black.`,
 };
 
 const siteCardImage = {
@@ -54,7 +55,7 @@ function socialMetadata(title: string, description: string, url: string) {
   } satisfies Pick<Metadata, "openGraph" | "twitter">;
 }
 
-const homeSocial = socialMetadata(seo.title, seo.description, SITE_URL);
+const homeSocial = socialMetadata(seo.shareTitle, seo.description, SITE_URL);
 
 export const homeMetadata: Metadata = {
   description: seo.description,

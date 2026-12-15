@@ -40,6 +40,8 @@ export const undergraduateRole = "Software Engineering Undergraduate";
 
 export const seo = {
   title: "Chanitha Abeygunawardena · Software Engineer, Opti5 Labs",
+  /** og:title and twitter:title on the home page: what a link preview shows above the card. */
+  shareTitle: "Chanitha Abeygunawardena Portfolio",
   description:
     "Sri Lankan software engineer who began university at sixteen. Opti5 Labs co-founder, Mathematical Olympiad medallist, and builder of DeepMind-featured OptiLearn.",
 };

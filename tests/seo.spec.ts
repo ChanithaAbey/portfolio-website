@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const origin = "https://chanitha.com";
 const name = "Chanitha Abeygunawardena";
-const shareCard = `${origin}/og/chanitha-abeygunawardena.jpg`;
+const shareCard = `${origin}/og/chanitha-abeygunawardena-v2.jpg`;
 
 test("sitemap pages expose their metadata and structured data in server HTML", async ({ page, request }) => {
   const sitemap = await request.get("/sitemap.xml");
