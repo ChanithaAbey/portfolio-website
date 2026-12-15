@@ -81,19 +81,6 @@ function OgLockup({ display, size, centred = false }: { display: Buffer; size: n
   );
 }
 
-/** The case-study card, with its project name and result. */
-export function OgCard({ display, kicker, sub }: { display: Buffer; kicker: string; sub?: string }) {
-  return (
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: COBALT, color: MARBLE, padding: "64px 72px" }}>
-      <OgLockup display={display} size={206} />
-      <div style={{ display: "flex", flexDirection: "column", fontFamily: "Switzer", fontSize: 30 }}>
-        <span>{kicker}</span>
-        {sub ? <span style={{ fontSize: 24, opacity: 0.8, marginTop: 8 }}>{sub}</span> : null}
-      </div>
-    </div>
-  );
-}
-
 /** The site's ground texture: the same contour tile as the page, in faint marble. */
 function contoursLayer() {
   const svg = fs

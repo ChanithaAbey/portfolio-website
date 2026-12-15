@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 const origin = "https://chanitha.com";
 const name = "Chanitha Abeygunawardena";
+const shareCard = `${origin}/og/chanitha-abeygunawardena.jpg`;
 
 test("sitemap pages expose their metadata and structured data in server HTML", async ({ page, request }) => {
   const sitemap = await request.get("/sitemap.xml");
@@ -31,6 +32,8 @@ test("sitemap pages expose their metadata and structured data in server HTML", a
           title: doc.title,
           description: meta("description"),
           robots: meta("robots"),
+          ogImages: [...doc.querySelectorAll<HTMLMetaElement>('meta[property="og:image"], meta[property="og:image:url"]')].map((element) => element.content),
+          twitterImages: [...doc.querySelectorAll<HTMLMetaElement>('meta[name="twitter:image"], meta[name="twitter:image:src"]')].map((element) => element.content),
           canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute("href"),
           graphs: [...doc.querySelectorAll('script[type="application/ld+json"]')]
             .map((element) => JSON.parse(element.textContent ?? "")),
@@ -46,6 +49,12 @@ test("sitemap pages expose their metadata and structured data in server HTML", a
       expect(metadata.graphs).toHaveLength(1);
       expect(metadata.graphs[0]["@context"]).toBe("https://schema.org");
       expect(metadata.graphs[0]["@graph"].length).toBeGreaterThan(0);
+
+      // The share card is the only image any crawler is offered for the page.
+      expect(metadata.ogImages).toEqual([shareCard]);
+      expect(metadata.twitterImages).toEqual([shareCard]);
+      const images = JSON.stringify(metadata.graphs).match(/https:\/\/chanitha\.com\/[^"]+\.(?:jpe?g|png|webp|avif)/g) ?? [];
+      expect(new Set(images)).toEqual(new Set([shareCard]));
 
       if (url === origin) {
         const person = metadata.graphs[0]["@graph"].find((node: Record<string, unknown>) => node["@type"] === "Person");

@@ -5,7 +5,6 @@ import { schools } from "@/content/education";
 import { opti5Name } from "@/content/experience";
 import { feats } from "@/content/feats";
 import { ieeeStudentBranch } from "@/content/leadership";
-import { portrait, portraitCrops } from "@/content/photos";
 import type { Project } from "@/content/projects";
 import { profileSkills } from "@/content/skills";
 
@@ -24,10 +23,13 @@ export const baseMetadata: Metadata = {
   creator: profile.name,
 };
 
-const pngCard = { width: 1200, height: 630, type: "image/png" };
-
-/** Drawn once by scripts/make-og.mts: a JPEG keeps the portrait card under WhatsApp's size limit. */
-const siteCard = {
+/**
+ * The one share image for every page (WhatsApp, LinkedIn, iMessage, Slack,
+ * Google), drawn once by scripts/make-og.mts. Nothing else is offered to a
+ * crawler as og:image, twitter:image or a page's JSON-LD image: given a
+ * choice, WhatsApp and Google pick the portrait crops over the card.
+ */
+export const siteCard = {
   width: 1200,
   height: 630,
   type: "image/jpeg",
@@ -35,29 +37,24 @@ const siteCard = {
   alt: `${profile.name}: portrait and name in marble lettering on cobalt.`,
 };
 
-export function projectCard(slug: string, name: string) {
-  return {
-    ...pngCard,
-    url: `${SITE_URL}/work/${slug}/opengraph-image`,
-    alt: `${name} case study card with ${profile.name} in marble lettering on cobalt.`,
-  };
-}
+const siteCardImage = {
+  "@id": `${SITE_URL}/#share-card`,
+  "@type": "ImageObject",
+  url: siteCard.url,
+  contentUrl: siteCard.url,
+  width: siteCard.width,
+  height: siteCard.height,
+  caption: siteCard.alt,
+};
 
-function socialMetadata(title: string, description: string, url: string, image: typeof siteCard) {
+function socialMetadata(title: string, description: string, url: string) {
   return {
-    openGraph: { title, description, url, siteName: profile.name, locale: "en_GB", images: [image] },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
+    openGraph: { title, description, url, siteName: profile.name, locale: "en_GB", images: [siteCard] },
+    twitter: { card: "summary_large_image", title, description, images: [siteCard] },
   } satisfies Pick<Metadata, "openGraph" | "twitter">;
 }
 
-const homeSocial = socialMetadata(seo.title, seo.description, SITE_URL, siteCard);
-const portraitSocial = portraitCrops.map(({ path, width, height }) => ({
-  url: `${SITE_URL}${path}`,
-  width,
-  height,
-  type: "image/jpeg",
-  alt: portrait.alt,
-}));
+const homeSocial = socialMetadata(seo.title, seo.description, SITE_URL);
 
 export const homeMetadata: Metadata = {
   description: seo.description,
@@ -65,7 +62,6 @@ export const homeMetadata: Metadata = {
   ...homeSocial,
   openGraph: {
     ...homeSocial.openGraph,
-    images: portrait.consent ? [siteCard, ...portraitSocial] : [siteCard],
     type: "profile",
     firstName: profile.firstName,
     lastName: profile.lastName,
@@ -84,8 +80,7 @@ export function pageMetadata({
   project?: { slug: string; name: string };
 }): Metadata {
   const url = `${SITE_URL}${path ?? ""}`;
-  const image = project ? projectCard(project.slug, project.name) : siteCard;
-  const social = socialMetadata(`${title} · ${profile.name}`, description, url, image);
+  const social = socialMetadata(`${title} · ${profile.name}`, description, url);
   return {
     title,
     description,
@@ -130,6 +125,7 @@ export function profileGraph() {
       name: profile.name,
       mainEntity: person,
       isPartOf: website,
+      primaryImageOfPage: siteCardImage,
       dateCreated,
       dateModified,
     },
@@ -144,12 +140,7 @@ export function profileGraph() {
       description,
       jobTitle: undergraduateRole,
       worksFor: opti5,
-      image: portrait.consent ? portraitSocial.map(({ url, width, height }) => ({
-        "@type": "ImageObject",
-        contentUrl: url,
-        width,
-        height,
-      })) : undefined,
+      image: { "@id": siteCardImage["@id"] },
       url: SITE_URL,
       email: `mailto:${profile.email}`,
       nationality: { "@type": "Country", name: nationality },
@@ -194,6 +185,7 @@ export function webPageGraph(name: string, path: "/cv" | "/privacy") {
       name,
       url,
       isPartOf: website,
+      primaryImageOfPage: siteCardImage,
       about: path === "/cv" ? person : undefined,
       breadcrumb: { "@id": breadcrumb["@id"] },
     },
@@ -206,7 +198,6 @@ type CaseDates = { description: string; datePublished: string; dateModified: str
 export function caseStudyGraph(project: Project, { description, datePublished, dateModified }: CaseDates) {
   const url = `${SITE_URL}/work/${project.slug}`;
   const software = { "@id": `${url}#software` };
-  const card = projectCard(project.slug, project.name);
   const source = project.links.find(({ label }) => label === "Code" || label === "PR");
   const live = project.links.find(({ label }) => label === "Live");
   const breadcrumb = breadcrumbs(url, { name: sections.projects.title, url: `${SITE_URL}/#${sections.projects.id}` }, { name: project.name, url });
@@ -219,7 +210,7 @@ export function caseStudyGraph(project: Project, { description, datePublished, d
       isPartOf: website,
       headline: `${project.name}: case study`,
       description,
-      image: { "@type": "ImageObject", contentUrl: card.url, width: card.width, height: card.height },
+      image: siteCardImage,
       author: person,
       publisher: person,
       about: software,
