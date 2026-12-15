@@ -666,12 +666,40 @@ function Daylight() {
         <planeGeometry args={[CELL + 0.8, WALL_H + 0.4]} />
         <meshBasicMaterial color="#ffffff" fog={false} toneMapped={false} />
       </mesh>
-      {/* Bloom: drawn over the walls, as a bright light glares past what stands in front of it. */}
+      {/* Bloom: drawn over the walls, as a bright light glares past what stands
+          in front of it, but never over the sky (the Ceiling is drawn after it). */}
       <sprite name="daylight-glow" position={[x - 0.2, WALL_H * 0.45, z]} scale={[7, 7, 1]} renderOrder={10}>
         <spriteMaterial map={tex} color="#f6f8ff" opacity={0.4} blending={AdditiveBlending} depthWrite={false} depthTest={false} transparent fog={false} toneMapped={false} />
       </sprite>
       <pointLight name="daylight-light" position={[x - 1.2, 2.8, z]} color="#eef2ff" intensity={0} distance={24} decay={1.3} />
     </>
+  );
+}
+
+/** Where the ceiling stops: the inner face of the facade, and a little past the way out. */
+const CEILING = (() => {
+  const b = bounds();
+  const x0 = b.minX - CELL;
+  const x1 = Math.max(b.maxX, EXIT[0]) + 2 * CELL;
+  const z0 = b.minZ - CELL;
+  const z1 = FACADE_Z - 0.4;
+  return { w: x1 - x0, d: z1 - z0, x: (x0 + x1) / 2, z: (z0 + z1) / 2 };
+})();
+
+/**
+ * A ceiling over the walls, in the sky's own dark, so the sky inside stays
+ * black whatever is drawn before it. It goes in the transparent pass, after
+ * the bloom (renderOrder), and tests depth: where a wall stands in front of
+ * it the bloom's glare stays on the wall; where only sky is behind, the
+ * ceiling paints over it. Without it the additive glare turned the sky over
+ * the last corridor grey as the light grew.
+ */
+function Ceiling({ color }: { color: string }) {
+  return (
+    <mesh position={[CEILING.x, WALL_H, CEILING.z]} rotation-x={Math.PI / 2} renderOrder={11}>
+      <planeGeometry args={[CEILING.w, CEILING.d]} />
+      <meshBasicMaterial color={color} transparent opacity={1} fog={false} toneMapped={false} />
+    </mesh>
   );
 }
 
@@ -740,7 +768,6 @@ async function warm(gl: WebGLRenderer, scene: Scene, camera: Camera, content: Ob
 /* Scratch colours for the frame loop. */
 const OUT = new Color();
 const INN = new Color();
-const MIX = new Color();
 const DAY = new Color();
 const SKY = new Color();
 
@@ -748,24 +775,27 @@ const ramp = (t: number, a: number, b: number) => MathUtils.smoothstep(t, a, b);
 
 /**
  * Moves the camera along the script and sets everything that depends on it:
- * the fog and background (the page's ground outside, dark inside), the
- * torch lights, the lantern and the daylight at the way out.
+ * the fog, the torch lights, the lantern and the daylight at the way out.
+ *
+ * The sky (the background, and the fog's colour) is the labyrinth's dark
+ * from the first frame, outside as well as in. It used to start as the page's
+ * light ground and darken as the camera crossed the threshold, so the first
+ * corridor opened under a white, then grey, ceiling that turned black a
+ * moment later. Outside, only the fog's distance changes: none on the facade,
+ * closing in inside.
  */
-function Rig({ drive, look, face, outside, exit }: { drive: RefObject<LabDrive>; look: LabLook; face: LabLook; outside: string; exit: string }) {
+function Rig({ drive, look, face, exit }: { drive: RefObject<LabDrive>; look: LabLook; face: LabLook; exit: string }) {
   useFrame((state) => {
     const { camera, scene } = state;
     const f = frameAt(drive.current?.p ?? 0);
     camera.position.set(f.cam.x, EYE, f.cam.z);
     camera.rotation.set(f.cam.pitch, f.cam.yaw, 0, "YXZ");
 
-    // Outside: the page's ground and no fog; inside: dark, with fog closing in.
-    OUT.set(outside);
     INN.set(LOOK[look].inside);
-    MIX.copy(OUT).lerp(INN, f.inside);
-    if (!(scene.fog instanceof Fog)) scene.fog = new Fog(MIX, 30, 90);
+    if (!(scene.fog instanceof Fog)) scene.fog = new Fog(INN, 30, 90);
     if (!(scene.background instanceof Color)) scene.background = new Color();
-    scene.background.copy(MIX);
-    scene.fog.color.copy(MIX);
+    scene.background.copy(INN);
+    scene.fog.color.copy(INN);
     scene.fog.near = MathUtils.lerp(30, 3, f.inside);
     scene.fog.far = MathUtils.lerp(90, 26, f.inside);
 
@@ -915,7 +945,6 @@ function Quality({ floor }: { floor: number }) {
 export default function LabyrinthScene({
   drive,
   look,
-  outside,
   light = false,
   className,
   kickRef,
@@ -924,8 +953,6 @@ export default function LabyrinthScene({
 }: {
   drive: RefObject<LabDrive>;
   look: LabLook;
-  /** The page's neutral ground colour, seen around the facade. */
-  outside: string;
   /** The next section's ground colour: the daylight settles into it. */
   exit: string;
   /** Phones: the lighter scene. */
@@ -947,14 +974,18 @@ export default function LabyrinthScene({
       gl={{ antialias: !light, alpha: false, preserveDrawingBuffer: false }}
       camera={{ fov: light ? 62 : 55, near: 0.1, far: 120, position: [0, EYE, FACADE_Z + 8] }}
       onCreated={(s) => {
+        // Dark before the Rig's first frame too: nothing light is ever drawn as the sky.
+        s.gl.setClearColor(LOOK[inside].inside, 1);
+        s.scene.background = new Color(LOOK[inside].inside);
         if (kickRef) kickRef.current = () => s.invalidate();
       }}
       aria-hidden="true"
     >
       <hemisphereLight name="sky" args={m.hemi} />
       <Quality floor={light ? 0.75 : 1} />
-      <Rig drive={drive} look={inside} face={look} outside={outside} exit={exit} />
+      <Rig drive={drive} look={inside} face={look} exit={exit} />
       <Daylight />
+      <Ceiling color={LOOK[inside].inside} />
       <Suspense fallback={null}>
         {/* Hidden until warm() has it ready (see Ready). */}
         <group ref={content} visible={false}>

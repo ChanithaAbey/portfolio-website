@@ -21,12 +21,6 @@ function webgl() {
   }
 }
 
-/** The page's neutral ground in the current theme, seen around the facade. */
-function neutral(look: LabLook) {
-  const css = getComputedStyle(document.documentElement);
-  return css.getPropertyValue(look === "night" ? "--obsidian" : "--marble").trim() || (look === "night" ? "#0b0c10" : "#efece4");
-}
-
 const fmt = (n: number) => n.toFixed(3);
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -95,7 +89,6 @@ export function LabyrinthStage() {
   const [pinned, setPinned] = useState(false);
   const [near, setNear] = useState(false);
   const [look, setLook] = useState<LabLook>("day");
-  const [outside, setOutside] = useState("#efece4");
   const [exit, setExit] = useState("#3752be");
   const [light, setLight] = useState(false);
 
@@ -112,7 +105,6 @@ export function LabyrinthStage() {
     const theme = () => {
       const l: LabLook = getTheme() === "night" ? "night" : "day";
       setLook(l);
-      setOutside(neutral(l));
       if (exitEl) setExit(getComputedStyle(exitEl).backgroundColor || "#3752be");
     };
     theme();
@@ -359,7 +351,7 @@ export function LabyrinthStage() {
     <div ref={anchor} className="lab-canvas-wrap" aria-hidden="true">
       {live ? (
         <SceneBoundary onError={onFail}>
-          <LabyrinthScene drive={drive} look={look} outside={outside} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
+          <LabyrinthScene drive={drive} look={look} exit={exit} light={light} kickRef={kick} onReady={onReady} className="lab-canvas" />
         </SceneBoundary>
       ) : null}
     </div>

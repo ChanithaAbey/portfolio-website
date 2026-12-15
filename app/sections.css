@@ -767,6 +767,7 @@
     --lab-tint: #e9e2d4;
     --lab-glow: #ffb45e;
     --lab-black: #0b0c10;
+    --lab-sky: #060a18; /* the 3D scene's dark inside (LOOK.night.inside) */
     position: relative;
     z-index: 2;
     padding: 0;
@@ -1128,10 +1129,17 @@
       height: 100lvh;
       overflow: hidden;
     }
+    /* Behind the doors, until the scene has faded in, only the labyrinth's
+       dark: the 2D corridor's pale walls showed through a canvas still being
+       prepared, so the way in flashed white and grey before it went black. */
     html[data-js]:not([data-lab="2d"]) .lab-backdrop {
       position: absolute;
       inset: 0;
       height: auto;
+      background: var(--lab-sky);
+    }
+    html[data-js]:not([data-lab="2d"]) .lab-corridor {
+      display: none;
     }
     html[data-js]:not([data-lab="2d"]) .lab-canvas-wrap {
       display: block;
@@ -1140,6 +1148,7 @@
       z-index: 1;
     }
     html[data-js]:not([data-lab="2d"]) .lab-canvas {
+      background: var(--lab-sky);
       opacity: 0;
       transition: opacity 600ms var(--ease);
     }
