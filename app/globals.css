@@ -63,6 +63,21 @@
   --maxw: 1440px;
 }
 
+/* 1% of the small and the large viewport height. The head script (lib/theme.ts)
+   replaces these with px measured once, so nothing moves when a phone's bars
+   slide in or out; these stand in without JS. Every viewport height in the CSS
+   is a multiple of one of them: never vh, svh, lvh or dvh directly. */
+:root {
+  --vh-s: 1vh;
+  --vh-l: 1vh;
+}
+@supports (height: 1svh) {
+  :root {
+    --vh-s: 1svh;
+    --vh-l: 1lvh;
+  }
+}
+
 /* Section grounds (BRIEF-v2.1 3). Sections alternate between a neutral ground
    (paper by day, obsidian by night) and a full blue one. The theme sets the
    neutral tokens on <html>; a section with data-ground="blue" or "neutral"
@@ -227,8 +242,8 @@
   html[data-js]:not([data-lab="2d"]) .lab[data-ground] {
     background-color: transparent;
     background-image: linear-gradient(var(--bg), var(--bg));
-    background-size: 100% calc(100% - 165svh);
-    background-size: 100% calc(100% - 100lvh - 65svh);
+    background-size: 100% calc(100% - calc(165 * var(--vh-s)));
+    background-size: 100% calc(100% - calc(100 * var(--vh-l)) - calc(65 * var(--vh-s)));
     background-repeat: no-repeat;
   }
 }
@@ -294,8 +309,8 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: 100vh;
-  height: 100lvh;
+  height: calc(100 * var(--vh-l));
+  height: calc(100 * var(--vh-l));
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
@@ -307,8 +322,8 @@ body {
   left: -1200px;
   /* One tile larger than the screen each way: the drift travels one tile. */
   width: calc(100% + 1200px);
-  height: calc(100vh + 1200px);
-  height: calc(100lvh + 1200px);
+  height: calc(calc(100 * var(--vh-l)) + 1200px);
+  height: calc(calc(100 * var(--vh-l)) + 1200px);
   background-color: var(--contour);
   -webkit-mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
   mask: url("/images/textures/contours.svg") 0 0 / 1200px 1200px repeat;
@@ -588,8 +603,8 @@ svg {
   top: -256px;
   left: -256px;
   right: -256px;
-  height: calc(100vh + 512px);
-  height: calc(100lvh + 512px);
+  height: calc(calc(100 * var(--vh-l)) + 512px);
+  height: calc(calc(100 * var(--vh-l)) + 512px);
   z-index: 90;
   pointer-events: none;
   opacity: var(--grain-opacity);

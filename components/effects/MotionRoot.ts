@@ -38,11 +38,17 @@ import { setupSkills } from "./skills-motion";
 import { setupEducation } from "./education-motion";
 import { setupHandover } from "./handover-motion";
 import { setSectionScrollDriver } from "@/lib/section-scroll";
+import { screenH } from "@/lib/viewport";
 
 gsap.registerPlugin(ScrollTrigger);
+// A phone's bars sliding in or out resize the window's height only: nothing
+// is measured again for that (the layout's heights are stable too, see
+// lib/viewport.ts), so nothing jumps mid-scroll. A width change (rotation)
+// still refreshes.
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 
-const below = (el: Element) => el.getBoundingClientRect().top > window.innerHeight * 0.92;
+const below = (el: Element) => el.getBoundingClientRect().top > screenH() * 0.92;
 const fmt = new Intl.NumberFormat("en-GB");
 
 function setupLenis() {
@@ -105,7 +111,7 @@ function setupParallax() {
       });
     } else {
       // Elsewhere: a gentle offset across the element's pass through the viewport.
-      const travel = (1 - rate) * window.innerHeight;
+      const travel = (1 - rate) * screenH();
       gsap.fromTo(
         el,
         { y: -travel / 2 },
@@ -180,7 +186,7 @@ function setupAbout() {
   const onMove = (e: PointerEvent) => {
     if (!inView) return;
     const x = (e.clientX / window.innerWidth) * 2 - 1;
-    const y = (e.clientY / window.innerHeight) * 2 - 1;
+    const y = (e.clientY / screenH()) * 2 - 1;
     turn(x * 4);
     lean(-y * 1.5);
     // The light is fixed at the upper left, so the shadow slides the other way.

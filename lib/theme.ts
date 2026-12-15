@@ -48,7 +48,20 @@ const loaderScript = `try {
  */
 const labScript = `try{if(!window.WebGLRenderingContext)document.documentElement.setAttribute("data-lab","2d")}catch(e){}`;
 
-export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");${labScript}try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
+/**
+ * Stable viewport heights (lib/viewport.ts). A phone's browser bars change the
+ * window's height as they slide in and out, and anything sized or scrolled by
+ * that height recalculated mid-scroll: the hero's stage came up short, the
+ * labyrinth's light uncovered a strip of Experience. So 1% of the small (bars
+ * shown) and large (bars hidden) viewports is measured once, before first
+ * paint, into --vh-s and --vh-l (px) and window.__vh; every viewport height in
+ * the CSS and the scripts is read from them. On a touch device they are
+ * measured again only when the width changes (rotation), never for a
+ * height-only resize; elsewhere on every resize.
+ */
+const vhScript = `try{(function(){var d=document.documentElement,w=-1,t=matchMedia("(hover: none) and (pointer: coarse)");function m(){var W=innerWidth;if(W===w&&t.matches)return;w=W;var a=document.createElement("div"),b=document.createElement("div");a.style.cssText=b.style.cssText="position:absolute;top:0;left:0;width:0;visibility:hidden;pointer-events:none";a.style.height="100svh";b.style.height="100lvh";d.appendChild(a);d.appendChild(b);var s=a.offsetHeight/100||innerHeight/100,l=b.offsetHeight/100||s;a.remove();b.remove();if(window.__vh&&window.__vh.s===s&&window.__vh.l===l)return;window.__vh={s:s,l:l};d.style.setProperty("--vh-s",s+"px");d.style.setProperty("--vh-l",l+"px")}m();addEventListener("resize",m)})()}catch(e){}`;
+
+export const themeScript = `(function(){document.documentElement.setAttribute("data-js","");${vhScript}${labScript}try{var t=localStorage.getItem("${THEME_KEY}");document.documentElement.setAttribute("data-theme",t==="night"?"night":"day")}catch(e){document.documentElement.setAttribute("data-theme","day")}${loaderScript}})();`;
 
 export function getTheme(): Theme {
   if (typeof document === "undefined") return "day";

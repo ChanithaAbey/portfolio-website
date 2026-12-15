@@ -68,7 +68,7 @@ export function Instruments() {
                   "--delay": `${e.delay.toFixed(2)}s`,
                   "--drift": `${e.drift.toFixed(0)}px`,
                   "--size": `${e.size.toFixed(1)}px`,
-                  "--rise": `${e.rise.toFixed(0)}svh`,
+                  "--rise": `calc(${e.rise.toFixed(0)} * var(--vh-s))`,
                 } as CSSProperties
               }
             />

@@ -336,7 +336,7 @@ export const imagesScript = `(() => {
     return avifOk.then((avif) => {
       const urls = new Set(o.urls || []);
       const imgs = [];
-      const h = window.innerHeight;
+      const h = window.__vh ? window.__vh.l * 100 : innerHeight; // the stable screen height (lib/viewport.ts)
       scopes.forEach((scope) => {
         [scope, ...scope.querySelectorAll("*")].forEach((el) => {
           if (!el.getClientRects().length && el !== scope) return;
@@ -441,16 +441,16 @@ html[data-settle="in"] :is(.hero .hero-depth,.grain){opacity:.001}
 html[data-settle="in"] .hero-col::before{opacity:.001}
 html[data-settle] .grain{transition:opacity 1s ease .25s}
 html[data-settle="out"] .hero .hero-depth{animation:hero-enter var(--en-t,1500ms) cubic-bezier(.25,.75,.3,1) var(--en-d,0ms) both}
-html[data-settle="out"] .hero :is(.hero-far,.hero-mid) .hero-depth{--en-y:3svh}
-html[data-settle="out"] .hero-birds .hero-depth{--en-y:2svh;--en-d:250ms}
-html[data-settle="out"] .hero-bank-1 .hero-depth{--en-y:9svh;--en-d:60ms}
-html[data-settle="out"] .hero-ground .hero-depth{--en-y:11svh;--en-d:120ms}
-html[data-settle="out"] .hero-bank-2 .hero-depth{--en-y:14svh;--en-d:180ms}
-html[data-settle="out"] .hero-bank-3 .hero-depth{--en-y:18svh;--en-d:240ms}
+html[data-settle="out"] .hero :is(.hero-far,.hero-mid) .hero-depth{--en-y:calc(3 * var(--vh-s))}
+html[data-settle="out"] .hero-birds .hero-depth{--en-y:calc(2 * var(--vh-s));--en-d:250ms}
+html[data-settle="out"] .hero-bank-1 .hero-depth{--en-y:calc(9 * var(--vh-s));--en-d:60ms}
+html[data-settle="out"] .hero-ground .hero-depth{--en-y:calc(11 * var(--vh-s));--en-d:120ms}
+html[data-settle="out"] .hero-bank-2 .hero-depth{--en-y:calc(14 * var(--vh-s));--en-d:180ms}
+html[data-settle="out"] .hero-bank-3 .hero-depth{--en-y:calc(18 * var(--vh-s));--en-d:240ms}
 html[data-settle="out"] .hero-col .hero-depth{animation-name:hero-enter-col;--en-t:1600ms}
 html[data-settle="out"] .hero-col::before{animation:hero-enter 1600ms cubic-bezier(.25,.75,.3,1) both;--en-y:0px}
 html[data-settle="out"] .hero-col-r .hero-depth{--en-x:5vw}
-@keyframes hero-enter{from{opacity:.001;translate:0 var(--en-y,4svh)}}
+@keyframes hero-enter{from{opacity:.001;translate:0 var(--en-y,calc(4 * var(--vh-s)))}}
 @keyframes hero-enter-col{from{opacity:.001;translate:var(--en-x,-5vw) 0;scale:1.04}}
 html[data-loading]{overflow:hidden}
 html[data-loading="in"]:not([data-hero-parsed]) .hero{visibility:hidden}
@@ -463,7 +463,7 @@ html[data-portico-hold] .colophon,${Array.from({ length: HOLD_STEPS }, (_, n) =>
 html[data-loading] .loader{
   --plate-paper:#f4f1e9;--plate-ink:#253e80;
   --plate-rule:color-mix(in srgb,var(--plate-ink) 35%,transparent);
-  --bay-w:min(58vw,38svh,338px);
+  --bay-w:min(58vw,calc(38 * var(--vh-s)),338px);
   position:fixed;inset:0;display:block;width:100%;height:100%;max-width:none;max-height:none;
   padding:0;margin:0;border:0;overflow:hidden;background:transparent;color:var(--plate-ink);
   z-index:300;cursor:auto;contain:strict
@@ -492,15 +492,15 @@ html[data-theme="night"] .loader{--plate-paper:#121c37;--plate-ink:#d3ddff}
 .portico-leaf-left{left:0}
 .portico-leaf-right{right:0}
 .portico-leaf-right svg{transform:scaleX(-1)}
-.portico-title{position:absolute;top:calc(100% + clamp(26px,4.4svh,48px));left:50%;translate:-50% 0;display:grid;justify-items:center}
-.portico-word{display:block;width:auto;max-width:none;height:clamp(46px,7.6svh,82px);fill:currentColor}
+.portico-title{position:absolute;top:calc(100% + clamp(26px,calc(4.4 * var(--vh-s)),48px));left:50%;translate:-50% 0;display:grid;justify-items:center}
+.portico-word{display:block;width:auto;max-width:none;height:clamp(46px,calc(7.6 * var(--vh-s)),82px);fill:currentColor}
 .portico-progress{width:min(106px,34vw);height:2px;margin-top:14px;background:var(--plate-rule);overflow:hidden}
 .portico-progress i{
   display:block;height:100%;background:var(--plate-ink);transform-origin:left;
   transform:scaleX(var(--portico-p,0));transition:transform .3s cubic-bezier(.33,1,.68,1)
 }
 .portico-skip{
-  position:absolute;right:clamp(20px,4vw,68px);bottom:max(env(safe-area-inset-bottom),clamp(14px,3svh,36px));
+  position:absolute;right:clamp(20px,4vw,68px);bottom:max(env(safe-area-inset-bottom),clamp(14px,calc(3 * var(--vh-s)),36px));
   display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer;
   font:500 11px/1.4 ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;letter-spacing:.12em;text-transform:uppercase
 }
@@ -518,7 +518,7 @@ html[data-theme="night"] .loader{--plate-paper:#121c37;--plate-ink:#d3ddff}
 @keyframes portico-through{0%{transform:scale(1);opacity:1}38%{opacity:1}100%{transform:scale(2.4);opacity:0}}
 @keyframes portico-ink-away{to{opacity:0}}
 @media (max-height:480px){
-  html[data-loading] .loader{--bay-w:min(45vw,31svh)}
+  html[data-loading] .loader{--bay-w:min(45vw,calc(31 * var(--vh-s)))}
   .portico-title{top:calc(100% + 12px)}
   .portico-word{height:32px}
 }

@@ -4,6 +4,7 @@
 // embers) fade as the section changes. Nothing here runs until bindContext.
 
 import { doorsOpen, liveScript } from "@/lib/labyrinth";
+import { screenH } from "@/lib/viewport";
 
 export type Scene = "hero" | "about" | "achievements" | "projects" | "experience" | "skills" | "contact" | "footer" | "other";
 
@@ -385,13 +386,13 @@ export function watchHome(): () => void {
     if (projects) {
       const r = projects.getBoundingClientRect();
       projectsTop = window.scrollY + r.top;
-      projectsSpan = Math.max(1, projects.offsetHeight - window.innerHeight);
+      projectsSpan = Math.max(1, projects.offsetHeight - screenH());
     }
   };
 
   const sceneAt = (): Scene => {
     const x = window.innerWidth / 2;
-    const y = window.innerHeight * 0.46;
+    const y = screenH() * 0.46;
     for (const el of document.elementsFromPoint(x, y)) {
       if (el.closest(".figma-cursor, .patron, .rail")) continue;
       const section = el.closest<HTMLElement>("main > section[id], footer.colophon");

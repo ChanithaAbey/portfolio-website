@@ -18,6 +18,10 @@
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { screenH } from "@/lib/viewport";
+
+/** Where the wave edge moves with the scroll: not phones (lib/labyrinth.ts PHONE_QUERY is the complement). */
+const WAVE_MOTION_QUERY = "(min-width: 900px) and (min-height: 600px)";
 
 /** Each hand-over takes this share of a step; the rest is a hold. */
 const SWAP = 0.5;
@@ -38,19 +42,23 @@ export function setupFeats(): () => void {
   if (!scene) return () => {};
 
   const wave = scene.querySelector<HTMLElement>(".feats-wave");
-  if (wave) {
-    // Tweens the mask, not the box, so the contour field inside stays put.
-    // The sea rises as it arrives, and rolls to the right, the way its crests
-    // break, all the while the edge is on screen, in step with the scroll.
-    gsap.fromTo(wave, { "--wave-sy": 0.5 }, { "--wave-sy": 1, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top 45%", scrub: true } });
-    gsap.fromTo(
-      wave,
-      { "--wave-x": "0px" },
-      { "--wave-x": () => `${Math.round(window.innerHeight * 0.9)}px`, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } },
-    );
-  }
-
   const media = gsap.matchMedia();
+  // Larger screens only: on a phone the waves are drawn once and stay put
+  // (sections.css). Moving the mask under a scrolling finger left Safari
+  // drawing no waves at all.
+  if (wave)
+    media.add(WAVE_MOTION_QUERY, () => {
+      // Tweens the mask, not the box, so the contour field inside stays put.
+      // The sea rises as it arrives, and rolls to the right, the way its crests
+      // break, all the while the edge is on screen, in step with the scroll.
+      gsap.fromTo(wave, { "--wave-sy": 0.5 }, { "--wave-sy": 1, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top 45%", scrub: true } });
+      gsap.fromTo(
+        wave,
+        { "--wave-x": "0px" },
+        { "--wave-x": () => `${Math.round(screenH() * 0.9)}px`, ease: "none", scrollTrigger: { trigger: scene, start: "top bottom", end: "top top", scrub: true, invalidateOnRefresh: true } },
+      );
+    });
+
   media.add(PINNED_FEATS_QUERY, () => setupPinnedFeats(scene));
   return () => media.revert();
 }

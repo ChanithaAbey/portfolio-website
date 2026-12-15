@@ -7,6 +7,7 @@ import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
 import { PHONE_QUERY, SCRIPT, frameAt, holdProgress, liveScript, othersProgress, scriptFor, setLiveScript, type Frame } from "@/lib/labyrinth";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
 import { getTheme } from "@/lib/theme";
+import { screenH, screenHSmall } from "@/lib/viewport";
 
 const LabyrinthScene = dynamic(() => import("@/components/three/LabyrinthScene"), { ssr: false });
 
@@ -85,6 +86,9 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
       const out = frame.exit >= 0.999;
       layer.toggleAttribute("data-on", frame.light > 0 && !out);
       layer.toggleAttribute("data-out", out);
+      // Experience, beneath, stays hidden while the light is up: it is shown
+      // only once it stands in its final place, as the light lifts.
+      root.toggleAttribute("data-lit", frame.light > 0 && !out);
       const glow = layer.firstElementChild as HTMLElement | null;
       style(glow, "opacity", fmt(f.glow));
       style(glow, "transform", `scale(${fmt(f.scale)})`);
@@ -164,17 +168,15 @@ export function LabyrinthStage() {
     // scrolls, then holds before it clears. Otherwise it rolled a long grid
     // past in little more than half a screen of scroll and was gone the moment
     // its last cards arrived. The pin grows by the difference (--lab-extra).
-    const svh = document.createElement("div");
-    svh.style.cssText = "position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
-    section.appendChild(svh);
     const measure = () => {
       if (!others || !grid) return;
       // The grid's offsetParent is the pinned others layer, which fills the
-      // screen; on a phone, only its top 100svh is sure to be clear of the bars.
-      const room = Math.min(others.clientHeight, svh.offsetHeight || Infinity) - grid.offsetTop - 24;
+      // screen; on a phone, only its top (the small viewport) is sure to be
+      // clear of the bars.
+      const room = Math.min(others.clientHeight, screenHSmall()) - grid.offsetTop - 24;
       const shift = Math.max(0, Math.ceil(grid.offsetHeight - room));
       grid.style.setProperty("--others-shift", `${shift}px`);
-      const unit = svh.offsetHeight / 100;
+      const unit = screenHSmall() / 100;
       const pinnedNow = getComputedStyle(stage).position === "sticky";
       const script = pinnedNow && phoneMq.matches && shift > 0 && unit > 0 ? scriptFor(shift / unit) : SCRIPT;
       if (script === liveScript()) return;
@@ -254,7 +256,13 @@ export function LabyrinthStage() {
       ([e]) => {
         inView = e.isIntersecting;
         if (inView) start();
-        else stop();
+        else {
+          // Left by a flick: the glide may still be short of where the page
+          // is (the light still up, say), so settle on that before stopping;
+          // nothing would correct it once stopped.
+          if (running) syncFrame(target());
+          stop();
+        }
       },
       { rootMargin: "20% 0px" },
     );
@@ -290,7 +298,7 @@ export function LabyrinthStage() {
             // five screens ahead at the latest, still in time for the doors.
             const go = () => {
               if (!nearby) return;
-              const ahead = section.getBoundingClientRect().top / window.innerHeight;
+              const ahead = section.getBoundingClientRect().top / screenH();
               if (performance.now() - scrolled < 300 && ahead > 5) {
                 window.setTimeout(go, 250);
                 return;
@@ -415,7 +423,6 @@ export function LabyrinthStage() {
       document.documentElement.removeAttribute("data-lab-flash");
       window.removeEventListener("load", measure);
       window.removeEventListener("loader:done", measure);
-      svh.remove();
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchend", onTouch);
       window.removeEventListener("touchcancel", onTouch);

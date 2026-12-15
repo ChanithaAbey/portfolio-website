@@ -6,6 +6,7 @@ import { Art } from "@/components/effects/Art";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
 import type { Drive, Look, Pose } from "@/components/three/StatueModel";
 import { getTheme } from "@/lib/theme";
+import { screenH } from "@/lib/viewport";
 
 const StatueModel = dynamic(() => import("@/components/three/StatueModel"), { ssr: false });
 
@@ -114,7 +115,8 @@ export function AthenaStage() {
     const onScroll = () => {
       if (!inView) return;
       const r = scene.getBoundingClientRect();
-      const p = (window.innerHeight - r.top) / (r.height + window.innerHeight);
+      const view = screenH();
+      const p = (view - r.top) / (r.height + view);
       drive.current.progress = Math.min(1, Math.max(0, p));
       kick.current?.();
     };
@@ -126,7 +128,7 @@ export function AthenaStage() {
     viewIo.observe(el);
     const onMove = (e: PointerEvent) => {
       drive.current.px = (e.clientX / window.innerWidth) * 2 - 1;
-      drive.current.py = (e.clientY / window.innerHeight) * 2 - 1;
+      drive.current.py = (e.clientY / screenH()) * 2 - 1;
       if (inView) kick.current?.();
     };
     window.addEventListener("scroll", onScroll, { passive: true });

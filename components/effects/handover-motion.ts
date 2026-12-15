@@ -5,7 +5,7 @@
  */
 import type Lenis from "lenis";
 import type { VirtualScrollData } from "lenis";
-import { HAND_VH, liveScript } from "@/lib/labyrinth";
+import { HAND_VH, PHONE_QUERY, liveScript } from "@/lib/labyrinth";
 
 /** How long the crossing takes, in seconds. */
 const CROSS = 1.4;
@@ -24,9 +24,15 @@ export function setupHandover(lenis: Lenis, touchOnly = false): () => void {
   const stage = document.querySelector<HTMLElement>(".lab-stage");
   if (!pin || !stage) return () => {};
 
-  /** The fade's span of scroll, or null when the scene is not pinned (2D, reduced motion). */
+  /**
+   * The fade's span of scroll, or null when the scene is not pinned (2D,
+   * reduced motion), or on a phone: there the screen is all light through the
+   * hand-over, with nothing half-faded to carry the page past (sections.css),
+   * and taking the scroll over fought the momentum of a flick.
+   */
+  const phone = window.matchMedia(PHONE_QUERY);
   const measure = (): [number, number] | null => {
-    if (getComputedStyle(stage).position !== "sticky") return null;
+    if (phone.matches || getComputedStyle(stage).position !== "sticky") return null;
     const r = pin.getBoundingClientRect();
     const span = r.height - stage.offsetHeight;
     if (span <= 0) return null;

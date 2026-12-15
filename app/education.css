@@ -11,14 +11,14 @@
     position: relative;
     z-index: 2;
     isolation: isolate;
-    padding: clamp(96px, 13svh, 140px) var(--margin) clamp(72px, 10svh, 112px);
+    padding: clamp(96px, calc(13 * var(--vh-s)), 140px) var(--margin) clamp(72px, calc(10 * var(--vh-s)), 112px);
     overflow-x: clip;
   }
   /* The arch carries no contour lines, so the field fades in below it rather
      than starting on a straight line. */
   .education > .ground-contours {
-    -webkit-mask: linear-gradient(transparent, #000 clamp(120px, 16svh, 200px));
-    mask: linear-gradient(transparent, #000 clamp(120px, 16svh, 200px));
+    -webkit-mask: linear-gradient(transparent, #000 clamp(120px, calc(16 * var(--vh-s)), 200px));
+    mask: linear-gradient(transparent, #000 clamp(120px, calc(16 * var(--vh-s)), 200px));
   }
 
   /* The blue rises out of Experience as a shallow arch, like the mouth of a
@@ -92,14 +92,14 @@
 
   .education-list {
     display: grid;
-    margin-top: clamp(40px, 6svh, 64px);
+    margin-top: clamp(40px, calc(6 * var(--vh-s)), 64px);
     border-top: 1px solid var(--hairline);
   }
   .education-entry {
     display: grid;
     align-content: start;
     min-width: 0;
-    padding-block: clamp(24px, 4svh, 36px);
+    padding-block: clamp(24px, calc(4 * var(--vh-s)), 36px);
     border-bottom: 1px solid var(--hairline);
   }
   .education-logo {

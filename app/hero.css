@@ -8,8 +8,12 @@
    ------------------------------------------------------------------ */
 @layer components {
   .hero {
-    --stage-h: max(100svh, 560px);
-    --name-size: min(calc((100vw - 2 * var(--margin)) / 5.1), 12.5rem, 24svh);
+    /* The whole screen with a phone's bars hidden, so the stage never comes
+       up short as they slide away; what must be seen sits clear of the bars
+       (--bar-gap: the height they take, none on a desktop). */
+    --stage-h: max(calc(100 * var(--vh-l)), 560px);
+    --bar-gap: calc(100 * var(--vh-l) - 100 * var(--vh-s));
+    --name-size: min(calc((100vw - 2 * var(--margin)) / 5.1), 12.5rem, calc(24 * var(--vh-s)));
     position: relative;
     height: var(--stage-h);
     isolation: isolate;
@@ -26,15 +30,15 @@
      Without JS, or with reduced motion, it is one plain screen. */
   @media (prefers-reduced-motion: no-preference) {
     html[data-js] .hero {
-      height: calc(var(--stage-h) + 175svh);
+      height: calc(var(--stage-h) + calc(175 * var(--vh-s)));
     }
     html[data-js] .hero {
       /* The solid ground behind the closing veil dissolves into the page's
          contour field, so About does not open on a slab of flat colour. Always
          on: switching a mask on this tall section mid-scroll re-layered and
          repainted the whole hero, which flashed the sky and the name. */
-      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
-      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 80svh), transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - calc(80 * var(--vh-s))), transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - calc(80 * var(--vh-s))), transparent 100%);
     }
     /* Everything the dive or the drift moves keeps one composited layer, drawn
        once, for as long as the hero is near the screen (.is-away releases
@@ -59,7 +63,7 @@
     html[data-js] .hero + .about {
       position: relative;
       z-index: 1;
-      margin-top: calc(-40svh - min(38svh, 340px) + 200px);
+      margin-top: calc(calc(-40 * var(--vh-s)) - min(calc(38 * var(--vh-s)), 340px) + 200px);
     }
     /* Held under the rising clouds while the dive runs (hero-motion.ts). Its
        own layer while the hero is near, so the hold moves it without
@@ -308,7 +312,7 @@
   }
   .hero-col {
     position: absolute;
-    top: max(6px, 1.2svh);
+    top: max(6px, calc(1.2 * var(--vh-s)));
     width: var(--col-el);
   }
   .hero-col-l {
@@ -347,7 +351,7 @@
     top: calc(var(--stage-h) * 0.66);
     left: 10%;
     width: 170%;
-    height: 22svh;
+    height: calc(22 * var(--vh-s));
     background: radial-gradient(ellipse 50% 45% at 45% 50%, rgb(13 19 48 / 0.16), transparent 70%);
   }
   .hero-col-r::before {
@@ -415,7 +419,7 @@
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 0 var(--margin) 6svh;
+    padding: 0 var(--margin) calc(6 * var(--vh-s) + var(--bar-gap));
   }
   .hero .hero-name {
     position: relative;
@@ -444,7 +448,7 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    margin-top: clamp(18px, 3svh, 30px);
+    margin-top: clamp(18px, calc(3 * var(--vh-s)), 30px);
     max-width: min(34rem, 100%);
     padding: 0 4px;
     font-family: var(--font-sans);
@@ -495,13 +499,13 @@
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
-    margin-top: clamp(18px, 3svh, 28px);
+    margin-top: clamp(18px, calc(3 * var(--vh-s)), 28px);
   }
 
   .hero-cue {
     position: absolute;
     left: 50%;
-    bottom: 22px;
+    bottom: calc(22px + var(--bar-gap));
     z-index: 11;
     translate: -50% 0;
     display: flex;

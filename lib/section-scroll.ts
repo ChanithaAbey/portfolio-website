@@ -18,6 +18,8 @@ export function sectionScrollTop(target: HTMLElement) {
   if (target.id === "top") return 0;
   const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+  // The real limit of the scroll, bars and all: a clamp, not a size, so the
+  // live height is the right one here (lib/viewport.ts for everything else).
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   return Math.min(max, Math.max(0, Math.round(window.scrollY + target.getBoundingClientRect().top - padding - margin)));
 }

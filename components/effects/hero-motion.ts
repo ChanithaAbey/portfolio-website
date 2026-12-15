@@ -19,6 +19,7 @@
 import gsap from "gsap";
 import type { ScrollTrigger } from "gsap/ScrollTrigger";
 import { hasFinePointer } from "@/lib/motion";
+import { screenH } from "@/lib/viewport";
 
 const clamp = gsap.utils.clamp(-1, 1);
 /** A fixed scatter per letter, so the dive looks the same on every visit. */
@@ -111,7 +112,7 @@ function setupDepth(hero: HTMLElement) {
     const onMove = (e: PointerEvent) => {
       if (hero.classList.contains("is-away")) return;
       nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      ny = (e.clientY / screenH() - 0.5) * 2;
       kick();
     };
     window.addEventListener("pointermove", onMove, { passive: true });

@@ -13,6 +13,7 @@
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { screenH } from "@/lib/viewport";
 
 /** Each hand-over takes this share of a step; the rest is a hold. */
 const SWAP = 0.5;
@@ -33,7 +34,7 @@ export function setupVoyage(): () => void {
   // After the 3D labyrinth, Experience is drawn up under the scene's hand-over
   // and held there by its pin while the scene fades (sections.css, --lab-hand).
   // This is that overlap, in px: 0 anywhere else.
-  const lead = () => Math.max(0, -parseFloat(getComputedStyle(scene).marginTop) - window.innerHeight);
+  const lead = () => Math.max(0, -parseFloat(getComputedStyle(scene).marginTop) - screenH());
 
   // Arrival: out of the glare, Apollo and the sun come up together. Under the
   // labyrinth it happens out of sight and is settled before the scene fades.
