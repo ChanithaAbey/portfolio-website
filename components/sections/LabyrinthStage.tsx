@@ -111,6 +111,11 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
  * scene from one script, lib/labyrinth.ts. The canvas mounts when the scene
  * is within five and a half screens of the viewport and is removed when it is far away
  * (the one-canvas rule). Without WebGL the section falls back to the 2D list.
+ *
+ * Not on phones (MOBILE_QUERY, lib/motion.ts): there the section is a list of
+ * cards (ProjectsList.tsx) and none of this runs, so the scene, three.js and
+ * the maze's textures are never fetched. The phone branches below are left
+ * from before and no longer run.
  */
 export function LabyrinthStage() {
   const anchor = useRef<HTMLDivElement>(null);
@@ -122,8 +127,18 @@ export function LabyrinthStage() {
   const [exit, setExit] = useState("#3752be");
   const [light, setLight] = useState(false);
   const [mobile, setMobile] = useState(false);
+  // Read on the first render, so anywhere but a phone the scene below starts
+  // exactly when it always did; it only affects effects, never the markup.
+  const [phoneOnly, setPhoneOnly] = useState(() => typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_QUERY);
+    const on = () => setPhoneOnly(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
 
   useEffect(() => {
+    if (phoneOnly) return;
     const stage = anchor.current?.closest<HTMLElement>(".lab-stage");
     const section = stage?.closest<HTMLElement>(".lab");
     const pin = section?.querySelector<HTMLElement>(".lab-pin");
@@ -436,7 +451,7 @@ export function LabyrinthStage() {
       phone.removeEventListener("change", onPhone);
       section.removeEventListener("focusin", onFocus);
     };
-  }, []);
+  }, [phoneOnly]);
 
   const section = () => anchor.current?.closest<HTMLElement>(".lab");
   const onReady = useCallback(() => section()?.setAttribute("data-3d", ""), []);
@@ -450,7 +465,7 @@ export function LabyrinthStage() {
     if (!near) section()?.removeAttribute("data-3d");
   }, [near]);
 
-  const live = pinned && near;
+  const live = pinned && near && !phoneOnly;
   return (
     <div ref={anchor} className="lab-canvas-wrap" aria-hidden="true">
       {live ? (

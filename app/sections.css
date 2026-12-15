@@ -1621,6 +1621,137 @@
   }
 
   /* ------------------------------------------------------------------
+     Projects on phones (MOBILE_QUERY, lib/motion.ts): a plain list of
+     cards (ProjectsList.tsx) in place of the labyrinth, none of which is
+     displayed there. The list stands on Experience's neutral ground (the
+     page's contour field and grain, globals.css), so it runs on into
+     Experience without a seam; the section's own dark ground is lifted
+     there too (globals.css). Plain scrolling: at most each card rises
+     12 px into place once, as it comes on screen (ProjectsRise.tsx).
+     Anywhere but a phone the list is not displayed.
+     ------------------------------------------------------------------ */
+  .plist {
+    display: none;
+  }
+  @media (pointer: coarse) and (max-width: 900px) {
+    .lab > .lab-lintel,
+    .lab > .lab-pin,
+    .lab > .lab-daylight {
+      display: none !important;
+    }
+    .plist {
+      display: block;
+      padding: clamp(80px, calc(11 * var(--vh-s)), 112px) var(--margin) 0;
+    }
+    .plist-title {
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(3.25rem, 11vw, 9rem);
+      line-height: 0.86;
+      letter-spacing: -0.02em;
+      color: var(--display);
+    }
+    .plist-cards {
+      margin-top: 40px;
+    }
+    .plist-card + .plist-card {
+      margin-top: 36px;
+    }
+    /* The thin Greek key between cards. */
+    .plist-rule {
+      display: block;
+      width: 100%;
+      height: auto; /* the key's own proportions: about 13 px on a phone */
+      margin-bottom: 36px;
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1;
+      stroke-linecap: square;
+      vector-effect: non-scaling-stroke;
+      opacity: 0.7;
+    }
+    .plist-img {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: var(--surface-2);
+      box-shadow: var(--print-shadow);
+    }
+    .plist-photo {
+      object-fit: cover;
+    }
+    .plist-name {
+      margin-top: 20px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 1.375rem;
+      line-height: 1.2;
+      letter-spacing: -0.005em;
+      color: var(--accent);
+    }
+    .plist-desc {
+      margin-top: 8px;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .plist-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .plist-tag {
+      padding: 3px 8px;
+      border: 1px solid var(--hairline);
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 0.75rem;
+      line-height: 1.4;
+      color: var(--meta);
+    }
+    .plist-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 20px;
+      margin-top: 16px;
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+    }
+    .plist-pending {
+      color: var(--meta);
+    }
+    .plist-others-title {
+      margin-top: 80px;
+      font-family: var(--font-display);
+      font-weight: 400;
+      font-size: clamp(2.25rem, 9vw, 3.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: var(--display);
+    }
+    .plist-others {
+      margin-top: 28px;
+    }
+    .plist-other .plist-name {
+      margin-top: 0;
+      font-size: 1.1875rem;
+    }
+  }
+  @media (pointer: coarse) and (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+    /* Only on the way in: held back, a card is hidden at once. */
+    .plist[data-rise] .plist-card[data-in] {
+      transition:
+        opacity 600ms cubic-bezier(0.22, 0.8, 0.3, 1),
+        transform 600ms cubic-bezier(0.22, 0.8, 0.3, 1);
+    }
+    .plist[data-rise] .plist-card:not([data-in]) {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  /* ------------------------------------------------------------------
      IV. Experience: Apollo (BRIEF-v2 section 10.2), on a neutral ground.
      The default is a plain list under Apollo (phones, reduced motion, no
      JS). With JS and motion on a large screen it becomes a pinned scene,

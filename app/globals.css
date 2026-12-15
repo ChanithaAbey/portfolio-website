@@ -243,6 +243,14 @@
 .lab-panel[data-ground="neutral"] {
   background-color: var(--bg);
 }
+/* Phones (MOBILE_QUERY, lib/motion.ts): no labyrinth, so no dark ground. The
+   section is a list of cards on the page's own neutral ground (sections.css,
+   "Projects on phones"), running on into Experience below. */
+@media (pointer: coarse) and (max-width: 900px) {
+  .lab[data-ground] {
+    background: none !important;
+  }
+}
 /* The pinned labyrinth's ground stops short of its end: Experience is drawn
    up under the last screen and the hand-over (sections.css, "The hand-over":
    100lvh + 40svh at most), and a quarter screen more is left clear, as the

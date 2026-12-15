@@ -9,6 +9,7 @@ import { SCRIPT_VH, TURNS } from "@/lib/labyrinth";
 import { meanderBorder } from "@/lib/meander";
 import { CaseLink } from "./CaseLink";
 import { LabyrinthStage } from "./LabyrinthStage";
+import { ProjectsList } from "./ProjectsList";
 
 /** A screenshot pinned to the wall: a print in its real colours, at most 360 px wide. */
 function Shot({ image, width, slot }: { image: ProjectImage; width: number; slot: number }) {
@@ -92,6 +93,10 @@ function DoorFace() {
  * Under reduced motion, without WebGL, on slow phones and without JS, the
  * same markup is the 2D version: a corridor drawn in CSS perspective at the
  * top, the panels stacked, the other projects as a grid, and the daylight.
+ *
+ * Phones (MOBILE_QUERY, lib/motion.ts) get none of it: the labyrinth is not
+ * displayed there and its scene never loads, and the section is a plain list
+ * of cards instead (ProjectsList.tsx), which nothing else displays.
  */
 export function Labyrinth() {
   const s = sections.projects;
@@ -229,6 +234,8 @@ export function Labyrinth() {
           <GroundContours />
         </div>
       </div>
+      {/* Phones: the projects as a list of cards, in place of all of the above. */}
+      <ProjectsList />
     </section>
   );
 }

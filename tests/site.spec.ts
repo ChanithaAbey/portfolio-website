@@ -261,11 +261,12 @@ test("contact form: the inbox choice works from the keyboard and posts its value
   await expect(posted).toHaveValue("projects");
 });
 
-test("page transition to a case study and back @mobile", async ({ page }) => {
+test("page transition to a case study and back @mobile", async ({ page, isMobile }) => {
   await page.goto("/");
   // The case link sits in the labyrinth, where a panel is only on screen at
   // its corner. Focus brings it there (as for a keyboard user), then Enter.
-  const link = page.locator("a[href='/work/medusa']").first();
+  // On a phone it is in the list of cards (ProjectsList.tsx).
+  const link = page.locator(isMobile ? ".plist a[href='/work/medusa']" : "a[href='/work/medusa']").first();
   await link.focus();
   await link.press("Enter");
   await expect(page).toHaveURL(/\/work\/medusa$/);
@@ -306,98 +307,79 @@ test("projects labyrinth: pinned, one panel at a time, keyboard reaches every pa
   await expect(page.locator(".lab-other[data-self]")).toContainText("Chanitha Abeygunawardena");
 });
 
-test("projects labyrinth on a phone: the other projects roll at scroll pace, then hold @mobile", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "On a desktop screen the grid fits and the script is the base one.");
+test("projects on a phone: a plain list of cards, and no labyrinth at all @mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Larger screens keep the labyrinth.");
   test.setTimeout(60_000);
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
   await page.goto("/");
-  await expect(page.locator(".lab-stage")).toHaveCSS("position", "sticky");
-  // The grid is taller than a phone screen: the pin grows by what the roll and
-  // the hold take (lib/labyrinth.ts scriptFor), once the page has settled.
-  const { SCRIPT, scriptFor } = await import("../lib/labyrinth");
   await page.waitForLoadState("load");
-  await expect.poll(() => page.locator(".lab").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--lab-extra") || 0))).toBeGreaterThan(0);
-  const m = await page.evaluate(() => {
-    const grid = document.querySelector<HTMLElement>(".lab-others-list")!;
-    const probe = document.createElement("div");
-    probe.style.cssText = "position:absolute;height:100svh";
-    document.body.appendChild(probe);
-    const unit = probe.offsetHeight / 100;
-    probe.remove();
-    const pin = document.querySelector(".lab-pin")!.getBoundingClientRect();
-    return {
-      shift: parseFloat(grid.style.getPropertyValue("--others-shift")),
-      unit,
-      extra: Number(getComputedStyle(document.querySelector(".lab")!).getPropertyValue("--lab-extra")),
-      top: pin.top + scrollY,
-      span: pin.height - document.querySelector<HTMLElement>(".lab-stage")!.offsetHeight,
-    };
-  });
-  expect(m.shift).toBeGreaterThan(0);
-  const script = scriptFor(m.shift / m.unit);
-  expect(script.total).toBeGreaterThan(SCRIPT.total);
-  expect(m.extra).toBeCloseTo(script.total - SCRIPT.total, 3);
-  // A third of a screen after the grid has finished rolling, it is still all there.
-  const i = script.stages.findIndex((s) => s.kind === "others");
-  const at = script.starts[i] + script.stages[i].len * script.others.roll[1] + 30;
-  const y = m.top + (m.span * at) / script.total;
-  await expect(async () => {
-    await page.evaluate((y) => window.scrollTo(0, y), y);
-    const s = await page.evaluate(() => ({
-      o: Number(getComputedStyle(document.querySelector(".lab-others")!).opacity),
-      roll: Number(document.querySelector<HTMLElement>(".lab-others-list")!.style.getPropertyValue("--lab-roll")),
-    }));
-    expect(s.o).toBeGreaterThan(0.9);
-    expect(s.roll).toBe(1);
-  }).toPass({ timeout: 10_000 });
-});
-
-test("labyrinth way out on a phone: the doorway light fills the screen, then the page scrolls on into Experience @mobile", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "Larger screens keep the pinned hand-over.");
-  test.setTimeout(60_000);
-  await page.goto("/");
-  await expect(page.locator(".lab-stage")).toHaveCSS("position", "sticky");
-  const { SCRIPT, scriptFor } = await import("../lib/labyrinth");
-  // The phone script is applied as the page settles (LabyrinthStage measure()):
-  // it has no hand-over stage, so the scene ends in the light.
-  await page.waitForLoadState("load");
-  await expect.poll(() => page.locator(".lab").evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--lab-extra") || 0))).not.toBe(0);
-  expect(scriptFor(0).stages.some((s) => s.kind === "hand")).toBe(false);
-  const m = await page.evaluate(() => {
-    const pin = document.querySelector(".lab-pin")!.getBoundingClientRect();
-    return {
-      top: pin.top + scrollY,
-      span: pin.height - document.querySelector<HTMLElement>(".lab-stage")!.offsetHeight,
-      extra: Number(getComputedStyle(document.querySelector(".lab")!).getPropertyValue("--lab-extra") || 0),
-    };
-  });
-  const total = SCRIPT.total + m.extra;
-  const at = (vhFromEnd: number) => m.top + (m.span * (total - vhFromEnd)) / total;
-  // No overlay over the page: the light is on the stage.
-  await expect(page.locator(".lab-flash")).toHaveCount(0);
-  const light = page.locator(".lab-stage .lab-light");
-  // At the end of the scene the doorway's light fills the stage.
-  await expect(async () => {
-    await page.evaluate((y) => window.scrollTo(0, y), at(0));
-    const s = await light.evaluate((el) => ({ o: Number(getComputedStyle(el).opacity), scale: new DOMMatrix(getComputedStyle(el).transform).a }));
-    expect(s.o).toBe(1);
-    expect(s.scale).toBeCloseTo(8, 1);
-  }).toPass({ timeout: 10_000 });
-  // Then the page scrolls on: the stage, the fade from its white, and
-  // Experience follow one another, with nothing over or under them.
+  // Nothing of the labyrinth is displayed: no lintel, no pin, no daylight, no canvas.
+  for (const sel of [".lab-lintel", ".lab-pin", ".lab-daylight"]) await expect(page.locator(sel)).toBeHidden();
+  await expect(page.locator(".lab canvas")).toHaveCount(0);
+  // Every project, the five and the other twelve, is a card in one column.
+  const list = page.locator(".plist");
+  await expect(list).toBeVisible();
+  await expect(list.getByRole("heading", { level: 2, name: "Projects" })).toBeVisible();
+  await expect(list.locator(".plist-card")).toHaveCount(17);
+  // The five carry a 16:10 image, lazy-loaded and sized, and a case study link.
+  const images = list.locator(".plist-img img");
+  await expect(images).toHaveCount(5);
+  for (const img of await images.all()) {
+    await expect(img).toHaveAttribute("loading", "lazy");
+    await expect(img).toHaveAttribute("sizes", /.+/);
+  }
+  const box = await list.locator(".plist-img").first().boundingBox();
+  expect(box!.width / box!.height).toBeCloseTo(1.6, 2);
+  for (const slug of ["optilearn", "yarnos", "opticonvo", "medusa", "quantlib"]) {
+    await expect(list.locator(`a[href='/work/${slug}']`)).toHaveCount(1);
+  }
+  // No horizontal scroll.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));
+  // Achievements, the list and Experience follow one another with nothing
+  // between them, and nothing else in the section takes any room.
   const g = await page.evaluate(() => {
     const r = (sel: string) => document.querySelector(sel)!.getBoundingClientRect();
+    const lab = document.querySelector<HTMLElement>(".lab")!;
     return {
-      stage: r(".lab-stage"),
-      fade: r(".lab-daylight"),
-      voyage: r(".voyage").top,
-      opacity: getComputedStyle(document.querySelector(".lab-stage")!).opacity,
+      feats: r("#achievements").bottom,
+      lab: r(".lab"),
+      voyage: r("#experience").top,
+      list: r(".plist").height,
+      others: [...lab.children].filter((c) => !c.matches(".plist") && c.getBoundingClientRect().height > 0).map((c) => c.className),
     };
   });
-  expect(g.opacity).toBe("1");
-  expect(g.fade.height).toBeGreaterThan(0);
-  expect(Math.abs(g.fade.top - g.stage.bottom)).toBeLessThanOrEqual(1);
-  expect(Math.abs(g.voyage - g.fade.bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(g.lab.top - g.feats)).toBeLessThanOrEqual(1);
+  expect(Math.abs(g.voyage - g.lab.bottom)).toBeLessThanOrEqual(1);
+  expect(Math.abs(g.lab.height - g.list)).toBeLessThanOrEqual(1);
+  expect(g.others).toEqual([]);
+  // Scrolled through, still nothing of the scene is fetched: not its code, three.js or its textures.
+  await list.locator(".plist-card").last().scrollIntoViewIfNeeded();
+  await page.waitForTimeout(1500);
+  expect(requests.filter((u) => /textures\/lab-|\/images\/art\/.*-1x\.webp|\.glb/.test(u))).toEqual([]);
+  const chunks = requests.filter((u) => u.includes("/_next/static/chunks/") && u.endsWith(".js"));
+  const code = await Promise.all(chunks.map((u) => page.evaluate((u) => fetch(u).then((r) => r.text()), u)));
+  expect(code.filter((c) => c.includes("lab-wall.webp") || /WebGLRenderer/.test(c))).toHaveLength(0);
 });
+
+test("projects on a phone: each card rises into place once, as it comes on screen @mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Larger screens keep the labyrinth.");
+  await page.goto("/");
+  await page.waitForLoadState("load");
+  const list = page.locator(".plist");
+  await expect(list).toHaveAttribute("data-rise", "");
+  const card = list.locator(".plist-card").nth(2);
+  // Below the screen: not yet shown, and 12 px down.
+  await expect(card).not.toHaveAttribute("data-in", "");
+  expect(await card.evaluate((e) => [getComputedStyle(e).opacity, new DOMMatrix(getComputedStyle(e).transform).f])).toEqual(["0", 12]);
+  await card.scrollIntoViewIfNeeded();
+  await expect(card).toHaveAttribute("data-in", "");
+  await expect.poll(() => card.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  // Once: scrolled away and back, it stays.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(card).toHaveAttribute("data-in", "");
+});
+
 
 test("hero on a phone: one plain screen, nothing tied to the scroll @mobile", async ({ page, isMobile }) => {
   test.skip(!isMobile, "Large screens keep the dive.");
