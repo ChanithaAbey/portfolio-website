@@ -97,7 +97,9 @@
   --print-shadow: 0 1px 2px rgb(11 12 16 / 0.08), 0 8px 24px -12px rgb(11 12 16 / 0.25);
   --footer-bg: var(--cobalt);
   --footer-text: #ffffff;
-  color-scheme: light;
+  /* "only": never auto-darkened by the browser (see viewport in layout.tsx).
+     Night, and the blue and stone grounds, declare dark for themselves. */
+  color-scheme: light only;
 }
 
 [data-theme="night"],

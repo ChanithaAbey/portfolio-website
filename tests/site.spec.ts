@@ -111,6 +111,15 @@ test("links from other routes and the compact menu land at the right scene @mobi
   await expectLanding(page, "contact");
 });
 
+test("an OS in dark mode leaves the page light, and opted out of auto-darkening @mobile", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute("content", /^(only light|light only)$/);
+  const scheme = await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
+  expect(scheme.split(" ").sort()).toEqual(["light", "only"]);
+});
+
 test("theme toggle persists across reloads", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "day");
