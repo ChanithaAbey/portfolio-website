@@ -5,7 +5,7 @@
  */
 import type Lenis from "lenis";
 import type { VirtualScrollData } from "lenis";
-import { HAND_VH, SCRIPT_VH } from "@/lib/labyrinth";
+import { HAND_VH, liveScript } from "@/lib/labyrinth";
 
 /** How long the crossing takes, in seconds. */
 const CROSS = 1.4;
@@ -31,7 +31,7 @@ export function setupHandover(lenis: Lenis, touchOnly = false): () => void {
     const span = r.height - stage.offsetHeight;
     if (span <= 0) return null;
     const end = window.scrollY + r.top + span;
-    return [end - (span * HAND_VH) / SCRIPT_VH, end];
+    return [end - (span * HAND_VH) / liveScript().total, end];
   };
   let bounds = measure();
   const resize = new ResizeObserver(() => { bounds = measure(); });

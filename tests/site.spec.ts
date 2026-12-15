@@ -288,3 +288,46 @@ test("projects labyrinth: pinned, one panel at a time, keyboard reaches every pa
   await expect(page.locator(".lab")).toHaveAttribute("data-others", "");
   await expect(page.locator(".lab-other[data-self]")).toContainText("Chanitha Abeygunawardena");
 });
+
+test("projects labyrinth on a phone: the other projects roll at scroll pace, then hold @mobile", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "On a desktop screen the grid fits and the script is the base one.");
+  test.setTimeout(60_000);
+  await page.goto("/");
+  await expect(page.locator(".lab-stage")).toHaveCSS("position", "sticky");
+  // The grid is taller than a phone screen: the pin grows by what the roll and
+  // the hold take (lib/labyrinth.ts scriptFor).
+  const { SCRIPT, scriptFor } = await import("../lib/labyrinth");
+  const m = await page.evaluate(() => {
+    const grid = document.querySelector<HTMLElement>(".lab-others-list")!;
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;height:100svh";
+    document.body.appendChild(probe);
+    const unit = probe.offsetHeight / 100;
+    probe.remove();
+    const pin = document.querySelector(".lab-pin")!.getBoundingClientRect();
+    return {
+      shift: parseFloat(grid.style.getPropertyValue("--others-shift")),
+      unit,
+      extra: Number(getComputedStyle(document.querySelector(".lab")!).getPropertyValue("--lab-extra")),
+      top: pin.top + scrollY,
+      span: pin.height - document.querySelector<HTMLElement>(".lab-stage")!.offsetHeight,
+    };
+  });
+  expect(m.shift).toBeGreaterThan(0);
+  const script = scriptFor(m.shift / m.unit);
+  expect(script.total).toBeGreaterThan(SCRIPT.total);
+  expect(m.extra).toBeCloseTo(script.total - SCRIPT.total, 3);
+  // A third of a screen after the grid has finished rolling, it is still all there.
+  const i = script.stages.findIndex((s) => s.kind === "others");
+  const at = script.starts[i] + script.stages[i].len * script.others.roll[1] + 30;
+  const y = m.top + (m.span * at) / script.total;
+  await expect(async () => {
+    await page.evaluate((y) => window.scrollTo(0, y), y);
+    const s = await page.evaluate(() => ({
+      o: Number(getComputedStyle(document.querySelector(".lab-others")!).opacity),
+      roll: Number(document.querySelector<HTMLElement>(".lab-others-list")!.style.getPropertyValue("--lab-roll")),
+    }));
+    expect(s.o).toBeGreaterThan(0.9);
+    expect(s.roll).toBe(1);
+  }).toPass({ timeout: 10_000 });
+});

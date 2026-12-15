@@ -222,41 +222,101 @@ const runLength = (k: number) => {
  */
 export const HAND_VH = 40;
 
-/** Stage lengths in vh of scroll. The doors open over most of a screen; the rest follows from PACE. */
-const STAGES: Stage[] = (() => {
-  const s: Stage[] = [
+/** The other projects' stage, in vh: they gather over [32, 67.2], hold, and clear over [134.4, 155.2]. */
+const OTHERS_VH = 160;
+/** Within the others stage: when the grid gathers, and when it clears. */
+export const OTHERS_IN = [0.2, 0.42] as const;
+export const OTHERS_OUT = [0.84, 0.97] as const;
+
+/**
+ * A scroll script: its stages in vh of scroll, where each starts, the total,
+ * and where (as fractions of their stage) the other projects gather, roll up
+ * (a grid taller than the screen moves up while it holds) and clear.
+ */
+export type Script = {
+  stages: Stage[];
+  starts: number[];
+  total: number;
+  others: { in: readonly [number, number]; roll: readonly [number, number]; out: readonly [number, number] };
+};
+
+/** The doors open over most of a screen; the rest follows from PACE. */
+function build(othersLen: number, others: Script["others"]): Script {
+  const stages: Stage[] = [
     { kind: "doors", len: 75 },
     { kind: "enter", len: 160 },
   ];
   for (let k = 0; k < CORNERS.length; k++)
-    s.push({ kind: "turn", corner: k, len: TURN_VH }, { kind: "hold", corner: k, len: Math.round(PACE * runLength(k)) });
-  s.push({ kind: "others", len: 160 }, { kind: "light", len: 140 }, { kind: "hand", len: HAND_VH });
-  return s;
-})();
+    stages.push({ kind: "turn", corner: k, len: TURN_VH }, { kind: "hold", corner: k, len: Math.round(PACE * runLength(k)) });
+  stages.push({ kind: "others", len: othersLen }, { kind: "light", len: 140 }, { kind: "hand", len: HAND_VH });
+  const starts = stages.reduce<number[]>((a, st, i) => (a.push(i ? a[i - 1] + stages[i - 1].len : 0), a), []);
+  return { stages, starts, total: stages.reduce((a, st) => a + st.len, 0), others };
+}
+
+/** The script wherever the other projects fit on the screen. Its length is the server's scroll length. */
+export const SCRIPT = build(OTHERS_VH, { in: OTHERS_IN, roll: [OTHERS_IN[1], OTHERS_OUT[0] - 0.04], out: OTHERS_OUT });
 
 /** Total scroll through the scene, in vh (the pin is this plus one screen). */
-export const SCRIPT_VH = STAGES.reduce((a, s) => a + s.len, 0);
+export const SCRIPT_VH = SCRIPT.total;
 
-const lenOf = (kind: Stage["kind"]) => STAGES.find((s) => s.kind === kind)!.len;
+/** Phones and short screens: where Experience is not pinned under the hand-over (sections.css). */
+export const PHONE_QUERY = "(max-width: 899px), (max-height: 599px)";
 
-const STARTS = STAGES.reduce<number[]>((a, s, i) => (a.push(i ? a[i - 1] + STAGES[i - 1].len : 0), a), []);
+/** How long the other projects stay put once their grid has rolled to its end, in vh of scroll. */
+const OTHERS_DWELL = 70;
+const scripts = new Map<number, Script>();
+
+/**
+ * The script for a grid of other projects that overflows the screen by
+ * rollVh (phones). The grid rolls up exactly as far as the page scrolls, as a
+ * page would, then holds for OTHERS_DWELL before it clears, so every card
+ * reads at a normal pace and the last ones do not leave the moment they
+ * arrive. The others stage grows by what that takes; the pin grows with it
+ * (--lab-extra, sections.css). Gathering and clearing keep their lengths.
+ */
+export function scriptFor(rollVh: number): Script {
+  const r = Math.ceil(Math.max(0, rollVh));
+  const [inA, inB, outA, outB] = [OTHERS_IN[0] * OTHERS_VH, OTHERS_IN[1] * OTHERS_VH, OTHERS_OUT[0] * OTHERS_VH, OTHERS_OUT[1] * OTHERS_VH];
+  const len = inB + r + OTHERS_DWELL + (outB - outA) + (OTHERS_VH - outB);
+  if (r === 0 || len <= OTHERS_VH) return SCRIPT;
+  let s = scripts.get(r);
+  if (!s) {
+    const f = (v: number) => v / len;
+    const leave = inB + r + OTHERS_DWELL;
+    s = build(len, { in: [f(inA), f(inB)], roll: [f(inB), f(inB + r)], out: [f(leave), f(leave + outB - outA)] });
+    scripts.set(r, s);
+  }
+  return s;
+}
+
+/**
+ * The script the page is laid out for. LabyrinthStage sets it as it measures
+ * the grid; the scene, the hand-over and the music read it.
+ */
+let live = SCRIPT;
+export const liveScript = () => live;
+export function setLiveScript(s: Script) {
+  live = s;
+}
+
+const lenOf = (script: Script, kind: Stage["kind"]) => script.stages.find((s) => s.kind === kind)!.len;
 
 /** Progress (0 to 1) at a fraction of the first stage of a kind (and corner). */
-function stageAt(kind: Stage["kind"], frac: number, corner?: number) {
-  const i = STAGES.findIndex((s) => s.kind === kind && (corner === undefined || ("corner" in s && s.corner === corner)));
-  return (STARTS[i] + STAGES[i].len * frac) / SCRIPT_VH;
+function stageAt(script: Script, kind: Stage["kind"], frac: number, corner?: number) {
+  const { stages, starts, total } = script;
+  const i = stages.findIndex((s) => s.kind === kind && (corner === undefined || ("corner" in s && s.corner === corner)));
+  return (starts[i] + stages[i].len * frac) / total;
 }
 
 /**
  * Where the doors have just finished opening: the start of the first corridor.
  * The low horn plays here, once, as you step inside.
  */
-export const DOORS_OPEN = stageAt("enter", 0);
+export const doorsOpen = (script: Script = SCRIPT) => stageAt(script, "enter", 0);
+export const DOORS_OPEN = doorsOpen();
 
 /** Progress at which project k is fully in view. */
-export const holdProgress = (k: number) => stageAt("hold", 0.4, k);
-/** Within the others stage: when the grid gathers, and when it clears. */
-export const OTHERS_IN = [0.2, 0.42] as const;
+export const holdProgress = (k: number, script: Script = SCRIPT) => stageAt(script, "hold", 0.4, k);
 
 /**
  * An opacity too faint to see, given to a panel just before it arrives. The
@@ -265,9 +325,9 @@ export const OTHERS_IN = [0.2, 0.42] as const;
  * scroll for half a second; at this opacity it is ready in advance.
  */
 const WARM = 0.002;
-export const OTHERS_OUT = [0.84, 0.97] as const;
-/** Progress at which the other projects are all in view. */
-export const othersProgress = () => stageAt("others", (OTHERS_IN[1] + OTHERS_OUT[0]) / 2);
+/** Progress at which the other projects are all in view (where a grid rolls, the start of its roll). */
+export const othersProgress = (script: Script = SCRIPT) =>
+  stageAt(script, "others", script === SCRIPT ? (OTHERS_IN[1] + OTHERS_OUT[0]) / 2 : script.others.roll[0]);
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -320,8 +380,9 @@ export type Frame = {
 };
 
 /** Everything on screen at scroll progress p (0 to 1). */
-export function frameAt(p: number, projects = CORNERS.length): Frame {
-  const at = clamp(p) * SCRIPT_VH;
+export function frameAt(p: number, script: Script = SCRIPT, projects = CORNERS.length): Frame {
+  const { stages: STAGES, starts: STARTS, others: O } = script;
+  const at = clamp(p) * script.total;
   let i = STAGES.length - 1;
   for (let j = 0; j < STAGES.length; j++) {
     if (at < STARTS[j] + STAGES[j].len) {
@@ -395,7 +456,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       const h = HEADINGS[k + 1];
       f.cam.yaw = headingAngle(h);
       const edge = TURN_EDGE_SPEED * st.len;
-      const d = TURN_R + travel(t, runLength(k), edge, k === last ? (othersSpeed * st.len) / lenOf("others") : edge);
+      const d = TURN_R + travel(t, runLength(k), edge, k === last ? (othersSpeed * st.len) / lenOf(script, "others") : edge);
       f.cam.x = cx + h[0] * d;
       f.cam.z = cz + h[1] * d;
       f.current = k;
@@ -416,13 +477,13 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       f.cam.yaw = headingAngle(FINAL_HEADING);
       f.cam.z = lz;
       f.cam.x = lerp(runFrom, runMid, t);
-      const out = ramp(t, 0, OTHERS_IN[0] - 0.03);
+      const out = ramp(t, 0, O.in[0] - (0.03 * OTHERS_VH) / st.len);
       f.panels[last] = { o: 1 - out, x: 0, s: 1 + 0.25 * out };
       // Like a featured project: they slide in from the side, hold, then grow
       // and fade as the camera walks past them towards the light.
-      const inn = ramp(t, OTHERS_IN[0], OTHERS_IN[1]);
-      const gone = ramp(t, OTHERS_OUT[0], OTHERS_OUT[1]);
-      f.others = { in: inn, o: Math.max(inn * (1 - gone), t < OTHERS_IN[1] ? WARM : 0), x: 0.22 * (1 - inn), s: 1 + 0.25 * gone, t };
+      const inn = ramp(t, O.in[0], O.in[1]);
+      const gone = ramp(t, O.out[0], O.out[1]);
+      f.others = { in: inn, o: Math.max(inn * (1 - gone), t < O.in[1] ? WARM : 0), x: 0.22 * (1 - inn), s: 1 + 0.25 * gone, t };
       f.light = 0;
       break;
     }
@@ -440,7 +501,7 @@ export function frameAt(p: number, projects = CORNERS.length): Frame {
       const reach = EXIT[0] - 1.1;
       const u = clamp(lt / 0.86);
       // Leaves at the others' walking speed, then gathers pace towards the light.
-      const lead = clamp((othersSpeed / lenOf("others")) * (0.86 * lenOf("light")) / (reach - runMid));
+      const lead = clamp((othersSpeed / lenOf(script, "others")) * (0.86 * lenOf(script, "light")) / (reach - runMid));
       f.cam.x = lt < 0.86 ? lerp(runMid, reach, lead * u + (1 - lead) * u ** 2.2) : lerp(reach, EXIT[0] - 0.3, ease((lt - 0.86) / 0.14));
       f.light = lt;
       // A little slack at each end, so the page resting a pixel short still shows all or nothing.

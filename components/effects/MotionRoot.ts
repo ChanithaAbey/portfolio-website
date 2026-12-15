@@ -308,6 +308,8 @@ export function startMotion() {
   const refresh = () => ScrollTrigger.refresh();
   document.fonts?.ready.then(refresh);
   window.addEventListener("load", refresh, { once: true });
+  // The labyrinth's pin grew or shrank to fit its other projects (phones).
+  window.addEventListener("lab:script", refresh);
 
   // If the user turns on reduced motion mid-visit, put everything back.
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -335,6 +337,7 @@ export function startMotion() {
     stopSkills();
     mq.removeEventListener("change", onChange);
     window.removeEventListener("load", refresh);
+    window.removeEventListener("lab:script", refresh);
     ctx.revert();
     stopLenis();
   };

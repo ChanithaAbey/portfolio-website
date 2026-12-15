@@ -1116,8 +1116,9 @@
   /* ---- The pinned 3D scene (JS, motion allowed, a capable device). ---- */
   @media (prefers-reduced-motion: no-preference) {
     html[data-js]:not([data-lab="2d"]) .lab-pin {
-      height: calc((var(--lab-vh) + 100) * 1svh);
-      height: calc(var(--lab-vh) * 1svh + 100lvh);
+      /* --lab-extra: the longer other-projects stage on phones (LabyrinthStage). */
+      height: calc((var(--lab-vh) + var(--lab-extra, 0) + 100) * 1svh);
+      height: calc((var(--lab-vh) + var(--lab-extra, 0)) * 1svh + 100lvh);
     }
     /* As tall as the screen with the browser's bars hidden (lvh): on a phone
        they slide away as the page scrolls, and a stage only as tall as the

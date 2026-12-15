@@ -3,7 +3,7 @@
 // The bed loops with a crossfade. One-shot cues duck it. Layers (wind, hum,
 // embers) fade as the section changes. Nothing here runs until bindContext.
 
-import { DOORS_OPEN } from "@/lib/labyrinth";
+import { doorsOpen, liveScript } from "@/lib/labyrinth";
 
 export type Scene = "hero" | "about" | "achievements" | "projects" | "experience" | "skills" | "contact" | "footer" | "other";
 
@@ -404,7 +404,7 @@ export function watchHome(): () => void {
   const apply = () => {
     const scene = sceneAt();
     if (scene !== prev) arrive(scene);
-    if (scene === "projects") onProgress((window.scrollY - projectsTop) / projectsSpan, DOORS_OPEN, door);
+    if (scene === "projects") onProgress((window.scrollY - projectsTop) / projectsSpan, doorsOpen(liveScript()), door);
   };
 
   // Lenis moves the page from its own frame. A scroll listener can miss that,
@@ -432,7 +432,7 @@ export function watchHome(): () => void {
       lastSceneY = y;
       if (!probe) probe = window.setTimeout(probeScene, 0);
     }
-    if (prev === "projects") onProgress((y - projectsTop) / projectsSpan, DOORS_OPEN, door);
+    if (prev === "projects") onProgress((y - projectsTop) / projectsSpan, doorsOpen(liveScript()), door);
   };
 
   measure();

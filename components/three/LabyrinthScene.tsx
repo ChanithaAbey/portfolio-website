@@ -29,7 +29,7 @@ import {
   type Scene,
   type WebGLRenderer,
 } from "three";
-import { CELL, CORNERS, EXIT, EYE, FACADE_Z, NICHES, TORCHES, WALL_H, WALL_TORCHES, bounds, frameAt, walls, world, type Wall } from "@/lib/labyrinth";
+import { CELL, CORNERS, EXIT, EYE, FACADE_Z, NICHES, TORCHES, WALL_H, WALL_TORCHES, bounds, frameAt, liveScript, walls, world, type Wall } from "@/lib/labyrinth";
 
 export type LabLook = "day" | "night";
 
@@ -787,7 +787,7 @@ const ramp = (t: number, a: number, b: number) => MathUtils.smoothstep(t, a, b);
 function Rig({ drive, look, face, exit }: { drive: RefObject<LabDrive>; look: LabLook; face: LabLook; exit: string }) {
   useFrame((state) => {
     const { camera, scene } = state;
-    const f = frameAt(drive.current?.p ?? 0);
+    const f = frameAt(drive.current?.p ?? 0, liveScript());
     camera.position.set(f.cam.x, EYE, f.cam.z);
     camera.rotation.set(f.cam.pitch, f.cam.yaw, 0, "YXZ");
 

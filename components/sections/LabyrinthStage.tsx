@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { LabDrive, LabLook } from "@/components/three/LabyrinthScene";
-import { OTHERS_IN, OTHERS_OUT, frameAt, holdProgress, othersProgress, type Frame } from "@/lib/labyrinth";
+import { PHONE_QUERY, SCRIPT, frameAt, holdProgress, liveScript, othersProgress, scriptFor, setLiveScript, type Frame } from "@/lib/labyrinth";
 import { SceneBoundary } from "@/components/three/SceneBoundary";
 import { getTheme } from "@/lib/theme";
 
@@ -56,7 +56,8 @@ function makePainter(root: HTMLElement, stage: HTMLElement, others: HTMLElement 
     set(others, "--lab-x", frame.others.x);
     set(others, "--lab-s", frame.others.s);
     // Where the grid is taller than the screen, it rolls up while it holds.
-    set(grid, "--lab-roll", clamp((frame.others.t - OTHERS_IN[1]) / (OTHERS_OUT[0] - 0.04 - OTHERS_IN[1])));
+    const [r0, r1] = liveScript().others.roll;
+    set(grid, "--lab-roll", clamp((frame.others.t - r0) / (r1 - r0)));
 
     projects.forEach((project, i) => {
       const panel = frame.panels[i];
@@ -114,12 +115,31 @@ export function LabyrinthStage() {
     onPhone();
     phone.addEventListener("change", onPhone);
 
-    // How far the other projects must roll on screens too short for the whole grid.
+    // How far the other projects must roll on screens too short for the whole
+    // grid. On a phone that is up to two and a half screens, and the script is
+    // lengthened to match (scriptFor): the grid rolls as far as the page
+    // scrolls, then holds before it clears. Otherwise it rolled a long grid
+    // past in little more than half a screen of scroll and was gone the moment
+    // its last cards arrived. The pin grows by the difference (--lab-extra).
+    const phoneMq = window.matchMedia(PHONE_QUERY);
+    const svh = document.createElement("div");
+    svh.style.cssText = "position:absolute;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none";
+    section.appendChild(svh);
     const measure = () => {
       if (!others || !grid) return;
-      // The grid's offsetParent is the pinned others layer, which fills the screen.
-      const room = others.clientHeight - grid.offsetTop - 24;
-      grid.style.setProperty("--others-shift", `${Math.max(0, Math.ceil(grid.offsetHeight - room))}px`);
+      // The grid's offsetParent is the pinned others layer, which fills the
+      // screen; on a phone, only its top 100svh is sure to be clear of the bars.
+      const room = Math.min(others.clientHeight, svh.offsetHeight || Infinity) - grid.offsetTop - 24;
+      const shift = Math.max(0, Math.ceil(grid.offsetHeight - room));
+      grid.style.setProperty("--others-shift", `${shift}px`);
+      const unit = svh.offsetHeight / 100;
+      const pinnedNow = getComputedStyle(stage).position === "sticky";
+      const script = pinnedNow && phoneMq.matches && shift > 0 && unit > 0 ? scriptFor(shift / unit) : SCRIPT;
+      if (script === liveScript()) return;
+      setLiveScript(script);
+      section.style.setProperty("--lab-extra", String(script.total - SCRIPT.total));
+      window.dispatchEvent(new Event("lab:script"));
+      if (running) syncFrame(target());
     };
 
     let raf = 0;
@@ -145,7 +165,7 @@ export function LabyrinthStage() {
     const syncFrame = (progress: number) => {
       shown = progress;
       drive.current.p = progress;
-      paint(frameAt(progress), last);
+      paint(frameAt(progress, liveScript()), last);
       kick.current?.();
     };
 
@@ -286,6 +306,13 @@ export function LabyrinthStage() {
     };
     if (document.readyState === "complete") prepareEarly();
     else window.addEventListener("load", prepareEarly, { once: true });
+    // Measured early, while the scene is far off, so the page below it is laid
+    // out at its final length before anyone gets there; again once the type
+    // and images have settled, and when the portico lifts.
+    measure();
+    document.fonts?.ready.then(measure);
+    window.addEventListener("load", measure, { once: true });
+    window.addEventListener("loader:done", measure);
     nearIo.observe(section);
     farIo.observe(section);
     window.addEventListener("scroll", wake, { passive: true });
@@ -318,9 +345,9 @@ export function LabyrinthStage() {
       let p = -1;
       if (project) {
         const k = Number(project.dataset.project);
-        if (k !== last.current) p = holdProgress(k);
+        if (k !== last.current) p = holdProgress(k, liveScript());
       } else if (el.closest?.(".lab-others") && !section.hasAttribute("data-others")) {
-        p = othersProgress();
+        p = othersProgress(liveScript());
       }
       if (p < 0) return;
       const r = pin.getBoundingClientRect();
@@ -334,6 +361,9 @@ export function LabyrinthStage() {
     return () => {
       window.clearTimeout(early);
       window.removeEventListener("load", prepareEarly);
+      window.removeEventListener("load", measure);
+      window.removeEventListener("loader:done", measure);
+      svh.remove();
       window.removeEventListener("touchstart", onTouch);
       window.removeEventListener("touchend", onTouch);
       window.removeEventListener("touchcancel", onTouch);
