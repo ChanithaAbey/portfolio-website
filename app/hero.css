@@ -768,8 +768,9 @@
     .hero-ctas {
       margin-top: clamp(18px, calc(3 * var(--vh-s)), 28px);
     }
+    /* No scroll cue: the page scrolls as any other. */
     .hero-cue {
-      bottom: calc(22px + var(--bar-gap));
+      display: none;
     }
 
     /* No dive. The hero is its first frame, one screen that scrolls away

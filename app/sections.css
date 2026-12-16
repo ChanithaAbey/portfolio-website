@@ -3281,4 +3281,42 @@
     -webkit-mask-position: center 66%;
     mask-position: center 66%;
   }
+
+  /* ------------------------------------------------------------------
+     Phones (MOBILE_QUERY, lib/motion.ts): Achievements and Experience.
+     A thin Greek key between their entries, the same as between the
+     project cards (ProjectsList.tsx), centred in the space between them;
+     white on Achievements' blue, cobalt on Experience's paper. And room
+     above Apollo for his sun: at full size its rays reach about 0.6 of his
+     width above him, which would otherwise run up over the last project
+     cards (a percentage margin is of the same width as his 70%). Last in
+     the layer: it overrides the base rules and the narrow-screen ones.
+     ------------------------------------------------------------------ */
+  @media (pointer: coarse) and (max-width: 900px) {
+    .feats-list,
+    .voy-list {
+      gap: 0;
+    }
+    .feat + .feat::before,
+    .voy-step + .voy-step::before {
+      content: "";
+      display: block;
+      height: 13px;
+      margin-block: 32px;
+      background: var(--accent);
+      opacity: 0.7;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M0 25V1H25V19H13V13H19V7H7V25H30' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") round no-repeat left center / auto 13px;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 26'%3E%3Cpath d='M0 25V1H25V19H13V13H19V7H7V25H30' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") round no-repeat left center / auto 13px;
+    }
+    /* An achievement is a grid: its own gap follows the rule. */
+    .feat + .feat::before {
+      margin-bottom: calc(32px - 28px);
+    }
+    .feats .feat + .feat::before {
+      opacity: 0.55;
+    }
+    .voy-apollo {
+      margin-top: min(228px, 42%);
+    }
+  }
 }
