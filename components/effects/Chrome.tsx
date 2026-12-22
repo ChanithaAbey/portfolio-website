@@ -7,6 +7,9 @@ import { warmNearbyPictures } from "@/lib/warm";
 
 const SectionRail = dynamic(() => import("./SectionRail").then((m) => m.SectionRail));
 
+/** After the page: the chat's coin is not part of it, and nothing waits for it. */
+const Oracle = dynamic(() => import("@/components/oracle/Oracle").then((m) => m.Oracle), { ssr: false });
+
 const GREETING = `
       .
      /|\\
@@ -152,7 +155,7 @@ function useGroundContours(pathname: string) {
   }, [pathname]);
 }
 
-/** Route-aware global chrome. /cv gets no grain, no cursor and no sound prompt. */
+/** Route-aware global chrome. /cv gets no grain, no cursor, no sound prompt and no Oracle. */
 export function Chrome() {
   const pathname = usePathname();
   const isCv = pathname === "/cv";
@@ -175,6 +178,7 @@ export function Chrome() {
     <>
       <div className="grain" aria-hidden="true" />
       <SectionRail />
+      <Oracle />
     </>
   );
 }

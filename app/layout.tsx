@@ -9,6 +9,7 @@ import "./sections.css";
 import "./poster.css";
 import "./hero.css";
 import "./education.css";
+import "./oracle.css";
 import { fontVars } from "@/lib/fonts";
 import CustomCursor from "@/components/cursor/CustomCursor";
 import { themeScript } from "@/lib/theme";

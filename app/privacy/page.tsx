@@ -31,7 +31,7 @@ const SECTIONS = [
  * The privacy notice, written for Sri Lanka's Personal Data Protection Act,
  * No. 9 of 2022 (the PDPA), and the GDPR and UK GDPR for visitors they cover.
  * It describes only what the site actually does (see app/actions/contact.ts,
- * lib/theme.ts and app/layout.tsx), and commits to nothing beyond the law.
+ * app/api/ask/route.ts, lib/theme.ts and app/layout.tsx), and commits to nothing beyond the law.
  */
 export default function PrivacyPage() {
   const email = contact.personal.email;
@@ -91,15 +91,20 @@ export default function PrivacyPage() {
                 <strong>Bookings.</strong> If you book a call, the details you enter in the cal.com window.
               </li>
               <li>
+                <strong>Questions to the chat.</strong> What you type into &ldquo;Ask the Oracle&rdquo;, with the last few messages of that
+                conversation so a follow-up makes sense. An AI model writes the answers, and they can be wrong. The site keeps no copy: the
+                conversation stays in your browser tab until you reload or close it.
+              </li>
+              <li>
                 <strong>Technical data.</strong> Aggregate visit statistics from Vercel Web Analytics (page, referrer, country, device and
                 browser type; no cookies, no IP address stored), and the short-lived server logs the host keeps to deliver and secure the site.
               </li>
               <li>
                 <strong>Anti-abuse data.</strong> The IP address a message is sent from, held in server memory for up to ten minutes to limit
-                repeated submissions, and not recorded anywhere.
+                repeated submissions, and not recorded anywhere. The chat counts questions by IP address in the same way, for one minute.
               </li>
             </ul>
-            <p>Please do not send sensitive information (such as health, financial or identity document details) through the form.</p>
+            <p>Please do not send sensitive information (such as health, financial or identity document details) through the form or the chat.</p>
           </section>
 
           <section id="use" aria-labelledby="use-h">
@@ -107,6 +112,7 @@ export default function PrivacyPage() {
             <ul>
               <li>To read and reply to your message or booking: my legitimate interest in answering enquiries you start, or steps taken at
                 your request.</li>
+              <li>To answer your questions in the chat: my legitimate interest in answering enquiries you start.</li>
               <li>To keep the site secure and prevent spam and abuse: my legitimate interest in protecting the site.</li>
               <li>To understand overall use of the site, without identifying you: my legitimate interest in improving it.</li>
               <li>Where required, to comply with the law or to establish, exercise or defend legal claims.</li>
@@ -160,7 +166,12 @@ export default function PrivacyPage() {
             {h(4)}
             <p>
               Personal data is shared only with the service providers that run the site: Vercel (hosting and analytics), Resend (delivery of
-              form messages), the email providers of my inboxes, and cal.com (bookings, under{" "}
+              form messages), Cloudflare (which runs the chat&rsquo;s AI model, and{" "}
+              <a className="link" href="https://developers.cloudflare.com/workers-ai/platform/privacy/" rel="noopener" target="_blank">
+                does not train AI models on it
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              ), the email providers of my inboxes, and cal.com (bookings, under{" "}
               <a className="link" href="https://cal.com/privacy" rel="noopener" target="_blank">
                 its own privacy policy
                 <span className="sr-only"> (opens in a new tab)</span>
@@ -178,7 +189,7 @@ export default function PrivacyPage() {
             <p>
               Messages and booking details are kept only as long as needed to deal with your enquiry and any follow-up, then deleted, unless
               they must be kept longer to meet a legal obligation or to establish, exercise or defend legal claims. Anti-abuse data is
-              discarded within ten minutes. Browser preferences stay until you clear them.
+              discarded within ten minutes. Questions to the chat are not kept once they are answered. Browser preferences stay until you clear them.
             </p>
           </section>
 

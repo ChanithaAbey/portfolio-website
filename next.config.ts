@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
+      // The case studies as text, for the Oracle (lib/oracle/facts.ts). Their pages read the files themselves.
+      "*.mdx": { type: "text" },
     },
   },
 };
