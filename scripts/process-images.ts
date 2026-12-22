@@ -112,6 +112,12 @@ type Pick = {
   seg?: Seg;
   gamma?: number;
   shadow?: boolean;
+  /** No clear margin under the figure: its base ends on the image's last row, to stand on a line. */
+  flush?: boolean;
+  /** Deepens the folds and hollows: how much of the local shadow is added again (0..1). */
+  shade?: number;
+  /** A fine, slightly mottled stone grain, for marble smoother than the rest. `clear`: a box (the face) that keeps a third of it. */
+  stone?: { amount: number; clear?: Box };
   alt: string;
   figures?: Figure[];
   /**
@@ -615,6 +621,31 @@ function tone(full: Raw, alpha: Float32Array, gamma = 1, grain = 0.022, seed = 1
   });
 }
 
+/** Deepens hollows (tone darker than its surroundings inside the figure) by `amount`. */
+function deepen(t: Float32Array, alpha: Float32Array, w: number, h: number, amount: number) {
+  const r = Math.round(Math.max(w, h) * 0.018);
+  const cover = boxBlur(alpha, w, h, r);
+  const around = boxBlur(t.map((v, i) => v * alpha[i]), w, h, r);
+  return t.map((v, i) => clamp01(v - amount * Math.max(0, around[i] / Math.max(0.01, cover[i]) - v)));
+}
+
+/** Stone grain at two scales: fine speckle, and a faint mottling a few pixels across. */
+function stoneGrain(t: Float32Array, w: number, h: number, { amount, clear }: { amount: number; clear?: Box }) {
+  const r = rng(11);
+  const noise = Float32Array.from(t, () => r() - 0.5);
+  const fine = boxBlur(noise, w, h, 1);
+  const mottle = boxBlur(boxBlur(noise, w, h, 4), w, h, 4);
+  return t.map((v, i) => {
+    let k = amount;
+    if (clear) {
+      const dx = ((i % w) / w - (clear[0] + clear[2] / 2)) / (clear[2] / 2);
+      const dy = (Math.floor(i / w) / h - (clear[1] + clear[3] / 2)) / (clear[3] / 2);
+      k *= 0.33 + 0.67 * smooth(0.7, 1.2, Math.hypot(dx, dy));
+    }
+    return clamp01(v + (fine[i] * 3 + mottle[i] * 9) * k);
+  });
+}
+
 /**
  * "2x" is `top` times the CSS width: 2 for foreground art, 1.5 for background layers.
  * `band` keeps only that horizontal slice of the resized image, at the same scale.
@@ -643,13 +674,15 @@ async function processStatue(p: Pick, manifest: Manifest) {
   const img = await loadCropped(sourceOf(p), p.crop);
   const seg: Seg = p.seg ?? { method: "luma" };
   const { alpha, w, h, full } = await cutout(img, seg, p.key);
-  const grey = tone(full, alpha, p.gamma ?? 1, p.kind === "statue" ? 0.022 : 0.015, p.key.length);
+  let grey = tone(full, alpha, p.gamma ?? 1, p.kind === "statue" ? 0.022 : 0.015, p.key.length);
+  if (p.shade) grey = deepen(grey, alpha, w, h, p.shade);
+  if (p.stone) grey = stoneGrain(grey, w, h, p.stone);
   const bb = bbox(alpha, w, h);
   const pad = Math.round(Math.max(w, h) * 0.01);
   const shadowH = p.shadow ? Math.round((bb.x1 - bb.x0) * 0.09) : 0;
   const x0 = Math.max(0, bb.x0 - pad), y0 = Math.max(0, bb.y0 - pad);
   const cw = Math.min(w, bb.x1 + pad) - x0;
-  const chh = Math.min(h, bb.y1 + pad) - y0;
+  const chh = (p.flush ? bb.y1 + 1 : Math.min(h, bb.y1 + pad)) - y0;
   const outH = chh + shadowH;
 
   // Soft contact shadow: an ellipse centred under the lowest part of the figure.

@@ -2472,10 +2472,11 @@
 
   /* ------------------------------------------------------------------
      VI. Contact: Hermes (BRIEF-v2 section 10.4), on the neutral ground under
-     the Colosseum band, built like Skills: the title top left, Hermes on a
-     tall Ionic column the full height on the right, the ways to write under
-     black label tabs, the form on a white sheet, the ways in along the foot.
-     Nothing here moves with the scroll.
+     the Colosseum band, built like Skills: the title top left, Hermes's bust
+     on the right, the ways to write under black label tabs, the form on a
+     white sheet, the ways in along the foot. On a large screen he stays
+     beside the form (position: sticky) and comes to rest on the line above
+     the ways in. Nothing else here moves with the scroll.
      ------------------------------------------------------------------ */
   .wings {
     --error: #b3261e;
@@ -2489,8 +2490,9 @@
     --error: #ffb4a8;
   }
   .wings-body {
+    --wings-gap: clamp(40px, calc(6 * var(--vh-s)), 64px);
     display: grid;
-    gap: clamp(40px, calc(6 * var(--vh-s)), 64px);
+    gap: var(--wings-gap);
     max-width: var(--maxw);
     margin-inline: auto;
     padding: clamp(96px, calc(13 * var(--vh-s)), 140px) var(--margin) 0;
@@ -2504,20 +2506,13 @@
     color: var(--display);
   }
 
-  /* Hermes on his column (phones and tablets: under the title, smaller). */
+  /* Hermes's bust, on its own round base (phones and tablets: whole, under the title). */
   .wings-hermes {
-    display: flex;
-    justify-content: center;
-    height: clamp(420px, 70vw, 620px);
-    overflow: hidden;
     pointer-events: none;
   }
-  .wings-pedestal {
-    --w: clamp(190px, 34vw, 300px) !important;
-  }
-  /* The head's break sits on the capital. */
-  .wings-pedestal .pedestal-capital {
-    margin-top: calc(var(--w) * -0.03);
+  .wings-hermes-art {
+    width: clamp(220px, 64.4vw, 265px);
+    margin-inline: auto;
   }
 
   /* The two ways to write, under black label tabs. */
@@ -2971,14 +2966,33 @@
     .wings-links {
       grid-area: links;
     }
+    /* The column runs on through the row gap to the line over the ways in, and
+       he stands on that line: the art ends on the last row of his base. */
     .wings-hermes {
       grid-area: hermes;
       align-self: stretch;
-      height: auto;
-      align-items: flex-start;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      margin-bottom: calc(-1 * var(--wings-gap));
+      /* The room the section has always had: the form's sheet takes its height from it. */
+      min-height: calc(1025.66px + var(--wings-gap));
     }
-    .wings-pedestal {
-      --w: 300px !important;
+    .wings-hermes-art {
+      width: 100%;
+    }
+  }
+  /* With motion, and a window tall enough for all of him (his height is 1.5
+     times his width, 28vw up to 420px), he starts level with the title and
+     stays beside the form until he comes to rest on the line. */
+  @media (min-width: 1100px) and (max-width: 1360px) and (min-height: 690px) and (prefers-reduced-motion: no-preference),
+    (min-width: 1100px) and (min-height: 740px) and (prefers-reduced-motion: no-preference) {
+    .wings-hermes {
+      justify-content: flex-start;
+    }
+    .wings-hermes-art {
+      position: sticky;
+      top: 110px;
     }
   }
 

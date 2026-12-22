@@ -2,7 +2,7 @@
 
 Every image on the site is one of four kinds:
 
-1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases.
+1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases. One statue is not from a museum source: the bust of Hermes in Contact, supplied by Chanitha and used with permission.
 2. Chanitha's own photos and project screenshots in `public/images/`. Chanitha has given consent for all of them to be used publicly. See `public/images/SORTING.md`.
 3. Organisation logos in `public/images/logos/`. See `public/images/logos/SOURCES.md`.
 4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons.
@@ -65,6 +65,8 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 | `t`, `hi`, `tol` | Thresholds for the score and for the background flood |
 | `unmix` | `matte` only: the luminance of the plain wall behind the subject. The wall is taken out of half-transparent edge pixels (loose hair) and the matte keeps its softness |
 
+A pick for a statue can also set `file` (a source image outside `assets-src/art/`), `gamma`, `flush` (no margin under the figure, so its base stands on a line), `shade` (deepens the folds and hollows) and `stone` (a fine stone grain, lighter inside the `clear` box). `hermes-bust` uses the last three, because its marble is smoother than the rest.
+
 `crop` is `[left, top, width, height]` as fractions of the source image. Set `SEG_DEBUG=<folder>` to dump the score, flood and mask images for a pick.
 
 ### BiRefNet mattes (BRIEF-v2.1 section 5)
@@ -101,8 +103,9 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
 | themis | statue | Themis of Rhamnous, signed by Chairestratos, ca. 300 BCE (National Archaeological Museum, Athens). Themis held the oracle at Delphi before Apollo, and the Kodros Painter's cup shows her as its priestess. In the Oracle's header | Commons, CC0 |
 | vulcan | statue | Bertel Thorvaldsen, Vulcan, whole with his anvil block and base | Commons, CC0 |
-| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used since Contact took the Hermes herm head | Commons, CC0 |
-| hermes-herm | statue | Marble head of a bearded Hermes, from a herm. On the Ionic column beside Contact | The Met 255016 |
+| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used | Commons, CC0 |
+| hermes-herm | statue | Marble head of a bearded Hermes, from a herm. Not used since Contact took the bust | The Met 255016 |
+| hermes-bust | statue | Marble bust of Hermes in a winged hat and a draped cloak, on its own round base. Beside Contact. The supplied PNG was already cut out: its colour is `assets-src/art/hermes-bust.jpg` and its transparency `assets-src/mattes/hermes-bust.png`, so it needs no `matte.py` | Supplied, used with permission |
 | portrait-cut | statue | Chanitha's own portrait (`public/images/portrait.jpg`), its background removed and graded like the statues; nothing else is changed. In About | Chanitha |
 | ariadne | statue | Sleeping Ariadne, plaster cast by Orazio Albrizio, ca. 1650, after the Vatican marble (Real Academia de San Fernando), photograph by Laci3. The first niche | Commons, CC0 |
 | heracles | statue | Statue of a bearded Hercules in the lion skin, Roman, 68-98 CE. Cropped above the waist, under section 7. The second niche | The Met 247001 |
@@ -170,6 +173,7 @@ Every pick was checked at full size on 6 December 2026:
 | --- | --- | --- |
 | apollo | Failed. The Apollo Belvedere is nude. | Replaced by the draped Apollo Citharoedus from the same museum (option 1). |
 | hermes | Failed. Righetti's Flying Mercury is nude. | Cropped above the hips: head, raised arm and chest (option 2). |
+| hermes-bust (added later) | Pass. A bust, cut at the chest. | None. |
 | icarus | Failed. Goltzius's Icarus is nude and seen from the front, and the pose can't be cropped. | Replaced by Stefano della Bella's falling Icarus, seen from behind and draped at the hips (option 4). Removed from the footer in Revision 2, so its files, masks and credit are now deleted. |
 | forge | Failed. The standing Cupid in Cornelis Bos's Forge of Vulcan is nude and seen from the front. | Cropped to the top band of the print (option 2). |
 | daedalus | Failed. Canova's Icarus is nude. | v2.1 section 1 had already removed it from the hero. Its files and credit are now deleted. |

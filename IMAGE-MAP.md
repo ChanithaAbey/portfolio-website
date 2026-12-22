@@ -128,10 +128,10 @@ No photographs on this section. Each role shows logos. See the logo table.
 
 ### Contact
 
-| Position                  | Image            | Replace                                                                  |
-| ------------------------- | ---------------- | ------------------------------------------------------------------------ |
-| Band behind the section   | `colosseum-band` | `assets-src/art/colosseum-band.jpg`                                      |
-| Hermes head on the column | `hermes-herm`    | `assets-src/art/hermes-herm.jpg` and `assets-src/mattes/hermes-herm.png` |
+| Position                | Image            | Replace                                                                                          |
+| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------ |
+| Band behind the section | `colosseum-band` | `assets-src/art/colosseum-band.jpg`                                                              |
+| Bust of Hermes          | `hermes-bust`    | `assets-src/art/hermes-bust.jpg` (colour) and `assets-src/mattes/hermes-bust.png` (transparency) |
 
 ### Footer
 
@@ -206,7 +206,7 @@ All of those live in `public/images/logos/`.
 
 Processed and available if you want to switch something onto one. The dev kit at `/dev/kit` shows several of them. They are not on the home page.
 
-`athena` (the photograph; About uses the scan), `hermes` (the flying figure; Contact uses `hermes-herm`), `horse`, `amphora`, `mask`, `kylix`, `owl-cup`, `coin-herakles`, `wreath`, `inscription`, `forge`, `harbour`.
+`athena` (the photograph; About uses the scan), `hermes` (the flying figure) and `hermes-herm` (the bearded head; Contact uses `hermes-bust`), `owl-coin`, `horse`, `amphora`, `mask`, `kylix`, `owl-cup`, `coin-herakles`, `wreath`, `inscription`, `forge`, `harbour`.
 
 ---
 
