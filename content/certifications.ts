@@ -1,4 +1,4 @@
-import type { LogoKey } from "./experience";
+import { bcsTitle, type LogoKey } from "./experience";
 
 /**
  * `name` is the full line (the CV prints it); `issuer` and `title` split it for
@@ -26,11 +26,14 @@ export const memberOrganisations = {
   scarlet: "Scarlet Fellows",
   bcs: "BCS, The Chartered Institute for IT",
   ieee: "IEEE",
+  buildClub: "Build Club Australia",
 };
 
+/** For /cv. The home page lists the same in its "Fellowships and memberships" step (experience.ts). */
 export const memberships = [
   `${memberOrganisations.scarlet}, Cardinal Member (Stanford Venture Fellowship 2026)`,
   "Handshake AI Fellow",
-  `${memberOrganisations.bcs}, Honorary Professional Member`,
-  memberOrganisations.ieee,
+  `${memberOrganisations.bcs}, ${bcsTitle}`,
+  `${memberOrganisations.ieee}, Student Member (Computer Society, Robotics and Automation Society, Computational Intelligence Society)`,
+  `${memberOrganisations.buildClub}, Member`,
 ];

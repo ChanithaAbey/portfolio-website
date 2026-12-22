@@ -205,6 +205,25 @@ test("the CV is downloadable and the award letters are removed @mobile", async (
   }
 });
 
+/**
+ * Chanitha's phone number is not on the site. This looks for any Sri Lankan
+ * mobile number, so the number itself never has to be written down here.
+ */
+const SRI_LANKAN_MOBILE = /(?:\+\s?94|\b0)[\s().-]*7\d(?:[\s.-]?\d){7}\b/;
+
+test("no page shows a phone number or links to one @mobile", async ({ page, request }) => {
+  for (const path of ["/", "/cv", "/privacy", "/llms.txt", ...slugs.map((s) => `/work/${s}`)]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toMatch(SRI_LANKAN_MOBILE);
+    expect(html, path).not.toMatch(/["'\s]tel:/i);
+  }
+  await page.goto("/#contact");
+  await expect(page.locator("a[href^='tel:']")).toHaveCount(0);
+  await expect(page.locator("#contact")).not.toContainText(SRI_LANKAN_MOBILE);
+  // The form keeps its optional field for the visitor's own number.
+  await expect(page.locator("#cf-phone")).toHaveCount(1);
+});
+
 test("contact: no calendar on the page; Book a call opens the cal.com popup in place", async ({ page }) => {
   await page.goto("/#contact", { waitUntil: "networkidle" });
   // The calendar is not open on the page: it opens on top of it, on request.
