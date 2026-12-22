@@ -61,13 +61,12 @@ Experience does not have a photo field on each role yet. These files are catalog
 
 ### About
 
-| Position                    | Image                                                                                | Source file                                                      | Change the slot in                                        |
-| --------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| The statue                  | `athena-scan` (flat) and `public/models/athena.glb` (the 3D model on a large screen) | Flat: rendered from the model. Model: `public/models/athena.glb` | `components/sections/Origin.tsx`                          |
-| Coin in the small medallion | `owl-coin`                                                                           | `assets-src/art/owl-coin.jpg`                                    | `components/sections/Origin.tsx`                          |
-| Portrait medallion          | `portrait`                                                                           | `public/images/portrait-suit.jpg`                                | `components/sections/Origin.tsx` (`getPhoto("portrait")`) |
-| Capital under the statue    | `capital`                                                                            | `assets-src/art/capital.jpg`                                     | Shared by every pedestal                                  |
-| Column under the capital    | `column`                                                                             | same column as the hero                                          | Shared by every pedestal                                  |
+| Position                 | Image                                                                                | Source file                                                           | Change the slot in                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| The statue               | `athena-scan` (flat) and `public/models/athena.glb` (the 3D model on a large screen) | Flat: rendered from the model. Model: `public/models/athena.glb`      | `components/sections/Origin.tsx`                                                                                                         |
+| Portrait panel           | `portrait-cut`                                                                       | `public/images/portrait.jpg` and `assets-src/mattes/portrait-cut.png` | `components/sections/Origin.tsx`. After a new photo: `python scripts/matte.py portrait-cut`, then `pnpm assets:process art portrait-cut` |
+| Capital under the statue | `capital`                                                                            | `assets-src/art/capital.jpg`                                          | Shared by every pedestal                                                                                                                 |
+| Column under the capital | `column`                                                                             | same column as the hero                                               | Shared by every pedestal                                                                                                                 |
 
 ### Achievements
 
@@ -129,10 +128,10 @@ No photographs on this section. Each role shows logos. See the logo table.
 
 ### Contact
 
-| Position                  | Image            | Replace                                                                  |
-| ------------------------- | ---------------- | ------------------------------------------------------------------------ |
-| Band behind the section   | `colosseum-band` | `assets-src/art/colosseum-band.jpg`                                      |
-| Hermes head on the column | `hermes-herm`    | `assets-src/art/hermes-herm.jpg` and `assets-src/mattes/hermes-herm.png` |
+| Position                | Image            | Replace                                                                                          |
+| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------ |
+| Band behind the section | `colosseum-band` | `assets-src/art/colosseum-band.jpg`                                                              |
+| Seated Hermes           | `hermes-seated`  | `assets-src/art/hermes-seated.jpg`, then `python scripts/matte.py hermes-seated`                 |
 
 ### Footer
 
@@ -207,7 +206,7 @@ All of those live in `public/images/logos/`.
 
 Processed and available if you want to switch something onto one. The dev kit at `/dev/kit` shows several of them. They are not on the home page.
 
-`athena` (the photograph; About uses the scan), `hermes` (the flying figure; Contact uses `hermes-herm`), `horse`, `amphora`, `mask`, `kylix`, `owl-cup`, `coin-herakles`, `wreath`, `inscription`, `forge`, `harbour`.
+`athena` (the photograph; About uses the scan), `hermes` (the flying figure) and `hermes-herm` (the bearded head; Contact uses `hermes-seated`), `owl-coin`, `horse`, `amphora`, `mask`, `kylix`, `owl-cup`, `coin-herakles`, `wreath`, `inscription`, `forge`, `harbour`.
 
 ---
 

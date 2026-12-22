@@ -99,7 +99,7 @@
     display: grid;
     align-content: start;
     min-width: 0;
-    padding-block: clamp(24px, calc(4 * var(--vh-s)), 36px);
+    padding-block: clamp(40px, calc(5.6 * var(--vh-s)), 56px);
     border-bottom: 1px solid var(--hairline);
   }
   .education-logo {
@@ -117,18 +117,18 @@
   /* Experience's type: the course as its roles, the school as its
      organisations, the dates on a black label tab. */
   .education-degree {
-    margin-top: 18px;
+    margin-top: 16px;
     font-family: var(--font-display);
     font-weight: 400;
-    font-size: clamp(2rem, 3.3vw, 3.125rem);
-    line-height: 1;
+    font-size: clamp(1.625rem, 2.5vw, 2.375rem);
+    line-height: 1.06;
     letter-spacing: -0.01em;
     color: var(--display);
-    max-width: 18ch;
+    max-width: 34ch;
     text-wrap: balance;
   }
   .education-school {
-    margin-top: 12px;
+    margin-top: 10px;
     font-weight: 500;
     font-size: 1.0625rem;
     line-height: 1.35;
@@ -145,53 +145,56 @@
     text-transform: uppercase;
   }
   .education-details {
-    margin-top: 16px;
-    max-width: 31rem;
+    margin-top: 14px;
+    max-width: 34rem;
     line-height: 1.5;
+    text-align: left;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    text-wrap: pretty;
   }
 
   @media (min-width: 900px) {
-    /* Each entry a record: the mark in a narrow column, the rest beside it. */
+    /* Each entry a record: the mark in a narrow column, the rest beside it,
+       the school and its dates on one line where both fit. */
     .education-entry {
-      grid-template-columns: 172px minmax(0, 1fr);
-      grid-template-areas:
-        "logo degree"
-        ". school"
-        ". dates"
-        ". details";
-      column-gap: clamp(24px, 3vw, 48px);
+      grid-template-columns: 151px minmax(0, 1fr);
+      column-gap: clamp(24px, 2.4vw, 40px);
     }
     .education-logo {
-      grid-area: logo;
+      grid-row: 1 / span 3;
       height: auto;
       min-height: 42px;
       align-items: flex-start;
       padding-top: 4px;
     }
     .education-degree {
-      grid-area: degree;
       margin-top: 0;
     }
-    .education-school {
-      grid-area: school;
+    .education-place {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      margin-top: 12px;
     }
-    .education-dates {
-      grid-area: dates;
-    }
-    .education-details {
-      grid-area: details;
+    .education-place > * {
+      margin-top: 0;
+      max-width: none;
+      text-wrap: balance;
     }
   }
 
   @media (min-width: 1100px) {
     .education-body {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
+      /* Hestia's own width: the list has all the rest, so each course fits on one line. */
+      grid-template-columns: minmax(0, 1fr) clamp(272px, 24vw, 340px);
       grid-template-areas:
         "title monument"
         "list monument";
       grid-template-rows: auto 1fr;
-      column-gap: clamp(40px, 5vw, 96px);
+      column-gap: clamp(36px, 3.4vw, 72px);
     }
     .education-title {
       grid-area: title;
@@ -204,11 +207,24 @@
     }
     .education-hestia,
     .education-fire {
-      width: min(80%, 340px);
+      width: 100%;
     }
     .education-list {
       grid-area: list;
       align-self: start;
+    }
+  }
+
+  /* Phones: Hestia a quarter smaller, so the first course arrives sooner. */
+  @media (max-width: 699px) {
+    .education-monument {
+      margin-top: 32px;
+    }
+    .education-hestia {
+      width: min(42vw, 210px);
+    }
+    .education-list {
+      margin-top: 40px;
     }
   }
 }

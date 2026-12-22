@@ -63,8 +63,10 @@ export function Education() {
                 )}
               </div>
               <h3 className="education-degree">{entry.title}</h3>
-              <p className="education-school">{entry.org}</p>
-              <p className="education-dates t-mono">{entry.dates}</p>
+              <div className="education-place">
+                <p className="education-school">{entry.org}</p>
+                <p className="education-dates t-mono">{entry.dates}</p>
+              </div>
               <p className="education-details t-book">{entry.body}</p>
             </li>
           ))}

@@ -25,7 +25,7 @@ export type ArtEntry = {
 
 export type Credit = {
   key: string;
-  source: "met" | "commons" | "cma" | "aic" | "scan" | "original";
+  source: "met" | "commons" | "cma" | "aic" | "scan" | "original" | "supplied";
   id: number | string;
   title: string;
   artist: string;
@@ -63,6 +63,7 @@ const SOURCE_NAME: Record<Credit["source"], string> = {
   aic: "Art Institute of Chicago",
   scan: "3D scan",
   original: "Original",
+  supplied: "Supplied by Chanitha",
 };
 
 export function sourceName(c: Credit) {

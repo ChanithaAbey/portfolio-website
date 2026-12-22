@@ -2,12 +2,12 @@
 
 Every image on the site is one of four kinds:
 
-1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases.
+1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases. One statue is not from a museum source: the seated Hermes in Contact, supplied by Chanitha.
 2. Chanitha's own photos and project screenshots in `public/images/`. Chanitha has given consent for all of them to be used publicly. See `public/images/SORTING.md`.
 3. Organisation logos in `public/images/logos/`. See `public/images/logos/SOURCES.md`.
 4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons.
 
-There is no AI-generated imagery and no stock photography.
+There is no AI-generated imagery and no stock photography, as far as the sources above record. The origin of the supplied statue in Contact is not recorded.
 
 ## Pipeline
 
@@ -31,6 +31,7 @@ Picks live in `scripts/asset-picks.json`, one per line. Each pick names a source
 | `commons`, Wikimedia Commons | the licence is Public domain, PDM or CC0 |
 | `cma`, Cleveland Museum of Art | `share_license_status === "CC0"` |
 | `aic`, Art Institute of Chicago | `is_public_domain === true` |
+| `supplied`, given by Chanitha | Never fetched. The files are already in the repo, and the credit in `content/credits.json` is written by hand and kept |
 
 Working copies go to `assets-src/art/{key}.jpg` (2400 px on the long side by default). Each accepted object is written to `content/credits.json` with its title, artist, date, link and licence. A pick can override `title`, `artist` and `date`, because Commons metadata often names the photo file and the photographer rather than the work.
 
@@ -62,6 +63,9 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 | `hole` | Pixels scoring below this are background even when enclosed, such as gaps between limbs or handle loops |
 | `cut`, `keep` | Boxes forced to background or foreground |
 | `t`, `hi`, `tol` | Thresholds for the score and for the background flood |
+| `unmix` | `matte` only: the luminance of the plain wall behind the subject. The wall is taken out of half-transparent edge pixels (loose hair) and the matte keeps its softness |
+
+A pick for a statue can also set `file` (a source image outside `assets-src/art/`), `gamma`, `flush` (no margin under the figure, so its base stands on a line), `grade` (how much of the marble grade to apply, 0 to 1; `hermes-seated` arrived graded and takes about a third) and `color` (the photograph's own colour, Day and Night, in place of the marble grade; `portrait-cut` uses it).
 
 `crop` is `[left, top, width, height]` as fractions of the source image. Set `SEG_DEBUG=<folder>` to dump the score, flood and mask images for a pick.
 
@@ -99,14 +103,16 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
 | themis | statue | Themis of Rhamnous, signed by Chairestratos, ca. 300 BCE (National Archaeological Museum, Athens). Themis held the oracle at Delphi before Apollo, and the Kodros Painter's cup shows her as its priestess. In the Oracle's header | Commons, CC0 |
 | vulcan | statue | Bertel Thorvaldsen, Vulcan, whole with his anvil block and base | Commons, CC0 |
-| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used since Contact took the Hermes herm head | Commons, CC0 |
-| hermes-herm | statue | Marble head of a bearded Hermes, from a herm. On the Ionic column beside Contact | The Met 255016 |
+| hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used | Commons, CC0 |
+| hermes-herm | statue | Marble head of a bearded Hermes, from a herm. Not used since Contact took the seated statue | The Met 255016 |
+| hermes-seated | statue | Marble statue of a seated young man in a draped cloak, standing in for Hermes beside Contact. The supplied picture (615 x 861) had a checkerboard painted behind it; the matte removes it, and `keep` holds the pale slab under his foot | Supplied by Chanitha |
+| portrait-cut | statue | Chanitha's own portrait (`public/images/portrait.jpg`), its background removed and its colour kept; nothing else is changed. In About | Chanitha |
 | ariadne | statue | Sleeping Ariadne, plaster cast by Orazio Albrizio, ca. 1650, after the Vatican marble (Real Academia de San Fernando), photograph by Laci3. The first niche | Commons, CC0 |
 | heracles | statue | Statue of a bearded Hercules in the lion skin, Roman, 68-98 CE. Cropped above the waist, under section 7. The second niche | The Met 247001 |
 | orpheus | statue | Antonio Canova, Orpheus, 1775-76 (Museo Correr), photograph by Vassil. Covered at the hips by the skin he wears. Lifted with `gamma` because the photograph is lit from behind. The third niche | Commons, CC0 |
 | medusa | statue | Antonio Canova, Head of Medusa, ca. 1801. The mounting rod above the hair is cut away with a `cutPoly`. The fourth niche, before the Medusa project | The Met 204759 |
 | daedalus | statue | Antonio Canova, Daedalus and Icarus, 1777-79 (Museo Correr), photograph by Didier Descouens. Cropped above Icarus's waist, under section 7. The fifth niche | Commons, public domain |
-| owl-coin | artefact | Silver tetradrachm of Athens | The Met 330160 |
+| owl-coin | artefact | Silver tetradrachm of Athens. Not used since About took the portrait panel | The Met 330160 |
 | coin-herakles | artefact | Silver tetradrachm with Herakles | The Met 247146 |
 | mask | artefact | Terracotta comic mask | The Met 241076 |
 | kylix | artefact | Komast cup, KX Painter | The Met 251200 |
@@ -167,6 +173,7 @@ Every pick was checked at full size on 6 December 2026:
 | --- | --- | --- |
 | apollo | Failed. The Apollo Belvedere is nude. | Replaced by the draped Apollo Citharoedus from the same museum (option 1). |
 | hermes | Failed. Righetti's Flying Mercury is nude. | Cropped above the hips: head, raised arm and chest (option 2). |
+| hermes-seated (added later) | Pass. Draped from the waist down. | None. |
 | icarus | Failed. Goltzius's Icarus is nude and seen from the front, and the pose can't be cropped. | Replaced by Stefano della Bella's falling Icarus, seen from behind and draped at the hips (option 4). Removed from the footer in Revision 2, so its files, masks and credit are now deleted. |
 | forge | Failed. The standing Cupid in Cornelis Bos's Forge of Vulcan is nude and seen from the front. | Cropped to the top band of the print (option 2). |
 | daedalus | Failed. Canova's Icarus is nude. | v2.1 section 1 had already removed it from the hero. Its files and credit are now deleted. |

@@ -154,16 +154,22 @@ export function Colophon({ home = true }: { home?: boolean }) {
               ) : null}
               {images.length ? (
                 <ul>
-                  {images.map((c) => (
-                    <li key={c.key}>
-                      <a className="colophon-link" href={c.url} rel="noopener">
-                        {c.title}
-                      </a>
-                      {c.artist ? `, ${c.artist}` : ""}
-                      {c.date ? `, ${c.date}` : ""}. {c.credit ? `${c.credit}. ` : ""}
-                      {c.licence}.
-                    </li>
-                  ))}
+                  {images.map((c) =>
+                    c.source === "supplied" ? (
+                      <li key={c.key}>
+                        {c.title}, {c.licence}.
+                      </li>
+                    ) : (
+                      <li key={c.key}>
+                        <a className="colophon-link" href={c.url} rel="noopener">
+                          {c.title}
+                        </a>
+                        {c.artist ? `, ${c.artist}` : ""}
+                        {c.date ? `, ${c.date}` : ""}. {c.credit ? `${c.credit}. ` : ""}
+                        {c.licence}.
+                      </li>
+                    ),
+                  )}
                 </ul>
               ) : null}
             </div>

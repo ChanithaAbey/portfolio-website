@@ -1,20 +1,20 @@
 import { contact, profile, sections } from "@/content/profile";
+import { Art } from "@/components/effects/Art";
 import { ArrowRight, ArrowUpRight, DownloadIcon } from "@/components/ui/icons";
 import { BookCallButton } from "@/components/ui/BookCallButton";
 import { LabelTab } from "@/components/poster/LabelTab";
 import { Panorama } from "@/components/poster/Panorama";
-import { Pedestal } from "@/components/poster/Pedestal";
 import { ContactForm } from "./ContactForm";
 
 /**
  * Contact: Hermes (BRIEF-v2 section 10.4), on the neutral ground under
  * Piranesi's Colosseum, built like the sections before it. The title top
- * left; Hermes (a marble head from a herm, The Met 255016) on an Ionic column
- * the full height of the right side, as Vulcan stands beside Skills. On the
- * left, under black label tabs, the two ways to write (personal, and Opti5
+ * left; on the right Hermes, a seated marble figure, who stays beside the form
+ * as it scrolls (CSS sticky) and comes to rest with his stone seat on the line
+ * over the ways in. On the left, under black label tabs, the two ways to write (personal, and Opti5
  * Labs) with their addresses, then the form on a white sheet. Along the foot,
  * the ways in: LinkedIn, GitHub, the CV, Opti5 Labs, and a call, which opens
- * the cal.com booking popup on top of the page. Nothing here moves.
+ * the cal.com booking popup on top of the page.
  */
 export function Wings() {
   const s = sections.contact;
@@ -28,7 +28,7 @@ export function Wings() {
         </h2>
 
         <div className="wings-hermes" aria-hidden="true">
-          <Pedestal statue="hermes-herm" width={300} column={1.9} className="wings-pedestal" />
+          <Art id="hermes-seated" decorative className="wings-hermes-art" />
         </div>
 
         <div className="wings-doors">

@@ -1,23 +1,27 @@
 import { about, sections } from "@/content/profile";
-import { getPhoto } from "@/lib/photos";
+import { Art } from "@/components/effects/Art";
+import { MeanderBorder } from "@/components/meander/Meander";
 import { Callout } from "@/components/poster/Callout";
-import { Medallion } from "@/components/poster/Medallion";
 import { Panel } from "@/components/poster/Panel";
 import { Pedestal } from "@/components/poster/Pedestal";
-import { PhotoMedallion } from "@/components/poster/PhotoMedallion";
 import { AthenaStage } from "./AthenaStage";
 
+/** Compounds such as "co-founded" never split at their hyphen. */
+const whole = (text: string) =>
+  text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
+
 /**
- * About: Athena (BRIEF-v2 section 6), built like the reference poster. Athena
- * stands on an Ionic pedestal in front of the title, with the portrait and the
- * owl coin in medallions beside her, the lead on a cobalt panel, and four
- * narrow columns.
+ * About: Athena (BRIEF-v2 section 6) and Chanitha, two figures on one poster.
+ * Athena stands on an Ionic pedestal in front of the title. Beside her, two
+ * cobalt panels of one size: the portrait on the left, cut out and in its own
+ * colour, its head breaking out over the panel's top edge as her helmet breaks
+ * the title, and the lead on the right. Under them, four short columns in two
+ * rows. On a phone the portrait becomes a bust on a plinth: a ledge with a
+ * Greek key under it, then the lead, as the inscription.
  * A neutral ground (BRIEF-v2.1 section 3): paper by day, black by night.
  */
 export function Origin() {
   const s = sections.about;
-  const portrait = getPhoto("portrait");
-  const [studying, building, contributing, leading] = about.columns;
   return (
     <section id={s.id} className="section about" data-ground="neutral" aria-labelledby={`${s.id}-title`} tabIndex={-1}>
       <div className="wrap about-stage">
@@ -29,43 +33,28 @@ export function Origin() {
           <Pedestal statue="athena-scan" figure={<AthenaStage />} width={360} column={1.05} className="about-pedestal" />
         </div>
 
+        <div className="about-me" data-about-col>
+          <div className="about-me-frame">
+            <Art id="portrait-cut" className="about-me-art" />
+          </div>
+        </div>
+
         <div className="about-lead" data-about-col>
+          <div className="about-ledge" aria-hidden="true">
+            <MeanderBorder periods={20} still className="about-ledge-key" />
+          </div>
           <Panel className="about-panel">
-            <p className="t-body about-lead-text">{about.lead}</p>
+            <p className="t-body about-lead-text">{whole(about.lead)}</p>
           </Panel>
         </div>
 
-        <div className="about-portrait" data-medallion="0.9">
-          {portrait ? <PhotoMedallion photo={portrait} size={250} /> : null}
-        </div>
-
-        <div className="about-col about-col-studying" data-about-col>
-          <Callout heading={studying.heading}>
-            <p>{studying.body}</p>
-          </Callout>
-        </div>
-
-        <div className="about-col about-col-building" data-about-col>
-          <Callout heading={building.heading}>
-            <p>{building.body}</p>
-          </Callout>
-        </div>
-
-        <div className="about-coin" data-medallion="1.12" aria-hidden="true">
-          <Medallion art="owl-coin" size={132} spill={0.8} />
-        </div>
-
-        <div className="about-col about-col-contributing" data-about-col>
-          <Callout heading={contributing.heading}>
-            <p>{contributing.body}</p>
-          </Callout>
-        </div>
-
-        <div className="about-col about-col-leading" data-about-col>
-          <Callout heading={leading.heading}>
-            <p>{leading.body}</p>
-          </Callout>
-        </div>
+        {about.columns.map((c) => (
+          <div key={c.heading} className="about-col" data-about-col>
+            <Callout heading={c.heading}>
+              <p>{whole(c.body)}</p>
+            </Callout>
+          </div>
+        ))}
       </div>
     </section>
   );

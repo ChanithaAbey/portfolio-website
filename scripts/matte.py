@@ -8,7 +8,7 @@ The model downloads once to U2NET_HOME (default ~/.u2net). Set REMBG_MODEL to
 pick another rembg session; the default is birefnet-general-lite, which gives
 the same clean drapery edges as birefnet-general at a quarter of the size.
 
-For each key, reads assets-src/art/{key}.jpg, applies the crop from
+For each key, reads assets-src/art/{key}.jpg (or the pick's "file"), applies the crop from
 scripts/asset-picks.json (as process-images.ts does), and writes the alpha
 matte, at the crop's size, to assets-src/mattes/{key}.png. process-images.ts
 uses it when a pick's seg.method is "matte".
@@ -37,7 +37,7 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent
 PICKS = json.loads((ROOT / "scripts" / "asset-picks.json").read_text(encoding="utf-8"))
 OUT = ROOT / "assets-src" / "mattes"
-DEFAULT = ["athena", "nike", "apollo", "vulcan", "hermes", "minotaur", "column", "ariadne", "heracles", "orpheus", "medusa", "daedalus", "hermes-herm", "themis"]
+DEFAULT = ["athena", "nike", "apollo", "vulcan", "hermes", "minotaur", "column", "ariadne", "heracles", "orpheus", "medusa", "daedalus", "hermes-herm", "themis", "portrait-cut", "hermes-seated"]
 
 
 def crop(img: Image.Image, box):
@@ -95,7 +95,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for key in keys:
         pick = next(p for p in PICKS if p["key"] == key)
-        img = ImageOps.exif_transpose(Image.open(ROOT / "assets-src" / "art" / f"{key}.jpg")).convert("RGB")
+        img = ImageOps.exif_transpose(Image.open(ROOT / pick.get("file", f"assets-src/art/{key}.jpg"))).convert("RGB")
         img = crop(img, pick.get("crop"))
         if session is None:
             from rembg import new_session
