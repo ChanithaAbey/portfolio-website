@@ -215,7 +215,7 @@ export function OraclePanel({ id, open, onClose }: { id: string; open: boolean; 
       </form>
       <p className="oracle-note">
         <span>
-          Written by AI, so it can be wrong. Questions are sent to Cloudflare.{" "}
+          Written by AI, so it can be wrong.{" "}
           <TransitionLink href="/privacy" className="link" prefetch={false} onClick={onNavigate}>
             Privacy notice
           </TransitionLink>
