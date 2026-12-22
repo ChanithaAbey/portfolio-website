@@ -13,8 +13,8 @@ export const oracle = {
   /** Offered until the first question is asked. */
   suggestions: [
     "Who is Chanitha?",
-    "What is OptiLearn?",
-    "What did he fix in QuantLib?",
-    "What is he into outside code?",
+    "What is Opti5 Labs?",
+    "What has he done in open source?",
+    "What is he like outside of tech?",
   ],
 };
