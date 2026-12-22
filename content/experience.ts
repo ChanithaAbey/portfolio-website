@@ -42,6 +42,7 @@ export const opti5Name = "Opti5 Labs";
  * Facts that both the home page (experienceSteps) and /cv (work, fellowships,
  * leadership, memberships) print, kept here once so the two cannot drift apart.
  */
+const opti5Kind = "technology consultancy";
 const opti5Clients = "Organic Marketing, Lindy Stays Resorts and Pro Futsal League";
 const tutoringResult = "below 40% to 70%+ within one year";
 export const ieeeViceChair = {
@@ -58,7 +59,7 @@ export const work: Entry[] = [
     org: opti5Name,
     place: "Colombo",
     dates: "Oct 2024 to present",
-    body: `Co-founded a software consultancy that has delivered custom software for 20+ international SME clients across marketing, hospitality, automotive, finance and education, from requirements to deployment. Clients include ${opti5Clients}. Building the company's own products: YarnOS, OptiLearn and OptiConvo.`,
+    body: `Co-founded a ${opti5Kind} that has delivered custom software for 20+ international SME clients across marketing, hospitality, automotive, finance and education, from requirements to deployment. Clients include ${opti5Clients}. Building the company's own products: YarnOS, OptiLearn and OptiConvo.`,
     link: { label: "opti5labs.com", href: "https://opti5labs.com" },
   },
   {
@@ -150,7 +151,7 @@ export const experienceSteps: ExperienceStep[] = [
     "dates": "Oct 2024 to present",
     "lines": [
       {
-        "text": "Co-founded a software consultancy serving **20+ international SME clients** across marketing, hospitality, automotive, finance and education. Managed projects from understanding the problem and agreeing requirements through to building and deployment."
+        "text": `Co-founded a ${opti5Kind} serving **20+ international SME clients** across marketing, hospitality, automotive, finance and education. Managed projects from understanding the problem and agreeing requirements through to building and deployment.`
       },
       {
         "text": `Delivered software for clients including **${opti5Clients}**, while building Opti5 Labs’ own products alongside the client work.`
