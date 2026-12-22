@@ -1,3 +1,4 @@
+import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -21,5 +22,13 @@ const nextConfig: NextConfig = {
     },
   },
 };
+
+// `pnpm dev:oracle`: the dev server with the real AI behind the chat, through the
+// Cloudflare account signed in with `pnpm wrangler login`. Plain `pnpm dev` stays offline.
+if (process.env.npm_lifecycle_event === "dev:oracle") {
+  initOpenNextCloudflareForDev().catch((error) => {
+    console.error("oracle: no connection to Cloudflare, so the chat will not answer. Run `pnpm wrangler login` and start again.", error);
+  });
+}
 
 export default nextConfig;
