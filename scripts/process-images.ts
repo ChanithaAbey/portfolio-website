@@ -13,6 +13,7 @@
  *                     guided filter, cleaned with a 1 px matte. Greyscale with a gentle
  *                     S-curve and a little grain; Night is a pale blue-white grade.
  *                     Statues keep a soft contact shadow. WebP and AVIF at 1x and 2x.
+ *                     The portrait in About is cut out and graded the same way.
  *   engraving         line art whose alpha follows the ink: one mask, tinted black (Day)
  *                     or pale blue (Night) in CSS.
  *   cloud             sky painting → cloud alpha (blue sky removed), greyscale with
@@ -93,10 +94,18 @@ type Seg = {
   open?: number;
   /** Keep every component touching an fg box (default) or only the largest. */
   largest?: boolean;
+  /**
+   * matte: the luminance (0..1) of the plain wall behind the subject. Half-transparent
+   * edge pixels, such as loose hair, have that wall taken out of their colour, and the
+   * matte keeps its full softness: no pale fringe, and no lost strands.
+   */
+  unmix?: number;
 };
 type Figure = { name: string; crop: Box; invert?: boolean; t?: number };
 type Pick = {
   key: string;
+  /** Source image from the repo root, when it is not assets-src/art/{key}.jpg. */
+  file?: string;
   kind: "statue" | "artefact" | "engraving" | "cloud" | "silhouette";
   width?: number;
   crop?: Box;
@@ -124,8 +133,9 @@ const smooth = (a: number, b: number, v: number) => {
   return t * t * (3 - 2 * t);
 };
 
-async function loadCropped(key: string, crop?: Box) {
-  const file = path.join(SRC, `${key}.jpg`);
+const sourceOf = (p: Pick) => (p.file ? path.join(ROOT, p.file) : path.join(SRC, `${p.key}.jpg`));
+
+async function loadCropped(file: string, crop?: Box) {
   const img = sharp(file).rotate();
   const m = await img.metadata();
   if (!crop) return sharp(await img.toBuffer());
@@ -498,7 +508,7 @@ function guided(I: Float32Array, p: Float32Array, w: number, h: number, r: numbe
 async function cutout(img: Sharp, seg: Seg, key = ""): Promise<{ alpha: Float32Array<ArrayBufferLike>; w: number; h: number; full: Raw }> {
   const meta = await img.metadata();
   const W = meta.width!, H = meta.height!;
-  if (seg.method === "matte") return matteCutout(img, W, H, key, seg.cutPoly);
+  if (seg.method === "matte") return matteCutout(img, W, H, key, seg);
   const scale = Math.min(1, 900 / Math.max(W, H));
   const aw = Math.max(8, Math.round(W * scale)), ah = Math.max(8, Math.round(H * scale));
   const small = await raw(img.clone().blur(0.8), aw, ah);
@@ -537,19 +547,26 @@ async function cutout(img: Sharp, seg: Seg, key = ""): Promise<{ alpha: Float32A
  * A BiRefNet matte, already soft and clean: tightened a touch at the edge so no
  * background tone survives in the half-transparent rim, then a hairline feather.
  */
-async function matteCutout(img: Sharp, W: number, H: number, key: string, cuts: Pt[][] = []) {
+async function matteCutout(img: Sharp, W: number, H: number, key: string, { cutPoly: cuts = [], unmix }: Seg) {
   const file = path.join(ROOT, "assets-src", "mattes", `${key}.png`);
   if (!fs.existsSync(file)) throw new Error(`${key}: no matte at ${file}; run scripts/matte.py ${key}`);
   const m = await sharp(file).resize(W, H, { fit: "fill", kernel: "lanczos3" }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
   let alpha: Float32Array<ArrayBufferLike> = new Float32Array(W * H);
-  for (let i = 0; i < W * H; i++) alpha[i] = smooth(0.18, 0.82, m.data[i * m.info.channels] / 255);
+  const full = await raw(img, W, H);
+  for (let i = 0; i < W * H; i++) {
+    const a = m.data[i * m.info.channels] / 255;
+    alpha[i] = unmix ? a : smooth(0.18, 0.82, a);
+    if (unmix && a > 0 && a < 1)
+      for (let c = 0; c < 3; c++) full.data[i * 3 + c] = clamp01((full.data[i * 3 + c] - (1 - a) * unmix) / Math.max(a, 0.15));
+  }
   // Anything the matte keeps that is not the sculpture (a mounting rod, say) is cut away.
   for (const c of cuts) {
-    const hole = rasterPoly(c, W, H);
-    for (let i = 0; i < hole.length; i++) if (hole[i]) alpha[i] = 0;
+    let hole = rasterPoly(c, W, H);
+    if (unmix) hole = boxBlur(hole, W, H, 1); // no feather follows, so the cut brings its own
+    for (let i = 0; i < hole.length; i++) alpha[i] *= 1 - hole[i];
   }
-  alpha = boxBlur(alpha, W, H, 1);
-  return { alpha, w: W, h: H, full: await raw(img, W, H) };
+  if (!unmix) alpha = boxBlur(alpha, W, H, 1);
+  return { alpha, w: W, h: H, full };
 }
 
 // ---------------------------------------------------------------- tone and output
@@ -623,7 +640,7 @@ async function writeVariants(
 }
 
 async function processStatue(p: Pick, manifest: Manifest) {
-  const img = await loadCropped(p.key, p.crop);
+  const img = await loadCropped(sourceOf(p), p.crop);
   const seg: Seg = p.seg ?? { method: "luma" };
   const { alpha, w, h, full } = await cutout(img, seg, p.key);
   const grey = tone(full, alpha, p.gamma ?? 1, p.kind === "statue" ? 0.022 : 0.015, p.key.length);
@@ -689,7 +706,7 @@ async function processStatue(p: Pick, manifest: Manifest) {
 }
 
 async function processEngraving(p: Pick, manifest: Manifest) {
-  const img = await loadCropped(p.key, p.crop);
+  const img = await loadCropped(sourceOf(p), p.crop);
   const meta = await img.metadata();
   const tw = Math.min(meta.width!, Math.round((p.width ?? 1200) * 1.5));
   const r = await raw(img, tw, Math.round((tw * meta.height!) / meta.width!));
@@ -722,7 +739,7 @@ async function processEngraving(p: Pick, manifest: Manifest) {
 
 /** Sky paintings: blue sky → transparent, clouds kept with their real light and shade. */
 async function processCloud(p: Pick, manifest: Manifest) {
-  const img = await loadCropped(p.key, p.crop);
+  const img = await loadCropped(sourceOf(p), p.crop);
   const meta = await img.metadata();
   const tw = Math.min(meta.width!, Math.round((p.width ?? 1600) * 1.25));
   const r = await raw(img, tw, Math.round((tw * meta.height!) / meta.width!));
@@ -865,7 +882,7 @@ function loopToPath(pts: Pt[], s: number) {
 
 async function processSilhouettes(p: Pick, out: Record<string, { w: number; h: number; d: string; source: string }>) {
   for (const fig of p.figures ?? []) {
-    const img = await loadCropped(p.key, fig.crop);
+    const img = await loadCropped(sourceOf(p), fig.crop);
     const meta = await img.metadata();
     const scale = Math.min(1, 700 / Math.max(meta.width!, meta.height!));
     const w = Math.round(meta.width! * scale), h = Math.round(meta.height! * scale);
@@ -1035,8 +1052,8 @@ async function processArt(keys: string[]) {
     fs.existsSync(SILHOUETTES) && keys.length ? JSON.parse(fs.readFileSync(SILHOUETTES, "utf8")) : {};
   for (const p of picks) {
     if (keys.length && !keys.includes(p.key)) continue;
-    if (!fs.existsSync(path.join(SRC, `${p.key}.jpg`))) {
-      console.warn(`missing assets-src/art/${p.key}.jpg; run pnpm assets:fetch`);
+    if (!fs.existsSync(sourceOf(p))) {
+      console.warn(`missing ${path.relative(ROOT, sourceOf(p))}; run pnpm assets:fetch`);
       continue;
     }
     const t0 = Date.now();

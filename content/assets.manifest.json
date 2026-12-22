@@ -502,6 +502,21 @@
       },
       "width": 280,
       "height": 704
+    },
+    "portrait-cut": {
+      "key": "portrait-cut",
+      "kind": "statue",
+      "alt": "Chanitha Abeygunawardena, smiling, head and shoulders, in a dark shirt.",
+      "day": {
+        "1x": "images/art/portrait-cut-day-1x",
+        "2x": "images/art/portrait-cut-day-2x"
+      },
+      "night": {
+        "1x": "images/art/portrait-cut-night-1x",
+        "2x": "images/art/portrait-cut-night-2x"
+      },
+      "width": 420,
+      "height": 411
     }
   }
 }

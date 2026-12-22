@@ -10,6 +10,10 @@
  *   cma      Cleveland Museum of Art     share_license_status === "CC0"
  *   aic      Art Institute of Chicago    is_public_domain === true
  *
+ * A pick with the source `supplied` was given by Chanitha and has no online source:
+ * its files are already in the repo. It is skipped here, and its credit, written by
+ * hand, is kept.
+ *
  * Working copies go to assets-src/art/{key}.jpg (long side capped by the pick's
  * `srcMax`, default 2400 px). Every accepted object is written to
  * content/credits.json with its title, artist, date, link and licence.
@@ -26,7 +30,8 @@ const SRC_DIR = path.join(ROOT, "assets-src", "art");
 const PICKS = path.join(ROOT, "scripts", "asset-picks.json");
 const CREDITS = path.join(ROOT, "content", "credits.json");
 
-export type Source = "met" | "commons" | "cma" | "aic";
+type OnlineSource = "met" | "commons" | "cma" | "aic";
+export type Source = OnlineSource | "supplied";
 
 export type Pick = {
   key: string;
@@ -188,7 +193,7 @@ async function aic(p: Pick): Promise<Found | null> {
   };
 }
 
-const lookup: Record<Source, (p: Pick) => Promise<Found | null>> = { met, commons, cma, aic };
+const lookup: Record<OnlineSource, (p: Pick) => Promise<Found | null>> = { met, commons, cma, aic };
 
 async function main() {
   const only = new Set(process.argv.slice(2));
@@ -198,7 +203,7 @@ async function main() {
   const credits: Credit[] = [];
 
   for (const p of picks) {
-    if (only.size && !only.has(p.key)) {
+    if (p.source === "supplied" || (only.size && !only.has(p.key))) {
       const prev = previous.find((c) => c.key === p.key);
       if (prev) credits.push(prev);
       continue;

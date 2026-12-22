@@ -31,6 +31,7 @@ Picks live in `scripts/asset-picks.json`, one per line. Each pick names a source
 | `commons`, Wikimedia Commons | the licence is Public domain, PDM or CC0 |
 | `cma`, Cleveland Museum of Art | `share_license_status === "CC0"` |
 | `aic`, Art Institute of Chicago | `is_public_domain === true` |
+| `supplied`, given by Chanitha | Never fetched. The files are already in the repo, and the credit in `content/credits.json` is written by hand and kept |
 
 Working copies go to `assets-src/art/{key}.jpg` (2400 px on the long side by default). Each accepted object is written to `content/credits.json` with its title, artist, date, link and licence. A pick can override `title`, `artist` and `date`, because Commons metadata often names the photo file and the photographer rather than the work.
 
@@ -62,6 +63,7 @@ No dithering and no ASCII on main art (BRIEF-v2 section 9). The background dithe
 | `hole` | Pixels scoring below this are background even when enclosed, such as gaps between limbs or handle loops |
 | `cut`, `keep` | Boxes forced to background or foreground |
 | `t`, `hi`, `tol` | Thresholds for the score and for the background flood |
+| `unmix` | `matte` only: the luminance of the plain wall behind the subject. The wall is taken out of half-transparent edge pixels (loose hair) and the matte keeps its softness |
 
 `crop` is `[left, top, width, height]` as fractions of the source image. Set `SEG_DEBUG=<folder>` to dump the score, flood and mask images for a pick.
 
@@ -101,12 +103,13 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | vulcan | statue | Bertel Thorvaldsen, Vulcan, whole with his anvil block and base | Commons, CC0 |
 | hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used since Contact took the Hermes herm head | Commons, CC0 |
 | hermes-herm | statue | Marble head of a bearded Hermes, from a herm. On the Ionic column beside Contact | The Met 255016 |
+| portrait-cut | statue | Chanitha's own portrait (`public/images/portrait.jpg`), its background removed and graded like the statues; nothing else is changed. In About | Chanitha |
 | ariadne | statue | Sleeping Ariadne, plaster cast by Orazio Albrizio, ca. 1650, after the Vatican marble (Real Academia de San Fernando), photograph by Laci3. The first niche | Commons, CC0 |
 | heracles | statue | Statue of a bearded Hercules in the lion skin, Roman, 68-98 CE. Cropped above the waist, under section 7. The second niche | The Met 247001 |
 | orpheus | statue | Antonio Canova, Orpheus, 1775-76 (Museo Correr), photograph by Vassil. Covered at the hips by the skin he wears. Lifted with `gamma` because the photograph is lit from behind. The third niche | Commons, CC0 |
 | medusa | statue | Antonio Canova, Head of Medusa, ca. 1801. The mounting rod above the hair is cut away with a `cutPoly`. The fourth niche, before the Medusa project | The Met 204759 |
 | daedalus | statue | Antonio Canova, Daedalus and Icarus, 1777-79 (Museo Correr), photograph by Didier Descouens. Cropped above Icarus's waist, under section 7. The fifth niche | Commons, public domain |
-| owl-coin | artefact | Silver tetradrachm of Athens | The Met 330160 |
+| owl-coin | artefact | Silver tetradrachm of Athens. Not used since About took the portrait panel | The Met 330160 |
 | coin-herakles | artefact | Silver tetradrachm with Herakles | The Met 247146 |
 | mask | artefact | Terracotta comic mask | The Met 241076 |
 | kylix | artefact | Komast cup, KX Painter | The Met 251200 |

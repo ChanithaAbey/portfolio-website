@@ -61,13 +61,12 @@ Experience does not have a photo field on each role yet. These files are catalog
 
 ### About
 
-| Position                    | Image                                                                                | Source file                                                      | Change the slot in                                        |
-| --------------------------- | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------- | --------------------------------------------------------- |
-| The statue                  | `athena-scan` (flat) and `public/models/athena.glb` (the 3D model on a large screen) | Flat: rendered from the model. Model: `public/models/athena.glb` | `components/sections/Origin.tsx`                          |
-| Coin in the small medallion | `owl-coin`                                                                           | `assets-src/art/owl-coin.jpg`                                    | `components/sections/Origin.tsx`                          |
-| Portrait medallion          | `portrait`                                                                           | `public/images/portrait-suit.jpg`                                | `components/sections/Origin.tsx` (`getPhoto("portrait")`) |
-| Capital under the statue    | `capital`                                                                            | `assets-src/art/capital.jpg`                                     | Shared by every pedestal                                  |
-| Column under the capital    | `column`                                                                             | same column as the hero                                          | Shared by every pedestal                                  |
+| Position                 | Image                                                                                | Source file                                                           | Change the slot in                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| The statue               | `athena-scan` (flat) and `public/models/athena.glb` (the 3D model on a large screen) | Flat: rendered from the model. Model: `public/models/athena.glb`      | `components/sections/Origin.tsx`                                                                                                         |
+| Portrait panel           | `portrait-cut`                                                                       | `public/images/portrait.jpg` and `assets-src/mattes/portrait-cut.png` | `components/sections/Origin.tsx`. After a new photo: `python scripts/matte.py portrait-cut`, then `pnpm assets:process art portrait-cut` |
+| Capital under the statue | `capital`                                                                            | `assets-src/art/capital.jpg`                                          | Shared by every pedestal                                                                                                                 |
+| Column under the capital | `column`                                                                             | same column as the hero                                               | Shared by every pedestal                                                                                                                 |
 
 ### Achievements
 

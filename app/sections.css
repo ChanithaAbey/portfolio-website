@@ -149,9 +149,11 @@
   }
 
   /* ------------------------------------------------------------------
-     I. About: Athena (BRIEF-v2 section 6). Built like the reference
-     poster: the title behind the statue, text columns around her, chevrons
-     pointing in. Phones: one column, the statue under the title.
+     I. About: Athena (BRIEF-v2 section 6) and the portrait, two figures on
+     one poster: the title behind the statue, a cobalt panel on each side of
+     her (the lead, and the portrait breaking out over its top edge), and
+     four short columns in two rows under them. Tablets: two columns with
+     her above. Phones: one column, the two panels joined into one block.
      ------------------------------------------------------------------ */
   /* No paper below the column: its faded foot runs down into the waves at
      the top of Achievements. */
@@ -161,26 +163,18 @@
     /* Clear of the waves that rise into its foot (.wave-edge, 60px tall here). */
     padding-bottom: 112px;
   }
-  @media (min-width: 900px) {
-    .about {
-      padding-bottom: 0;
-    }
-  }
   .about-stage {
     --title: clamp(5.5rem, 19vw, 17rem);
+    /* How far the portrait's head stands above its panel. */
+    --rise: 64px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       "title title"
       "figure figure"
-      "lead lead"
-      "portrait coin"
-      "studying studying"
-      "building building"
-      "contributing contributing"
-      "leading leading";
+      "lead me";
     column-gap: var(--gutter);
-    row-gap: 40px;
+    row-gap: 48px;
     align-items: start;
   }
   .about-title {
@@ -203,80 +197,76 @@
     margin-top: calc(var(--title) * -0.95);
   }
   .about-pedestal {
-    --w: min(300px, 70vw) !important;
+    --w: 320px !important;
+    --col: 0.6 !important;
+  }
+  /* With motion, the columns and panels move; give them their layers up
+     front so starting a reveal never re-layers the page around the 3D canvas. */
+  html[data-motion="full"] .about [data-about-col] {
+    will-change: transform, opacity;
   }
   .about-lead {
     grid-area: lead;
-  }
-  /* With motion, the columns and medallions move; give them their layers up
-     front so starting a reveal never re-layers the page around the 3D canvas. */
-  html[data-motion="full"] .about [data-about-col],
-  html[data-motion="full"] .about [data-medallion] {
-    will-change: transform, opacity;
+    align-self: stretch;
   }
   .about-panel {
-    padding: 22px 26px 26px;
+    display: grid;
+    align-content: center;
+    height: 100%;
+    padding: 24px 26px 26px;
   }
   .about-lead-text {
-    max-width: 20.75rem;
+    max-width: 22rem;
     margin-inline: auto;
     text-align: center;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    text-wrap: pretty;
   }
-  .about-portrait {
-    grid-area: portrait;
-    justify-self: center;
+  /* The portrait's panel: the size of the lead's beside it. The frame reaches
+     above it by --rise and cuts the cut-out at the panel's sides and foot. */
+  .about-me {
+    grid-area: me;
+    align-self: stretch;
+    position: relative;
+    z-index: 3;
+    background: var(--panel-bg);
   }
-  .about-portrait .medallion {
-    --size: min(200px, 42vw) !important;
+  .about-me-frame {
+    position: absolute;
+    inset: calc(var(--rise) * -1) 0 0;
+    overflow: hidden;
   }
-  .about-coin {
-    grid-area: coin;
-    align-self: center;
-    justify-self: center;
+  /* Set by its height, the head (67% across the cut-out) on the panel's centre line. */
+  .about-me-art {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: auto;
+    height: 100%;
+    transform: translateX(-67%);
   }
-  .about-coin .medallion {
-    --size: min(116px, 26vw) !important;
+  .about-col {
+    padding-top: 16px;
+    border-top: 1px solid var(--hairline);
   }
-  .about-col-studying {
-    grid-area: studying;
-  }
-  .about-col-building {
-    grid-area: building;
-  }
-  .about-col-contributing {
-    grid-area: contributing;
-  }
-  .about-col-leading {
-    grid-area: leading;
-  }
-  .photo-medallion {
-    margin: 0;
-  }
-  .photo-medallion-img {
-    display: block;
-    border-radius: 50%;
-    object-fit: cover;
-    filter: saturate(0.82) contrast(1.02);
-    max-width: calc(var(--size) * 0.8);
-    max-height: calc(var(--size) * 0.8);
+  .about-col .t-book {
+    max-width: none;
+    text-align: left;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    text-wrap: pretty;
   }
 
-  @media (min-width: 700px) {
-    .about-stage {
-      grid-template-areas:
-        "title title"
-        "figure figure"
-        "lead portrait"
-        "studying building"
-        "contributing building"
-        "coin leading";
-      row-gap: 48px;
+  @media (min-width: 900px) {
+    .about {
+      padding-bottom: 0;
     }
-    .about-portrait .medallion {
-      --size: 220px !important;
-    }
-    .about-pedestal {
-      --w: 320px !important;
+  }
+  /* Two columns with the text at the foot: it needs its own room above the waves. */
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .about {
+      padding-bottom: 128px;
     }
   }
 
@@ -285,17 +275,17 @@
       padding-top: 56px;
     }
     .about-stage {
+      --panel: 420px;
+      --rise: 76px;
       grid-template-columns: minmax(0, 1fr) minmax(0, 380px) minmax(0, 1fr);
-      grid-template-rows: auto auto auto auto auto 1fr;
+      grid-template-rows: auto auto auto 1fr;
       grid-template-areas:
         "title title title"
-        "lead figure portrait"
-        "studying figure portrait"
+        "lead figure me"
         "studying figure building"
-        "coin figure building"
         "contributing figure leading";
       column-gap: clamp(28px, 3.4vw, 56px);
-      row-gap: 36px;
+      row-gap: 56px;
     }
     .about-figure {
       grid-row: 1 / -1;
@@ -305,36 +295,88 @@
     }
     .about-pedestal {
       --w: 360px !important;
+      --col: 1.05 !important;
     }
-    /* Left columns sit against the statue; right columns start beside her. */
+    /* Both sides keep to her: one width, one edge each, from the panel down. */
     .about-lead,
-    .about-col-studying,
-    .about-col-contributing {
+    .about-me,
+    .about-col {
+      width: 100%;
+      max-width: var(--panel);
+    }
+    .about-lead,
+    .about-col:nth-last-child(2n) {
       justify-self: end;
     }
+    .about-lead,
+    .about-me {
+      min-height: 330px;
+      margin-top: 20px;
+    }
+    /* The last row keeps clear of the waves (.wave-edge, up to 110px tall). */
+    .about-col:nth-last-child(-n + 2) {
+      margin-bottom: 128px;
+    }
+  }
+  /* Narrow columns run longer: a little less air, so her column still sets the height. */
+  @media (min-width: 1100px) and (max-width: 1279px) {
+    .about-stage {
+      row-gap: 36px;
+    }
+    .about-lead,
+    .about-me {
+      min-height: 0;
+      margin-top: 28px;
+    }
+    .about-lead-text {
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+  }
+
+  @media (max-width: 699px) {
+    .about {
+      padding-top: 44px;
+      padding-bottom: 90px;
+    }
+    .about-stage {
+      --rise: 56px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "title"
+        "figure"
+        "me"
+        "lead";
+      row-gap: 20px;
+    }
+    /* Her column fades out just under the capital, above the portrait's head. */
+    .about-pedestal {
+      --w: min(206px, 50vw) !important;
+      --col: 0.32 !important;
+    }
+    /* One cobalt block: the portrait stands on the lead. */
+    .about-me {
+      height: 208px;
+      margin-top: calc(var(--rise) - 12px);
+    }
     .about-lead {
-      margin-top: 8px;
-      margin-right: -40px;
-      position: relative;
-      z-index: 3;
+      margin-top: -21px; /* the row gap, and a pixel so no seam shows */
     }
-    .about-portrait {
-      justify-self: start;
-      margin-left: -8px;
-      margin-top: -24px;
+    .about-panel {
+      padding: 20px 20px 22px;
     }
-    .about-portrait .medallion {
-      --size: 250px !important;
+    .about-lead-text {
+      font-size: 1rem;
+      line-height: 1.5;
     }
-    .about-coin {
-      justify-self: center;
+    .about-col {
+      padding-top: 14px;
     }
-    .about-coin .medallion {
-      --size: 132px !important;
+    .about-lead + .about-col {
+      margin-top: 4px;
     }
-    .about-col-studying,
-    .about-col-contributing {
-      padding-right: 8px;
+    .about-col .t-book {
+      line-height: 1.45;
     }
   }
 
@@ -3220,12 +3262,6 @@
      others. Tighten the big section pads, and give the stacked text air
      between a display title and the lines under it. */
   @media (max-width: 699px) {
-    .about {
-      padding-top: 48px;
-    }
-    .about-stage {
-      row-gap: 28px;
-    }
     .feats {
       padding-block: 64px 80px;
     }
