@@ -38,6 +38,19 @@ export type Entry = {
 
 export const opti5Name = "Opti5 Labs";
 
+/**
+ * Facts that both the home page (experienceSteps) and /cv (work, fellowships,
+ * leadership, memberships) print, kept here once so the two cannot drift apart.
+ */
+const opti5Clients = "Organic Marketing, Lindy Stays Resorts and Pro Futsal League";
+const tutoringResult = "below 40% to 70%+ within one year";
+export const ieeeViceChair = {
+  title: "Vice Chairperson",
+  org: "IEEE Robotics and Automation Society of IIT, IEEE Student Branch of IIT",
+  dates: "Oct 2025 to Nov 2026",
+};
+export const bcsTitle = "Professional Member";
+
 export const work: Entry[] = [
   {
     id: "opti5",
@@ -45,7 +58,7 @@ export const work: Entry[] = [
     org: opti5Name,
     place: "Colombo",
     dates: "Oct 2024 to present",
-    body: "Co-founded a technology consultancy that has delivered custom software for 20+ SME clients across marketing, hospitality, automotive, finance and education, from requirements to deployment. Clients include Organic, Lindy Stays and Pro Futsal League. Building the company's own products: YarnOS, OptiLearn and OptiConvo.",
+    body: `Co-founded a software consultancy that has delivered custom software for 20+ international SME clients across marketing, hospitality, automotive, finance and education, from requirements to deployment. Clients include ${opti5Clients}. Building the company's own products: YarnOS, OptiLearn and OptiConvo.`,
     link: { label: "opti5labs.com", href: "https://opti5labs.com" },
   },
   {
@@ -66,7 +79,7 @@ export const work: Entry[] = [
         linkLabel: "PR #17880",
       },
       {
-        text: "Kubernetes: fixed a misspelled topology.kubernetes.io/zone label in the docs.",
+        text: "Kubernetes: fixed a misspelt topology.kubernetes.io/zone label in the docs.",
         href: "https://github.com/kubernetes/website/pull/57081",
         linkLabel: "PR #57081",
       },
@@ -79,7 +92,7 @@ export const work: Entry[] = [
   },
   {
     id: "anphaema",
-    title: "Senior Examiner, Chemistry and Physics (contract)",
+    title: "Senior Examiner, Chemistry and Physics",
     org: "Anphaema International",
     place: "Wattala",
     dates: "Nov 2024 to Jun 2026",
@@ -91,7 +104,7 @@ export const work: Entry[] = [
     org: "Lyceum International Schools",
     place: "Colombo",
     dates: "Sep 2020 to Sep 2021",
-    body: "Taught junior students programming fundamentals and problem solving in weekly sessions, lifting grades from about 50% to 75%+.",
+    body: `Taught junior students Python, HTML, CSS and basic computer science principles in weekly sessions, lifting grades from ${tutoringResult}.`,
   },
 ];
 
@@ -105,7 +118,7 @@ export const fellowships: Entry[] = [
   { id: "handshake", title: "AI Fellow", org: "Handshake", dates: "Jun 2026 to present" },
   {
     id: "bcs",
-    title: "Honorary Professional Member",
+    title: bcsTitle,
     org: "BCS, The Chartered Institute for IT",
     dates: "Nov 2026 to present",
   },
@@ -140,7 +153,7 @@ export const experienceSteps: ExperienceStep[] = [
         "text": "Co-founded a software consultancy serving **20+ international SME clients** across marketing, hospitality, automotive, finance and education. Managed projects from understanding the problem and agreeing requirements through to building and deployment."
       },
       {
-        "text": "Delivered software for clients including **Organic Marketing, Lindy Stays Resorts and Pro Futsal League**, while building Opti5 Labs’ own products alongside the client work."
+        "text": `Delivered software for clients including **${opti5Clients}**, while building Opti5 Labs’ own products alongside the client work.`
       },
       {
         "text": "Lead the team behind **YarnOS**, our flagship product. Other in-house products earned a **Google DeepMind feature** and a **track award from Cursor**."
@@ -187,9 +200,9 @@ export const experienceSteps: ExperienceStep[] = [
       "ieee-ras",
       "ieee-sb"
     ],
-    "title": "Vice Chairperson",
-    "org": "IEEE Robotics and Automation Society of IIT, IEEE Student Branch of IIT",
-    "dates": "Oct 2025 to Nov 2026",
+    "title": ieeeViceChair.title,
+    "org": ieeeViceChair.org,
+    "dates": ieeeViceChair.dates,
     "lines": [
       {
         "text": "**Youngest Event Vice Chairperson in IEEE IIT’s history.** Reached **2,500+ participants** through IIT’s IEEE RAS chapter, South Asia’s largest, and its IEEE Student Branch, Sri Lanka’s largest with **1,000+ members**."
@@ -227,7 +240,7 @@ export const experienceSteps: ExperienceStep[] = [
         "text": "**AI Fellow, Handshake** since June 2026."
       },
       {
-        "text": "**Professional Member, BCS** since November 2026."
+        "text": `**${bcsTitle}, BCS** since November 2026.`
       },
       {
         "text": "**Student Member, IEEE**, including the Computer Society, Robotics and Automation Society, and Computational Intelligence Society."
@@ -250,7 +263,7 @@ export const experienceSteps: ExperienceStep[] = [
         "text": "Selected to teach junior students **Python, HTML, CSS and basic computer science principles** through weekly sessions."
       },
       {
-        "text": "Helped students improve their grades from **below 40% to 70%+ within one year**, building their programming skills and confidence in solving problems."
+        "text": `Helped students improve their grades from **${tutoringResult}**, building their programming skills and confidence in solving problems.`
       }
     ]
   },
