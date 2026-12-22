@@ -37,9 +37,6 @@ export function Wings() {
             <a className="wings-door-main" href={`mailto:${contact.personal.email}`}>
               {contact.personal.email}
             </a>
-            <a className="wings-door-line" href={contact.personal.phone.href}>
-              {contact.personal.phone.label}
-            </a>
           </div>
           <div className="wings-door">
             <LabelTab as="h3">Opti5 Labs</LabelTab>

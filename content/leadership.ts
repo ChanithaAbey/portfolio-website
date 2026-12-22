@@ -1,4 +1,4 @@
-import type { Entry } from "./experience";
+import { ieeeViceChair, type Entry } from "./experience";
 
 export const ieeeStudentBranch = "IEEE Student Branch of IIT";
 
@@ -13,9 +13,7 @@ export const leadership: Entry[] = [
   },
   {
     id: "ras",
-    title: "Vice Chairperson",
-    org: "IEEE Robotics and Automation Society of IIT",
-    dates: "Nov 2025 to Nov 2026",
+    ...ieeeViceChair,
     body: "The youngest Vice Chairperson in the history of IEEE at IIT, across four events reaching 2,500+ participants.",
   },
   {
@@ -41,15 +39,15 @@ export const leadership: Entry[] = [
   },
   {
     id: "vertex",
-    title: "Standing Committee, Moderator and Industry Outreach",
+    title: "Standing Committee and Industry Outreach Member",
     org: "Vertex 25",
-    dates: "Oct 2025 to Nov 2026",
-    body: "Reached 150+ companies including Microsoft, Unilever and Cinnamon Hotels; onboarded 3 partners.",
+    dates: "Oct to Dec 2025",
+    body: "Reached 150+ companies including Microsoft, Unilever and Cinnamon Hotels; onboarded 3 partners and moderated the event.",
   },
   {
     id: "lyceum-6s",
-    title: "President of the 6S Committee, House Prefect and Student Leader",
-    org: "Lyceum International School",
+    title: "President of Community Projects, House Prefect and Student Leader",
+    org: "Lyceum International Schools",
     dates: "Sep 2022 to Sep 2024",
     body: "Chaired community projects and fundraisers for Apeksha and Little Hearts.",
   },

@@ -487,6 +487,21 @@
       },
       "width": 440,
       "height": 1106
+    },
+    "themis": {
+      "key": "themis",
+      "kind": "statue",
+      "alt": "Themis of Rhamnous: marble, robed in a long chiton and mantle, one hand held out.",
+      "day": {
+        "1x": "images/art/themis-day-1x",
+        "2x": "images/art/themis-day-2x"
+      },
+      "night": {
+        "1x": "images/art/themis-night-1x",
+        "2x": "images/art/themis-night-2x"
+      },
+      "width": 280,
+      "height": 704
     }
   }
 }

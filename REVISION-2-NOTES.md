@@ -447,11 +447,11 @@ Two things about measuring it:
 - **Contact is built like the sections before it.** The reference-style version did not sit with the rest of the site, so it now follows Skills:
   - **The title:** "Contact" top left, like every section title.
   - **Hermes:** a marble head of a bearded Hermes from a herm (The Met 255016, public domain) stands on the Ionic column, the full height of the right side, as Vulcan does beside Skills. The roundel of the last version is gone from the assets.
-  - **The two ways to write:** under black label tabs (the reference's "Partes del teatro"). Personal shows the email and phone number (+94 76 154 6974, as on the CV); Opti5 Labs shows its email and site.
+  - **The two ways to write:** under black label tabs (the reference's "Partes del teatro"). Personal shows the email; Opti5 Labs shows its email and site.
   - **The form:** on a white sheet like the certifications list. It is always paper and ink, by day and by night.
   - **Along the foot:** the five ways in. Book a call is the cobalt cell, and it opens the cal.com popup.
   - **Smaller screens:** Hermes stands under the title, smaller.
-- **Phone numbers.** The form has an optional phone field, checked only for the usual characters, which is passed on with the message. Chanitha's own number is shown under Personal.
+- **Phone numbers.** The form has an optional phone field, checked only for the usual characters, which is passed on with the message. Chanitha's own number is not on the site.
 - **The inbox** is now a plain select beside the phone field, listing both addresses.
 - **Privacy.** A privacy notice at /privacy, written for Sri Lanka's Personal Data Protection Act, No. 9 of 2022, and for the GDPR and UK GDPR where they apply. It says only what the site does:
   - Who is responsible, and how to reach them.

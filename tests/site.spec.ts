@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { audioCount, countAudio, quiet, slugs } from "./helpers";
+import { audioCount, countAudio, quiet, slugs, SRI_LANKAN_MOBILE } from "./helpers";
 
 test.beforeEach(async ({ context }) => quiet(context));
 
@@ -203,6 +203,19 @@ test("the CV is downloadable and the award letters are removed @mobile", async (
   ]) {
     expect((await page.request.get(doc)).status()).toBe(404);
   }
+});
+
+test("no page shows a phone number or links to one @mobile", async ({ page, request }) => {
+  for (const path of ["/", "/cv", "/privacy", "/llms.txt", ...slugs.map((s) => `/work/${s}`)]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).not.toMatch(SRI_LANKAN_MOBILE);
+    expect(html, path).not.toMatch(/["'\s]tel:/i);
+  }
+  await page.goto("/#contact");
+  await expect(page.locator("a[href^='tel:']")).toHaveCount(0);
+  await expect(page.locator("#contact")).not.toContainText(SRI_LANKAN_MOBILE);
+  // The form keeps its optional field for the visitor's own number.
+  await expect(page.locator("#cf-phone")).toHaveCount(1);
 });
 
 test("contact: no calendar on the page; Book a call opens the cal.com popup in place", async ({ page }) => {

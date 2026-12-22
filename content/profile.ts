@@ -1,5 +1,5 @@
-// Single source of truth for identity and contact. The one phone number is the one Chanitha
-// asked to show in Contact (it is also on the CV). Never add referee details.
+// Single source of truth for identity and contact. No phone number and no referee details,
+// anywhere on the site: visitors write by email, the form or a booked call.
 // House rules: British English, no emojis, no em or en dashes, never address recruiters or
 // hiring, never show availability, location preferences or reply times.
 export const profile = {
@@ -21,12 +21,20 @@ export const profile = {
   url: "https://chanitha.com",
 };
 
+/** Shared by the hero and the /cv tagline, so the two always agree. */
+const medallist = "Mathematical Olympiad Medallist";
+const scholar = "IIT Achiever's Scholar";
+const cofounder = "Co-founder of Opti5 Labs";
+
+/** The open-source projects, as About and the /cv summary name them. */
+const openSource = "QuantLib, Kubernetes, Apache Arrow and Ollama";
+
 /** The hero rotates through these phrases. A static copy is given to screen readers. */
 export const heroLines = [
-  "Mathematical Olympiad Medallist",
-  "IIT Achiever's Scholar",
+  medallist,
+  scholar,
   "Engineering Undergraduate",
-  "Co-founder of Opti5 Labs",
+  cofounder,
   "Software Engineer",
   "Open Source Contributor",
   "Data Scientist",
@@ -72,7 +80,7 @@ export const about = {
     },
     {
       heading: "Contributing",
-      body: "Open-source contributor to QuantLib, Kubernetes, Apache Arrow and Ollama. Authored a fix for two American option pricing bugs, including one at zero interest rates. The fix passed all 1,452 test cases and was merged into a major quantitative finance library.",
+      body: `Open-source contributor to ${openSource}. Authored a fix for two American option pricing bugs, including one at zero interest rates. The fix passed all 1,452 test cases and was merged into a major quantitative finance library.`,
     },
     {
       heading: "Leading",
@@ -81,17 +89,16 @@ export const about = {
   ],
 };
 
-export const cvTagline = `International Olympiad Medallist and IIT Achiever's Scholar · Co-founder of Opti5 Labs · ${undergraduateRole}`;
+export const cvTagline = `${medallist} and ${scholar} · ${cofounder} · ${undergraduateRole}`;
 
 export const cvSummary =
-  "International Olympiad Medallist and 1st in Sri Lanka at IEEEXtreme 18.0. Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award Scholarship. Co-founder of Opti5 Labs (20+ international SME clients) and product owner of YarnOS. Built OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions, and OptiConvo, Beyond Presence Track winner at the Cursor Colombo Buildathon and IIT National Gold 2026. Open-source contributor to QuantLib, Kubernetes and Ollama.";
+  `${medallist}, and 1st in Sri Lanka at IEEEXtreme 18.0, though the team was later ruled ineligible under the minimum age rule. Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT), on the Dean's List and the IIT Achiever's Award and Scholarship. Co-founder of Opti5 Labs (20+ international SME clients) and product owner of YarnOS. Built OptiLearn, featured by Google DeepMind as one of 22 projects from 1,600+ submissions, and OptiConvo, Beyond Presence Track winner at the Cursor Colombo Buildathon and IIT National Gold 2026. Open-source contributor to ${openSource}.`;
 
 /** Contact (Hermes): two columns of details, one form, and the inline calendar. */
 export const contact = {
   personal: {
     heading: "Personal",
     email: "chanitha.abey22@gmail.com",
-    phone: { label: "+94 76 154 6974", href: "tel:+94761546974" },
   },
   projects: {
     heading: "Build something together",

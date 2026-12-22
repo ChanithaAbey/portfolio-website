@@ -28,7 +28,7 @@ export const feats: Feat[] = [
       "Trained at the University of Colombo in a SLOMF-sponsored programme for the Southeast Asian Mathematical Olympiad and the Thailand International Mathematical Olympiad.",
     ],
     cvLine:
-      "SEAMO X 2021, Sri Lanka national cohort: 4th in Sri Lanka and 121st of 50,000+ competitors from 22 countries; bronze medal at SEAMO 2020 (9th in Sri Lanka).",
+      "SEAMO X 2021, Sri Lanka national cohort: 4th in Sri Lanka and 121st of 50,000+ competitors from 22 countries, and a Merit Award at the global finals; bronze medal at SEAMO 2020 (9th in Sri Lanka).",
   },
   {
     id: "ieeextreme",
@@ -42,7 +42,7 @@ export const feats: Feat[] = [
       "Two months after the competition, the team was ruled ineligible under the minimum age requirement of 18. Chanitha was aged 15 and both teammates were 17.",
     ],
     cvLine:
-      "IEEEXtreme 18.0: 1st in Sri Lanka and 62nd globally among 8,000+ teams (Team CipherX); IIT Excellence Award 2025.",
+      "IEEEXtreme 18.0: 1st in Sri Lanka and 62nd globally among 8,000+ teams (Team CipherX), later ruled ineligible under the minimum age rule; IIT Excellence Award 2025 for the original performance.",
   },
   {
     id: "cursor",
@@ -109,7 +109,7 @@ export const feats: Feat[] = [
       "Recognised for Opti5 Labs’ Beyond Presence track win at the Cursor Colombo 24-Hour Buildathon.",
       "Earned a second consecutive IIT Excellence Award, following the 2025 award for IEEEXtreme 18.0.",
     ],
-    cvLine: "IIT Excellence Award 2026, National Gold in Competitions, for OptiConvo.",
+    cvLine: "IIT Excellence Award 2026, National Gold in Student Competitions, for OptiConvo.",
   },
   {
     id: "edexcel",
@@ -122,7 +122,7 @@ export const feats: Feat[] = [
       "Featured in *The Sunday Times* for Pearson Edexcel results.",
     ],
     cvLine:
-      "Seven Pearson Edexcel subject distinction awards for 7 A* at International GCSE, and a High Achiever Academic Scholarship (Jun 2024).",
+      "7 A* in Pearson Edexcel International GCSEs (six Grade 9s, one Grade 8); Academic Distinction Awards and the High Achiever Academic Scholarship from Lyceum (Jun 2024).",
   },
   {
     id: "lyceum-gold",
@@ -134,7 +134,7 @@ export const feats: Feat[] = [
       "Subjects included Physics, Maths, Computer Science, Chemistry, Biology, Human Biology, Literature and English.",
       "Earned the strongest marks in **Physics, Maths and Computer Science**.",
     ],
-    cvLine: "Lyceum Gold Award for Academic Excellence: ten gold medals (Jun 2024).",
+    cvLine: "Lyceum Gold Award for Academic Excellence: ten gold awards (Jun 2024).",
   },
 ];
 
