@@ -12,6 +12,18 @@
   "images": {
     "binding": "IMAGES"
   },
+  // "Ask the Oracle" (app/api/ask). The AI runs inside the free daily allowance
+  // (lib/oracle/allowance.ts), and the count of it is kept in KV. The KV namespace has
+  // no id here: the first deploy creates it, and later ones find it again.
+  "ai": {
+    "binding": "AI"
+  },
+  "kv_namespaces": [{ "binding": "ORACLE_USAGE" }],
+  // Questions a minute, per Cloudflare location: for one visitor, and for everyone together.
+  "ratelimits": [
+    { "name": "ORACLE_VISITOR_LIMIT", "namespace_id": "4101", "simple": { "limit": 6, "period": 60 } },
+    { "name": "ORACLE_EVERYONE_LIMIT", "namespace_id": "4102", "simple": { "limit": 20, "period": 60 } }
+  ],
   // RESEND_API_KEY is a secret, set in the dashboard.
   "vars": {
     "CONTACT_FROM": "chanitha.com <hello@chanitha.com>"
