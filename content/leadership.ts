@@ -41,7 +41,7 @@ export const leadership: Entry[] = [
     id: "vertex",
     title: "Standing Committee and Industry Outreach Member",
     org: "Vertex 25",
-    dates: "Oct 2025 to Nov 2026",
+    dates: "Oct to Dec 2025",
     body: "Reached 150+ companies including Microsoft, Unilever and Cinnamon Hotels; onboarded 3 partners and moderated the event.",
   },
   {
