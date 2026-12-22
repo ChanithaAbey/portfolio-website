@@ -30,3 +30,9 @@ export async function countAudio(context: BrowserContext) {
 export const audioCount = (page: Page) => page.evaluate(() => (window as unknown as { __audio: number }).__audio);
 
 export const slugs = ["optilearn", "opticonvo", "yarnos", "medusa", "quantlib"];
+
+/**
+ * Chanitha's phone number is on no page and not in the Oracle's brain. This
+ * matches any Sri Lankan mobile number, so the number itself is written nowhere.
+ */
+export const SRI_LANKAN_MOBILE = /(?:\+\s?94|\b0)[\s().-]*7\d(?:[\s.-]?\d){7}\b/;

@@ -1,7 +1,15 @@
+import fs from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { certifications } from "../content/certifications";
+import { experienceSteps, fellowships, work } from "../content/experience";
+import { feats } from "../content/feats";
+import { leadership } from "../content/leadership";
+import { profileFacts } from "../content/profile";
+import { otherProjects, projects } from "../content/projects";
+import { brainText, MAX_BRAIN } from "../lib/oracle/brain";
 import { createCleaner, plainText } from "../lib/oracle/stream";
-import { quiet } from "./helpers";
+import { quiet, SRI_LANKAN_MOBILE } from "./helpers";
 
 /** "Ask the Oracle". The AI itself is stood in for: `pnpm start` has none. */
 const answer = (page: Page, body: string, status = 200) =>
@@ -109,4 +117,58 @@ test("the stream: house style, reasoning left out, usage reported once", async (
   const reply = await new Response(plainText(source, { onEnd: (u) => ends.push(u), empty: "Nothing" })).text();
   expect(reply).toBe("He built OptiLearn.");
   expect(ends).toEqual([{ prompt_tokens: 10, completion_tokens: 5 }]);
+});
+
+/**
+ * content/brain.md is written by hand, so this is what keeps it in step with
+ * content/: a new project, achievement, employer or certification fails here
+ * until the brain mentions it.
+ */
+test("the brain: everything in content/ is in it, and it keeps the house rules", () => {
+  const file = fs.readFileSync("content/brain.md", "utf8");
+  const brain = brainText(file);
+  const plain = (s: string) => s.replace(/[\u2018\u2019]/g, "'").toLowerCase();
+  const missing: string[] = [];
+  const need = (what: string, name: string) => {
+    if (!plain(brain).includes(plain(name))) missing.push(`${what}: ${name}`);
+  };
+
+  for (const p of projects) need("project", p.name);
+  for (const p of otherProjects.filter((p) => !p.self && p.name !== "Open source")) need("project", p.name);
+
+  // An achievement's title is display copy, so each has a term the brain must hold.
+  // A new achievement fails until it gets one here, and the brain mentions it.
+  const achievements: Record<string, string> = {
+    seamo: "SEAMO",
+    ieeextreme: "IEEEXtreme 18.0",
+    cursor: "Cursor Colombo Buildathon",
+    deepmind: "DeepMind",
+    scholarship: "Achiever's Award and Scholarship",
+    "deans-list": "Dean's List",
+    "iit-gold": "National Gold",
+    edexcel: "7 A*",
+    "lyceum-gold": "ten gold awards",
+  };
+  for (const f of feats) {
+    if (achievements[f.id]) need("achievement", achievements[f.id]);
+    else missing.push(`achievement: ${f.id} (add a term for it to this test)`);
+  }
+
+  // Employers and organisations: each name in an org line ("A, B (note)" is A and B).
+  const orgs = [...work, ...fellowships, ...experienceSteps, ...leadership].flatMap((e) =>
+    e.org.split(/, (?!The )/).map((o) => o.replace(/\s*\(.*\)/, "").trim()),
+  );
+  for (const org of new Set(orgs)) need("organisation", org);
+
+  for (const c of certifications) need("certification", c.title);
+
+  expect(missing, "Add these to content/brain.md").toEqual([]);
+  expect(brain.length, `content/brain.md is ${brain.length} characters without its comments`).toBeLessThanOrEqual(MAX_BRAIN);
+
+  // House rules, over the whole file, comments included.
+  expect(file).not.toMatch(SRI_LANKAN_MOBILE);
+  expect(file).not.toMatch(/tel:/i);
+  expect(file, "no middle name").not.toMatch(new RegExp(`\\b${profileFacts.middleName}\\b`, "i"));
+  expect(file).not.toMatch(/\p{Extended_Pictographic}/u);
+  expect(file, "no em or en dashes").not.toMatch(/[\u2013\u2014]/);
 });

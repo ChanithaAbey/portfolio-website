@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
       },
       // The case studies as text, for the Oracle (lib/oracle/facts.ts). Their pages read the files themselves.
       "*.mdx": { type: "text" },
+      // The Oracle's brain (content/brain.md) as text, for its system prompt (lib/oracle/prompt.ts).
+      "*.md": { type: "text" },
     },
   },
 };
