@@ -4,6 +4,12 @@ declare module "*.mdx" {
   export default text;
 }
 
+/** The Oracle's brain, content/brain.md, as plain text (the "*.md" rule in next.config.ts). */
+declare module "*.md" {
+  const text: string;
+  export default text;
+}
+
 /** The bindings in wrangler.jsonc that the Oracle uses, and only what it uses of them. */
 interface CloudflareEnv {
   AI: {

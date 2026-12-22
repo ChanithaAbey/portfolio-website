@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { audioCount, countAudio, quiet, slugs } from "./helpers";
+import { audioCount, countAudio, quiet, slugs, SRI_LANKAN_MOBILE } from "./helpers";
 
 test.beforeEach(async ({ context }) => quiet(context));
 
@@ -204,12 +204,6 @@ test("the CV is downloadable and the award letters are removed @mobile", async (
     expect((await page.request.get(doc)).status()).toBe(404);
   }
 });
-
-/**
- * Chanitha's phone number is not on the site. This looks for any Sri Lankan
- * mobile number, so the number itself never has to be written down here.
- */
-const SRI_LANKAN_MOBILE = /(?:\+\s?94|\b0)[\s().-]*7\d(?:[\s.-]?\d){7}\b/;
 
 test("no page shows a phone number or links to one @mobile", async ({ page, request }) => {
   for (const path of ["/", "/cv", "/privacy", "/llms.txt", ...slugs.map((s) => `/work/${s}`)]) {
