@@ -55,7 +55,7 @@ The coin in the corner opens a chat that answers questions about Chanitha. It ru
 - **How it answers.** The rules it follows (tone, what to decline, how to describe IEEEXtreme) are in `lib/oracle/prompt.ts`. The model is the first entry in `MODELS` in `app/api/ask/route.ts`; the second is used only if the first fails.
 - **Why it is free.** Cloudflare gives every account 10,000 neurons of AI a day, on the Free and Paid Workers plans alike. The site keeps its own count and stops at 8,000 (`lib/oracle/allowance.ts`), and the chat then points visitors to the CV, email and booking until 00:00 UTC. One question uses roughly 50 to 80 neurons, so that is about 100 to 150 questions a day. There is also a limit of 6 questions a minute for each visitor (`ratelimits` in `wrangler.jsonc`).
 - **Setup.** None: the first deploy creates the KV namespace that holds the count.
-- **Try it locally.** `pnpm cf:preview`, signed in to Cloudflare with `pnpm wrangler login`. This uses the real model and the real allowance. Under `pnpm dev` and `pnpm start` the window opens, but there is no AI behind it.
+- **Try it locally.** Sign in to Cloudflare once with `pnpm wrangler login`, then run `pnpm dev:oracle` and open http://localhost:3000. Edits to the rules or the facts are in the next answer, with no restart. It is the real model, so questions come out of the account's 10,000 free neurons, but the local count is separate from the live site's. Under plain `pnpm dev` and `pnpm start` the window opens, but there is no AI behind it.
 
 ## Edit content
 
