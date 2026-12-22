@@ -61,7 +61,7 @@ Other projects:
 - **Breast Cancer Detection**, **TopGun Infinite** (a Pygame shooter), **Enterprise Food Delivery App** (Spring Boot), **Flight Data Analysis and Visualisation** and **War Game**: smaller builds.
 - **This site**: designed and built by him alone.
 
-Open source, since Aug 2026: QuantLib (merged). Fixes submitted to **Ollama** (settings the app discarded), **Kubernetes** (a misspelt label in the docs) and **Apache Arrow** (every cast option in R).
+Open source, since Aug 2026: merged in QuantLib and **Kubernetes** (a misspelt label in the docs); in review at **Ollama** (settings the app discarded) and **Apache Arrow** (every cast option in R).
 
 # Winning
 
