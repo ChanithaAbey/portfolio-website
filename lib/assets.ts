@@ -63,7 +63,7 @@ const SOURCE_NAME: Record<Credit["source"], string> = {
   aic: "Art Institute of Chicago",
   scan: "3D scan",
   original: "Original",
-  supplied: "Supplied, used with permission",
+  supplied: "Supplied by Chanitha",
 };
 
 export function sourceName(c: Credit) {

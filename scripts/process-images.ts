@@ -13,7 +13,7 @@
  *                     guided filter, cleaned with a 1 px matte. Greyscale with a gentle
  *                     S-curve and a little grain; Night is a pale blue-white grade.
  *                     Statues keep a soft contact shadow. WebP and AVIF at 1x and 2x.
- *                     The portrait in About is cut out and graded the same way.
+ *                     The portrait in About is cut out the same way and keeps its colour.
  *   engraving         line art whose alpha follows the ink: one mask, tinted black (Day)
  *                     or pale blue (Night) in CSS.
  *   cloud             sky painting → cloud alpha (blue sky removed), greyscale with
@@ -114,10 +114,10 @@ type Pick = {
   shadow?: boolean;
   /** No clear margin under the figure: its base ends on the image's last row, to stand on a line. */
   flush?: boolean;
-  /** Deepens the folds and hollows: how much of the local shadow is added again (0..1). */
-  shade?: number;
-  /** A fine, slightly mottled stone grain, for marble smoother than the rest. `clear`: a box (the face) that keeps a third of it. */
-  stone?: { amount: number; clear?: Box };
+  /** How much of the marble grade to apply (0..1, default 1): less for a picture that is graded already. */
+  grade?: number;
+  /** Keeps the photograph's own colour, Day and Night, in place of the marble grade. */
+  color?: boolean;
   alt: string;
   figures?: Figure[];
   /**
@@ -553,14 +553,15 @@ async function cutout(img: Sharp, seg: Seg, key = ""): Promise<{ alpha: Float32A
  * A BiRefNet matte, already soft and clean: tightened a touch at the edge so no
  * background tone survives in the half-transparent rim, then a hairline feather.
  */
-async function matteCutout(img: Sharp, W: number, H: number, key: string, { cutPoly: cuts = [], unmix }: Seg) {
+async function matteCutout(img: Sharp, W: number, H: number, key: string, { cutPoly: cuts = [], keep = [], unmix }: Seg) {
   const file = path.join(ROOT, "assets-src", "mattes", `${key}.png`);
   if (!fs.existsSync(file)) throw new Error(`${key}: no matte at ${file}; run scripts/matte.py ${key}`);
   const m = await sharp(file).resize(W, H, { fit: "fill", kernel: "lanczos3" }).extractChannel(0).raw().toBuffer({ resolveWithObject: true });
   let alpha: Float32Array<ArrayBufferLike> = new Float32Array(W * H);
   const full = await raw(img, W, H);
   for (let i = 0; i < W * H; i++) {
-    const a = m.data[i * m.info.channels] / 255;
+    // `keep`: boxes the matte must hold whole, such as a pale base on a pale ground.
+    const a = keep.some((b) => inBox(i % W, Math.floor(i / W), W, H, b)) ? 1 : m.data[i * m.info.channels] / 255;
     alpha[i] = unmix ? a : smooth(0.18, 0.82, a);
     if (unmix && a > 0 && a < 1)
       for (let c = 0; c < 3; c++) full.data[i * 3 + c] = clamp01((full.data[i * 3 + c] - (1 - a) * unmix) / Math.max(a, 0.15));
@@ -603,7 +604,7 @@ function mapStops(t: number, stops: [number, RGB][]): RGB {
 }
 
 /** Grey tone inside the mask: percentile stretch, gentle S-curve, optional gamma, a little grain. */
-function tone(full: Raw, alpha: Float32Array, gamma = 1, grain = 0.022, seed = 1) {
+function tone(full: Raw, alpha: Float32Array, gamma = 1, grain = 0.022, seed = 1, grade = 1) {
   const L = luminance(full);
   const vals: number[] = [];
   for (let i = 0; i < L.length; i += 7) if (alpha[i] > 0.6) vals.push(L[i]);
@@ -616,33 +617,9 @@ function tone(full: Raw, alpha: Float32Array, gamma = 1, grain = 0.022, seed = 1
     let t = clamp01((v - lo) / span);
     t = Math.pow(t, gamma);
     t = t + (t * t * (3 - 2 * t) - t) * 0.55; // gentle S-curve
+    t = v + (t - v) * grade;
     t += (r() - 0.5) * grain * 2;
     return clamp01(t);
-  });
-}
-
-/** Deepens hollows (tone darker than its surroundings inside the figure) by `amount`. */
-function deepen(t: Float32Array, alpha: Float32Array, w: number, h: number, amount: number) {
-  const r = Math.round(Math.max(w, h) * 0.018);
-  const cover = boxBlur(alpha, w, h, r);
-  const around = boxBlur(t.map((v, i) => v * alpha[i]), w, h, r);
-  return t.map((v, i) => clamp01(v - amount * Math.max(0, around[i] / Math.max(0.01, cover[i]) - v)));
-}
-
-/** Stone grain at two scales: fine speckle, and a faint mottling a few pixels across. */
-function stoneGrain(t: Float32Array, w: number, h: number, { amount, clear }: { amount: number; clear?: Box }) {
-  const r = rng(11);
-  const noise = Float32Array.from(t, () => r() - 0.5);
-  const fine = boxBlur(noise, w, h, 1);
-  const mottle = boxBlur(boxBlur(noise, w, h, 4), w, h, 4);
-  return t.map((v, i) => {
-    let k = amount;
-    if (clear) {
-      const dx = ((i % w) / w - (clear[0] + clear[2] / 2)) / (clear[2] / 2);
-      const dy = (Math.floor(i / w) / h - (clear[1] + clear[3] / 2)) / (clear[3] / 2);
-      k *= 0.33 + 0.67 * smooth(0.7, 1.2, Math.hypot(dx, dy));
-    }
-    return clamp01(v + (fine[i] * 3 + mottle[i] * 9) * k);
   });
 }
 
@@ -674,9 +651,7 @@ async function processStatue(p: Pick, manifest: Manifest) {
   const img = await loadCropped(sourceOf(p), p.crop);
   const seg: Seg = p.seg ?? { method: "luma" };
   const { alpha, w, h, full } = await cutout(img, seg, p.key);
-  let grey = tone(full, alpha, p.gamma ?? 1, p.kind === "statue" ? 0.022 : 0.015, p.key.length);
-  if (p.shade) grey = deepen(grey, alpha, w, h, p.shade);
-  if (p.stone) grey = stoneGrain(grey, w, h, p.stone);
+  const grey = tone(full, alpha, p.gamma ?? 1, p.kind === "statue" ? 0.022 : 0.015, p.key.length, p.grade);
   const bb = bbox(alpha, w, h);
   const pad = Math.round(Math.max(w, h) * 0.01);
   const shadowH = p.shadow ? Math.round((bb.x1 - bb.x0) * 0.09) : 0;
@@ -707,7 +682,8 @@ async function processStatue(p: Pick, manifest: Manifest) {
           const i = (y + y0) * w + (x + x0);
           a = alpha[i];
           const t = grey[i];
-          rgb = mode === "day" ? [t * 255, t * 255, t * 255] : mapStops(t, NIGHT_STOPS);
+          if (p.color) rgb = [full.data[i * 3] * 255, full.data[i * 3 + 1] * 255, full.data[i * 3 + 2] * 255];
+          else rgb = mode === "day" ? [t * 255, t * 255, t * 255] : mapStops(t, NIGHT_STOPS);
         }
         if (shadowH) {
           const dx = (x - sx) / srx;

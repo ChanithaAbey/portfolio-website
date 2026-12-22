@@ -503,21 +503,6 @@
       "width": 280,
       "height": 704
     },
-    "hermes-bust": {
-      "key": "hermes-bust",
-      "kind": "statue",
-      "alt": "Marble bust of Hermes in a winged hat and a draped cloak.",
-      "day": {
-        "1x": "images/art/hermes-bust-day-1x",
-        "2x": "images/art/hermes-bust-day-2x"
-      },
-      "night": {
-        "1x": "images/art/hermes-bust-night-1x",
-        "2x": "images/art/hermes-bust-night-2x"
-      },
-      "width": 400,
-      "height": 599
-    },
     "portrait-cut": {
       "key": "portrait-cut",
       "kind": "statue",
@@ -532,6 +517,21 @@
       },
       "width": 420,
       "height": 411
+    },
+    "hermes-seated": {
+      "key": "hermes-seated",
+      "kind": "statue",
+      "alt": "Marble statue of a seated young man in a draped cloak, one arm resting on his knee.",
+      "day": {
+        "1x": "images/art/hermes-seated-day-1x",
+        "2x": "images/art/hermes-seated-day-2x"
+      },
+      "night": {
+        "1x": "images/art/hermes-seated-night-1x",
+        "2x": "images/art/hermes-seated-night-2x"
+      },
+      "width": 400,
+      "height": 574
     }
   }
 }

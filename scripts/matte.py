@@ -37,7 +37,7 @@ from scipy import ndimage
 ROOT = Path(__file__).resolve().parent.parent
 PICKS = json.loads((ROOT / "scripts" / "asset-picks.json").read_text(encoding="utf-8"))
 OUT = ROOT / "assets-src" / "mattes"
-DEFAULT = ["athena", "nike", "apollo", "vulcan", "hermes", "minotaur", "column", "ariadne", "heracles", "orpheus", "medusa", "daedalus", "hermes-herm", "themis", "portrait-cut"]
+DEFAULT = ["athena", "nike", "apollo", "vulcan", "hermes", "minotaur", "column", "ariadne", "heracles", "orpheus", "medusa", "daedalus", "hermes-herm", "themis", "portrait-cut", "hermes-seated"]
 
 
 def crop(img: Image.Image, box):

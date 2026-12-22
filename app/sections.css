@@ -151,9 +151,10 @@
   /* ------------------------------------------------------------------
      I. About: Athena (BRIEF-v2 section 6) and the portrait, two figures on
      one poster: the title behind the statue, a cobalt panel on each side of
-     her (the lead, and the portrait breaking out over its top edge), and
+     her (the portrait breaking out over its top edge, and the lead), and
      four short columns in two rows under them. Tablets: two columns with
-     her above. Phones: one column, the two panels joined into one block.
+     her above. Phones: one column, the portrait a bust on a plinth, with a
+     Greek key along its ledge and the lead as its inscription.
      ------------------------------------------------------------------ */
   /* No paper below the column: its faded foot runs down into the waves at
      the top of Achievements. */
@@ -172,7 +173,7 @@
     grid-template-areas:
       "title title"
       "figure figure"
-      "lead me";
+      "me lead";
     column-gap: var(--gutter);
     row-gap: 48px;
     align-items: start;
@@ -214,6 +215,10 @@
     align-content: center;
     height: 100%;
     padding: 24px 26px 26px;
+  }
+  /* The plinth's ledge and foot: phones only. */
+  .about-ledge {
+    display: none;
   }
   .about-lead-text {
     max-width: 22rem;
@@ -281,7 +286,7 @@
       grid-template-rows: auto auto auto 1fr;
       grid-template-areas:
         "title title title"
-        "lead figure me"
+        "me figure lead"
         "studying figure building"
         "contributing figure leading";
       column-gap: clamp(28px, 3.4vw, 56px);
@@ -304,7 +309,7 @@
       width: 100%;
       max-width: var(--panel);
     }
-    .about-lead,
+    .about-me,
     .about-col:nth-last-child(2n) {
       justify-self: end;
     }
@@ -336,34 +341,59 @@
 
   @media (max-width: 699px) {
     .about {
-      padding-top: 44px;
-      padding-bottom: 90px;
+      padding-top: 40px;
+      padding-bottom: 82px;
     }
     .about-stage {
       --rise: 56px;
+      --step: 9px;
+      --ledge: var(--obsidian);
+      --ledge-key: #ffffff;
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "title"
         "figure"
         "me"
         "lead";
-      row-gap: 20px;
+      row-gap: 18px;
+    }
+    [data-theme="night"] .about-stage {
+      --ledge: #ffffff;
+      --ledge-key: var(--obsidian);
     }
     /* Her column fades out just under the capital, above the portrait's head. */
     .about-pedestal {
       --w: min(206px, 50vw) !important;
-      --col: 0.32 !important;
+      --col: 0.22 !important;
     }
-    /* One cobalt block: the portrait stands on the lead. */
+    /* A bust on its plinth: the portrait stands on a ledge that carries the
+       Greek key, the lead is cut into the block under it, and a foot closes it.
+       Ledge and foot stand out a little on both sides, as on a real one. */
     .about-me {
-      height: 208px;
-      margin-top: calc(var(--rise) - 12px);
+      height: 202px;
+      margin: calc(var(--rise) - 18px) var(--step) 0;
     }
     .about-lead {
-      margin-top: -21px; /* the row gap, and a pixel so no seam shows */
+      margin-top: -18px; /* the row gap */
+      border-bottom: 7px solid var(--ledge);
+    }
+    .about-ledge {
+      display: block;
+      padding: 7px 9px;
+      background: var(--ledge);
+    }
+    .about-ledge-key {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .about-ledge-key path {
+      stroke: var(--ledge-key);
     }
     .about-panel {
-      padding: 20px 20px 22px;
+      height: auto;
+      margin-inline: var(--step);
+      padding: 18px 12px 20px;
     }
     .about-lead-text {
       font-size: 1rem;
@@ -2472,7 +2502,7 @@
 
   /* ------------------------------------------------------------------
      VI. Contact: Hermes (BRIEF-v2 section 10.4), on the neutral ground under
-     the Colosseum band, built like Skills: the title top left, Hermes's bust
+     the Colosseum band, built like Skills: the title top left, Hermes seated
      on the right, the ways to write under black label tabs, the form on a
      white sheet, the ways in along the foot. On a large screen he stays
      beside the form (position: sticky) and comes to rest on the line above
@@ -2506,7 +2536,7 @@
     color: var(--display);
   }
 
-  /* Hermes's bust, on its own round base (phones and tablets: whole, under the title). */
+  /* Hermes, seated on his rock (phones and tablets: whole, under the title). */
   .wings-hermes {
     pointer-events: none;
   }
@@ -2967,7 +2997,7 @@
       grid-area: links;
     }
     /* The column runs on through the row gap to the line over the ways in, and
-       he stands on that line: the art ends on the last row of his base. */
+       he stands on that line: the art ends on the last row of his seat. */
     .wings-hermes {
       grid-area: hermes;
       align-self: stretch;

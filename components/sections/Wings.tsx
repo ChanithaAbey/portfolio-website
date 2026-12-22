@@ -9,9 +9,9 @@ import { ContactForm } from "./ContactForm";
 /**
  * Contact: Hermes (BRIEF-v2 section 10.4), on the neutral ground under
  * Piranesi's Colosseum, built like the sections before it. The title top
- * left; on the right Hermes, a marble bust in his winged hat, who stays beside
- * the form as it scrolls (CSS sticky) and comes to rest with his round base on
- * the line over the ways in. On the left, under black label tabs, the two ways to write (personal, and Opti5
+ * left; on the right Hermes, a seated marble figure, who stays beside the form
+ * as it scrolls (CSS sticky) and comes to rest with his stone seat on the line
+ * over the ways in. On the left, under black label tabs, the two ways to write (personal, and Opti5
  * Labs) with their addresses, then the form on a white sheet. Along the foot,
  * the ways in: LinkedIn, GitHub, the CV, Opti5 Labs, and a call, which opens
  * the cal.com booking popup on top of the page.
@@ -28,7 +28,7 @@ export function Wings() {
         </h2>
 
         <div className="wings-hermes" aria-hidden="true">
-          <Art id="hermes-bust" decorative className="wings-hermes-art" />
+          <Art id="hermes-seated" decorative className="wings-hermes-art" />
         </div>
 
         <div className="wings-doors">
