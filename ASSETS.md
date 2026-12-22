@@ -81,6 +81,7 @@ Each statue's BiRefNet cut was compared with its earlier colour-model cutout at 
 | athena | BiRefNet | The helmet is whole and the edge is clean. The old cut was ragged around the helmet. |
 | nike | BiRefNet | Cleaner wing and drapery edges, with no halo. |
 | apollo | BiRefNet | A new, draped photo (see section 7 below), so only the BiRefNet cut exists. |
+| themis | BiRefNet | Added for the Oracle's header, so only the BiRefNet cut exists. |
 | vulcan | BiRefNet and a wall key | No holes in the figure. The old cut punched holes where the bronze was close to the background tone. The anvil block and the two-step base are keyed against the gallery's maroon wall (`seg.key: "wall"` in scripts/matte.py), which the model alone kept only in part. |
 | hermes | BiRefNet | Cleaner fingers and hat-wing edges. Now cropped above the hips (see below), with `gamma` 0.7 so the dark bronze reads pale at night. |
 | minotaur | BiRefNet | Cleaner horns and break edge, with no background specks. |
@@ -96,6 +97,7 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | nike | statue | Winged Victory of Samothrace (Louvre) | Commons, CC0 |
 | minotaur | statue | Minotaur, fragment of a group with Theseus (Palazzo Massimo) | Commons, CC0 |
 | apollo | statue | Apollo Citharoedus (Apollo Musagetes), Roman, 2nd century AD (Vatican, Pio-Clementino), photograph by Jastrow | Commons, public domain |
+| themis | statue | Themis of Rhamnous, signed by Chairestratos, ca. 300 BCE (National Archaeological Museum, Athens). Themis held the oracle at Delphi before Apollo, and the Kodros Painter's cup shows her as its priestess. In the Oracle's header | Commons, CC0 |
 | vulcan | statue | Bertel Thorvaldsen, Vulcan, whole with his anvil block and base | Commons, CC0 |
 | hermes | statue | Francesco Righetti after Giambologna, Flying Mercury (cropped above the hips). Not used since Contact took the Hermes herm head | Commons, CC0 |
 | hermes-herm | statue | Marble head of a bearded Hermes, from a herm. On the Ionic column beside Contact | The Met 255016 |
@@ -168,7 +170,7 @@ Every pick was checked at full size on 6 December 2026:
 | icarus | Failed. Goltzius's Icarus is nude and seen from the front, and the pose can't be cropped. | Replaced by Stefano della Bella's falling Icarus, seen from behind and draped at the hips (option 4). Removed from the footer in Revision 2, so its files, masks and credit are now deleted. |
 | forge | Failed. The standing Cupid in Cornelis Bos's Forge of Vulcan is nude and seen from the front. | Cropped to the top band of the print (option 2). |
 | daedalus | Failed. Canova's Icarus is nude. | v2.1 section 1 had already removed it from the hero. Its files and credit are now deleted. |
-| athena, nike | Pass. Fully draped. | None. |
+| athena, nike, themis | Pass. Fully draped. | None. |
 | minotaur | Pass. The fragment breaks off above the hips. | None. |
 | vulcan | Pass. The apron covers him. | None. |
 | silhouettes | Pass. The figures are clothed, turned away, or too small to show anatomy. | None. |

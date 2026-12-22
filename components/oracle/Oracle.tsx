@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSound } from "@/components/sound/SoundProvider";
 import { CloseIcon } from "@/components/ui/icons";
 import { oracle } from "@/content/oracle";
-import { Tripod } from "./Tripod";
+import { ChatMark } from "./ChatMark";
 
 const loadPanel = () => import("./OraclePanel").then((m) => m.OraclePanel);
 const OraclePanel = dynamic(loadPanel, { ssr: false });
@@ -63,7 +63,7 @@ export function Oracle() {
         }}
       >
         <span className="oracle-coin-name">{oracle.title}</span>
-        <span className="oracle-coin-face">{open ? <CloseIcon /> : <Tripod />}</span>
+        <span className="oracle-coin-face">{open ? <CloseIcon /> : <ChatMark />}</span>
       </button>
       {wanted ? <OraclePanel id={PANEL_ID} open={open} onClose={close} /> : null}
     </>

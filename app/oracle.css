@@ -45,7 +45,7 @@
     outline-offset: 3px;
     box-shadow: 0 0 0 4px #ffffff;
   }
-  .oracle-coin-face .tripod {
+  .oracle-coin-face .chat-mark {
     width: 32px;
     height: 32px;
   }
@@ -86,7 +86,7 @@
       width: 60px;
       height: 60px;
     }
-    .oracle-coin-face .tripod {
+    .oracle-coin-face .chat-mark {
       width: 36px;
       height: 36px;
     }
@@ -199,13 +199,15 @@
   .oracle-title:focus {
     outline: none;
   }
-  /* The whole statue hangs from here; only his head and shoulders show. */
-  .oracle-apollo {
+  /* Themis, who held the oracle at Delphi before Apollo. The whole statue
+     hangs from here: her head rises above the panel, and the rest is cut at
+     the header's foot, just under her outstretched hand. */
+  .oracle-statue {
     position: absolute;
-    right: 40px;
-    top: -46px;
-    width: 200px;
-    clip-path: inset(0 0 calc(100% - 141px) 0);
+    right: 48px;
+    top: -42px;
+    width: 150px;
+    clip-path: inset(0 0 calc(100% - 137px) 0);
     pointer-events: none;
   }
   .oracle-close {
@@ -424,10 +426,10 @@
     .oracle-head {
       height: 104px;
     }
-    .oracle-apollo {
+    .oracle-statue {
       top: 6px;
-      right: 52px;
-      width: 180px;
+      right: 56px;
+      width: 128px;
       clip-path: inset(0 0 calc(100% - 97px) 0);
     }
   }

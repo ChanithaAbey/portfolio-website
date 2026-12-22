@@ -1,6 +1,6 @@
 /**
- * The Oracle's mark: the bronze tripod of Delphi with its vapour, in the
- * site's line style. The three wisps rise while an answer is on its way
+ * Shown while an answer is on its way: the bronze tripod of Delphi, in the
+ * site's line style, with three wisps of vapour that rise
  * (app/oracle.css, .tripod[data-rising]).
  */
 export function Tripod({ className = "", rising = false }: { className?: string; rising?: boolean }) {

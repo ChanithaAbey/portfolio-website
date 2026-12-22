@@ -143,7 +143,7 @@ export function OraclePanel({ id, open, onClose }: { id: string; open: boolean; 
       onKeyDown={onKeyDown}
     >
       <header className="oracle-head" data-ground="blue">
-        <Art id="apollo" className="oracle-apollo" decorative eager />
+        <Art id="themis" className="oracle-statue" decorative eager />
         <h2 id={`${id}-title`} ref={title} tabIndex={-1} className="oracle-title">
           {oracle.title}
         </h2>
