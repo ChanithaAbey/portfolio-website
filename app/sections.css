@@ -150,11 +150,12 @@
 
   /* ------------------------------------------------------------------
      I. About: Athena (BRIEF-v2 section 6) and the portrait, two figures on
-     one poster: the title behind the statue, a cobalt panel on each side of
-     her (the portrait breaking out over its top edge, and the lead), and
-     four short columns in two rows under them. Tablets: two columns with
-     her above. Phones: one column, the portrait a bust on a plinth, with a
-     Greek key along its ledge and the lead as its inscription.
+     one poster: the title behind the statue, a panel on each side of her, and
+     four short columns in two rows under them. The panels are a pair, each the
+     other's inverse: the portrait against vase ornament in a cobalt border,
+     and the lead on cobalt in a border of Greek key. Tablets: two columns
+     with her above. Phones: one column, the portrait a bust on a plinth, the
+     key its ledge and the lead its inscription.
      ------------------------------------------------------------------ */
   /* No paper below the column: its faded foot runs down into the waves at
      the top of Achievements. */
@@ -168,6 +169,9 @@
     --title: clamp(5.5rem, 19vw, 17rem);
     /* How far the portrait's head stands above its panel. */
     --rise: 64px;
+    /* The width of both panels' borders. */
+    --frame: 22px;
+    --key: url("/images/ornament/key-frame-day.svg");
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -177,6 +181,10 @@
     column-gap: var(--gutter);
     row-gap: 48px;
     align-items: start;
+  }
+  /* At night a black border would be lost in the ground. */
+  [data-theme="night"] .about-stage {
+    --key: url("/images/ornament/key-frame-night.svg");
   }
   .about-title {
     grid-area: title;
@@ -210,15 +218,13 @@
     grid-area: lead;
     align-self: stretch;
   }
-  .about-panel {
+  .about .about-panel {
     display: grid;
     align-content: center;
     height: 100%;
-    padding: 24px 26px 26px;
-  }
-  /* The plinth's ledge and foot: phones only. */
-  .about-ledge {
-    display: none;
+    padding: 16px 14px 18px;
+    border: var(--frame) solid var(--obsidian);
+    border-image: var(--key) 26 round;
   }
   .about-lead-text {
     max-width: 22rem;
@@ -229,17 +235,19 @@
     text-wrap: pretty;
   }
   /* The portrait's panel: the size of the lead's beside it. The frame reaches
-     above it by --rise and cuts the cut-out at the panel's sides and foot. */
+     above it by --rise and cuts the cut-out at the border's inner sides and foot,
+     so only the head comes out over the border. */
   .about-me {
     grid-area: me;
     align-self: stretch;
     position: relative;
     z-index: 3;
-    background: var(--panel-bg);
+    border: var(--frame) solid var(--panel-bg);
+    background: #ffffff url("/images/ornament/palmettes.svg") 50% 0 / auto 50% padding-box;
   }
   .about-me-frame {
     position: absolute;
-    inset: calc(var(--rise) * -1) 0 0;
+    inset: calc((var(--rise) + var(--frame)) * -1) 0 0;
     overflow: hidden;
   }
   /* Set by its height, the head (67% across the cut-out) on the panel's centre line. */
@@ -282,6 +290,7 @@
     .about-stage {
       --panel: 420px;
       --rise: 76px;
+      --frame: clamp(20px, 1.8vw, 26px);
       grid-template-columns: minmax(0, 1fr) minmax(0, 380px) minmax(0, 1fr);
       grid-template-rows: auto auto auto 1fr;
       grid-template-areas:
@@ -323,10 +332,17 @@
       margin-bottom: 128px;
     }
   }
-  /* Narrow columns run longer: a little less air, so her column still sets the height. */
+  /* Narrow columns run longer: a little less air, and a longer column, so it still reaches the waves. */
   @media (min-width: 1100px) and (max-width: 1279px) {
     .about-stage {
-      row-gap: 36px;
+      --frame: 16px;
+      row-gap: 32px;
+    }
+    .about-pedestal {
+      --col: 1.17 !important;
+    }
+    .about .about-panel {
+      padding: 10px 6px 12px;
     }
     .about-lead,
     .about-me {
@@ -347,8 +363,7 @@
     .about-stage {
       --rise: 56px;
       --step: 9px;
-      --ledge: var(--obsidian);
-      --ledge-key: #ffffff;
+      --frame: 18px;
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "title"
@@ -357,43 +372,28 @@
         "lead";
       row-gap: 18px;
     }
-    [data-theme="night"] .about-stage {
-      --ledge: #ffffff;
-      --ledge-key: var(--obsidian);
-    }
     /* Her column fades out just under the capital, above the portrait's head. */
     .about-pedestal {
       --w: min(206px, 50vw) !important;
       --col: 0.22 !important;
     }
-    /* A bust on its plinth: the portrait stands on a ledge that carries the
-       Greek key, the lead is cut into the block under it, and a foot closes it.
-       Ledge and foot stand out a little on both sides, as on a real one. */
+    /* A bust on its plinth: the portrait stands on the top edge of the lead's
+       border, which comes out a little on both sides as a ledge does. */
     .about-me {
       height: 202px;
       margin: calc(var(--rise) - 18px) var(--step) 0;
+      border-width: 14px 14px 0;
+      background-size: auto 62%;
+    }
+    .about-me-frame {
+      top: calc((var(--rise) + 14px) * -1);
     }
     .about-lead {
       margin-top: -18px; /* the row gap */
-      border-bottom: 7px solid var(--ledge);
     }
-    .about-ledge {
-      display: block;
-      padding: 7px 9px;
-      background: var(--ledge);
-    }
-    .about-ledge-key {
-      display: block;
-      width: 100%;
+    .about .about-panel {
       height: auto;
-    }
-    .about-ledge-key path {
-      stroke: var(--ledge-key);
-    }
-    .about-panel {
-      height: auto;
-      margin-inline: var(--step);
-      padding: 18px 12px 20px;
+      padding: 12px 8px 14px;
     }
     .about-lead-text {
       font-size: 1rem;

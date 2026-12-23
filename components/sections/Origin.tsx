@@ -1,6 +1,5 @@
 import { about, sections } from "@/content/profile";
 import { Art } from "@/components/effects/Art";
-import { MeanderBorder } from "@/components/meander/Meander";
 import { Callout } from "@/components/poster/Callout";
 import { Panel } from "@/components/poster/Panel";
 import { Pedestal } from "@/components/poster/Pedestal";
@@ -13,11 +12,12 @@ const whole = (text: string) =>
 /**
  * About: Athena (BRIEF-v2 section 6) and Chanitha, two figures on one poster.
  * Athena stands on an Ionic pedestal in front of the title. Beside her, two
- * cobalt panels of one size: the portrait on the left, cut out and in its own
- * colour, its head breaking out over the panel's top edge as her helmet breaks
- * the title, and the lead on the right. Under them, four short columns in two
- * rows. On a phone the portrait becomes a bust on a plinth: a ledge with a
- * Greek key under it, then the lead, as the inscription.
+ * panels of one size, each the other's inverse. On the left the portrait, cut
+ * out and in its own colour, against black and white vase ornament in a cobalt
+ * border, its head breaking out over the top edge as her helmet breaks the
+ * title. On the right the lead, on cobalt in a border of Greek key. Under them,
+ * four short columns in two rows. On a phone the portrait becomes a bust on a
+ * plinth: the key is the ledge it stands on, and the lead the inscription.
  * A neutral ground (BRIEF-v2.1 section 3): paper by day, black by night.
  */
 export function Origin() {
@@ -40,9 +40,6 @@ export function Origin() {
         </div>
 
         <div className="about-lead" data-about-col>
-          <div className="about-ledge" aria-hidden="true">
-            <MeanderBorder periods={20} still className="about-ledge-key" />
-          </div>
           <Panel className="about-panel">
             <p className="t-body about-lead-text">{whole(about.lead)}</p>
           </Panel>

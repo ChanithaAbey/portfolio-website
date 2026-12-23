@@ -5,7 +5,7 @@ Every image on the site is one of four kinds:
 1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases. One statue is not from a museum source: the seated Hermes in Contact, supplied by Chanitha.
 2. Chanitha's own photos and project screenshots in `public/images/`. Chanitha has given consent for all of them to be used publicly. See `public/images/SORTING.md`.
 3. Organisation logos in `public/images/logos/`. See `public/images/logos/SOURCES.md`.
-4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons.
+4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons, and the vase ornament of the two panels in About (`public/images/ornament/`: the palmette and lotus pattern behind the portrait, and the Greek key frame round the lead, black by day and white by night).
 
 There is no AI-generated imagery and no stock photography, as far as the sources above record. The origin of the supplied statue in Contact is not recorded.
 

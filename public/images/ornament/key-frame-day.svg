@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84">
+<!-- Greek key frame for border-image: corners of 26, sides of 32 (two keys). -->
+<defs><path id="k" d="M-14.4 19.4V6.6H-1.6V16.2H-8V13H-4.8V9.8H-11.2V19.4H1.6V6.6H14.4V16.2H8V13H11.2V9.8H4.8V19.4H17.6V6.6H30.4V16.2H24V13H27.2V9.8H20.8V19.4H33.6V6.6H46.4V16.2H40V13H43.2V9.8H36.8V19.4H49.6" fill="none" stroke="#fff" stroke-width="1.7"/><g id="c" fill="none" stroke="#fff" stroke-width="1.7"><path d="M6.6 6.6H19.4V19.4H6.6Z"/><path d="M11 11H15V15H11Z" fill="#fff" stroke="none"/></g></defs>
+<path d="M0 0H84V84H0ZM26 26V58H58V26Z" fill="#0b0c10"/>
+<svg x="26" width="32" height="26"><use href="#k"/></svg>
+<svg x="26" y="58" width="32" height="26"><use href="#k" transform="rotate(180 16 13.0)"/></svg>
+<svg y="26" width="26" height="32"><use href="#k" transform="translate(0 32) rotate(-90)"/></svg>
+<svg x="58" y="26" width="26" height="32"><use href="#k" transform="translate(26) rotate(90)"/></svg>
+<use href="#c"/><use href="#c" x="58"/><use href="#c" y="58"/><use href="#c" x="58" y="58"/>
+</svg>
