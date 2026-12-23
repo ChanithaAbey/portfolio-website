@@ -46,17 +46,28 @@ export const heroLines = [
 
 export const undergraduateRole = "Software Engineering Undergraduate";
 
+/** For structured data only: his roles, and his fields ahead of the skills in content/skills.ts. */
+export const jobTitles = ["Co-founder, Opti5 Labs", undergraduateRole];
+export const fields = [
+  "Software engineering",
+  "Artificial intelligence",
+  "Machine learning",
+  "Open source software",
+  "Competitive programming",
+  "Mathematics",
+];
+
 export const seo = {
   title: "Chanitha Abeygunawardena · Software Engineer, Opti5 Labs",
   /** og:title and twitter:title on the home page: what a link preview shows above the card. */
   shareTitle: "Chanitha Abeygunawardena Portfolio",
   description:
-    "Sri Lankan software engineer who began university at sixteen. Opti5 Labs co-founder, Mathematical Olympiad medallist, and builder of DeepMind-featured OptiLearn.",
+    "Sri Lankan software engineer, Mathematical Olympiad medallist and Opti5 Labs co-founder. Began university at sixteen and led the DeepMind-featured OptiLearn.",
 };
 
 export const sameAs: string[] = [profile.links.linkedin, profile.links.github];
 
-/** Who he is and what he has won, in About. */
+/** Who he is and what he has won, in About. The first also describes him to search engines and AI assistants. */
 const whoHeIs =
   "Chanitha Abeygunawardena is a Sri Lankan engineer, Mathematical Olympiad medallist, competitive programmer, and co-founder of Opti5 Labs. He builds software, AI and machine learning systems, and began university at sixteen on a scholarship.";
 const wins =
@@ -65,11 +76,10 @@ const wins =
 export const profileFacts = {
   middleName: "Disas",
   nationality: "Sri Lanka",
-  description:
-    "Chanitha Abeygunawardena is a Sri Lankan software engineer who began university at sixteen, co-founded Opti5 Labs, earned a Mathematical Olympiad medal and built DeepMind-featured OptiLearn.",
+  description: whoHeIs,
   dateCreated: "2026-12-13",
   // Update by hand when the profile content changes.
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-23",
 };
 
 /** About (Athena). The quote sits on a cobalt panel, the summary under the two panels; the columns sit around the statue. */

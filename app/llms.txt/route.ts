@@ -7,7 +7,8 @@ import { SITE_URL } from "@/lib/seo";
 /**
  * A plain-text summary for AI assistants (llmstxt.org), built from content/*.ts so it
  * never drifts from the site. Google Search does not read it. Keep it to what the pages
- * already say: no middle name, no phone number, no IEEEXtreme ranking.
+ * already say: no middle name, no phone number. The IEEEXtreme 18.0 award is the /cv line,
+ * so its ranking comes with the age ruling and IIT's award.
  */
 export const dynamic = "force-static";
 
@@ -21,7 +22,7 @@ export async function GET() {
     "",
     `> ${profileFacts.description}`,
     "",
-    about.summary[0],
+    about.summary[1],
     "",
     "## About",
     "",
@@ -29,7 +30,7 @@ export async function GET() {
     "",
     "## Awards and recognition",
     "",
-    ...feats.flatMap(({ awards }) => awards ?? []).map((award) => `- ${award}`),
+    ...feats.flatMap(({ id, awards, cvLine }) => (id === "ieeextreme" ? [cvLine] : (awards ?? []))).map((award) => `- ${award}`),
     "",
     "## Projects",
     "",

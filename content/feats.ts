@@ -20,7 +20,10 @@ export const feats: Feat[] = [
   {
     id: "seamo",
     title: "Southeast Asian Mathematical Olympiad",
-    awards: ["Southeast Asian Mathematical Olympiad bronze medal (2020)", "SEAMO X Merit Award, global finals (2021)"],
+    awards: [
+      "Southeast Asian Mathematical Olympiad (SEAMO) bronze medal, 9th in Sri Lanka (2020)",
+      "SEAMO X Merit Award, global finals, 4th in Sri Lanka and 121st of 50,000+ entrants (2021)",
+    ],
     meta: "Bronze Medallist 2020 · Global Finalist and Merit Award 2021",
     bullets: [
       "Ranked **4th in Sri Lanka and 121st globally** out of 50,000+ entrants. Selected for Sri Lanka’s national cohort and earned a Merit Award at the SEAMO X Champions Division global finals.",
@@ -61,7 +64,7 @@ export const feats: Feat[] = [
   {
     id: "deepmind",
     title: "Google DeepMind Feature",
-    awards: ["OptiLearn featured by Google DeepMind in Awesome Gemma (2026)"],
+    awards: ["OptiLearn featured by Google DeepMind in Awesome Gemma, one of 22 projects from 1,600+ submissions (2026)"],
     meta: "Google DeepMind | Awesome Gemma",
     date: "Sep 2026",
     bullets: [
@@ -114,6 +117,7 @@ export const feats: Feat[] = [
   {
     id: "edexcel",
     title: "Academic Distinction and Scholarship",
+    awards: ["Academic Distinction Awards and High Achiever Academic Scholarship, Lyceum International School (2024)"],
     meta: "Pearson Edexcel | Lyceum International Schools",
     date: "Jun 2024",
     bullets: [
@@ -127,6 +131,7 @@ export const feats: Feat[] = [
   {
     id: "lyceum-gold",
     title: "Gold Award for Academic Excellence",
+    awards: ["Ten gold awards for academic excellence, Lyceum International School (2024)"],
     meta: "Lyceum International Schools",
     date: "Jun 2024",
     bullets: [
