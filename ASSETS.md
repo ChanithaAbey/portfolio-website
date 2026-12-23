@@ -126,7 +126,6 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | temple-band | engraving | Piranesi, Temple of Concord with the Temple of Saturn | The Met 400194 |
 | colosseum-band | engraving | Piranesi, the Colosseum (Veduta dell'Anfiteatro Flavio), from "Vedute di Roma" | The Met 360270 |
 | paestum-colonnade | engraving | Piranesi, the Basilica at Paestum, plate II of "Différentes vues de Pesto" (behind the portrait in About) | Wikimedia Commons, public domain |
-| paestum-temple | engraving | Piranesi, the Temple of Neptune at Paestum, plate X of the same set (round the lead in About) | Wikimedia Commons, public domain |
 | forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 (top band only). No longer behind the Skills grid | The Met 399871 |
 | coastline | engraving | Simon Novellanus, River Landscape with Daedalus and Icarus | The Met 415267 |
 | harbour | engraving | The arrival of Henri III at the Lido, 1591 | The Met 669493 |
@@ -183,7 +182,7 @@ Every pick was checked at full size on 6 December 2026:
 | minotaur | Pass. The fragment breaks off above the hips. | None. |
 | vulcan | Pass. The apron covers him. | None. |
 | silhouettes | Pass. The figures are clothed, turned away, or too small to show anatomy. | None. |
-| coastline, harbour, temple-band, colosseum-band, paestum-colonnade, paestum-temple | Pass. The figures are tiny, clothed or far away. | None. |
+| coastline, harbour, temple-band, colosseum-band, paestum-colonnade | Pass. The figures are tiny, clothed or far away. | None. |
 | artefacts | Pass. | None. |
 
 New picks, including the 3D scans for v2.1 section 6, are checked the same way before they are processed.

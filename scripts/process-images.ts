@@ -125,8 +125,6 @@ type Pick = {
    * phone ever shows. Written as a separate full-resolution crop (`phone` in the manifest).
    */
   phone?: [number, number];
-  /** Engravings only: a part [x, y, w, h], as fractions, that something always covers. Left empty, to save its weight. */
-  clear?: Box;
   /** Engravings only: AVIF quality, lower than the default for a small picture phones download whole. */
   avifQuality?: number;
 };
@@ -734,12 +732,6 @@ async function processEngraving(p: Pick, manifest: Manifest) {
   for (let i = 0; i < L.length; i++) {
     const d = clamp01((paper - L[i]) / Math.max(0.1, paper - inkLo));
     buf[i * 4 + 3] = Math.round(Math.pow(d, 0.85) * 255);
-  }
-  if (p.clear) {
-    const [cx, cy, cw, ch] = p.clear;
-    for (let y = Math.round(cy * r.h); y < Math.round((cy + ch) * r.h); y++) {
-      for (let x = Math.round(cx * r.w); x < Math.round((cx + cw) * r.w); x++) buf[(y * r.w + x) * 4 + 3] = 0;
-    }
   }
   const files = await writeVariants(path.join(OUT_ART, `${p.key}-ink`), buf, r.w, r.h, p.width ?? 1200, 1.5, 55, { avifQuality: p.avifQuality });
   setFiles(manifest, p, "day", files);
