@@ -151,10 +151,11 @@
   /* ------------------------------------------------------------------
      I. About: Athena (BRIEF-v2 section 6) and the portrait, two figures on
      one poster: the title behind the statue, a cobalt panel on each side of
-     her (the portrait breaking out over its top edge, and the lead), and
-     four short columns in two rows under them. Tablets: two columns with
-     her above. Phones: one column, the portrait a bust on a plinth, with a
-     Greek key along its ledge and the lead as its inscription.
+     her (the portrait breaking out over its top edge, and his own words), a
+     summary under each panel, and four short columns in two rows below.
+     Tablets: two columns with her above. Phones: one column, the portrait a
+     bust on a plinth, with a Greek key along its ledge and the quote as its
+     inscription.
      ------------------------------------------------------------------ */
   /* No paper below the column: its faded foot runs down into the waves at
      the top of Achievements. */
@@ -220,15 +221,32 @@
   .about-ledge {
     display: none;
   }
-  .about-lead-text {
-    max-width: 22rem;
-    margin-inline: auto;
+  .about-quote {
+    margin: 0;
     text-align: center;
+  }
+  .about-quote p {
+    max-width: 23rem;
+    margin-inline: auto;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.875rem;
+    line-height: 1.16;
+    letter-spacing: -0.005em;
+    -webkit-hyphens: manual;
+    hyphens: manual;
+    text-wrap: balance;
+  }
+  /* The summary: one paragraph under each panel, close to it. */
+  .about .about-summary {
+    max-width: none;
+    margin: -20px 0 0;
+    text-align: left;
     -webkit-hyphens: manual;
     hyphens: manual;
     text-wrap: pretty;
   }
-  /* The portrait's panel: the size of the lead's beside it. The frame reaches
+  /* The portrait's panel: the size of the quote's beside it. The frame reaches
      above it by --rise and cuts the cut-out at the panel's sides and foot. */
   .about-me {
     grid-area: me;
@@ -283,10 +301,11 @@
       --panel: 420px;
       --rise: 76px;
       grid-template-columns: minmax(0, 1fr) minmax(0, 380px) minmax(0, 1fr);
-      grid-template-rows: auto auto auto 1fr;
+      grid-template-rows: auto auto auto auto 1fr;
       grid-template-areas:
         "title title title"
         "me figure lead"
+        "who figure wins"
         "studying figure building"
         "contributing figure leading";
       column-gap: clamp(28px, 3.4vw, 56px);
@@ -300,16 +319,22 @@
     }
     .about-pedestal {
       --w: 360px !important;
-      --col: 1.05 !important;
+      --col: 1.6 !important;
     }
     /* Both sides keep to her: one width, one edge each, from the panel down. */
     .about-lead,
     .about-me,
+    .about-summary,
     .about-col {
       width: 100%;
       max-width: var(--panel);
     }
+    .about .about-summary {
+      max-width: var(--panel);
+      margin-top: -28px;
+    }
     .about-me,
+    .about-lead + .about-summary,
     .about-col:nth-last-child(2n) {
       justify-self: end;
     }
@@ -328,14 +353,30 @@
     .about-stage {
       row-gap: 36px;
     }
+    .about-pedestal {
+      --col: 1.7 !important;
+    }
     .about-lead,
     .about-me {
       min-height: 0;
       margin-top: 28px;
     }
-    .about-lead-text {
-      font-size: 1rem;
-      line-height: 1.5;
+    .about-quote p {
+      font-size: 1.5rem;
+    }
+    .about .about-summary {
+      margin-top: -14px;
+    }
+  }
+  /* Where the text wraps a line or two longer, a longer column still reaches the waves. */
+  @media (min-width: 1100px) and (max-width: 1119px) {
+    .about-pedestal {
+      --col: 1.82 !important;
+    }
+  }
+  @media (min-width: 1280px) and (max-width: 1399px) {
+    .about-pedestal {
+      --col: 1.77 !important;
     }
   }
 
@@ -367,7 +408,7 @@
       --col: 0.22 !important;
     }
     /* A bust on its plinth: the portrait stands on a ledge that carries the
-       Greek key, the lead is cut into the block under it, and a foot closes it.
+       Greek key, the quote is cut into the block under it, and a foot closes it.
        Ledge and foot stand out a little on both sides, as on a real one. */
     .about-me {
       height: 202px;
@@ -395,14 +436,20 @@
       margin-inline: var(--step);
       padding: 18px 12px 20px;
     }
-    .about-lead-text {
-      font-size: 1rem;
-      line-height: 1.5;
+    .about-quote p {
+      font-size: 1.5rem;
+    }
+    .about .about-summary {
+      margin-top: 0;
+      line-height: 1.45;
+    }
+    .about .about-summary + .about-summary {
+      margin-top: -8px;
     }
     .about-col {
       padding-top: 14px;
     }
-    .about-lead + .about-col {
+    .about-summary + .about-col {
       margin-top: 4px;
     }
     .about-col .t-book {

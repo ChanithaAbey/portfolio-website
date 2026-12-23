@@ -21,7 +21,7 @@ export async function GET() {
     "",
     `> ${profileFacts.description}`,
     "",
-    about.lead,
+    about.summary[0],
     "",
     "## About",
     "",

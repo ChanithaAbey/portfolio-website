@@ -14,8 +14,8 @@ test("JS disabled: home shows all content @mobile", async ({ page }) => {
   for (const name of ["OptiLearn", "Medusa", "OptiConvo", "YarnOS"]) {
     await expect(page.getByRole("heading", { name, exact: true })).toBeVisible();
   }
-  // The About lead and the Studying column both name the degree; check each one.
-  await expect(page.getByText("is a Sri Lankan software engineer and second-year", { exact: false })).toBeVisible();
+  // About: the summary, and the Studying column.
+  await expect(page.getByText("is a Sri Lankan engineer, Mathematical Olympiad medallist", { exact: false })).toBeVisible();
   await expect(page.getByText("Started the degree at sixteen", { exact: false })).toBeVisible();
   // Book a call goes straight to cal.com without JS.
   await expect(page.getByTestId("contact-book")).toHaveAttribute("href", "https://cal.com/chanitha/30min");
