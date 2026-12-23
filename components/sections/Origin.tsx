@@ -7,8 +7,19 @@ import { Pedestal } from "@/components/poster/Pedestal";
 import { AthenaStage } from "./AthenaStage";
 
 /** Compounds such as "co-founder" never split at their hyphen. */
-const whole = (text: string) =>
-  text.split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{part}</span> : part));
+const whole = (text: string, longest = Infinity) =>
+  text.split(/(\S+-\S+)/).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className={part.length > longest ? "hyphens-manual" : "whitespace-nowrap"}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+
+/** In justified text a long one ("edge-computing") may, but nowhere else: held whole, it stretches the line above. */
+const justified = (text: string) => whole(text, 11);
 
 /**
  * About: Athena (BRIEF-v2 section 6) and Chanitha, two figures on one poster.
@@ -56,14 +67,14 @@ export function Origin() {
 
         {about.summary.map((text) => (
           <p key={text} className="t-book about-summary" data-about-col>
-            {whole(text)}
+            {justified(text)}
           </p>
         ))}
 
         {about.columns.map((c) => (
           <div key={c.heading} className="about-col" data-about-col>
             <Callout heading={c.heading}>
-              <p>{whole(c.body)}</p>
+              <p>{justified(c.body)}</p>
             </Callout>
           </div>
         ))}

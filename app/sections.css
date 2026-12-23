@@ -237,13 +237,11 @@
     hyphens: manual;
     text-wrap: balance;
   }
-  /* The summary: one paragraph under each panel, close to it. */
+  /* The summary: one paragraph under each panel, close to it. It and the columns
+     below keep .t-book's justified setting. */
   .about .about-summary {
     max-width: none;
     margin: -20px 0 0;
-    text-align: left;
-    -webkit-hyphens: manual;
-    hyphens: manual;
     text-wrap: pretty;
   }
   /* The portrait's panel: the size of the quote's beside it. The frame reaches
@@ -275,9 +273,6 @@
   }
   .about-col .t-book {
     max-width: none;
-    text-align: left;
-    -webkit-hyphens: manual;
-    hyphens: manual;
     text-wrap: pretty;
   }
 
@@ -319,7 +314,7 @@
     }
     .about-pedestal {
       --w: 360px !important;
-      --col: 1.6 !important;
+      --col: 1.66 !important;
     }
     /* Both sides keep to her: one width, one edge each, from the panel down. */
     .about-lead,
@@ -371,12 +366,17 @@
   /* Where the text wraps a line or two longer, a longer column still reaches the waves. */
   @media (min-width: 1100px) and (max-width: 1119px) {
     .about-pedestal {
-      --col: 1.82 !important;
+      --col: 1.93 !important;
+    }
+  }
+  @media (min-width: 1120px) and (max-width: 1149px) {
+    .about-pedestal {
+      --col: 1.86 !important;
     }
   }
   @media (min-width: 1280px) and (max-width: 1399px) {
     .about-pedestal {
-      --col: 1.77 !important;
+      --col: 1.83 !important;
     }
   }
 

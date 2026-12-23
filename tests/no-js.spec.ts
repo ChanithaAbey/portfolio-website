@@ -16,7 +16,7 @@ test("JS disabled: home shows all content @mobile", async ({ page }) => {
   }
   // About: the summary, and the Studying column.
   await expect(page.getByText("is a Sri Lankan engineer, Mathematical Olympiad medallist", { exact: false })).toBeVisible();
-  await expect(page.getByText("Started the degree at sixteen", { exact: false })).toBeVisible();
+  await expect(page.getByText("Started at sixteen on the IIT Achiever", { exact: false })).toBeVisible();
   // Book a call goes straight to cal.com without JS.
   await expect(page.getByTestId("contact-book")).toHaveAttribute("href", "https://cal.com/chanitha/30min");
   // No loader without JS.

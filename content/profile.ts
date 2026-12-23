@@ -90,7 +90,7 @@ export const about = {
   columns: [
     {
       heading: "Studying",
-      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster affiliated with IIT Sri Lanka. Started the degree at sixteen on the IIT Achiever’s Award and Scholarship, and made the Dean’s List in first year. At Lyceum International School, earned 7\u00a0A* in Pearson Edexcel IGCSEs (six 9s and one 8), ten Gold Awards, Academic Distinction Awards and the High Achiever Academic Scholarship. Also a House Prefect, competitive swimmer, Scout and choir singer, with national awards for art.",
+      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster affiliated with IIT Sri Lanka. Started at sixteen on the IIT Achiever’s Award and Scholarship, after a Foundation Certificate with Distinction, and made the Dean’s List in first year. Studying algorithms, object-oriented programming, machine learning and databases. At Lyceum International School, earned 7\u00a0A* in Pearson Edexcel IGCSEs, Gold Awards for Academic Excellence and an academic scholarship. Also a Student Leader, House Prefect, competitive swimmer, scout and guitarist.",
     },
     {
       heading: "Building",
