@@ -48,6 +48,7 @@ export type Pick = {
   title?: string;
   artist?: string;
   date?: string;
+  credit?: string;
   [k: string]: unknown;
 };
 
@@ -220,7 +221,7 @@ async function main() {
       await sharp(buf).rotate().resize({ width: max, height: max, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 88, mozjpeg: true }).toFile(out);
       console.log(`downloaded ${p.key} (${p.source} ${p.id})`);
     }
-    const over = { ...(p.title && { title: p.title }), ...(p.artist && { artist: p.artist }), ...(p.date && { date: p.date }) };
+    const over = { ...(p.title && { title: p.title }), ...(p.artist && { artist: p.artist }), ...(p.date && { date: p.date }), ...(p.credit && { credit: p.credit }) };
     credits.push({ key: p.key, source: p.source, id: p.id, ...found.credit, ...over });
     await sleep(250);
   }

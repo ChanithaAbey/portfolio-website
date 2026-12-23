@@ -152,10 +152,10 @@
      I. About: Athena (BRIEF-v2 section 6) and the portrait, two figures on
      one poster: the title behind the statue, a panel on each side of her, and
      four short columns in two rows under them. The panels are a pair, each the
-     other's inverse: the portrait against vase ornament in a cobalt border,
-     and the lead on cobalt in a border of Greek key. Tablets: two columns
-     with her above. Phones: one column, the portrait a bust on a plinth, the
-     key its ledge and the lead its inscription.
+     other's inverse: the portrait before an engraved colonnade in a cobalt
+     border, and the lead on cobalt inside an engraved temple front. Tablets:
+     two columns with her above. Phones: one column, the portrait a bust on a
+     plinth, the temple's top its ledge and the lead its inscription.
      ------------------------------------------------------------------ */
   /* No paper below the column: its faded foot runs down into the waves at
      the top of Achievements. */
@@ -169,9 +169,9 @@
     --title: clamp(5.5rem, 19vw, 17rem);
     /* How far the portrait's head stands above its panel. */
     --rise: 64px;
-    /* The width of both panels' borders. */
+    /* The portrait's border, and the lead's: wide enough for a column. */
     --frame: 22px;
-    --key: url("/images/ornament/key-frame-day.svg");
+    --temple: 40px;
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
@@ -181,10 +181,6 @@
     column-gap: var(--gutter);
     row-gap: 48px;
     align-items: start;
-  }
-  /* At night a black border would be lost in the ground. */
-  [data-theme="night"] .about-stage {
-    --key: url("/images/ornament/key-frame-night.svg");
   }
   .about-title {
     grid-area: title;
@@ -214,20 +210,44 @@
   html[data-motion="full"] .about [data-about-col] {
     will-change: transform, opacity;
   }
+  /* The temple front fills the box and the panel stands in its doorway, so the
+     engraving shows as the border: the columns at the sides, whatever the shape. */
   .about-lead {
     grid-area: lead;
     align-self: stretch;
+    position: relative;
+    padding: var(--temple);
+    background: var(--bg);
+  }
+  .about-lead::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--engraving);
+    pointer-events: none;
+  }
+  .about-lead-temple,
+  .about-me-scene {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .about .about-lead-temple .art-top {
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
   }
   .about .about-panel {
+    position: relative;
     display: grid;
     align-content: center;
     height: 100%;
-    padding: 16px 14px 18px;
-    border: var(--frame) solid var(--obsidian);
-    border-image: var(--key) 26 round;
+    padding: 14px 8px 16px;
+    outline: 4px solid var(--bg);
   }
   .about-lead-text {
     max-width: 22rem;
+    font-size: 1rem;
+    line-height: 1.5;
     margin-inline: auto;
     text-align: center;
     -webkit-hyphens: manual;
@@ -243,7 +263,13 @@
     position: relative;
     z-index: 3;
     border: var(--frame) solid var(--panel-bg);
-    background: #ffffff url("/images/ornament/palmettes.svg") 50% 0 / auto 50% padding-box;
+    background: var(--bg);
+  }
+  .about .about-me-scene .art-top {
+    -webkit-mask-size: cover;
+    mask-size: cover;
+    -webkit-mask-position: 50% 0;
+    mask-position: 50% 0;
   }
   .about-me-frame {
     position: absolute;
@@ -291,6 +317,7 @@
       --panel: 420px;
       --rise: 76px;
       --frame: clamp(20px, 1.8vw, 26px);
+      --temple: clamp(36px, 3.2vw, 48px);
       grid-template-columns: minmax(0, 1fr) minmax(0, 380px) minmax(0, 1fr);
       grid-template-rows: auto auto auto 1fr;
       grid-template-areas:
@@ -336,6 +363,7 @@
   @media (min-width: 1100px) and (max-width: 1279px) {
     .about-stage {
       --frame: 16px;
+      --temple: 26px;
       row-gap: 32px;
     }
     .about-pedestal {
@@ -349,10 +377,6 @@
       min-height: 0;
       margin-top: 28px;
     }
-    .about-lead-text {
-      font-size: 1rem;
-      line-height: 1.5;
-    }
   }
 
   @media (max-width: 699px) {
@@ -363,7 +387,7 @@
     .about-stage {
       --rise: 56px;
       --step: 9px;
-      --frame: 18px;
+      --temple: clamp(18px, 5.6vw, 24px);
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas:
         "title"
@@ -377,13 +401,12 @@
       --w: min(206px, 50vw) !important;
       --col: 0.22 !important;
     }
-    /* A bust on its plinth: the portrait stands on the top edge of the lead's
-       border, which comes out a little on both sides as a ledge does. */
+    /* A bust on its plinth: the portrait stands on the top of the temple front,
+       which comes out a little on both sides as a ledge does. */
     .about-me {
       height: 202px;
       margin: calc(var(--rise) - 18px) var(--step) 0;
       border-width: 14px 14px 0;
-      background-size: auto 62%;
     }
     .about-me-frame {
       top: calc((var(--rise) + 14px) * -1);
@@ -393,11 +416,7 @@
     }
     .about .about-panel {
       height: auto;
-      padding: 12px 8px 14px;
-    }
-    .about-lead-text {
-      font-size: 1rem;
-      line-height: 1.5;
+      padding: 10px 6px 12px;
     }
     .about-col {
       padding-top: 14px;

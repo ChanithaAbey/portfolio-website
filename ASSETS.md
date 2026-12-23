@@ -5,7 +5,7 @@ Every image on the site is one of four kinds:
 1. Public-domain and CC0 museum art: statues, artefacts, engravings, cloud studies, and figures traced from Greek vases. One statue is not from a museum source: the seated Hermes in Contact, supplied by Chanitha.
 2. Chanitha's own photos and project screenshots in `public/images/`. Chanitha has given consent for all of them to be used publicly. See `public/images/SORTING.md`.
 3. Organisation logos in `public/images/logos/`. See `public/images/logos/SOURCES.md`.
-4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons, and the vase ornament of the two panels in About (`public/images/ornament/`: the palmette and lotus pattern behind the portrait, and the Greek key frame round the lead, black by day and white by night).
+4. Shapes drawn in code: meander borders, the labyrinth, the sparkle and icons.
 
 There is no AI-generated imagery and no stock photography, as far as the sources above record. The origin of the supplied statue in Contact is not recorded.
 
@@ -125,6 +125,8 @@ The first Icarus (Goltzius) also cut cleanly, with none of the old cut's hatch l
 | inscription | artefact | Fragmentary marble inscription | The Met 252472 |
 | temple-band | engraving | Piranesi, Temple of Concord with the Temple of Saturn | The Met 400194 |
 | colosseum-band | engraving | Piranesi, the Colosseum (Veduta dell'Anfiteatro Flavio), from "Vedute di Roma" | The Met 360270 |
+| paestum-colonnade | engraving | Piranesi, the Basilica at Paestum, plate II of "Différentes vues de Pesto" (behind the portrait in About) | Wikimedia Commons, public domain |
+| paestum-temple | engraving | Piranesi, the Temple of Neptune at Paestum, plate X of the same set (round the lead in About) | Wikimedia Commons, public domain |
 | forge | engraving | Cornelis Bos, The Forge of Vulcan, 1546 (top band only). No longer behind the Skills grid | The Met 399871 |
 | coastline | engraving | Simon Novellanus, River Landscape with Daedalus and Icarus | The Met 415267 |
 | harbour | engraving | The arrival of Henri III at the Lido, 1591 | The Met 669493 |
@@ -181,7 +183,7 @@ Every pick was checked at full size on 6 December 2026:
 | minotaur | Pass. The fragment breaks off above the hips. | None. |
 | vulcan | Pass. The apron covers him. | None. |
 | silhouettes | Pass. The figures are clothed, turned away, or too small to show anatomy. | None. |
-| coastline, harbour, temple-band, colosseum-band | Pass. The figures are tiny, clothed or far away. | None. |
+| coastline, harbour, temple-band, colosseum-band, paestum-colonnade, paestum-temple | Pass. The figures are tiny, clothed or far away. | None. |
 | artefacts | Pass. | None. |
 
 New picks, including the 3D scans for v2.1 section 6, are checked the same way before they are processed.

@@ -532,6 +532,36 @@
       },
       "width": 400,
       "height": 574
+    },
+    "paestum-colonnade": {
+      "key": "paestum-colonnade",
+      "kind": "engraving",
+      "alt": "Piranesi etching of a Greek colonnade at Paestum.",
+      "day": {
+        "1x": "images/art/paestum-colonnade-ink-1x",
+        "2x": "images/art/paestum-colonnade-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/paestum-colonnade-ink-1x",
+        "2x": "images/art/paestum-colonnade-ink-2x"
+      },
+      "width": 420,
+      "height": 309
+    },
+    "paestum-temple": {
+      "key": "paestum-temple",
+      "kind": "engraving",
+      "alt": "Piranesi etching of the front of the Temple of Neptune at Paestum.",
+      "day": {
+        "1x": "images/art/paestum-temple-ink-1x",
+        "2x": "images/art/paestum-temple-ink-2x"
+      },
+      "night": {
+        "1x": "images/art/paestum-temple-ink-1x",
+        "2x": "images/art/paestum-temple-ink-2x"
+      },
+      "width": 440,
+      "height": 350
     }
   }
 }
