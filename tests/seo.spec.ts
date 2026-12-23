@@ -70,6 +70,10 @@ test("sitemap pages expose their metadata and structured data in server HTML", a
           ]),
         });
         expect(person).not.toHaveProperty("telephone");
+        expect(person.description).toContain("Mathematical Olympiad medallist");
+        // The IEEEXtreme rank is for the page and llms.txt only.
+        expect(metadata.description).not.toMatch(/IEEEXtreme/i);
+        expect(JSON.stringify(metadata.graphs)).not.toMatch(/IEEEXtreme/i);
       }
     });
   }
@@ -97,7 +101,10 @@ test("llms.txt summarises the site without private details", async ({ request })
   const text = await response.text();
   expect(text.startsWith(`# ${name}\n`)).toBe(true);
   for (const path of ["", "/cv", "/work/optilearn"]) expect(text).toContain(`(${origin}${path})`);
-  expect(text).not.toMatch(/Disas|\+94|IEEEXtreme/);
+  expect(text).not.toMatch(/Disas|\+94/);
+  const award = text.split("\n").filter((line) => line.startsWith("- IEEEXtreme 18.0"));
+  expect(award).toHaveLength(1);
+  expect(award[0]).toContain("later ruled ineligible under the minimum age rule");
 });
 
 test("missing pages return HTTP 404 with noindex", async ({ page, request }) => {

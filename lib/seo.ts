@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { profile, profileFacts, sameAs, sections, seo, undergraduateRole } from "@/content/profile";
+import { fields, jobTitles, profile, profileFacts, sameAs, sections, seo } from "@/content/profile";
 import { memberOrganisations } from "@/content/certifications";
 import { schools } from "@/content/education";
 import { opti5Name } from "@/content/experience";
@@ -139,7 +139,7 @@ export function profileGraph() {
       additionalName: middleName,
       familyName: profile.lastName,
       description,
-      jobTitle: undergraduateRole,
+      jobTitle: jobTitles,
       worksFor: opti5,
       image: { "@id": siteCardImage["@id"] },
       url: SITE_URL,
@@ -150,7 +150,7 @@ export function profileGraph() {
       alumniOf: [{ "@type": "HighSchool", ...schools.lyceum }, iit],
       memberOf: Object.values(memberOrganisations).map((name) => ({ "@type": "Organization", name })),
       award: feats.flatMap(({ awards }) => awards ?? []),
-      knowsAbout: profileSkills,
+      knowsAbout: [...fields, ...profileSkills],
       sameAs,
     },
     {

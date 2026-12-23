@@ -46,37 +46,55 @@ export const heroLines = [
 
 export const undergraduateRole = "Software Engineering Undergraduate";
 
+/** For structured data only: his roles, and his fields ahead of the skills in content/skills.ts. */
+export const jobTitles = ["Co-founder, Opti5 Labs", undergraduateRole];
+export const fields = [
+  "Software engineering",
+  "Artificial intelligence",
+  "Machine learning",
+  "Open source software",
+  "Competitive programming",
+  "Mathematics",
+];
+
 export const seo = {
   title: "Chanitha Abeygunawardena · Software Engineer, Opti5 Labs",
   /** og:title and twitter:title on the home page: what a link preview shows above the card. */
   shareTitle: "Chanitha Abeygunawardena Portfolio",
   description:
-    "Sri Lankan software engineer who began university at sixteen. Opti5 Labs co-founder, Mathematical Olympiad medallist, and builder of DeepMind-featured OptiLearn.",
+    "Sri Lankan software engineer, Mathematical Olympiad medallist and Opti5 Labs co-founder. Began university at sixteen and led the DeepMind-featured OptiLearn.",
 };
 
 export const sameAs: string[] = [profile.links.linkedin, profile.links.github];
 
+/** Who he is and what he has won, in About. The first also describes him to search engines and AI assistants. */
+const whoHeIs =
+  "Chanitha Abeygunawardena is a Sri Lankan engineer, Mathematical Olympiad medallist, competitive programmer, and co-founder of Opti5 Labs. He builds software, AI and machine learning systems, and began university at sixteen on a scholarship.";
+const wins =
+  "At fifteen, he and his team ranked 1st in Sri Lanka at IEEEXtreme 18.0, earning an IIT Excellence Award. He led OptiLearn, featured by Google DeepMind, won a track at the Cursor Colombo Buildathon, and has contributions merged into major open-source repositories like QuantLib and Kubernetes.";
+
 export const profileFacts = {
   middleName: "Disas",
   nationality: "Sri Lanka",
-  description:
-    "Chanitha Abeygunawardena is a Sri Lankan software engineer who began university at sixteen, co-founded Opti5 Labs, earned a Mathematical Olympiad medal and built DeepMind-featured OptiLearn.",
+  description: whoHeIs,
   dateCreated: "2026-12-13",
   // Update by hand when the profile content changes.
-  dateModified: "2026-12-14",
+  dateModified: "2026-12-23",
 };
 
-/** About (Athena). The lead sits on a cobalt panel; the columns sit around the statue. */
+/** About (Athena). The quote sits on a cobalt panel, the summary under the two panels; the columns sit around the statue. */
 export const about = {
-  lead: "Chanitha Abeygunawardena is a Sri Lankan software engineer and second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster (IIT). He started at sixteen on the IIT Achiever’s Scholarship, co-founded Opti5 Labs, earned a Mathematical Olympiad medal and became the youngest Vice Chairperson in the history of IEEE at IIT.",
+  quote:
+    "I’m a builder with a passion for problem-solving. I love figuring out how complex systems work, bringing together passionate communities, and proving doubters wrong.",
+  summary: [whoHeIs, wins],
   columns: [
     {
       heading: "Studying",
-      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster affiliated with IIT Sri Lanka. Started the degree at sixteen on the IIT Achiever’s Award and Scholarship.",
+      body: "Second-year BEng (Hons) Software Engineering undergraduate at the University of Westminster affiliated with IIT Sri Lanka. Started at sixteen on the IIT Achiever’s Award and Scholarship, after a Foundation Certificate with Distinction, and made the Dean’s List in first year. Studying algorithms, object-oriented programming, machine learning and databases. At Lyceum International School, earned 7\u00a0A* in Pearson Edexcel IGCSEs, Gold Awards for Academic Excellence and an academic scholarship. Also a Student Leader, House Prefect, competitive swimmer, scout and guitarist.",
     },
     {
       heading: "Building",
-      body: "Co-founder of Opti5 Labs, building custom software for 20+ international SMEs and developing products in-house. Its flagship product, YarnOS, was shaped by discovery with MAS Holdings and Velona Group. Other in-house products earned a Google DeepMind feature and a Cursor Colombo Buildathon track win.",
+      body: "Co-founder of Opti5 Labs, building custom software for 20+ international SMEs and developing products in-house. Its flagship product, YarnOS, was shaped by discovery with MAS Holdings and Velona Group. Other builds include edge-computing learning systems for refugee and low-connectivity classrooms, AI agents for stock prediction and analysis, computer vision that analyses exercise biomechanics, machine learning prediction systems, and dashboards for national competitions.",
     },
     {
       heading: "Contributing",
@@ -84,7 +102,7 @@ export const about = {
     },
     {
       heading: "Leading",
-      body: "Youngest Vice Chairperson in the history of IEEE at IIT. Led cross-functional teams of 70+, secured industry partners and helped run national events that reached 2,500+ participants across robotics and computing. Previously led school fundraisers for Apeksha and Little Hearts.",
+      body: "Youngest Vice Chairperson in the history of IEEE at IIT. Led cross-functional teams of 70+, secured industry partners and helped run national events that reached 2,500+ participants across robotics and computing. Previously led school fundraisers for charities and organisations including the Little Hearts Foundation and Apeksha Cancer Hospital.",
     },
   ],
 };
