@@ -8,7 +8,7 @@
 export const oracle = {
   title: "Ask the Oracle",
   /** The first message, before anything has been asked. */
-  greeting: "Ask me anything about Chanitha: the projects, the olympiads, the open source work, or how to get in touch.",
+  greeting: "Hi! What would you like to know about Chanitha? Ask me about his projects, the olympiads, his open source work, or how to get in touch.",
   placeholder: "Ask about Chanitha",
   /** Offered until the first question is asked. */
   suggestions: [
